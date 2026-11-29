@@ -1974,7 +1974,7 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .jm-wrap{display:flex;flex-direction:column;gap:.75rem}
 .jm-map svg{display:block;width:100%;height:auto}
 .jm-map .zm-dg path{opacity:.5}
-.jm-route{fill:none;stroke:#c0303c;stroke-width:2;stroke-dasharray:1.5 6;stroke-linecap:round;opacity:.9}
+.jm-route{opacity:.95}
 .jm-st circle{fill:#8e1b22;stroke:none}.jm-st .jm-in{fill:none;stroke:#f3e6c8;stroke-width:.8;opacity:.8}
 .jm-st text{text-anchor:middle;font-family:Figtree,sans-serif;font-weight:700;fill:#f6ead0}
 .jm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.25rem 1.25rem;margin:0;padding:0;list-style:none}
@@ -2074,8 +2074,9 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .tsh-panel{touch-action:none}.tsh-grab{display:block;width:2.5rem;height:.3125rem;border-radius:var(--r-pill);background:rgb(255 255 255/.25);margin:-.25rem auto .75rem}
 /* Journey map drawing itself */
 .jm-map{position:relative}.jm-over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.jm.draw .jm-reveal{fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:jm-draw var(--T) linear calc(.5s - var(--el)) forwards}
-@keyframes jm-draw{to{stroke-dashoffset:0}}
+.jm-route circle{fill:#c0303c;stroke:none}
+.jm.draw .jm-route circle{opacity:0;animation:jm-dot .18s ease-out calc(var(--d) + .5s - var(--el)) forwards}
+@keyframes jm-dot{from{opacity:0}to{opacity:.95}}
 .jm.draw .jm-st{opacity:0;transform-box:fill-box;transform-origin:center;animation:jm-land .4s cubic-bezier(.2,1.4,.4,1) calc(var(--dl,0s) + .5s - var(--el)) forwards}
 @keyframes jm-land{from{opacity:0;scale:1.8}to{opacity:1;scale:1}}
 /* Celebration burst */
@@ -2104,6 +2105,9 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .sb-train{border-top:1px solid var(--sep);padding-top:.75rem}.sb-train>summary{display:flex;align-items:baseline;gap:.625rem;flex-wrap:wrap;cursor:pointer;list-style:none;padding:.25rem 0}
 .sb-train>summary::-webkit-details-marker{display:none}.sb-train>summary::before{content:"\203A";display:inline-block;color:var(--ter);transition:transform var(--dur-2)}.sb-train[open]>summary::before{transform:rotate(90deg)}
 .sb-train[open]>summary{margin-bottom:.5rem}
+.sb-lvs.rb-scroll{max-height:17rem;overflow-y:auto;overscroll-behavior:contain;padding-right:.25rem;display:flex;flex-direction:column;gap:.5rem}
+.sb-lvs.rb-scroll{scrollbar-width:thin;scrollbar-color:var(--b-def) transparent;-webkit-mask:linear-gradient(#000 calc(100% - 2.5rem),transparent);mask:linear-gradient(#000 calc(100% - 2.5rem),transparent)}
+.sb-lvs.rb-scroll.at-end{-webkit-mask:none;mask:none}.sb-lvs.rb-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -3033,19 +3037,22 @@ function journeyMap(m,pass){
   const done=pass.filter(x=>Date.parse(x.at||"")).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||idx(a.name)-idx(b.name)).map((x,i)=>({...x,i:i+1,p:pin(x.name)})).filter(x=>x.p);
   const at=new Map();for(const x of done){const k=x.p.e;if(!at.has(k))at.set(k,{p:x.p,l:[]});at.get(k).l.push(x)}
   const runs=l=>{const n=l.map(x=>x.i),o=[];for(let i=0;i<n.length;i++){let j=i;while(j+1<n.length&&n[j+1]===n[j]+1)j++;o.push(j>i?n[i]+"\u2013"+n[j]:String(n[i]));i=j}return o.join(", ")};
-  // How far along the line each stop is, so a stamp lands just as the line reaches it.
-  const cum=[0];let route="";for(let i=1;i<done.length;i++){const a=done[i-1].p,b=done[i].p;if(a.e===b.e){cum.push(cum[i-1]);continue}
-    const dx=b.x-a.x,dy=b.y-a.y,k=a.c===b.c?.16:.22,cx=(a.x+b.x)/2-dy*k,cy=(a.y+b.y)/2+dx*k;cum.push(cum[i-1]+Math.hypot(dx,dy)*(1+k*k*2.7));route+=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
+  // The route is a row of dots laid along each curve (not a dashed line), so drawing it is just dots appearing one
+  // after another, which every browser does smoothly. cum[] is how far along each stop is, so its stamp lands as
+  // the dots reach it.
+  const cum=[0],dots=[];let len=0;for(let i=1;i<done.length;i++){const a=done[i-1].p,b=done[i].p;if(a.e===b.e){cum.push(len);continue}
+    const dx=b.x-a.x,dy=b.y-a.y,k=a.c===b.c?.16:.22,cx=(a.x+b.x)/2-dy*k,cy=(a.y+b.y)/2+dx*k,q=t=>[(1-t)*(1-t)*a.x+2*(1-t)*t*cx+t*t*b.x,(1-t)*(1-t)*a.y+2*(1-t)*t*cy+t*t*b.y];
+    let px=a.x,py=a.y,next=len+4;for(let s2=1;s2<=160;s2++){const[x,y]=q(s2/160);len+=Math.hypot(x-px,y-py);px=x;py=y;if(len>=next){dots.push([x,y,len]);next+=7.5}}cum.push(len)}
   // The first time this visit: the route traces itself in clear order and each stamp lands as the line reaches it.
   // It's drawn on its own see-through layer over the map, so only the line repaints (not the map's paper texture),
   // and a redraw part-way (new data arriving) carries on from where it had got to instead of starting again.
   const now=performance.now(),T=Math.max(1.8,Math.min(3.6,.25*done.length));
   if(!jmDrawn.has(m.id))jmDrawn.set(m.id,matchMedia("(prefers-reduced-motion: reduce)").matches||done.length<2?-1e9:now);
   const el=(now-jmDrawn.get(m.id))/1000,draw=el<T+1.2,mid="jm-mask-"+String(m.id).replace(/\W/g,"");
-  let stamps="";for(const{p,l}of at.values()){const dl=draw?(cum[l[0].i-1]/Math.max(1,cum[cum.length-1])*T).toFixed(2):0;const lab=runs(l),r=lab.length>6?17:lab.length>2?14:11,rot=(ppHash(p.e)%15)-7,fs=lab.length>6?7:lab.length>2?8.5:10;
+  let stamps="";for(const{p,l}of at.values()){const dl=draw?(cum[l[0].i-1]/Math.max(1,len)*T).toFixed(2):0;const lab=runs(l),r=lab.length>6?17:lab.length>2?14:11,rot=(ppHash(p.e)%15)-7,fs=lab.length>6?7:lab.length>2?8.5:10;
     stamps+=`<g class="jm-st" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rot})"${draw?` style="--dl:${dl}s"`:""}><title>${xmlEsc(l.map(x=>x.i+". "+x.name+", "+dayMonth(x.at)).join("\n"))}</title><circle r="${r}"/><circle r="${r-3}" class="jm-in"/><text y="${fs*.36}" style="font-size:${fs}px">${lab}</text></g>`}
   const map=h("div",{class:"zm-map jm-map"});
-  map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="jm-over" viewBox="0 0 ${W.w} ${W.h}" aria-hidden="true"><g class="jm${draw?" draw":""}" style="--T:${T}s;--el:${el.toFixed(2)}s">${draw?`<mask id="${mid}" maskUnits="userSpaceOnUse"><path d="${route}" class="jm-reveal" pathLength="1"/></mask>`:""}<path d="${route}" class="jm-route"${draw?` mask="url(#${mid})"`:""}/>${stamps}</g></svg>`;
+  map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="jm-over" viewBox="0 0 ${W.w} ${W.h}" aria-hidden="true"><g class="jm${draw?" draw":""}" style="--T:${T}s;--el:${el.toFixed(2)}s"><g class="jm-route">${dots.map(([x,y,l])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.7"${draw?` style="--d:${(l/Math.max(1,len)*T).toFixed(3)}s"`:""}/>`).join("")}</g>${stamps}</g></svg>`;
   const svg=map.querySelector("svg");if(svg)svg.setAttribute("aria-label",nameOf(m)+"'s dungeon journey: "+done.map(x=>x.i+". "+x.name).join(", "));
   return h("div",{class:"jm-wrap"},done.length?map:h("p",{class:"empty"},"Stamps show up here, numbered in the order they were cleared."),
     done.length?h("ol",{class:"jm-list small"},done.map(x=>h("li",{},h("b",{},x.i),h("span",{},x.name),h("span",{class:"ter"},dayMonth(x.at))))):null)}
@@ -5185,8 +5192,9 @@ function spellbookCard(m){
         h("div",{class:"spread",style:"align-items:center"},h("span",{class:"sb-h",style:"margin:0"},"The trainer"),
           upLv.length?seg("Trainer",[["next","Coming up"],["back","Already unlocked"]],back?"back":"next",v=>setUi({sbBack:{...(S.ui.sbBack||{}),[m.id]:v==="back"},sbMore:{...(S.ui.sbMore||{}),[m.id]:false}})):null),
         back?h("p",{class:"small ter",style:"margin:0"},upLv.length?"Everything up to level "+L+", newest first. Worth a look if they've skipped a trip to the trainer.":"Level 60: they can have every rank there is. Newest first, in case any were skipped."):null,
-        show.map(lvRow),
-        list.length>3?h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({sbMore:{...(S.ui.sbMore||{}),[m.id]:!more}})},more?"Show less":back?"Show every level back to 1":"Show every level to 60"):null)})(),
+        // Every level, in a box that scrolls on its own (about three levels tall), instead of a "show every level" button.
+        list.length>3?h("div",{class:"sb-lvs rb-scroll","data-ks":"sb|"+m.id+"|"+(back?"b":"n"),tabindex:"0","aria-label":back?"Every level back to 1, scrolls":"Every level to 60, scrolls",
+          onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}},list.map(lvRow)):show.map(lvRow))})(),
     h("p",{class:"small ter",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer."))}
 // The spellbook itself, like the one in game: a tab per school down the side, cream pages of icons with their names
 // and ranks, twelve to a page, turned like the passport. Tap one to read it.
