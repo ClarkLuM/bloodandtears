@@ -1032,9 +1032,9 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .toast-undo{font:inherit;font-weight:600;background:none;border:0;color:#a32420;margin-left:1rem;padding:.25rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 :root[data-theme="light"] .toast-undo{color:#f7a097}
-/* Toasts slide up from the bottom (400ms ease) and leave the same way, a little faster. */
-.toast{transition:transform var(--dur-5) ease,opacity var(--dur-5) ease,visibility 0s}
-.toast[hidden]{display:flex;visibility:hidden;opacity:0;transform:translate(-50%,calc(100% + 1.5rem));pointer-events:none;transition:transform var(--dur-4) ease,opacity var(--dur-4) ease,visibility 0s var(--dur-4)}
+/* Toasts slide up from the bottom (200ms, easing out) and leave a little faster (150ms). */
+.toast{transition:transform var(--dur-3) var(--ease-out),opacity var(--dur-3) var(--ease-out),visibility 0s}
+.toast[hidden]{display:flex;visibility:hidden;opacity:0;transform:translate(-50%,calc(100% + 1.5rem));pointer-events:none;transition:transform var(--dur-2) ease-in,opacity var(--dur-2) ease-in,visibility 0s var(--dur-2)}
 .spot.opening{animation:spotSwap var(--dur-3) cubic-bezier(.23,1,.32,1)}
 @keyframes spotSwap{from{opacity:.35;filter:blur(2px)}}
 @media (prefers-reduced-motion:reduce){.toast[hidden]{transform:translateX(-50%)}.spot.opening{animation:spotFade var(--dur-3) ease}}
@@ -1717,7 +1717,7 @@ html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 1
 .news{display:flex;align-items:stretch;border-bottom:1px solid var(--sep);background:color-mix(in srgb,var(--raised) 85%,#000);font-size:var(--fs-body-sm);line-height:1.25rem;min-height:2.25rem;overflow:hidden}
 .nt-label{flex:none;display:flex;align-items:center;gap:.5rem;padding:0 .875rem 0 1rem;background:#7a1428;color:#fff;font-weight:700;font-size:var(--fs-eyebrow);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;position:relative;z-index:1}
 @media (hover:hover) and (pointer:fine){.nt-label:hover{color:#fff;background:#8f1830}}
-.nt-dot{width:.5rem;height:.5rem;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 0 rgb(255 90 90/.7);animation:ntPulse 2s infinite}
+.nt-dot{width:.5rem;height:.5rem;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 0 rgb(255 90 90/.7)}.nt-dot.live{animation:ntPulse 2s 3}
 @keyframes ntPulse{70%{box-shadow:0 0 0 .4rem rgb(255 90 90/0)}100%{box-shadow:0 0 0 0 rgb(255 90 90/0)}}
 .nt-view{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 1.5rem,#000 calc(100% - 2rem),transparent);mask-image:linear-gradient(90deg,transparent,#000 1.5rem,#000 calc(100% - 2rem),transparent)}
 .nt-view:focus-visible{outline:2px solid var(--accent-text);outline-offset:-2px}
@@ -1742,7 +1742,7 @@ html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 1
 .flex-first{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1.25rem;position:relative;overflow:hidden;
   border:1px solid #c9932d!important;background:radial-gradient(ellipse at 8% 50%,rgb(185 104 245/.22),transparent 55%),linear-gradient(120deg,rgb(201 147 45/.18),transparent 60%),var(--raised)!important}
 .flex-first.f60{background:radial-gradient(ellipse at 8% 50%,rgb(230 188 119/.3),transparent 55%),linear-gradient(120deg,rgb(201 147 45/.2),transparent 60%),var(--raised)!important}
-.flex-first::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgb(255 230 170/.12) 50%,transparent 60%);transform:translateX(-100%);animation:ffShine 6s ease-in-out infinite;pointer-events:none}
+.flex-first::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgb(255 230 170/.12) 50%,transparent 60%);transform:translateX(-100%);animation:ffShine 6s ease-in-out 2;pointer-events:none}
 @keyframes ffShine{0%,60%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
 .ff-face{position:relative;width:4.5rem;height:4.5rem;border-radius:50%;border:3px solid;display:grid;place-items:center;font-weight:700;font-size:var(--fs-h4);background:#120b0a;box-shadow:0 0 0 3px #c9932d,0 0 24px rgb(230 188 119/.45)}
 .ff-face img{width:100%;height:100%;border-radius:50%;object-fit:cover}
@@ -2072,6 +2072,18 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 /* Swipes */
 [data-swipe]{touch-action:pan-y}
 .tsh-panel{touch-action:none}.tsh-grab{display:block;width:2.5rem;height:.3125rem;border-radius:var(--r-pill);background:rgb(255 255 255/.25);margin:-.25rem auto .75rem}
+/* Journey map drawing itself */
+.jm.draw .jm-reveal{fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:jm-draw var(--T) linear .3s forwards}
+@keyframes jm-draw{to{stroke-dashoffset:0}}
+.jm.draw .jm-st{opacity:0;transform-box:fill-box;transform-origin:center;animation:jm-land .32s cubic-bezier(.2,1.4,.4,1) calc(var(--dl,0s) + .3s) forwards}
+@keyframes jm-land{from{opacity:0;scale:1.8}to{opacity:1;scale:1}}
+/* Celebration burst */
+.cele{position:fixed;inset:0;z-index:250;pointer-events:none}.cele i{position:fixed;width:.5rem;height:.5rem;border-radius:50%;background:radial-gradient(#fff3d0,#e6bc77 60%,#c9932d);box-shadow:0 0 8px 2px rgb(240 197 140/.6)}
+/* A new title's one-time shine */
+.title-tag.shine{position:relative;overflow:hidden}
+.title-tag.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 244 210/.75) 50%,transparent 70%);transform:translateX(-110%);animation:t-shine .9s var(--ease-out) .5s forwards;pointer-events:none}
+@keyframes t-shine{to{transform:translateX(110%)}}
+@media (prefers-reduced-motion:reduce){.title-tag.shine::after{animation:none;display:none}}
 </style>
 </head>
 <body>
@@ -2888,6 +2900,22 @@ function swipeProps(onPrev,onNext,{canPrev=true,canNext=true}={}){
       if(was!=="x")return;if((Math.abs(dx)>70||v>.11)&&Math.abs(dx)>24){if(dx<0&&canNext)onNext();else if(dx>0&&canPrev)onPrev()}},
     onpointercancel:()=>reset()}}
 
+/* ---------- Gold burst ---------- */
+// For the rare big ones only (a ding to 60, a guild first): gold sparks fly out from the card's seal, once.
+function goldBurst(el){if(!el||reducedMotion())return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const layer=h("div",{class:"cele","aria-hidden":"true"});document.body.append(layer);
+  for(let i=0;i<30;i++){const a=Math.PI*2*i/30+Math.random()*.4,d=80+Math.random()*140,dot=h("i",{style:`left:${cx}px;top:${cy}px`});layer.append(dot);
+    const to=`translate(calc(-50% + ${(Math.cos(a)*d).toFixed(1)}px),calc(-50% + ${(Math.sin(a)*d).toFixed(1)}px))`;
+    // Out fast and slowing (ease-out), then drift down a touch and fade: bright for most of the flight.
+    dot.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1,easing:"cubic-bezier(.23,1,.32,1)"},{transform:to+" scale(.8)",opacity:1,offset:.55,easing:"ease-in"},{transform:to.replace(/px\)\)$/,"px + 24px))")+" scale(.3)",opacity:0}],
+      {duration:1300+Math.random()*400,fill:"forwards"})}
+  setTimeout(()=>layer.remove(),1900)}
+
+// ---- New titles shine once, the first time this device sees them.
+const TSEEN_KEY="bt-tseen";let tSeen=null;
+function titleNew(m,k){if(!tSeen){try{tSeen=JSON.parse(localStorage.getItem(TSEEN_KEY)||"{}")}catch(e){tSeen={}}}
+  const l=tSeen[m.id]||(tSeen[m.id]=[]);if(l.includes(k))return false;l.push(k);try{localStorage.setItem(TSEEN_KEY,JSON.stringify(tSeen))}catch(e){}return true}
+
 /* ---------- The style page (#style) ---------- */
 // Everything the site is built from, on one page: colours, the type scale, corners, timing, and the pieces. Not in
 // the menu; it's for whoever builds the next thing, so it matches. Values are read live from the CSS.
@@ -2987,13 +3015,17 @@ function journeyMap(m,pass){
   const runs=l=>{const n=l.map(x=>x.i),o=[];for(let i=0;i<n.length;i++){let j=i;while(j+1<n.length&&n[j+1]===n[j]+1)j++;o.push(j>i?n[i]+"\u2013"+n[j]:String(n[i]));i=j}return o.join(", ")};
   let route="";for(let i=1;i<done.length;i++){const a=done[i-1].p,b=done[i].p;if(a.e===b.e)continue;
     const dx=b.x-a.x,dy=b.y-a.y,k=a.c===b.c?.16:.22,cx=(a.x+b.x)/2-dy*k,cy=(a.y+b.y)/2+dx*k;route+=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
-  let stamps="";for(const{p,l}of at.values()){const lab=runs(l),r=lab.length>6?17:lab.length>2?14:11,rot=(ppHash(p.e)%15)-7,fs=lab.length>6?7:lab.length>2?8.5:10;
-    stamps+=`<g class="jm-st" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rot})"><title>${xmlEsc(l.map(x=>x.i+". "+x.name+", "+dayMonth(x.at)).join("\n"))}</title><circle r="${r}"/><circle r="${r-3}" class="jm-in"/><text y="${fs*.36}" style="font-size:${fs}px">${lab}</text></g>`}
+  // The first time this visit: the route traces itself in clear order and each stamp lands as the line reaches it.
+  const draw=!jmDrawn.has(m.id)&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&done.length>1;jmDrawn.add(m.id);
+  const T=Math.min(2.6,.16*done.length),mid="jm-mask-"+String(m.id).replace(/\W/g,"");
+  let stamps="";for(const{p,l}of at.values()){const dl=draw?((l[0].i-1)/Math.max(1,done.length-1)*T).toFixed(2):0;const lab=runs(l),r=lab.length>6?17:lab.length>2?14:11,rot=(ppHash(p.e)%15)-7,fs=lab.length>6?7:lab.length>2?8.5:10;
+    stamps+=`<g class="jm-st" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rot})"${draw?` style="--dl:${dl}s"`:""}><title>${xmlEsc(l.map(x=>x.i+". "+x.name+", "+dayMonth(x.at)).join("\n"))}</title><circle r="${r}"/><circle r="${r-3}" class="jm-in"/><text y="${fs*.36}" style="font-size:${fs}px">${lab}</text></g>`}
   const map=h("div",{class:"zm-map jm-map"});
-  map.innerHTML=zoneMapSvg("world",new Map(),null).replace(/<\/svg>\s*$/,`<g class="jm" aria-hidden="true"><path d="${route}" class="jm-route"/>${stamps}</g></svg>`);
+  map.innerHTML=zoneMapSvg("world",new Map(),null).replace(/<\/svg>\s*$/,`<g class="jm${draw?" draw":""}" aria-hidden="true" style="--T:${T}s">${draw?`<mask id="${mid}" maskUnits="userSpaceOnUse"><path d="${route}" class="jm-reveal" pathLength="1"/></mask>`:""}<path d="${route}" class="jm-route"${draw?` mask="url(#${mid})"`:""}/>${stamps}</g></svg>`);
   const svg=map.querySelector("svg");if(svg)svg.setAttribute("aria-label",nameOf(m)+"'s dungeon journey: "+done.map(x=>x.i+". "+x.name).join(", "));
   return h("div",{class:"jm-wrap"},done.length?map:h("p",{class:"empty"},"Stamps show up here, numbered in the order they were cleared."),
     done.length?h("ol",{class:"jm-list small"},done.map(x=>h("li",{},h("b",{},x.i),h("span",{},x.name),h("span",{class:"ter"},dayMonth(x.at))))):null)}
+const jmDrawn=new Set();
 // The passport as a little book: cream pages in a leather cover, 12 stamps to a page, two pages side by side when
 // there's room. Each clear is an ink stamp, tilted and inked by the dungeon's name so it always looks the same.
 const PASS_PER_PAGE=12;
@@ -3768,11 +3800,12 @@ function newsTicker(){
   // a clock that stops while the strip is pointed at) keeps it gliding instead of jumping back to the start.
   const sig=list.map(x=>x.t+x.tag).join("|")+"|"+Math.round(secs),now=performance.now();
   if(NT.sig!==sig){NT.sig=sig;NT.t0=now;NT.p=0}
+  const top=list[0].t+list[0].tag;if(NT.top!==top){NT.top=top;NT.fresh=now}const live=now-NT.fresh<6000;
   const at=((NT.p||now)-NT.t0)/1000%Math.round(secs);
   return h("section",{class:"news","aria-label":"Guild news",onpointerenter:()=>{if(!NT.p)NT.p=performance.now()},onpointerleave:()=>{if(NT.p){NT.t0+=performance.now()-NT.p;NT.p=0}}},
-    h("a",{class:"nt-label",href:"#history"},h("span",{class:"nt-dot","aria-hidden":"true"}),"Guild news"),
+    h("a",{class:"nt-label",href:"#history"},h("span",{class:"nt-dot"+(live?" live":""),"aria-hidden":"true",style:live?"animation-delay:-"+((now-NT.fresh)/1000).toFixed(2)+"s":null}),"Guild news"),
     h("div",{class:"nt-view",tabindex:"0"},h("div",{class:"nt-run",style:"animation-duration:"+Math.round(secs)+"s;animation-delay:-"+at.toFixed(2)+"s"},track,copy)))}
-const NT={sig:"",t0:0,p:0};
+const NT={sig:"",t0:0,p:0,top:"",fresh:0};
 // When the headlines all fit, they sit still instead of scrolling past twice.
 function fitNews(){const v=document.querySelector(".nt-view");if(!v)return;const run=v.firstChild,tr=run&&run.firstChild;if(!tr)return;
   requestAnimationFrame(()=>run.classList.toggle("still",tr.scrollWidth<=v.clientWidth))}
@@ -4690,7 +4723,7 @@ function titleChooser(m){if(!canEdit(m))return null;const held=titlesOf(m),past=
       past.length?h("optgroup",{label:"Earned before"},past.map(x=>h("option",{value:x.k,selected:val===x.k},"Former "+x.t))):null,
       h("option",{value:"none",selected:val==="none"},"No title")))}
 // Up to three titles by name; the rest fold into "+N", which lists them on hover.
-const titleTags=m=>{const l=titlesOf(m);if(!l.length)return null;const tag=x=>{const rg=reignOf(x.k,m.id);return h("a",{class:"title-tag",href:"#records",title:"Top of the guild in "+x.board.toLowerCase()+(rg?" · "+rg.text.toLowerCase():"")},h("span",{class:"title-ic","aria-hidden":"true"}),x.t,rg&&rg.weeks>=1?h("small",{class:"title-wk"},rg.weeks+(rg.weeks===1?" wk":" wks")):null)};
+const titleTags=m=>{const l=titlesOf(m);if(!l.length)return null;const tag=x=>{const rg=reignOf(x.k,m.id);return h("a",{class:"title-tag"+(titleNew(m,x.k)?" shine":""),href:"#records",title:"Top of the guild in "+x.board.toLowerCase()+(rg?" · "+rg.text.toLowerCase():"")},h("span",{class:"title-ic","aria-hidden":"true"}),x.t,rg&&rg.weeks>=1?h("small",{class:"title-wk"},rg.weeks+(rg.weeks===1?" wk":" wks")):null)};
   return h("div",{class:"titles"},l.slice(0,3).map(tag),l.length>3?h("a",{class:"title-tag more",href:"#records",title:l.slice(3).map(x=>x.t).join(", ")},"+"+(l.length-3)+" more"):null)};
 
 function viewProfessions(){
@@ -5643,7 +5676,7 @@ function celebrate(c){cheers.push(c);if(!cheering)nextCheer()}
 function nextCheer(){const c=cheers.shift();if(!c){cheering=false;return}cheering=true;(c.kind==="guild"?milestoneToast:cardReveal)(c,()=>nextCheer())}
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 // A ding: your card starts face down and turns over, the level is pressed on, and it stays until closed (it has a button).
-function cardReveal({m,lv,lines},after){
+function cardReveal({m,lv,lines},after){const big=lv>=60||(lines||[]).some(l=>/^First in the guild/.test(l));
   const R=reducedMotion();let done=false;
   const front=cardEl(m),back=cardBack(m);back.inert=true;back.setAttribute("aria-hidden","true");
   const flip=h("div",{class:"lg-flip"+(R?"":" on")},h("div",{class:"lg-flip-in"},front,back));
@@ -5658,7 +5691,9 @@ function cardReveal({m,lv,lines},after){
   const onKey=e=>{if(e.key==="Escape"){e.preventDefault();close();return}
     if(e.key==="Tab"){const f=[...dlg.querySelectorAll("button")],i=f.indexOf(document.activeElement);
       if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
-  document.addEventListener("keydown",onKey);document.body.append(root);setTimeout(()=>{if(!done)dlg.focus({preventScroll:true})},60)}
+  document.addEventListener("keydown",onKey);document.body.append(root);setTimeout(()=>{if(!done)dlg.focus({preventScroll:true})},60)
+  // The big ones get a burst of gold as the seal lands.
+  if(big)setTimeout(()=>{if(!done)goldBurst(root.querySelector(".cr-seal"))},R?0:1000)}
 // A guild milestone: the player-frame toast with the guild's blood drop. Waits while pointed at, focused, dragged or in a hidden tab.
 function milestoneToast({badge,title,sub},after){
   let done=false,left=4400,t0=0,timer=0;const why=new Set();
