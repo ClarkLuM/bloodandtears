@@ -26,6 +26,8 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Alegreya+Sans+SC:wght@500;700&family=Marcellus&family=Marcellus+SC&display=swap">
 <link rel="stylesheet" href="ds-tokens.css">
 <style>
@@ -1931,8 +1933,8 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 /* Dungeon loading screens: a faint strip on each row on computers, and the full scene across the top when it's open */
 .dg-item.has-art{position:relative;isolation:isolate}
 .dg-art{position:absolute;z-index:-1;inset:0 0 auto 0;height:100%;pointer-events:none;overflow:hidden}
-@media (min-width:901px){.dg-item.has-art:not(.open) .dg-art::before{content:"";position:absolute;inset:0 0 0 auto;width:46%;background:var(--art) 50% 45%/cover no-repeat;opacity:.3;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 70%);mask:linear-gradient(90deg,transparent,#000 70%)}}
+@media (min-width:901px){.dg-item.has-art:not(.open) .dg-art::before{content:"";position:absolute;inset:0 auto 0 0;width:42%;background:var(--art-sm) 50% 45%/cover no-repeat;opacity:.26;
+  -webkit-mask:linear-gradient(90deg,#000 20%,transparent);mask:linear-gradient(90deg,#000 20%,transparent)}}
 .dg-item.has-art.open .dg-art{height:17rem}
 .dg-item.has-art.open .dg-art::before{content:"";position:absolute;inset:0;background:var(--art) 50% 40%/cover no-repeat}
 .dg-item.has-art.open .dg-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,var(--raised) 98%),linear-gradient(90deg,color-mix(in srgb,var(--raised) 55%,transparent),transparent 65%)}
@@ -2003,6 +2005,9 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .wr-slide.s5{background:linear-gradient(160deg,#3b0d15,#150407);box-shadow:inset 0 0 0 1px rgb(212 166 92/.35);border-radius:22px}
 @media (max-width:480px){.wr-box{width:100vw;height:100dvh;border-radius:0}.wr-slide.s5{border-radius:0}}
 @media (prefers-reduced-motion:reduce){.wr-slide,.wr-ov{animation:none}}
+/* Audit fixes, 29 Nov */
+a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75rem 0;margin:-.75rem 0}
+.total span,.ap-k,.hub-eb{font-size:.6875rem}
 </style>
 </head>
 <body>
@@ -2431,7 +2436,7 @@ const previewStrip=()=>IS_PREVIEW?h("div",{class:"preview-strip",role:"note"},h(
 /* ---------- header ---------- */
 function header(page){
   const dots=wcDots(page),dotted=k=>dots[k]?{"data-wc":"",title:"New here: "+dots[k].join(", ")}:{};
-  const navLabel=(k,l)=>dots[k]?l+" (new on this page)":null;
+  const navLabel=(k,l)=>dots[k]?l+" (new on this page)":l;
   const dc=S.guild.discord&&DISCORD_RE.test(S.guild.discord)?S.guild.discord:"";
   return h("header",{class:"top"},h("div",{class:"wrap"},
     h("a",{class:"skip",href:"#",onclick:e=>{e.preventDefault();const m=document.querySelector("main");if(m){m.setAttribute("tabindex","-1");m.focus()}}},"Skip to content"),
@@ -3746,7 +3751,7 @@ function viewHistory(){
   // A line above the first thing that happened before this device's last visit (if it was a while ago).
   let marked=!awhile()||!items.length||items[0].t<=lastHere;
   const mark=x=>{if(marked||x.t>lastHere)return null;marked=true;return h("div",{class:"hist-mark"},"You were last here")};
-  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("a",{href:"#roster",class:"small"},"← Roster"),h("h1",{},"Guild History"),
+  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("a",{href:"#roster",class:"small back-link"},"← Roster"),h("h1",{},"Guild History"),
       h("p",{class:"sub"},"Everything the site has seen, newest first. The smallest moments fade out over time; the Hall of Firsts keeps the big ones.")))),
     histSummary(all),
     h("div",{class:"hist-tools"},
@@ -3925,7 +3930,7 @@ function rangeBoard(){
       const track=h("span",{class:"dg-tr","aria-hidden":"true"},h("i",{class:"dg-tr-r",style:`left:${pos(r[0])}%;width:${pos(r[1])-pos(r[0])}%`}),
         cur.map(m=>{const lv=+m.level||1,inr=lv>=r[0]&&lv<=r[1];return h("b",{class:"dg-dot"+(inr?" in":"")+(isMine(m)?" me":""),style:`left:${pos(lv)}%;--cc:${CLASSES[m.cls]||"#bfaea9"}`,title:nameOf(m)+" "+lv})}));
       const art=dgArt(o.name);
-      return h("div",{class:"dg-item"+(open?" open":"")+(mine?" need":"")+(art?" has-art":""),style:"--o:0"+(art?`;--art:url("${art}")`:"")},
+      return h("div",{class:"dg-item"+(open?" open":"")+(mine?" need":"")+(art?" has-art":""),style:"--o:0"+(art?`;--art:url("${art}");--art-sm:url("${dgArt(o.name,1)}")`:"")},
         art?h("span",{class:"dg-art","aria-hidden":"true"}):null,
         h("div",{class:"dg-sum",onclick:e=>{if(!e.target.closest("a,button")){if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}}},
           h("button",{type:"button",class:"dg-name","aria-expanded":String(!!open),onclick:()=>{if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}},
@@ -3948,7 +3953,7 @@ const DG_ART={"Ragefire Chasm":"ragefire","Hall of Thanes":"thanes","Ruins of Lo
   "Zul'Farrak":"zulfarrak","Maraudon":"maraudon","Alcaz Island Prison":"alcaz","Sunken Temple":"sunken","Blackrock Depths":"brd","Dire Maul: East":"diremaul",
   "Lower Blackrock Spire":"spire","Blackmaw Hold":"blackmaw","Dire Maul: West":"diremaul","Dire Maul: North":"diremaul","Shaper's Terrace":"shapers",
   "Stratholme: Living":"stratholme","Stratholme: Undead":"stratholme","Scholomance":"scholomance","Upper Blackrock Spire":"spire","Onyxia's Lair":"onyxia"};
-const dgArt=n=>DG_ART[n]?`art/dungeons/${DG_ART[n]}.jpg`:"";
+const dgArt=(n,sm)=>DG_ART[n]?`art/dungeons/${sm?"sm/":""}${DG_ART[n]}.jpg`:"";
 const DG_GROUPS=[["novice","Novice",["Ragefire Chasm","Ruins of Lordaeron","Wailing Caverns","The Deadmines","Shadowfang Keep","Excavation Site: Wetlands"],"Novice Spelunker"],
   ["experienced","Experienced",["City of Dalaran","Blackfathom Deeps","Gnomeregan","The Drowned City","Scarlet Monastery: Graveyard","Scarlet Monastery: Library",
     "Scarlet Monastery: Armory","Scarlet Monastery: Cathedral","Razorfen Kraul","Krol'Dok Stronghold"],"Experienced Spelunker"],
@@ -4784,7 +4789,7 @@ function viewChar(coll,id){
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   const bleed=(()=>{const rd=m.armory&&m.armory.render;if(!(safePic(rd)&&!/\/shadow\//.test(rd)))return null;const bg=classBg(m)||genericBg(m);
     return h("div",{class:"ch-bleed","aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:url("${renderPic(m)}");--bl-lg:url("${charPic(m,"render")}")`},h("b"))})();
-  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("a",{href:"#roster",class:"small"},"← Roster"),
+  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("a",{href:"#roster",class:"small back-link"},"← Roster"),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
         (()=>{const t=tierOf(+m.level||1),bg=genericBg(m),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?renderPic(m):"";
