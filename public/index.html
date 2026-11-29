@@ -679,7 +679,6 @@ a.total-open{text-decoration:none;align-items:baseline}a.total-open b{font-size:
 .r-loot .item-link{white-space:normal;overflow-wrap:break-word}
 @media (min-width:761px){.roster-t td.r-loot{max-width:10.5rem}.r-loot .item-link{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}}
 main:focus{outline:none}
-.mk-off{margin:0;color:var(--sec)}
 .mk-about{display:flex;flex-direction:column;padding-top:.75rem;margin-top:.25rem;border-top:1px solid var(--sep)}.mk-about h3{margin:0;font-size:var(--fs-body)}
 .mk-about>div:not(.spread){border-top:0!important;padding:.375rem 0 0!important}
 .dc-sec{display:flex;flex-direction:column;padding:.5rem 0;border-top:1px solid var(--sep)}.dc-sec>.small:first-child{font-weight:600;color:var(--accent-text)}
@@ -3281,7 +3280,7 @@ function checkMilestones(){
 const ROLE_COL={Tank:"#3d6fd6",Healer:"#2e9e3f",DPS:"#c23b54"};
 function guildMakeup(){
   const ps=S.members.filter(m=>isMine(m)||memberState(m)==="current");if(ps.length<2)return aboutCard();
-  const n=ps.length,cls={},role={Tank:0,Healer:0,DPS:0},flex={Tank:0,Healer:0},HEAL_CLS=["Shaman","Druid","Paladin","Priest"];
+  const n=ps.length,cls={},role={Tank:0,Healer:0,DPS:0},flex={Tank:0,Healer:0};
   for(const m of ps){const r=ROLES.includes(m.role)?m.role:"DPS";role[r]++;if(m.cls)cls[m.cls]=(cls[m.cls]||0)+1;
     // Could also fill in: their second role.
     for(const x of["Tank","Healer"])if(r!==x&&canRole(m,x))flex[x]++}
@@ -3291,8 +3290,6 @@ function guildMakeup(){
     ?`Short on ${short.map(r=>plural[r]).join(" and ")}: ${short.map(r=>role[r]+" "+(role[r]===1?r.toLowerCase():plural[r])).join(" and ")} for ${n} characters.`
       +short.filter(r=>r!=="Healer"&&flex[r]).map(r=>` ${flex[r]} more can ${verb[r]} as a second role.`).join("")
     :`Enough tanks and healers for ${groups} group${groups===1?"":"s"} of five.`;
-  // Short on healers: name everyone whose class can heal but who isn't set to Healer.
-  const offHeal=short.includes("Healer")?ps.filter(m=>HEAL_CLS.includes(m.cls)&&m.role!=="Healer").sort((a,b)=>(+b.level||0)-(+a.level||0)||nameOf(a).localeCompare(nameOf(b))):[];
   const list=Object.entries(cls).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
   const missing=Object.keys(CLASSES).filter(c=>!cls[c]&&c!=="Paladin");// Horde: no Paladins in Classic
   return h("aside",{class:"card","aria-labelledby":"mk-h",style:"gap:.625rem"},
@@ -3300,7 +3297,6 @@ function guildMakeup(){
     h("div",{class:"mk-bar",role:"img","aria-label":ROLES.map(r=>role[r]+" "+(r==="DPS"?"DPS":plural[r])).join(", ")},ROLES.filter(r=>role[r]).map(r=>h("i",{style:`flex:${role[r]};background:${ROLE_COL[r]}`}))),
     h("div",{class:"mk-legend"},ROLES.map(r=>h("span",{},h("i",{style:`background:${ROLE_COL[r]}`}),r==="DPS"?"DPS":plural[r][0].toUpperCase()+plural[r].slice(1),h("b",{},String(role[r]))))),
     h("p",{class:"small",style:"margin:0;color:"+(short.length?"var(--accent-text)":"var(--sec)")},hint),
-    offHeal.length?h("p",{class:"small mk-off"},h("span",{class:"ter"},"Could heal as an off-spec: "),offHeal.flatMap((m,i)=>[i?", ":"",charLink(m)])):null,
     h("details",{class:"mk-more",open:!!S.ui.mkOpen||null,ontoggle:e=>{if(e.target.open!==!!S.ui.mkOpen)S.ui.mkOpen=e.target.open}},h("summary",{class:"small"},"By class"),
       h("div",{class:"mk-cls",style:"padding-top:.5rem"},list.map(([c,k])=>h("span",{},classIcon(c),h("span",{},c),h("b",{},String(k))))),
       missing.length&&missing.length<Object.keys(CLASSES).length?h("p",{class:"small ter",style:"margin:.5rem 0 0"},"Nobody's playing "+(missing.length===1?"a "+missing[0]:missing.slice(0,-1).join(", ")+" or "+missing[missing.length-1])+" yet."):null),
