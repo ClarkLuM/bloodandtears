@@ -2053,21 +2053,25 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 /* The spellbook */
 .sb-bookwrap{display:flex;flex-direction:column;gap:.625rem}
 .sb-tabs{width:fit-content;max-width:100%;overflow-x:auto}
-.sb-page{padding:1rem 1rem 2rem;container-type:inline-size}
-@container (max-width:24rem){.sb-grid{grid-template-columns:minmax(0,1fr)!important}}.sb-book.multi .sb-page{min-height:21rem}
+@media (max-width:480px){.sb-tabs{flex-wrap:nowrap}.sb-tabs button{padding-inline:.5rem;white-space:nowrap}.sb-tabs button>span{display:none}}
+.sb-page{padding:.875rem .875rem 1.75rem;container-type:inline-size}
+@container (max-width:24rem){.sb-grid{grid-template-columns:minmax(0,1fr)!important}}.sb-book.multi .sb-page{min-height:18rem}
 .sb-pg-h{font:400 var(--fs-caption) "Marcellus SC",var(--display);letter-spacing:.14em;text-transform:uppercase;color:#6b4a2a;text-align:center;margin:0 0 .75rem}
-.sb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .75rem}
-.sb-e{display:flex;align-items:center;gap:.625rem;min-width:0;padding:.25rem;border:0;border-radius:var(--r-md);background:none;font:inherit;text-align:left;color:#2a1c10;cursor:pointer}
-.sb-e-ic{flex:none;width:2.5rem;height:2.5rem;border-radius:var(--r-sm);overflow:hidden;background:#1a1110;box-shadow:0 0 0 1px #6b4a2a,0 0 0 2.5px #c9a66b,0 2px 4px rgb(60 30 10/.35)}
+.sb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.125rem .75rem}
+.sb-e{display:flex;align-items:center;gap:.5rem;min-width:0;padding:.1875rem .25rem;border:0;border-radius:var(--r-md);background:none;font:inherit;text-align:left;color:#2a1c10;cursor:pointer}
+.sb-e-ic{flex:none;width:2rem;height:2rem;border-radius:var(--r-sm);overflow:hidden;background:#1a1110;box-shadow:0 0 0 1px #6b4a2a,0 0 0 2.5px #c9a66b,0 2px 4px rgb(60 30 10/.35)}
 .sb-e-ic img{width:100%;height:100%;display:block}
 .sb-e-t{display:flex;flex-direction:column;min-width:0}.sb-e-t b{font-weight:600;font-size:var(--fs-body-sm);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-e-t span{font-size:var(--fs-caption);color:#7a5f44;line-height:1.3}
+.sb-e-t span{font-size:var(--fs-caption);color:#7a5f44;line-height:1.25}.sb-e-t span.sb-new{color:#2f6b1f;font-weight:600}
+.sb-tr .sb-lvs.rb-scroll{max-height:24rem;gap:.625rem;scrollbar-color:#b59d72 transparent}.sb-tr .sb-lv{display:flex;flex-direction:column;gap:.25rem}
+.sb-tr .sb-lvn{font:600 var(--fs-caption) var(--body);letter-spacing:.06em;text-transform:uppercase;color:#6b4a2a;border-bottom:1px solid rgb(107 74 42/.25);padding-bottom:.125rem}
+.sb-tr-note{margin:1rem .5rem;color:#56402c;font-size:var(--fs-body-sm);text-align:center}
 .sb-e.sel{background:rgb(138 101 52/.16);box-shadow:inset 0 0 0 1px rgb(138 101 52/.5)}
 .sb-e:focus-visible{outline:2px solid #8a6534;outline-offset:1px}
 @media (hover:hover) and (pointer:fine){.sb-e:hover{background:rgb(138 101 52/.1)}}
 .sb-book.turn-next .pp-page:last-child{transform-origin:0 50%;animation:pp-turn-n .45s var(--ease-drawer) both}
 .sb-book.turn-prev .pp-page:first-child{transform-origin:100% 50%;animation:pp-turn-p .45s var(--ease-drawer) both}
-@media (max-width:720px){.sb-page{min-height:0}.sb-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.375rem .5rem}.sb-e-ic{width:2.25rem;height:2.25rem}}
+@media (max-width:720px){.sb-page{min-height:0}.sb-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.375rem .5rem}.sb-e-ic{width:2rem;height:2rem}}
 @media (max-width:380px){.sb-grid{grid-template-columns:minmax(0,1fr)}}
 /* Swipes */
 [data-swipe]{touch-action:pan-y}
@@ -2102,9 +2106,6 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .zm-dg.off path{fill:#e7d6ae;stroke:#5e4526;opacity:.75}
 /* Spellbook: abilities still to come, faded; the trainer folded under one line */
 .sb-e.later{opacity:.55}.sb-e.later .sb-e-ic{filter:grayscale(.85)}
-.sb-train{border-top:1px solid var(--sep);padding-top:.75rem}.sb-train>summary{display:flex;align-items:baseline;gap:.625rem;flex-wrap:wrap;cursor:pointer;list-style:none;padding:.25rem 0}
-.sb-train>summary::-webkit-details-marker{display:none}.sb-train>summary::before{content:"\203A";display:inline-block;color:var(--ter);transition:transform var(--dur-2)}.sb-train[open]>summary::before{transform:rotate(90deg)}
-.sb-train[open]>summary{margin-bottom:.5rem}
 .sb-lvs.rb-scroll{max-height:17rem;overflow-y:auto;overscroll-behavior:contain;padding-right:.25rem;display:flex;flex-direction:column;gap:.5rem}
 .sb-lvs.rb-scroll{scrollbar-width:thin;scrollbar-color:var(--b-def) transparent;-webkit-mask:linear-gradient(#000 calc(100% - 2.5rem),transparent);mask:linear-gradient(#000 calc(100% - 2.5rem),transparent)}
 .sb-lvs.rb-scroll.at-end{-webkit-mask:none;mask:none}.sb-lvs.rb-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
@@ -2471,7 +2472,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
   ["2026-11-29","Parchment light mode","Light mode is aged paper now, the same family as the passport book, with ink-brown text that reads well.","#roster"],
-  ["2026-11-29","A proper spellbook","The Spellbook on character pages is a book now: a tab per school, each ability with its icon and rank. Tap one to read it.","#roster"],
+  ["2026-11-29","A proper spellbook","The Spellbook on character pages is a book now: a tab per school, each ability with its icon and rank. Tap one to read it. The trainer lives in the book too, as its last tab: what's coming up on one page, what's already unlocked on the other.","#roster"],
   ["2026-11-29","Swipe to turn","On a phone, swipe the passport and spellbook pages and Wrapped's slides. Item sheets close with a drag down.","#roster"],
   ["2026-11-28","Your month, wrapped","On your character page: tap through your month in slides. Levels, dungeons, your dungeon buddy and your best loot, with a summary to copy into Discord.","#roster"],
   ["2026-11-28","Your journey on the map","The Dungeon Passport has a Map view now: every stamp numbered in the order you cleared it, on our map of Azeroth.","#roster"],
@@ -5174,12 +5175,8 @@ function spellbookCard(m){
   // Highest rank they can have of each ability, by school.
   const best=new Map();for(const sp of spells)if(sp[1]<=L){const b=best.get(sp[0]);if(!b||sp[4]>b[4])best.set(sp[0],sp)}
   const known=[...best.values()];
-  const upLv=[...new Set(spells.filter(sp=>sp[1]>L).map(sp=>sp[1]))].sort((a,b)=>a-b),more=!!(S.ui.sbMore||{})[m.id],shown=upLv.slice(0,more?upLv.length:3);
+  const upLv=[...new Set(spells.filter(sp=>sp[1]>L).map(sp=>sp[1]))].sort((a,b)=>a-b);
   const rk=sp=>sp[5]>1?"Rank "+sp[4]+(sp[4]===sp[5]?" (max)":" of "+sp[5]):"";
-  const chip=(sp,o={})=>{const ic=TAL_ICON(sp[3]);
-    return h("button",{type:"button",class:"sb-chip"+(o.isNew?" new":"")+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),d.schools[sp[2]]||"",sp[6]].filter(Boolean).join(" · "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
-      ic?h("img",{class:"tal-ico",src:ic,alt:"",loading:"lazy"}):h("span",{class:"tal-ico"}),
-      h("span",{class:"sb-t"},h("b",{},sp[0]),h("span",{class:"small ter"},o.isNew?"New":rk(sp)||(d.schools[sp[2]]||""))))};
   const open=!!(S.ui.sbOpen||{})[m.id],sk=m.id+"|",sel=S.ui.sbSel&&S.ui.sbSel.startsWith(sk)?+S.ui.sbSel.slice(sk.length):0;
   const pick=sp=>()=>setUi({sbSel:sel===sp[8]?"":sk+sp[8]},true);
   // Tapping (or clicking) one shows its text under the row, for phones where there's no hover.
@@ -5197,30 +5194,17 @@ function spellbookCard(m){
   const sbInfo={has:n=>best.has(n),next:n=>nextLv.get(n)};
   return h("section",{class:"card sb","aria-labelledby":"sb-h"},
     h("div",{class:"spread"},h("h2",{id:"sb-h"},"Spellbook"),h("span",{class:"small ter"},known.length+" abilities at level "+L)),
-    sbBook(m,d,groups,sel,pick,rk,detail,sbInfo),
-    // Two views of the trainer: what's coming next, and what's already unlocked (newest first), to check nothing's
-    // been missed. Both show three levels until "Show every level".
-    (()=>{const back=!!(S.ui.sbBack||{})[m.id]||!upLv.length,pastLv=[...new Set(spells.filter(sp=>sp[1]<=L).map(sp=>sp[1]))].sort((a,b)=>b-a);
-      const list=back?pastLv:upLv,show=more?list:list.slice(0,3),lvRow=lv=>h("div",{class:"sb-lv"},h("span",{class:"sb-lvn"},"Level "+lv),
-        h("div",{class:"sb-chips"},spells.filter(sp=>sp[1]===lv).map(sp=>chip(sp,{isNew:!back&&sp[4]===1&&!best.has(sp[0])}))),detail(spells.filter(sp=>sp[1]===lv)));
-      const nl=upLv[0],nNew=nl?spells.filter(sp=>sp[1]===nl&&!best.has(sp[0])).length:0,nRk=nl?spells.filter(sp=>sp[1]===nl&&best.has(sp[0])).length:0;
-      const sum=nl?"Next trip to the trainer: level "+nl+" \u00b7 "+[nNew?nNew+" new":"",nRk?nRk+" new rank"+(nRk>1?"s":""):""].filter(Boolean).join(", "):"The trainer: everything's unlocked";
-      const tOpen=!!(S.ui.sbTrain||{})[m.id];
-      return h("details",{class:"sb-up sb-train",open:tOpen||null,ontoggle:e=>{if(e.target.open!==tOpen)S.ui.sbTrain={...(S.ui.sbTrain||{}),[m.id]:e.target.open}}},
-        h("summary",{},h("b",{},sum),h("span",{class:"small ter"},"by level")),
-        h("div",{class:"spread",style:"align-items:center"},h("span",{class:"sb-h",style:"margin:0"},"The trainer"),
-          upLv.length?seg("Trainer",[["next","Coming up"],["back","Already unlocked"]],back?"back":"next",v=>setUi({sbBack:{...(S.ui.sbBack||{}),[m.id]:v==="back"},sbMore:{...(S.ui.sbMore||{}),[m.id]:false}})):null),
-        back?h("p",{class:"small ter",style:"margin:0"},upLv.length?"Everything up to level "+L+", newest first. Worth a look if they've skipped a trip to the trainer.":"Level 60: they can have every rank there is. Newest first, in case any were skipped."):null,
-        // Every level, in a box that scrolls on its own (about three levels tall), instead of a "show every level" button.
-        list.length>3?h("div",{class:"sb-lvs rb-scroll","data-ks":"sb|"+m.id+"|"+(back?"b":"n"),tabindex:"0","aria-label":back?"Every level back to 1, scrolls":"Every level to 60, scrolls",
-          onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}},list.map(lvRow)):show.map(lvRow))})(),
-    h("p",{class:"small ter",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer."))}
+    sbBook(m,d,groups,sel,pick,rk,detail,sbInfo,{spells,best,L,upLv,pastLv:[...new Set(spells.filter(sp=>sp[1]<=L).map(sp=>sp[1]))].sort((a,b)=>b-a)}),
+    h("p",{class:"small ter",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer, so check the Trainer tab if one might have been skipped."))}
 // The spellbook itself, like the one in game: a tab per school down the side, cream pages of icons with their names
 // and ranks, twelve to a page, turned like the passport. Tap one to read it.
-function sbBook(m,d,groups,sel,pick,rk,detail,info){
+function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   if(!groups.length)return null;
-  const tk=(S.ui.sbTab||{})[m.id],cur=groups.find(g=>g[0]===tk)||groups[0],l=cur[1],PER=12;
+  // The trainer is the last tab: one page for what's coming up, one for what's already unlocked (newest first).
+  const TR="Trainer",tabs=tr?[...groups,[TR,null]]:groups;
+  const tk=(S.ui.sbTab||{})[m.id],cur=tabs.find(g=>g[0]===tk)||tabs[0],isTr=cur[0]===TR,l=isTr?tr.spells:cur[1],PER=12;
   const one=ppOne.matches,step=one?1:2,pages=[];
+  if(isTr){pages.push(tr.upLv.length?"up":"done","past")}else
   // A school that fits on one spread shares itself across both pages, so there's no blank page beside it.
   if(!one&&l.length<=PER*2){const h2=Math.ceil(l.length/2);pages.push(l.slice(0,h2),l.length>1?l.slice(h2):null)}
   else{for(let i=0;i<l.length;i+=PER)pages.push(l.slice(i,i+PER));if(!one&&pages.length%2)pages.push(null)}
@@ -5231,10 +5215,21 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info){
     const sub=!have?"Learn at level "+sp[1]:(rk(sp)||"Level "+sp[1])+(nx?" \u00b7 next at "+nx:"");
     return h("button",{type:"button",class:"sb-e"+(have?"":" later")+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),cur[0],sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
       h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},sub)))};
-  const page=(pl,i)=>pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
+  const trEntry=(sp,isNew)=>{const ic=TAL_ICON(sp[3]);
+    return h("button",{type:"button",class:"sb-e"+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),d.schools[sp[2]]||"",sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
+      h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{class:isNew?"sb-new":""},isNew?"New":rk(sp)||(d.schools[sp[2]]||""))))};
+  const trPage=(kind,i)=>{const n=h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014");
+    if(kind==="done")return h("div",{class:"pp-page sb-page sb-tr"},h("h3",{class:"sb-pg-h"},"Coming up"),h("p",{class:"sb-tr-note"},"Level "+tr.L+": nothing left to learn. Every rank they can have is on the next page."),n);
+    const back=kind==="past",list=back?tr.pastLv:tr.upLv,lv=x=>h("div",{class:"sb-lv"},h("span",{class:"sb-lvn"},"Level "+x),
+      h("div",{class:"sb-grid"},tr.spells.filter(sp=>sp[1]===x).map(sp=>trEntry(sp,!back&&sp[4]===1&&!tr.best.has(sp[0])))));
+    return h("div",{class:"pp-page sb-page sb-tr"},h("h3",{class:"sb-pg-h"},back?"Already unlocked":"Coming up"),
+      h("div",{class:"sb-lvs rb-scroll"+(list.length<=3?" at-end":""),"data-ks":"sb|"+m.id+"|"+(back?"b":"n"),tabindex:"0","aria-label":back?"Every level back to 1, scrolls":"Every level to 60, scrolls",
+        onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}},list.map(lv)),n)};
+  const page=(pl,i)=>isTr?trPage(pl,i):pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
     :h("div",{class:"pp-page sb-page"},h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
   return h("div",{class:"sb-bookwrap"},
-    groups.length>1?h("div",{class:"seg sb-tabs",role:"group","aria-label":"Schools"},groups.map(([nm,gl])=>h("button",{type:"button","aria-pressed":String(nm===cur[0]),onclick:()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true)},nm,h("span",{}," "+gl.length)))):null,
+    tabs.length>1?h("div",{class:"seg sb-tabs",role:"group","aria-label":"Schools and trainer"},tabs.map(([nm,gl])=>h("button",{type:"button","aria-pressed":String(nm===cur[0]),onclick:()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true)},nm,
+      gl?h("span",{}," "+gl.length):tr.upLv.length?h("span",{class:"sb-tlv"}," lvl "+tr.upLv[0]):null))):null,
     h("div",{class:"pp-book sb-book"+(one?" one":"")+(pages.length>step?" multi":"")+st,...swipeProps(()=>go(-1),()=>go(1),{canPrev:at>0,canNext:at+step<pages.length})},pages.slice(at,at+step).map((pl,i)=>page(pl,at+i))),
     pages.length>step?h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Previous page",onclick:()=>go(-1)},"\u2039 Back"),
       h("span",{class:"small ter",role:"status"},one?"Page "+(at+1)+" of "+pages.length:"Pages "+(at+1)+"\u2013"+(at+2)+" of "+pages.length),
