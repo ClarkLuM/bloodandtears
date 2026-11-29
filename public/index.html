@@ -2043,9 +2043,31 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
   --text:#2a1c10;--sec:#56402c;--ter:#6e5842;--accent-text:#8a2b12;--gilt:#7d5a2c;--gilt-deep:#a88552}
 :root[data-theme="light"] body{background:#ece2cb}
 :root[data-theme="light"]{--accent-subtle:#e7cfb0}
+/* News ticker tags on paper: darker ink so they read, same colour families as in dark */
+:root[data-theme="light"] .nt-tag.n-ding{background:rgb(46 125 50/.14);color:#1f5e26}:root[data-theme="light"] .nt-tag.n-title{background:rgb(160 104 30/.16);color:#6e4510}
+:root[data-theme="light"] .nt-tag.n-first{background:rgb(160 104 30/.16);color:#6e4510}:root[data-theme="light"] .nt-tag.n-ms{background:rgb(142 27 34/.14);color:#7a1420}
+:root[data-theme="light"] .nt-tag{color:var(--sec)}
 :root[data-theme="light"] .dg-item.has-art:not(.open) .dg-art::before{opacity:.22;mix-blend-mode:multiply}
 :root[data-theme="light"] body::before{background:radial-gradient(120% 80% at 50% -10%,rgb(255 246 222/.75),transparent 60%),radial-gradient(140% 120% at 50% 45%,transparent 45%,rgb(110 70 30/.24) 100%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),#ece2cb}
+/* The spellbook */
+.sb-bookwrap{display:flex;flex-direction:column;gap:.625rem}
+.sb-tabs{width:fit-content;max-width:100%;overflow-x:auto}
+.sb-page{padding:1rem 1rem 2rem}.sb-book.multi .sb-page{min-height:21rem}
+.sb-pg-h{font:400 var(--fs-caption) "Marcellus SC",var(--display);letter-spacing:.14em;text-transform:uppercase;color:#6b4a2a;text-align:center;margin:0 0 .75rem}
+.sb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .75rem}
+.sb-e{display:flex;align-items:center;gap:.625rem;min-width:0;padding:.25rem;border:0;border-radius:var(--r-md);background:none;font:inherit;text-align:left;color:#2a1c10;cursor:pointer}
+.sb-e-ic{flex:none;width:2.5rem;height:2.5rem;border-radius:var(--r-sm);overflow:hidden;background:#1a1110;box-shadow:0 0 0 1px #6b4a2a,0 0 0 2.5px #c9a66b,0 2px 4px rgb(60 30 10/.35)}
+.sb-e-ic img{width:100%;height:100%;display:block}
+.sb-e-t{display:flex;flex-direction:column;min-width:0}.sb-e-t b{font-weight:600;font-size:var(--fs-body-sm);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-e-t span{font-size:var(--fs-caption);color:#7a5f44;line-height:1.3}
+.sb-e.sel{background:rgb(138 101 52/.16);box-shadow:inset 0 0 0 1px rgb(138 101 52/.5)}
+.sb-e:focus-visible{outline:2px solid #8a6534;outline-offset:1px}
+@media (hover:hover) and (pointer:fine){.sb-e:hover{background:rgb(138 101 52/.1)}}
+.sb-book.turn-next .pp-page:last-child{transform-origin:0 50%;animation:pp-turn-n .45s var(--ease-drawer) both}
+.sb-book.turn-prev .pp-page:first-child{transform-origin:100% 50%;animation:pp-turn-p .45s var(--ease-drawer) both}
+@media (max-width:720px){.sb-page{min-height:0}.sb-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.375rem .5rem}.sb-e-ic{width:2.25rem;height:2.25rem}}
+@media (max-width:380px){.sb-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -4203,7 +4225,7 @@ function canMake(m){
         f==="next"?h("p",{class:"small ter rb-note"},"Opens up as their "+x.p+" skill climbs past "+x.sk+"."):null,
         // A long list scrolls inside its own box (about ten rows tall) instead of stretching the page; the fade at the
         // bottom says there's more, and goes once you reach the end.
-        list.length?h("ul",{class:"cm-list"+(list.length>RB_ROWS?" rb-scroll":""),...(list.length>RB_ROWS?{tabindex:"0","aria-label":x.p+" recipes, scrolls",onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}}:{})},
+        list.length?h("ul",{class:"cm-list"+(list.length>RB_ROWS?" rb-scroll":""),...(list.length>RB_ROWS?{tabindex:"0","data-ks":key+"|"+f,"aria-label":x.p+" recipes, scrolls",onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}}:{})},
           list.map(r=>row(r,{next:f==="next",where:f==="find"}))):h("p",{class:"small ter rb-note"},"Nothing here."))}))}
 const RB_ROWS=10;
 
@@ -5055,6 +5077,7 @@ function spellbookCard(m){
   const other=known.filter(sp=>sp[2]<0);if(other.length)groups.push(["Other",other]);
   return h("section",{class:"card sb","aria-labelledby":"sb-h"},
     h("div",{class:"spread"},h("h2",{id:"sb-h"},"Spellbook"),h("span",{class:"small ter"},known.length+" abilities at level "+L)),
+    sbBook(m,d,groups,sel,pick,rk,detail),
     // Two views of the trainer: what's coming next, and what's already unlocked (newest first), to check nothing's
     // been missed. Both show three levels until "Show every level".
     (()=>{const back=!!(S.ui.sbBack||{})[m.id]||!upLv.length,pastLv=[...new Set(spells.filter(sp=>sp[1]<=L).map(sp=>sp[1]))].sort((a,b)=>b-a);
@@ -5066,12 +5089,31 @@ function spellbookCard(m){
         back?h("p",{class:"small ter",style:"margin:0"},upLv.length?"Everything up to level "+L+", newest first. Worth a look if they've skipped a trip to the trainer.":"Level 60: they can have every rank there is. Newest first, in case any were skipped."):null,
         show.map(lvRow),
         list.length>3?h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({sbMore:{...(S.ui.sbMore||{}),[m.id]:!more}})},more?"Show less":back?"Show every level back to 1":"Show every level to 60"):null)})(),
-    h("details",{class:"sb-all",open:open||null,ontoggle:e=>{if(e.target.open!==open)S.ui.sbOpen={...(S.ui.sbOpen||{}),[m.id]:e.target.open}}},
-      h("summary",{},h("b",{},"Everything they can have now"),h("span",{class:"small ter"},(matchMedia("(hover: hover)").matches?"hover or click":"tap")+" an icon to read it")),
-      groups.map(([nm,l])=>h("div",{class:"sb-school"},h("span",{class:"sb-h"},nm+" ",h("span",{class:"small ter"},String(l.length))),h("div",{class:"sb-icons"},l.map(sp=>{const ic=TAL_ICON(sp[3]);
-        return h("button",{type:"button",class:"sb-ic"+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"aria-label":sp[0]+(sp[5]>1?", "+rk(sp):""),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),nm,sp[6]].filter(Boolean).join(" · "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
-          ic?h("img",{src:ic,alt:"",loading:"lazy"}):null,sp[5]>1?h("span",{class:"sb-rk"},String(sp[4])):null)})),detail(l))),
-      h("p",{class:"small ter",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer.")))}
+    h("p",{class:"small ter",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer."))}
+// The spellbook itself, like the one in game: a tab per school down the side, cream pages of icons with their names
+// and ranks, twelve to a page, turned like the passport. Tap one to read it.
+function sbBook(m,d,groups,sel,pick,rk,detail){
+  if(!groups.length)return null;
+  const tk=(S.ui.sbTab||{})[m.id],cur=groups.find(g=>g[0]===tk)||groups[0],l=cur[1],PER=12;
+  const one=ppOne.matches,step=one?1:2,pages=[];
+  // A school that fits on one spread shares itself across both pages, so there's no blank page beside it.
+  if(!one&&l.length<=PER*2){const h2=Math.ceil(l.length/2);pages.push(l.slice(0,h2),l.length>1?l.slice(h2):null)}
+  else{for(let i=0;i<l.length;i+=PER)pages.push(l.slice(i,i+PER));if(!one&&pages.length%2)pages.push(null)}
+  const pk=m.id+"|"+cur[0];let at=Math.max(0,Math.min(pages.length-1,+((S.ui.sbPg||{})[pk])||0));at-=at%step;
+  const st=S.ui.sbTurn&&S.ui.sbTurn.k===pk&&Date.now()-S.ui.sbTurn.t<600?" turn-"+S.ui.sbTurn.dir:"";
+  const go=dir=>{const p=at+dir*step;if(p<0||p>=pages.length)return;S.ui.sbPg={...(S.ui.sbPg||{}),[pk]:p};S.ui.sbTurn={k:pk,dir:dir>0?"next":"prev",t:Date.now()};render()};
+  const entry=sp=>{const ic=TAL_ICON(sp[3]);
+    return h("button",{type:"button",class:"sb-e"+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),cur[0],sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
+      h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},rk(sp)||"Level "+sp[1])))};
+  const page=(pl,i)=>pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
+    :h("div",{class:"pp-page sb-page"},h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
+  return h("div",{class:"sb-bookwrap"},
+    groups.length>1?h("div",{class:"seg sb-tabs",role:"group","aria-label":"Schools"},groups.map(([nm,gl])=>h("button",{type:"button","aria-pressed":String(nm===cur[0]),onclick:()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true)},nm,h("span",{}," "+gl.length)))):null,
+    h("div",{class:"pp-book sb-book"+(one?" one":"")+(pages.length>step?" multi":"")+st},pages.slice(at,at+step).map((pl,i)=>page(pl,at+i))),
+    pages.length>step?h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Previous page",onclick:()=>go(-1)},"\u2039 Back"),
+      h("span",{class:"small ter",role:"status"},one?"Page "+(at+1)+" of "+pages.length:"Pages "+(at+1)+"\u2013"+(at+2)+" of "+pages.length),
+      h("button",{type:"button",class:"btn sm ghost",disabled:at+step>=pages.length||null,"aria-label":"Next page",onclick:()=>go(1)},"Turn \u203a")):null,
+    detail(l))}
 function talentsCard(m){
   const got=(m.armory&&Array.isArray(m.armory.talents)?m.armory.talents:[]).filter(t=>t&&+t.points>0);
   const lay=talLayout(m.cls);
@@ -5620,6 +5662,8 @@ function render(){
   const moreOpen=[...app.querySelectorAll("details.more")].findIndex(d=>d.open);
   // Typed text survives a redraw; checkboxes and menus always show what's saved (a quick chip can change a menu).
   for(const el of app.querySelectorAll("input[id],textarea[id]"))if(el.type!=="checkbox")typed[el.id]=el.value;
+  // Boxes that scroll on their own (long recipe lists) keep their place through a redraw, e.g. opening a recipe.
+  const scrolls={};for(const el of app.querySelectorAll("[data-ks]"))scrolls[el.dataset.ks]=el.scrollTop;
   if(!configured){app.replaceChildren(h("main",{class:"wrap"},h("div",{class:"note warn"},"This copy isn't connected to Firebase yet. Paste your project's config into firebase-config.js.")));return}
   if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn"},S.authError)));return}
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
@@ -5641,6 +5685,7 @@ function render(){
     body)})(),
     h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out"))].filter(Boolean));
   for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||el.closest("dialog"))continue;el.value=v}
+  for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
   fitNews();
