@@ -2076,10 +2076,8 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .jm-map{position:relative}.jm-over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 /* Map and route on separate layers: the textured map is painted once and left alone while only the route animates. */
 .jm-map>.zm-svg{will-change:transform;transform:translateZ(0)}.jm-over{will-change:transform;transform:translateZ(0)}
-.jm-route circle{fill:#c0303c;stroke:none}
-.jm.draw .jm-route circle{opacity:0;animation:jm-dot .18s ease-out calc(var(--d) + .7s - var(--el)) forwards}
-@keyframes jm-dot{from{opacity:0}to{opacity:.95}}
-.jm.draw .jm-st{opacity:0;transform-box:fill-box;transform-origin:center;animation:jm-land .4s cubic-bezier(.2,1.4,.4,1) calc(var(--dl,0s) + .7s - var(--el)) forwards}
+.jm-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jm.draw .jm-st{opacity:0;transform-origin:0 0;animation:jm-land .4s cubic-bezier(.2,1.4,.4,1) calc(var(--dl,0s) + .7s - var(--el)) forwards}
 @keyframes jm-land{from{opacity:0;scale:1.8}to{opacity:1;scale:1}}
 /* Celebration burst */
 .cele{position:fixed;inset:0;z-index:250;pointer-events:none}.cele i{position:fixed;width:.5rem;height:.5rem;border-radius:50%;background:radial-gradient(#fff3d0,#e6bc77 60%,#c9932d);box-shadow:0 0 8px 2px rgb(240 197 140/.6)}
@@ -3052,9 +3050,18 @@ function journeyMap(m,pass){
   if(!jmDrawn.has(m.id))jmDrawn.set(m.id,matchMedia("(prefers-reduced-motion: reduce)").matches||done.length<2?-1e9:now);
   const el=(now-jmDrawn.get(m.id))/1000,draw=el<T+1.2,mid="jm-mask-"+String(m.id).replace(/\W/g,"");
   let stamps="";for(const{p,l}of at.values()){const dl=draw?(cum[l[0].i-1]/Math.max(1,len)*T).toFixed(2):0;const lab=runs(l),r=lab.length>6?17:lab.length>2?14:11,rot=(ppHash(p.e)%15)-7,fs=lab.length>6?7:lab.length>2?8.5:10;
-    stamps+=`<g class="jm-st" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rot})"${draw?` style="--dl:${dl}s"`:""}><title>${xmlEsc(l.map(x=>x.i+". "+x.name+", "+dayMonth(x.at)).join("\n"))}</title><circle r="${r}"/><circle r="${r-3}" class="jm-in"/><text y="${fs*.36}" style="font-size:${fs}px">${lab}</text></g>`}
+    stamps+=`<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rot})"><g class="jm-st"${draw?` style="--dl:${dl}s"`:""}><title>${xmlEsc(l.map(x=>x.i+". "+x.name+", "+dayMonth(x.at)).join("\n"))}</title><circle r="${r}"/><circle r="${r-3}" class="jm-in"/><text y="${fs*.36}" style="font-size:${fs}px">${lab}</text></g></g>`}
   const map=h("div",{class:"zm-map jm-map"});
-  map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="jm-over" viewBox="0 0 ${W.w} ${W.h}" aria-hidden="true"><g class="jm${draw?" draw":""}" style="--T:${T}s;--el:${el.toFixed(2)}s"><g class="jm-route">${dots.map(([x,y,l])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.7"${draw?` style="--d:${(l/Math.max(1,len)*T).toFixed(3)}s"`:""}/>`).join("")}</g>${stamps}</g></svg>`;
+  map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="jm-over" viewBox="0 0 ${W.w} ${W.h}" aria-hidden="true"><g class="jm${draw?" draw":""}" style="--T:${T}s;--el:${el.toFixed(2)}s">${stamps}</g></svg>`;
+  // The route itself is painted on a canvas under the stamps: each frame only adds the next few dots, which is about
+  // as cheap as drawing gets, so it stays smooth even on a slow phone. A redraw part-way picks up where it was.
+  const cv=h("canvas",{class:"jm-cv","aria-hidden":"true"});map.insertBefore(cv,map.lastChild);
+  const t0=jmDrawn.get(m.id)+700,total=Math.max(1,len);
+  requestAnimationFrame(()=>{if(!cv.isConnected)return;const dpr=Math.min(2,devicePixelRatio||1),w=cv.clientWidth,hh=cv.clientHeight;if(!w)return;
+    cv.width=Math.round(w*dpr);cv.height=Math.round(hh*dpr);const x=cv.getContext("2d"),k=w/W.w*dpr;x.fillStyle="rgba(192,48,60,.95)";let n=0;
+    const upto=c=>{for(;n<c;n++){const[a,b]=dots[n];x.beginPath();x.arc(a*k,b*k,1.7*k,0,7);x.fill()}};
+    if(!draw){upto(dots.length);return}
+    const step=()=>{if(!cv.isConnected)return;const p=Math.max(0,Math.min(1,(performance.now()-t0)/(T*1000)));upto(dots.findIndex(d=>d[2]>p*total)<0?dots.length:dots.findIndex(d=>d[2]>p*total));if(p<1)requestAnimationFrame(step)};step()});
   const svg=map.querySelector("svg");if(svg)svg.setAttribute("aria-label",nameOf(m)+"'s dungeon journey: "+done.map(x=>x.i+". "+x.name).join(", "));
   return h("div",{class:"jm-wrap"},done.length?map:h("p",{class:"empty"},"Stamps show up here, numbered in the order they were cleared."),
     done.length?h("ol",{class:"jm-list small"},done.map(x=>h("li",{},h("b",{},x.i),h("span",{},x.name),h("span",{class:"ter"},dayMonth(x.at))))):null)}
