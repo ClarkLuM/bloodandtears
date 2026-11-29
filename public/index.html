@@ -2084,6 +2084,20 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .title-tag.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgb(255 244 210/.75) 50%,transparent 70%);transform:translateX(-110%);animation:t-shine .9s var(--ease-out) .5s forwards;pointer-events:none}
 @keyframes t-shine{to{transform:translateX(110%)}}
 @media (prefers-reduced-motion:reduce){.title-tag.shine::after{animation:none;display:none}}
+/* The map, in the style of the game's own world map: painted parchment land, a deep blue sea with faint waves,
+   thin brown zone borders, and gold zone names with a dark outline. The same in both themes, like a real map. */
+:root,:root[data-theme="light"]{--zm-sea:#1d3a4a;--zm-hatch:#22414f;--zm-glow:#7fb0bf;--zm-shore:#d8e4dc;--zm-land:#c4ad7e;--zm-coast:#efe0b8;--zm-edge:#5e4526;--zm-border:#6b5332;
+  --zm-lake:#2a5163;--zm-paper:.3;--zm-1:#c99a6c;--zm-2:#c07a55;--zm-3:#b25440;--zm-4:#9e2f30;--zm-5:#861a24;--zm-lab0:#f0d58a;--zm-lab:#ffe27a;--zm-halo:#1a1006;--zm-city:#ffd25a}
+.zm-map{border-color:#4a3620;box-shadow:inset 0 0 0 1px rgb(239 224 184/.12),inset 0 0 60px rgb(0 0 0/.45)}
+.zm-z{stroke-width:.9;stroke-opacity:.75}
+.zm-t{font:400 calc(9.5px*var(--zk,1)) Marcellus,Georgia,serif;letter-spacing:.02em;stroke-width:2.6px;fill:var(--zm-lab0)}
+.zm-t.on,:root:not([data-theme="light"]) .zm-t.on{fill:var(--zm-lab)}
+:root[data-theme="light"] .zm-t.hot,.zm-t.hot{fill:#fff4c9;stroke:#3a0a10}
+.zm-t.h{font-family:Figtree,system-ui,sans-serif;font-weight:700;fill:#ffe9c9}
+.zm-t.x{fill:#d9c9a0}
+.zm-t.c{fill:#fff1c9}
+.zm-sea-t{font:italic 400 12px Marcellus,Georgia,serif;letter-spacing:.28em;fill:#cfe0e6;opacity:.6}.zm-sea-t.big{font-size:14px}
+.zm-dg.off path{fill:#e7d6ae;stroke:#5e4526;opacity:.75}
 </style>
 </head>
 <body>
@@ -4535,9 +4549,8 @@ ${C.lakes?`<path d="${C.lakes}" fill="var(--zm-lake)" stroke="var(--zm-coast)" s
 <path d="${C.land}" fill="none" stroke="var(--zm-coast)" stroke-opacity=".8" stroke-width="1.1" stroke-linejoin="round" style="pointer-events:none"/>
 ${labels}${cities}</g>`}
   const vw=world?W.w:ZMAPS.w,vh=world?W.h:ZMAPS.h;
-  // The sea between, as on the game's map: its name, and the Maelstrom's swirl.
-  const sea=world?`<g class="zm-sea" aria-hidden="true"><path d="M448 340m-26 0a26 26 0 1 0 52 0a20 20 0 1 0 -40 0a14 14 0 1 0 28 0a8 8 0 1 0 -16 0" fill="none" stroke="var(--zm-shore)" stroke-opacity=".35" stroke-width="1.4"/>
-<text x="448" y="392" class="zm-sea-t">The Maelstrom</text><text x="448" y="478" class="zm-sea-t big">The Great Sea</text>
+  // The sea between, as on the game's map: its name, and each continent's.
+  const sea=world?`<g class="zm-sea" aria-hidden="true"><text x="448" y="400" class="zm-sea-t big">The Great Sea</text>
 <text x="205" y="${vh-6}" class="zm-sea-t big">Kalimdor</text><text x="${W.ek[0]+275}" y="${vh-6}" class="zm-sea-t big">Eastern Kingdoms</text></g>`:"";
   const best=[...hrs.entries()].sort((a,b)=>b[1]-a[1])[0];
   const label=(world?"World":view==="ek"?"Eastern Kingdoms":"Kalimdor")+" map of where the guild played"+(best?". Busiest: "+best[0]+", "+zHours(best[1])+".":".");
