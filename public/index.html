@@ -2073,9 +2073,10 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 [data-swipe]{touch-action:pan-y}
 .tsh-panel{touch-action:none}.tsh-grab{display:block;width:2.5rem;height:.3125rem;border-radius:var(--r-pill);background:rgb(255 255 255/.25);margin:-.25rem auto .75rem}
 /* Journey map drawing itself */
-.jm.draw .jm-reveal{fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:jm-draw var(--T) linear .3s forwards}
+.jm-map{position:relative}.jm-over{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.jm.draw .jm-reveal{fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:jm-draw var(--T) linear calc(.5s - var(--el)) forwards}
 @keyframes jm-draw{to{stroke-dashoffset:0}}
-.jm.draw .jm-st{opacity:0;transform-box:fill-box;transform-origin:center;animation:jm-land .32s cubic-bezier(.2,1.4,.4,1) calc(var(--dl,0s) + .3s) forwards}
+.jm.draw .jm-st{opacity:0;transform-box:fill-box;transform-origin:center;animation:jm-land .4s cubic-bezier(.2,1.4,.4,1) calc(var(--dl,0s) + .5s - var(--el)) forwards}
 @keyframes jm-land{from{opacity:0;scale:1.8}to{opacity:1;scale:1}}
 /* Celebration burst */
 .cele{position:fixed;inset:0;z-index:250;pointer-events:none}.cele i{position:fixed;width:.5rem;height:.5rem;border-radius:50%;background:radial-gradient(#fff3d0,#e6bc77 60%,#c9932d);box-shadow:0 0 8px 2px rgb(240 197 140/.6)}
@@ -2098,6 +2099,11 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .zm-t.c{fill:#fff1c9}
 .zm-sea-t{font:italic 400 12px Marcellus,Georgia,serif;letter-spacing:.28em;fill:#cfe0e6;opacity:.6}.zm-sea-t.big{font-size:14px}
 .zm-dg.off path{fill:#e7d6ae;stroke:#5e4526;opacity:.75}
+/* Spellbook: abilities still to come, faded; the trainer folded under one line */
+.sb-e.later{opacity:.55}.sb-e.later .sb-e-ic{filter:grayscale(.85)}
+.sb-train{border-top:1px solid var(--sep);padding-top:.75rem}.sb-train>summary{display:flex;align-items:baseline;gap:.625rem;flex-wrap:wrap;cursor:pointer;list-style:none;padding:.25rem 0}
+.sb-train>summary::-webkit-details-marker{display:none}.sb-train>summary::before{content:"\203A";display:inline-block;color:var(--ter);transition:transform var(--dur-2)}.sb-train[open]>summary::before{transform:rotate(90deg)}
+.sb-train[open]>summary{margin-bottom:.5rem}
 </style>
 </head>
 <body>
@@ -3027,19 +3033,23 @@ function journeyMap(m,pass){
   const done=pass.filter(x=>Date.parse(x.at||"")).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)||idx(a.name)-idx(b.name)).map((x,i)=>({...x,i:i+1,p:pin(x.name)})).filter(x=>x.p);
   const at=new Map();for(const x of done){const k=x.p.e;if(!at.has(k))at.set(k,{p:x.p,l:[]});at.get(k).l.push(x)}
   const runs=l=>{const n=l.map(x=>x.i),o=[];for(let i=0;i<n.length;i++){let j=i;while(j+1<n.length&&n[j+1]===n[j]+1)j++;o.push(j>i?n[i]+"\u2013"+n[j]:String(n[i]));i=j}return o.join(", ")};
-  let route="";for(let i=1;i<done.length;i++){const a=done[i-1].p,b=done[i].p;if(a.e===b.e)continue;
-    const dx=b.x-a.x,dy=b.y-a.y,k=a.c===b.c?.16:.22,cx=(a.x+b.x)/2-dy*k,cy=(a.y+b.y)/2+dx*k;route+=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
+  // How far along the line each stop is, so a stamp lands just as the line reaches it.
+  const cum=[0];let route="";for(let i=1;i<done.length;i++){const a=done[i-1].p,b=done[i].p;if(a.e===b.e){cum.push(cum[i-1]);continue}
+    const dx=b.x-a.x,dy=b.y-a.y,k=a.c===b.c?.16:.22,cx=(a.x+b.x)/2-dy*k,cy=(a.y+b.y)/2+dx*k;cum.push(cum[i-1]+Math.hypot(dx,dy)*(1+k*k*2.7));route+=`M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`}
   // The first time this visit: the route traces itself in clear order and each stamp lands as the line reaches it.
-  const draw=!jmDrawn.has(m.id)&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&done.length>1;jmDrawn.add(m.id);
-  const T=Math.min(2.6,.16*done.length),mid="jm-mask-"+String(m.id).replace(/\W/g,"");
-  let stamps="";for(const{p,l}of at.values()){const dl=draw?((l[0].i-1)/Math.max(1,done.length-1)*T).toFixed(2):0;const lab=runs(l),r=lab.length>6?17:lab.length>2?14:11,rot=(ppHash(p.e)%15)-7,fs=lab.length>6?7:lab.length>2?8.5:10;
+  // It's drawn on its own see-through layer over the map, so only the line repaints (not the map's paper texture),
+  // and a redraw part-way (new data arriving) carries on from where it had got to instead of starting again.
+  const now=performance.now(),T=Math.max(1.8,Math.min(3.6,.25*done.length));
+  if(!jmDrawn.has(m.id))jmDrawn.set(m.id,matchMedia("(prefers-reduced-motion: reduce)").matches||done.length<2?-1e9:now);
+  const el=(now-jmDrawn.get(m.id))/1000,draw=el<T+1.2,mid="jm-mask-"+String(m.id).replace(/\W/g,"");
+  let stamps="";for(const{p,l}of at.values()){const dl=draw?(cum[l[0].i-1]/Math.max(1,cum[cum.length-1])*T).toFixed(2):0;const lab=runs(l),r=lab.length>6?17:lab.length>2?14:11,rot=(ppHash(p.e)%15)-7,fs=lab.length>6?7:lab.length>2?8.5:10;
     stamps+=`<g class="jm-st" transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${rot})"${draw?` style="--dl:${dl}s"`:""}><title>${xmlEsc(l.map(x=>x.i+". "+x.name+", "+dayMonth(x.at)).join("\n"))}</title><circle r="${r}"/><circle r="${r-3}" class="jm-in"/><text y="${fs*.36}" style="font-size:${fs}px">${lab}</text></g>`}
   const map=h("div",{class:"zm-map jm-map"});
-  map.innerHTML=zoneMapSvg("world",new Map(),null).replace(/<\/svg>\s*$/,`<g class="jm${draw?" draw":""}" aria-hidden="true" style="--T:${T}s">${draw?`<mask id="${mid}" maskUnits="userSpaceOnUse"><path d="${route}" class="jm-reveal" pathLength="1"/></mask>`:""}<path d="${route}" class="jm-route"${draw?` mask="url(#${mid})"`:""}/>${stamps}</g></svg>`);
+  map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="jm-over" viewBox="0 0 ${W.w} ${W.h}" aria-hidden="true"><g class="jm${draw?" draw":""}" style="--T:${T}s;--el:${el.toFixed(2)}s">${draw?`<mask id="${mid}" maskUnits="userSpaceOnUse"><path d="${route}" class="jm-reveal" pathLength="1"/></mask>`:""}<path d="${route}" class="jm-route"${draw?` mask="url(#${mid})"`:""}/>${stamps}</g></svg>`;
   const svg=map.querySelector("svg");if(svg)svg.setAttribute("aria-label",nameOf(m)+"'s dungeon journey: "+done.map(x=>x.i+". "+x.name).join(", "));
   return h("div",{class:"jm-wrap"},done.length?map:h("p",{class:"empty"},"Stamps show up here, numbered in the order they were cleared."),
     done.length?h("ol",{class:"jm-list small"},done.map(x=>h("li",{},h("b",{},x.i),h("span",{},x.name),h("span",{class:"ter"},dayMonth(x.at))))):null)}
-const jmDrawn=new Set();
+const jmDrawn=new Map();
 // The passport as a little book: cream pages in a leather cover, 12 stamps to a page, two pages side by side when
 // there's room. Each clear is an ink stamp, tilted and inked by the dungeon's name so it always looks the same.
 const PASS_PER_PAGE=12;
@@ -5150,17 +5160,28 @@ function spellbookCard(m){
   const detail=l=>{const sp=sel&&l.find(x=>x[8]===sel);if(!sp)return null;const ic=TAL_ICON(sp[3]);
     return h("div",{class:"tt-detail sb-detail"},h("div",{class:"row",style:"gap:.625rem;flex-wrap:nowrap;align-items:flex-start"},ic?h("img",{src:ic,alt:"",class:"tal-ico"}):null,
       h("div",{style:"min-width:0;display:flex;flex-direction:column;gap:.125rem"},h("b",{},sp[0]),h("span",{class:"small ter"},["Level "+sp[1],rk(sp),d.schools[sp[2]]||"",sp[6]].filter(Boolean).join(" · ")),sp[7]?h("span",{class:"small"},sp[7]):null)))};
-  const groups=d.schools.map((nm,i)=>[nm,known.filter(sp=>sp[2]===i).sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]))]).filter(g=>g[1].length);
-  const other=known.filter(sp=>sp[2]<0);if(other.length)groups.push(["Other",other]);
+  // The book holds what they have now and, faded, what's still to come, each in level order. A known ability says
+  // when its next rank arrives; one they can't have yet says the level it's learnt at.
+  const firstLv=new Map(),nextLv=new Map();for(const sp of spells){if(!firstLv.has(sp[0])||sp[1]<firstLv.get(sp[0]))firstLv.set(sp[0],sp[1]);
+    const b=best.get(sp[0]);if(b&&sp[4]>b[4]&&sp[1]>L&&(!nextLv.has(sp[0])||sp[1]<nextLv.get(sp[0])))nextLv.set(sp[0],sp[1])}
+  const later=[];for(const sp of spells)if(!best.has(sp[0])&&sp[1]===firstLv.get(sp[0])&&!later.some(x=>x[0]===sp[0]))later.push(sp);
+  const all=[...known,...later],ord=(a,b)=>firstLv.get(a[0])-firstLv.get(b[0])||a[0].localeCompare(b[0]);
+  const groups=d.schools.map((nm,i)=>[nm,all.filter(sp=>sp[2]===i).sort(ord)]).filter(g=>g[1].length);
+  const other=all.filter(sp=>sp[2]<0).sort(ord);if(other.length)groups.push(["Other",other]);
+  const sbInfo={has:n=>best.has(n),next:n=>nextLv.get(n)};
   return h("section",{class:"card sb","aria-labelledby":"sb-h"},
     h("div",{class:"spread"},h("h2",{id:"sb-h"},"Spellbook"),h("span",{class:"small ter"},known.length+" abilities at level "+L)),
-    sbBook(m,d,groups,sel,pick,rk,detail),
+    sbBook(m,d,groups,sel,pick,rk,detail,sbInfo),
     // Two views of the trainer: what's coming next, and what's already unlocked (newest first), to check nothing's
     // been missed. Both show three levels until "Show every level".
     (()=>{const back=!!(S.ui.sbBack||{})[m.id]||!upLv.length,pastLv=[...new Set(spells.filter(sp=>sp[1]<=L).map(sp=>sp[1]))].sort((a,b)=>b-a);
       const list=back?pastLv:upLv,show=more?list:list.slice(0,3),lvRow=lv=>h("div",{class:"sb-lv"},h("span",{class:"sb-lvn"},"Level "+lv),
         h("div",{class:"sb-chips"},spells.filter(sp=>sp[1]===lv).map(sp=>chip(sp,{isNew:!back&&sp[4]===1&&!best.has(sp[0])}))),detail(spells.filter(sp=>sp[1]===lv)));
-      return h("div",{class:"sb-up"},
+      const nl=upLv[0],nNew=nl?spells.filter(sp=>sp[1]===nl&&!best.has(sp[0])).length:0,nRk=nl?spells.filter(sp=>sp[1]===nl&&best.has(sp[0])).length:0;
+      const sum=nl?"Next trip to the trainer: level "+nl+" \u00b7 "+[nNew?nNew+" new":"",nRk?nRk+" new rank"+(nRk>1?"s":""):""].filter(Boolean).join(", "):"The trainer: everything's unlocked";
+      const tOpen=!!(S.ui.sbTrain||{})[m.id];
+      return h("details",{class:"sb-up sb-train",open:tOpen||null,ontoggle:e=>{if(e.target.open!==tOpen)S.ui.sbTrain={...(S.ui.sbTrain||{}),[m.id]:e.target.open}}},
+        h("summary",{},h("b",{},sum),h("span",{class:"small ter"},"by level")),
         h("div",{class:"spread",style:"align-items:center"},h("span",{class:"sb-h",style:"margin:0"},"The trainer"),
           upLv.length?seg("Trainer",[["next","Coming up"],["back","Already unlocked"]],back?"back":"next",v=>setUi({sbBack:{...(S.ui.sbBack||{}),[m.id]:v==="back"},sbMore:{...(S.ui.sbMore||{}),[m.id]:false}})):null),
         back?h("p",{class:"small ter",style:"margin:0"},upLv.length?"Everything up to level "+L+", newest first. Worth a look if they've skipped a trip to the trainer.":"Level 60: they can have every rank there is. Newest first, in case any were skipped."):null,
@@ -5169,7 +5190,7 @@ function spellbookCard(m){
     h("p",{class:"small ter",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer."))}
 // The spellbook itself, like the one in game: a tab per school down the side, cream pages of icons with their names
 // and ranks, twelve to a page, turned like the passport. Tap one to read it.
-function sbBook(m,d,groups,sel,pick,rk,detail){
+function sbBook(m,d,groups,sel,pick,rk,detail,info){
   if(!groups.length)return null;
   const tk=(S.ui.sbTab||{})[m.id],cur=groups.find(g=>g[0]===tk)||groups[0],l=cur[1],PER=12;
   const one=ppOne.matches,step=one?1:2,pages=[];
@@ -5179,9 +5200,10 @@ function sbBook(m,d,groups,sel,pick,rk,detail){
   const pk=m.id+"|"+cur[0];let at=Math.max(0,Math.min(pages.length-1,+((S.ui.sbPg||{})[pk])||0));at-=at%step;
   const st=S.ui.sbTurn&&S.ui.sbTurn.k===pk&&Date.now()-S.ui.sbTurn.t<600?" turn-"+S.ui.sbTurn.dir:"";
   const go=dir=>{const p=at+dir*step;if(p<0||p>=pages.length)return;S.ui.sbPg={...(S.ui.sbPg||{}),[pk]:p};S.ui.sbTurn={k:pk,dir:dir>0?"next":"prev",t:Date.now()};render()};
-  const entry=sp=>{const ic=TAL_ICON(sp[3]);
-    return h("button",{type:"button",class:"sb-e"+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),cur[0],sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
-      h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},rk(sp)||"Level "+sp[1])))};
+  const entry=sp=>{const ic=TAL_ICON(sp[3]),have=info.has(sp[0]),nx=info.next(sp[0]);
+    const sub=!have?"Learn at level "+sp[1]:(rk(sp)||"Level "+sp[1])+(nx?" \u00b7 next at "+nx:"");
+    return h("button",{type:"button",class:"sb-e"+(have?"":" later")+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),cur[0],sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
+      h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},sub)))};
   const page=(pl,i)=>pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
     :h("div",{class:"pp-page sb-page"},h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
   return h("div",{class:"sb-bookwrap"},
