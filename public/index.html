@@ -34,7 +34,7 @@
 /* The site's scale. Type, corners and timing come from here: use these, not raw numbers, in anything new.
    The colours above come from ds-tokens.css; these sit alongside them. See them all on #style. */
 :root{
-  --fs-micro:.625rem;--fs-eyebrow:.6875rem;--fs-caption:.75rem;--fs-small:.8125rem;--fs-body-sm:.875rem;--fs-body:1rem;--fs-lead:1.0625rem;
+  --fs-micro:.75rem;--fs-eyebrow:.75rem;--fs-caption:.75rem;--fs-small:.8125rem;--fs-body-sm:.875rem;--fs-body:1rem;--fs-lead:1.0625rem;
   --fs-h4:1.25rem;--fs-h3:1.375rem;--fs-h2:1.5rem;--fs-h1:1.75rem;--fs-display-s:2rem;--fs-display-m:2.5rem;--fs-display-l:3rem;--fs-display-xl:4rem;
   --r-xs:2px;--r-sm:4px;--r-md:6px;--r-lg:8px;--r-xl:10px;--r-2xl:12px;--r-3xl:16px;--r-4xl:22px;--r-pill:999px;
   --dur-1:100ms;--dur-2:150ms;--dur-3:200ms;--dur-4:260ms;--dur-5:400ms;--dur-6:500ms;
@@ -507,7 +507,7 @@ main.ch-page .card{border-color:color-mix(in srgb,var(--pcc) 26%,var(--sep))}
 main.ch-page .card h2{color:color-mix(in srgb,var(--pcc) 30%,var(--text))}
 main.ch-page .card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--pcc) 70%,transparent),transparent 70%);border-radius:inherit;pointer-events:none}
 main.ch-page .card{position:relative}
-:root[data-theme="light"] main.ch-page .card h2{color:color-mix(in srgb,var(--pcc) 45%,var(--text))}
+:root[data-theme="light"] main.ch-page .card h2{color:color-mix(in srgb,var(--pcc) 25%,var(--text))}
 @media (max-width:560px){.ch-card{width:6.25rem}.ch-card-art{height:8.25rem}.ch-card-lv{min-width:1.375rem;height:1.375rem;font-size:var(--fs-eyebrow);top:.375rem;right:.375rem}}
 @media (prefers-reduced-motion:reduce){.ch-card{transition:none}}
 /* Recipe lists and panels (put back: removed by mistake with the old recap styles) */
@@ -971,6 +971,9 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .r-l1 .r-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.r-l1 .tag{flex:none}
 .r-st{display:block;margin-top:.25rem;font-size:var(--fs-eyebrow);font-weight:600;line-height:.875rem}
 .r-st.st-tear{color:var(--accent-text)}.r-st.st-fresh{color:var(--trim)}.r-st.st-mia{color:var(--ter)}
+:root[data-theme="light"] .r-st.st-fresh,:root[data-theme="light"] .tag.st-fresh,:root[data-theme="light"] .rc-knows,:root[data-theme="light"] .rb-k{color:var(--trim-deep)}
+/* Item links in lists: a 24px tap area without moving anything */
+.cm-n .item-link,li>.item-link{padding-block:.25rem}li:has(>.item-link){min-height:1.5rem}
 .roster-t tr.r-row.open{background:var(--subtle)}@media (hover:hover) and (pointer:fine){.roster-t tr.r-row:hover{background:var(--subtle)}}
 .r-x,.cm-tog,.dg-x{width:2.25rem;height:2.25rem;border:1px solid var(--sep);border-radius:var(--r-md);background:none;padding:0;font-size:0;color:var(--ter);cursor:pointer;display:grid;place-items:center}
 .r-x::before,.cm-tog::before,.dg-x::before{content:"";width:.4375rem;height:.4375rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-.25rem;transition:transform var(--dur-2) cubic-bezier(.23,1,.32,1)}
@@ -1044,7 +1047,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .r-av{flex:none;width:2.5rem;height:2.5rem;box-sizing:border-box;border-radius:50%;border:2px solid var(--cc);background:var(--sunken);overflow:hidden;display:grid;place-items:center;font:600 var(--fs-caption)/1 var(--display);color:var(--sec)}
 .r-av img{width:100%;height:100%;object-fit:cover;display:block}
 a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
-:root[data-theme="light"] a.r-name{color:color-mix(in srgb,var(--cc) 38%,#1a1211)}
+:root[data-theme="light"] a.r-name{color:color-mix(in srgb,var(--cc) 30%,#1a1211)}
 @media (hover:hover) and (pointer:fine){a.r-name:hover{color:var(--accent-text)}}
 .r-title{font-weight:600;color:var(--accent-text)}.r-title.past{font-weight:500;color:var(--sec)}
 .title-tag.past{color:var(--sec);background:none;border-style:dashed}
@@ -1275,7 +1278,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 @media (hover:hover) and (pointer:fine){.zm-dg:hover path{fill:var(--gold-hi)}}.zm-dg.sel path{stroke:var(--gold-hi);stroke-width:2.6}
 .zm-dgi.off{background:transparent;border-color:var(--zm-city);opacity:.7}
 .zm-dgi{display:inline-block;width:.625rem;height:.625rem;transform:rotate(45deg);background:var(--zm-city);border:1px solid var(--zm-halo);flex:none}
-.zm-sea-t{font:italic 600 11px Figtree,system-ui,sans-serif;letter-spacing:.3em;text-anchor:middle;fill:var(--zm-shore);opacity:.45;pointer-events:none}
+.zm-sea-t{font:italic 600 12px Figtree,system-ui,sans-serif;letter-spacing:.3em;text-anchor:middle;fill:var(--zm-shore);opacity:.45;pointer-events:none}
 .zm-sea-t.big{font-size:13px;letter-spacing:.25em}
 /* Guild scribe: when the guild plays, raid nights, recipes known */
 .wwp{display:grid;grid-template-columns:2.25rem repeat(24,minmax(0,1fr));gap:.125rem;align-items:center}
@@ -1408,7 +1411,7 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 .now-av i{position:absolute;right:-1px;bottom:-1px;width:.75rem;height:.75rem;border-radius:50%;background:#3fb950;box-shadow:0 0 0 2px var(--raised)}
 @media (hover:hover) and (pointer:fine){.now-f:hover .now-av{transform:translateY(-2px)}}
 .now-n{font-size:var(--fs-caption);line-height:1rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--cc) 80%,#fff)}
-:root[data-theme="light"] .now-n{color:color-mix(in srgb,var(--cc) 38%,#1a1211)}
+:root[data-theme="light"] .now-n{color:color-mix(in srgb,var(--cc) 28%,#1a1211)}
 :root[data-theme="light"] .now-av{box-shadow:0 0 0 2px var(--raised),0 0 0 3.5px color-mix(in srgb,var(--cc) 72%,#3a1608)}
 .now-t{font-size:var(--fs-eyebrow);line-height:.875rem;color:var(--ter);white-space:nowrap}
 .now-more{align-self:center;color:var(--ter);font-size:var(--fs-body-sm)}
@@ -1450,7 +1453,7 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 .gt-eb,.label,.sb-h,.rb-h,.pf-kind,.dg-ach-eb{font:600 var(--fs-caption)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ter)}.gt-eb{margin:0}
 .dings{display:flex;flex-direction:column;gap:.5rem;margin-top:.625rem}
 .ding-l{font-size:var(--fs-caption);font-weight:600;line-height:1.125rem;padding:0 .4375rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--cc) 18%,transparent);color:color-mix(in srgb,var(--cc) 80%,#fff)}
-:root[data-theme="light"] .ding-l{color:color-mix(in srgb,var(--cc) 40%,#1a1211)}
+:root[data-theme="light"] .ding-l{color:color-mix(in srgb,var(--cc) 28%,#1a1211)}
 
 /* Milestones on the stat tiles */
 .total-to{font-style:normal;font-size:var(--fs-eyebrow);line-height:1rem;color:var(--ter);margin-top:.125rem;padding-bottom:.375rem}
@@ -1552,7 +1555,7 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 .cow{background:radial-gradient(70% 120% at 12% 50%,color-mix(in srgb,var(--cc) 18%,transparent),transparent 70%),var(--raised);border-color:color-mix(in srgb,var(--cc) 30%,var(--sep))}
 .cow .pf-kind{color:color-mix(in srgb,var(--cc) 70%,var(--accent-text));letter-spacing:.08em}
 .cow-info h2{font-weight:400;font-size:var(--fs-display-m);line-height:2.75rem;color:color-mix(in srgb,var(--cc) 75%,#fff)}
-:root[data-theme="light"] .cow-info h2{color:color-mix(in srgb,var(--cc) 40%,#1a1211)}
+:root[data-theme="light"] .cow-info h2{color:color-mix(in srgb,var(--cc) 30%,#1a1211)}
 :root[data-theme="light"] .cow .pf-kind{color:color-mix(in srgb,var(--cc) 45%,#3a1608)}
 .cow-nums{border-color:color-mix(in srgb,var(--sep) 70%,transparent);padding:.75rem 0}
 .cow-nums b{font:400 var(--fs-h2)/1.75rem var(--display)}
@@ -2039,7 +2042,7 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 /* Light mode: parchment. The whole page is aged paper, the same family as the passport book, with ink-brown text.
    Every text colour here reads at 4.5:1 or better on all three surfaces. */
 :root[data-theme="light"]{--base:#ece2cb;--raised:#f7f0de;--sunken:#e3d6b8;--overlay:#f9f3e5;--subtle:#e6d9bc;--sep:#d8c7a4;--b-sub:#cfba94;--b-def:#b59d72;--field-b:#9a845f;
-  --text:#2a1c10;--sec:#56402c;--ter:#6e5842;--accent-text:#8a2b12;--gilt:#7d5a2c;--gilt-deep:#a88552}
+  --text:#2a1c10;--sec:#56402c;--ter:#64503b;--accent-text:#8a2b12;--gilt:#7d5a2c;--gilt-deep:#a88552}
 :root[data-theme="light"] body{background:#ece2cb}
 :root[data-theme="light"]{--accent-subtle:#e7cfb0}
 /* News ticker tags on paper: darker ink so they read, same colour families as in dark */
