@@ -2121,7 +2121,7 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .th-log{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.3rem;color:var(--sec)}
 @media (max-width:560px){.th-now li{grid-template-columns:minmax(0,1fr) auto}.th-t{grid-column:1/-1}}
 /* Where everyone is (Activity) */
-.wm-card{padding:1.25rem!important;gap:.75rem}.wm-map{position:relative}.wm-over{position:absolute;inset:0;width:100%;height:100%}
+.wm-map{position:relative}.wm-over{position:absolute;inset:0;width:100%;height:100%}
 .wm-f{cursor:pointer}.wm-ring{fill:#120c0b;stroke:var(--cc);stroke-width:2.2}.wm-f.old{opacity:.5}
 .wm-ini{fill:var(--cc);font:700 7.5px var(--body);text-anchor:middle}.wm-more{fill:#ffe9b0;font:600 9px var(--body);text-anchor:middle;paint-order:stroke;stroke:#1a1006;stroke-width:2.5}
 .wm-ping{fill:none;stroke:var(--cc);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:wmPing 2.4s var(--ease-out) infinite}
@@ -4733,8 +4733,10 @@ function wherePlays(){const sc=S.scribe;if(!sc)return null;
   const who=ZMAPS?whereBody():null,view=who&&S.ui.zmView!=="zones"?"who":"zones";
   const views=who?seg("Map view",[["who","Who's where"],["zones","Busiest zones"]],view,k=>{zmStop();setUi({zmView:k},true)}):null;
   const head=h("div",{class:"spread",style:"align-items:baseline;flex-wrap:wrap;gap:.5rem"},h("h2",{id:"zm-h"},"Where the Guild Plays"),
-    h("div",{class:"row",style:"gap:.5rem;flex-wrap:wrap"},views,any&&view==="zones"?h("div",{class:"wide-only"},seg("Time span",SPANS,day?"":range,pickSpan)):null));
-  if(view==="who")return h("section",{class:"card wm-card","aria-labelledby":"zm-h"},head,who);
+    h("div",{class:"row",style:"gap:.5rem;flex-wrap:wrap"},views,
+      // The time span keeps its space on Who's where (hidden), so the view switch never shifts.
+      any?h("div",{class:"wide-only",style:view==="zones"?null:"visibility:hidden","aria-hidden":view==="zones"?null:"true",inert:view==="zones"?null:""},seg("Time span",SPANS,day?"":range,pickSpan)):null));
+  if(view==="who")return h("section",{class:"card wm-card","aria-labelledby":"zm-h",style:"gap:.75rem"},head,who);
   if(!any)return h("section",{class:"card","aria-labelledby":"zm-h",style:"gap:.5rem"},head,h("p",{class:"small ter",style:"margin:0"},"Building up. Once the guild scribe has noted where people are (version 0.7 or later), the time guildies spend in each zone shows here on a map."));
   if(!ZMAPS){loadZoneMaps();return h("section",{class:"card","aria-labelledby":"zm-h",style:"gap:.5rem"},head,h("p",{class:"small ter",style:"margin:0"},"Drawing the map…"))}
   // Zones on the map, dungeons and raids (merged by entrance, so Scarlet Monastery's wings are one row), and anywhere else.
