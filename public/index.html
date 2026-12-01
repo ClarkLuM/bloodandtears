@@ -4107,10 +4107,10 @@ function whereBody(){
   const busiest=[...at.values()].sort((a,b)=>b.l.length-a.l.length)[0],onNow=ppl.filter(x=>now-x.t<36e5).length,latest=ppl[0];
   if(!ppl.length)return null;
   // Beside the map, like Busiest zones: the places with the most guildies, with their faces, and who's on lately.
-  const places=[...at.values()].sort((a,b)=>b.l.length-a.l.length||b.l[0].t-a.l[0].t).slice(0,6),recent=ppl.filter(x=>now-x.t<36e5);
+  const places=[...at.values()].sort((a,b)=>b.l.length-a.l.length||b.l[0].t-a.l[0].t).slice(0,5),recent=ppl.filter(x=>now-x.t<36e5);
   const side=h("div",{class:"zm-side",style:"display:flex;flex-direction:column;gap:.75rem;min-width:0"},
     h("div",{class:"card zm-card"},h("div",{class:"spread"},h("h3",{},"Most guildies"),h("span",{class:"small ter"},"last seen")),
-      h("ul",{class:"zm-top wm-top"},places.map(({p,l})=>h("li",{},h("div",{class:"wm-pl"},h("span",{class:"zm-nm"},h("b",{},p.n)),h("span",{class:"small ter"},l.length+(l.length===1?" guildie":" guildies"))),
+      h("ul",{class:"zm-top wm-top zm-cut"},places.map(({p,l})=>h("li",{},h("div",{class:"wm-pl"},h("span",{class:"zm-nm"},h("b",{},p.n)),h("span",{class:"small ter"},l.length+(l.length===1?" guildie":" guildies"))),
         h("span",{class:"zm-who small"},l.slice(0,3).map(x=>h("span",{class:"row",style:"gap:.25rem"},classIcon(x.m.cls),charLink(x.m),h("span",{class:"ter"},ago(x.sc.last).replace(" ago","")))),
           l.length>3?h("span",{class:"ter"},"and "+(l.length-3)+" more"):null))))),
     recent.length?h("div",{class:"card zm-card"},h("div",{class:"spread"},h("h3",{},h("i",{class:"on-dot","aria-hidden":"true"}),"On in the last hour"),h("span",{class:"small ter"},String(recent.length))),
