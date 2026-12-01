@@ -999,7 +999,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .r-l1{min-width:0}.r-crown{flex:none;display:inline-flex;width:.875rem;height:.875rem;color:var(--gold-hi)}.r-crown svg{width:100%;height:100%}
 .r-l1 .r-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.r-l1 .tag{flex:none}
 .r-st{display:block;margin-top:.25rem;font-size:var(--fs-eyebrow);font-weight:600;line-height:.875rem}
-.r-st.st-tear{color:var(--accent-text)}.r-st.st-fresh{color:var(--trim)}.r-st.st-mia{color:var(--ter)}
+.r-st.st-tear{color:var(--accent-text)}.r-st.st-ding{color:var(--gilt)}.r-st.st-fresh{color:var(--trim)}.r-st.st-mia{color:var(--ter)}
 :root[data-theme="light"] .r-st.st-fresh,:root[data-theme="light"] .tag.st-fresh,:root[data-theme="light"] .rc-knows,:root[data-theme="light"] .rb-k{color:var(--trim-deep)}
 /* Item links in lists: a 24px tap area without moving anything */
 .cm-n .item-link,li>.item-link{padding-block:.25rem}li:has(>.item-link){min-height:1.5rem}
@@ -2179,6 +2179,25 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
   .ch-jump+.char-tabs{display:none}}
 .gslot.new{position:relative;overflow:visible}
 .gslot.new::after{content:"";position:absolute;top:-3px;right:-3px;width:.625rem;height:.625rem;border-radius:50%;background:var(--gilt);box-shadow:0 0 0 2px var(--frame-sunken),0 0 8px color-mix(in srgb,var(--gilt) 70%,transparent)}
+
+/* Hover card for character names */
+.whtip.peek{max-width:20rem}.whtip.peek .hd{align-items:center}
+.pk-av{flex:none;display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;overflow:hidden;border:2px solid var(--cc);background:#120c0b;color:var(--cc);font:700 var(--fs-caption) var(--body)}
+.pk-av img{width:100%;height:100%;object-fit:cover}
+.pk-nm{display:block;color:var(--cc);font:400 var(--fs-body) var(--display)}.pk-t{color:#ffd88a;font-size:var(--fs-caption)}
+.pk-l,.pk-s{font-size:var(--fs-caption);color:#c9bdb8}.pk-s{display:flex;align-items:center;margin-top:.125rem}
+/* Today's dings: a roster status tag */
+:root[data-theme="light"] .r-st.st-ding{color:var(--accent-text)}
+/* Good for You Now (Dungeons) */
+.gfy{gap:.75rem;margin-top:1rem}
+.gfy-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.75rem}
+.gfy-i{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:.125rem;min-height:7.5rem;padding:.875rem 1rem;text-align:left;border-radius:var(--r-lg);border:1px solid var(--sep);
+  background:linear-gradient(90deg,rgb(10 7 6/.92) 30%,rgb(10 7 6/.45)),var(--art,none) center/cover,var(--frame-sunken);color:var(--frame-text);font:inherit;cursor:pointer;justify-content:flex-end;transition:transform var(--dur-2) var(--ease-out),border-color var(--dur-2) ease}
+.gfy-i b{font:400 var(--fs-h3) var(--display);color:#fff4dc;line-height:1.15}
+.gfy-m{font-size:var(--fs-caption);color:var(--frame-text-2)}
+.gfy-st{margin-top:.375rem;padding:.0625rem .4rem;border-radius:var(--r-sm);font:600 var(--fs-caption) var(--body);color:#ffd88a;background:rgb(255 216 138/.12)}.gfy-st.done{color:var(--frame-text-3);background:rgb(255 255 255/.06)}
+@media (hover:hover) and (pointer:fine){.gfy-i:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--gilt) 55%,var(--sep))}}
+.gfy-i:active{transform:scale(.98)}
 </style>
 </head>
 <body>
@@ -2275,7 +2294,12 @@ function cleanTip(html){const doc=new DOMParser().parseFromString(String(html),"
   const place=()=>{if(!tip)return;const w=tip.offsetWidth,hh=tip.offsetHeight;let x=mx+16,y=my+16;if(x+w>innerWidth-8)x=mx-w-16;if(y+hh>innerHeight-8)y=Math.max(8,innerHeight-hh-8);tip.style.left=Math.max(8,x)+"px";tip.style.top=y+"px"};
   const hide=()=>{clearTimeout(timer);cur=null;if(tip){tip.remove();tip=null}};
   const idOf=el=>{if(el.dataset.item)return el.dataset.item;const u=el.getAttribute("href")||"",i=/item=(\d+)/.exec(u),sp=/spell=(\d+)/.exec(u);return i?i[1]:sp?"-"+sp[1]:null};
-  document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-item],a[href*='wowhead.com'],[data-tip-name]");if(!el||el===cur)return;
+  document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-item],a[href*='wowhead.com'],[data-tip-name],a[href^='#char/']");if(!el||el===cur)return;
+    // Character names: a small card (face, level and class, title, where they were last seen). Not in the roster
+    // table, which already shows all that, and not on map faces, which have their own label.
+    if(el.matches("a[href^='#char/']")){if(el instanceof SVGElement||el.closest(".r-row,.r-detail,.wm-map"))return;
+      const[,coll,id]=(el.getAttribute("href")||"").split("/"),m=(coll==="alts"?S.alts:S.members).find(x=>x.id===id);if(!m)return;
+      hide();cur=el;timer=setTimeout(()=>{if(cur!==el)return;tip=charPeek(m);(el.closest("dialog[open]")||document.body).append(tip);place()},350);return}
     // Talents: the armory's own text for their rank, in the same box as Wowhead's item tooltips.
     if(el.dataset.tipName){hide();cur=el;timer=setTimeout(()=>{if(cur!==el)return;const ic=tipIcon(el.dataset.tipIcon||"");
       tip=h("div",{class:"whtip",role:"tooltip"},h("div",{class:"hd"},ic?h("img",{src:ic,alt:"",referrerpolicy:"no-referrer"}):null,
@@ -2541,6 +2565,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-01","Good for You Now, and name previews","The Dungeons page opens with the three dungeons that suit your character right now and how many guildies are in range. On a computer, hover any character's name for a quick look at their level, class and where they were last seen. And the roster tags anyone who's levelled today.","#lfg"],
   ["2026-12-01","Pin your friends, and who's on","Star anyone on the roster to keep them at the top (just on your device; on phones, it's in their row's details). A green dot on someone's face means they were on in the last hour, and Recently on sorts by it. Character pages have shortcuts to each section, a line saying where they were last seen, and a gold dot on gear put on this week.","#roster"],
   ["2026-12-01","Where everyone is","The map on Activity's Where and When tab has a Who's where view: each guildie's face in the zone the guild scribe last saw them in. Tap a face to open their page.","#activity/where"],
   ["2026-12-01","Ornate frames and dungeon loading screens","Cards have gold filigree corners and a gilt edge, and opening a dungeon on the Dungeons page shows its loading screen, who's cleared it and its bosses.","#lfg"],
@@ -2775,7 +2800,20 @@ function togglePin(m){PINS=new Set(PINS);PINS.has(m.id)?PINS.delete(m.id):PINS.a
 const pinBtn=m=>h("button",{type:"button",class:"r-pin"+(isPinned(m)?" on":""),"aria-pressed":String(isPinned(m)),"aria-label":(isPinned(m)?"Unpin ":"Pin ")+nameOf(m),title:isPinned(m)?"Pinned to the top (this device)":"Pin to the top",
   onclick:e=>{e.stopPropagation();togglePin(m)}},(()=>{const i=h("span",{"aria-hidden":"true"});i.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';return i})());
 // On in the last hour (from the guild scribe or the armory).
+// Levels gained today (Perth day), for the quiet "+2 today" by the level on the roster.
+const dingsToday=m=>{const d=perthDay(Date.now()),lv=new Set(),cur=+m.level||1;
+  for(const j of Array.isArray(m.journey)?m.journey:[])if(/^Reached level \d+/.test(j.t||"")&&perthDay(Date.parse(j.at||""))===d)lv.add(+String(j.t).replace(/\D/g,""));
+  for(const[l,at]of Object.entries(m.lvlog||{}))if(perthDay(Date.parse(at||""))===d)lv.add(+l);
+  return[...lv].filter(l=>l>=2&&l<=cur).length};
 const onLately=m=>Date.now()-(Date.parse(seenOf(m)||"")||0)<36e5;
+// The hover card for a character name (see the tooltip code): face, name, level and class, title, last seen.
+function charPeek(m){const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),t=shownTitle(m),sc=scribeOf(m),seen=seenOf(m);
+  const ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  return h("div",{class:"whtip peek",role:"tooltip",style:`--cc:${cc}`},
+    h("div",{class:"hd"},h("span",{class:"pk-av"},av?h("img",{src:av,alt:"",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(ini)}):ini),
+      h("div",{},h("b",{class:"pk-nm"},nameOf(m)),t&&!t.past?h("div",{class:"pk-t"},t.t):null,
+        h("div",{class:"pk-l"},["Level "+(m.level||1),classLine(m),roleText(m)].filter(Boolean).join(" \u00b7 ")),
+        seen?h("div",{class:"pk-s"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Seen "+ago(seen))+(sc&&sc.zone?", "+sc.zone:"")):null)))}
 function rosterDetail(m){
   const st=syncState(m),a=m.armory||{},trees=(a.talents||[]).filter(t=>t&&t.points),prof=Object.entries(m.profs||{}).filter(([p])=>!CLASS_SKILLS[p]).sort((x,y)=>+y[1]-+x[1]);
   const items=Object.values(m.gear||{}).filter(g=>g&&g.id&&+g.q>=3).sort((x,y)=>+y.q-+x.q).slice(0,4);
@@ -3456,6 +3494,7 @@ function tearOf(m){
 function statusOf(m){const made=Date.parse(m.createdAt||"")||0,seen=Date.parse(seenOf(m)||"")||0,now=Date.now();
   if(made&&now-made<7*864e5&&made>LAUNCH_WEEK)return["Fresh blood","Joined the site this week","fresh"];
   const up=tearOf(m);if(up)return["On a tear","+"+up+" levels this week","tear"];
+  const d=dingsToday(m);if(d)return["+"+d+" today",d+(d===1?" level":" levels")+" today","ding"];
   if(seen&&now-seen>=21*864e5)return["Missing in action","Not seen in game for "+Math.floor((now-seen)/(7*864e5))+" weeks","mia"];
   return null}
 const mix=(hex,to,r)=>{const a=hex.match(/\w\w/g).map(x=>parseInt(x,16)),b=to.match(/\w\w/g).map(x=>parseInt(x,16));return"#"+a.map((v,i)=>Math.round(v+(b[i]-v)*r).toString(16).padStart(2,"0")).join("")};
@@ -4117,7 +4156,22 @@ function viewLfg(){
   const my=me();
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Who's the right level for each dungeon, who's been, who still needs it, and what drops. Open one to see who."))),
       dgTabs("lfg")),
-    rangeBoard()]}
+    goodForYou(),rangeBoard()]}
+// Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
+// ones nearest the middle of their range. Each says how many guildies are in range; tapping one opens it below.
+function goodForYou(){const my=me();if(!my)return null;const lv=+my.level||1,stamped=new Set(passportOf(my).map(p=>p.name));
+  const cur=[...S.members,...S.alts].filter(m=>(isMine(m)||memberState(m)==="current")&&!isAway(m));
+  const l=DUNGEONS.filter(([n])=>!DG_ALLIANCE.includes(n)).map(([name,range])=>{const r=rangeOf(range);if(!r||lv<r[0]-1||lv>r[1])return null;
+    return{name,range,r,done:stamped.has(name),fit:Math.abs(lv-(r[0]+r[1])/2),n:cur.filter(m=>m.id!==my.id&&(+m.level||1)>=r[0]&&(+m.level||1)<=r[1]).length}})
+    .filter(Boolean).sort((a,b)=>(a.done-b.done)||(a.fit-b.fit)).slice(0,3);
+  if(!l.length)return null;
+  const band=n=>(DG_GROUPS.find(g=>g[2]&&g[2].includes(n))||DG_GROUPS[DG_GROUPS.length-1])[0];
+  const go=n=>{setUi({dgGroup:band(n),rangeD:n},true);requestAnimationFrame(()=>{const el=[...document.querySelectorAll(".dg-item")].find(x=>x.dataset.dg===n);if(el)el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})})};
+  return h("section",{class:"card gfy","aria-labelledby":"gfy-h"},h("div",{class:"spread"},h("h2",{id:"gfy-h"},"Good for You Now"),h("span",{class:"small ter"},nameOf(my)+", level "+lv)),
+    h("div",{class:"gfy-l"},l.map(o=>{const art=dgArt(o.name,true);return h("button",{type:"button",class:"gfy-i",style:art?`--art:url("${art}")`:null,onclick:()=>go(o.name)},
+      h("b",{},o.name),h("span",{class:"gfy-m"},"Levels "+o.r[0]+"\u2013"+o.r[1]),
+      h("span",{class:"gfy-m"},o.n?o.n+(o.n===1?" guildie in range":" guildies in range"):"Nobody else in range"),
+      h("span",{class:"gfy-st"+(o.done?" done":"")},o.done?"Stamped":"Not stamped yet"))})))}
 // Who's the right level for a dungeon. Pick one from the list; people are sorted into tank, healer and DPS.
 function rangeBoard(){
   const chars=[...S.members,...S.alts],my=me();
@@ -4161,7 +4215,7 @@ function rangeBoard(){
       const track=h("span",{class:"dg-tr","aria-hidden":"true"},h("i",{class:"dg-tr-r",style:`left:${pos(r[0])}%;width:${pos(r[1])-pos(r[0])}%`}),
         cur.map(m=>{const lv=+m.level||1,inr=lv>=r[0]&&lv<=r[1];return h("b",{class:"dg-dot"+(inr?" in":"")+(isMine(m)?" me":""),style:`left:${pos(lv)}%;--cc:${CLASSES[m.cls]||"#bfaea9"}`,title:nameOf(m)+" "+lv})}));
       const art=dgArt(o.name);
-      return h("div",{class:"dg-item"+(open?" open":"")+(mine?" need":"")+(art?" has-art":""),style:"--o:0"+(art?`;--art:url("${art}");--art-sm:url("${dgArt(o.name,1)}")`:"")},
+      return h("div",{class:"dg-item"+(open?" open":"")+(mine?" need":"")+(art?" has-art":""),"data-dg":o.name,style:"--o:0"+(art?`;--art:url("${art}");--art-sm:url("${dgArt(o.name,1)}")`:"")},
         art?h("span",{class:"dg-art","aria-hidden":"true"}):null,
         h("div",{class:"dg-sum",onclick:e=>{if(!e.target.closest("a,button")){if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}}},
           h("button",{type:"button",class:"dg-name","aria-expanded":String(!!open),onclick:()=>{if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}},
