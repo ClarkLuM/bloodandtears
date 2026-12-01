@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Blood and Tears">
 <meta property="og:title" content="Blood and Tears">
-<meta property="og:description" content="Horde guild on WoW Forever. Roster, dungeons, professions, trading cards and the Hall of Firsts.">
+<meta property="og:description" content="Horde guild on WoW Forever. Roster, dungeons, professions, records and the Hall of Firsts.">
 <meta property="og:url" content="https://bloodandtears.web.app/">
 <meta property="og:image" content="https://bloodandtears.web.app/og-gingerbread.png">
 <meta property="og:image:type" content="image/png">
@@ -65,7 +65,7 @@
 /* Component colours: fixed art (the passport and spellbook paper, medals, map ink) that stays the
    same in both themes. Theme colours come from the aliases above; these are the named one-offs, grouped by component. */
 :root{
-  --c-ap-1:#120c0b;--c-ap-2:#1a1211;--c-ap-3:#2a1408;--c-ap-4:#4a2c1c;--c-ap-5:#8a5a12;--c-ap-6:#f3e7c8;--c-body-1:#ece2cb;--c-cele-1:#c9932d;--c-ch-1:#120c0b;--c-ch-2:#1a1211;--c-cow-1:#1a1211;--c-cow-2:#3a1608;--c-cr-1:#3a0a0a;--c-cr-2:#5e1012;--c-cr-3:#a32420;--c-cr-4:#d9483f;--c-cr-5:#cdbfb0;--c-cr-6:#f6d79a;--c-cr-7:#ffe9b0;--c-cr-8:#f1ebe6;--c-crew-1:#1a1211;--c-dg-1:#8a5a12;--c-ding-1:#1a1211;--c-embers-1:#ffb35c;--c-ff-1:#120b0a;--c-ff-2:#2a1606;--c-ff-3:#c9932d;--c-ff-4:#f0cf8f;--c-flame-1:#a8480c;--c-flame-2:#e2752a;--c-flame-3:#ff9d4d;--c-flex-1:#c9932d;--c-ft-1:#2a1606;--c-ft-2:#c9932d;--c-ft-3:#f0cf8f;--c-gh-1:#3fb950;--c-gl-1:#c9932d;--c-jm-1:#8e1b22;--c-jm-2:#f3e6c8;--c-jm-3:#f6ead0;--c-lg-1:#2a1213;--c-lg-2:#4d0100;--c-lg-3:#5a1f20;--c-lg-4:#a50d2c;--c-lg-5:#d69d56;--c-lg-6:#ff7a6b;--c-lg-7:#f6d77a;--c-lg-8:#ffd77a;--c-lg-9:#f0c58c;--c-lg-10:#d9cdbb;--c-medal-1:#2b1d02;--c-medal-2:#2a1405;--c-medal-3:#1d2228;--c-medal-4:#c4834f;--c-medal-5:#e2b552;--c-medal-6:#dfa678;--c-medal-7:#f3d48a;--c-medal-8:#c3c9d0;--c-medal-9:#e3e7eb;--c-news-1:#7a1428;--c-now-1:#1a1211;--c-now-2:#3a1608;--c-now-3:#3fb950;--c-nt-1:#2a1606;--c-nt-2:#1f5e26;--c-nt-3:#6e4510;--c-nt-4:#7a1428;--c-nt-5:#7a1420;--c-nt-6:#8f1830;--c-nt-7:#6b2fa0;--c-nt-8:#c9932d;--c-nt-9:#ff5a5a;--c-nt-10:#8fdc99;--c-nt-11:#f0c58c;--c-nt-12:#f0cf8f;--c-nt-13:#ffb3bf;--c-pass-1:#2a1213;--c-pass-2:#5a1f20;--c-pass-3:#ffd77a;--c-pod-1:#1a1211;--c-pp-1:#22070c;--c-pp-2:#3b0d15;--c-pp-3:#3a2a1c;--c-pp-4:#5b3d22;--c-pp-5:#6b4a2a;--c-pp-6:#6b5440;--c-pp-7:#7a5f44;--c-pp-8:#8a6534;--c-pp-9:#5b3d8a;--c-pp-10:#8a6a48;--c-pp-11:#9b7d5c;--c-pp-12:#e4d3b0;--c-pp-13:#e9dcc0;--c-preview-1:#a50d2c;--c-preview-2:#ffe1a8;--c-pt-1:#1a1211;--c-ptr-1:#2a1d1b;--c-r-1:#1a1211;--c-r-2:#1a1612;--c-r-3:#3a1608;--c-rc-1:#1d6b30;--c-rc-2:#8a5a12;--c-rc-3:#7fd69a;--c-root-1:#1a1006;--c-root-2:#1d3a4a;--c-root-3:#22414f;--c-root-4:#5e4526;--c-root-5:#2a5163;--c-root-6:#6b5332;--c-root-7:#861a24;--c-root-8:#9e2f30;--c-root-9:#b25440;--c-root-10:#c07a55;--c-root-11:#c99a6c;--c-root-12:#7fb0bf;--c-root-13:#c4ad7e;--c-root-14:#ffd25a;--c-root-15:#ffe27a;--c-root-16:#f0d58a;--c-root-17:#efe0b8;--c-root-18:#d8e4dc;--c-roster-1:#3a1608;--c-rr-1:#7fd69a;--c-sb-1:#1a1110;--c-sb-2:#2a1c10;--c-sb-3:#56402c;--c-sb-4:#2f6b1f;--c-sb-5:#6b4a2a;--c-sb-6:#7a5f44;--c-sb-7:#8a6534;--c-sb-8:#b59d72;--c-sb-9:#c9a66b;--c-sb-10:#f3e7c8;--c-spk-1:#7fd69a;--c-spot-1:#17100b;--c-spot-2:#1a1211;--c-spot-3:#3a1608;--c-spot-4:#5b4128;--c-spot-5:#c9a66b;--c-spot-6:#f1e3c6;--c-srch-1:#c06bff;--c-stamp-1:#1a0b08;--c-stats-1:#b3a9a9;--c-su-1:#2a8d22;--c-su-2:#6b6060;--c-su-3:#c79a0a;--c-su-4:#b02a2a;--c-su-5:#d4600f;--c-su-6:#40bf40;--c-su-7:#d23c3c;--c-su-8:#9a9090;--c-su-9:#e6c34a;--c-su-10:#ff8040;--c-sync-1:#47c26c;--c-title-1:#f3d48a;--c-toast-1:#a32420;--c-toast-2:#f7a097;--c-tsh-1:#070a14;--c-tsh-2:#3a3f55;--c-tt-1:#2a2220;--c-tt-2:#3a2e2c;--c-tt-3:#5b4a46;--c-tt-4:#6d5f5b;--c-tt-5:#c9932d;--c-tt-6:#3fbf5a;--c-tt-7:#7fd48a;--c-tt-8:#f0cf8f;--c-tx-1:#8a6d00;--c-tx-2:#b34a00;--c-tx-3:#40bf40;--c-tx-4:#e6c34a;--c-tx-5:#ff8040;--c-uf-1:#7a5a1c;--c-uf-2:#8a6a2a;--c-uf-3:#b8862e;--c-uf-4:#ffd77a;--c-uf-5:#fff1c9;--c-veil-1:#4d0100;--c-veil-2:#7a0420;--c-veil-3:#d69d56;--c-veil-4:#ffe9d6;--c-whtip-1:#070a14;--c-whtip-2:#3a3f55;--c-whtip-3:#ffd100;--c-wk-1:#7fd69a;--c-wn-1:#1a1110;--c-zm-1:#3a0a10;--c-zm-2:#5a0716;--c-zm-3:#4a3620;--c-zm-4:#5e4526;--c-zm-5:#d9c9a0;--c-zm-6:#e7d6ae;--c-zm-7:#cfe0e6;--c-zm-8:#fff1c9;--c-zm-9:#fff4c9;--c-zm-10:#ffe9c9;--c-zm-11:#f6e7da
+  --c-ap-1:#120c0b;--c-ap-2:#1a1211;--c-ap-3:#2a1408;--c-ap-4:#4a2c1c;--c-ap-5:#8a5a12;--c-ap-6:#f3e7c8;--c-body-1:#ece2cb;--c-cele-1:#c9932d;--c-ch-1:#120c0b;--c-ch-2:#1a1211;--c-cow-1:#1a1211;--c-cow-2:#3a1608;--c-cr-1:#3a0a0a;--c-cr-2:#5e1012;--c-cr-3:#a32420;--c-cr-4:#d9483f;--c-cr-5:#cdbfb0;--c-cr-6:#f6d79a;--c-cr-7:#ffe9b0;--c-cr-8:#f1ebe6;--c-crew-1:#1a1211;--c-dg-1:#8a5a12;--c-ding-1:#1a1211;--c-embers-1:#ffb35c;--c-ff-1:#120b0a;--c-ff-2:#2a1606;--c-ff-3:#c9932d;--c-ff-4:#f0cf8f;--c-flame-1:#a8480c;--c-flame-2:#e2752a;--c-flame-3:#ff9d4d;--c-flex-1:#c9932d;--c-ft-1:#2a1606;--c-ft-2:#c9932d;--c-ft-3:#f0cf8f;--c-gh-1:#3fb950;--c-gl-1:#c9932d;--c-jm-1:#8e1b22;--c-jm-2:#f3e6c8;--c-jm-3:#f6ead0;--c-lg-1:#2a1213;--c-lg-2:#4d0100;--c-lg-3:#5a1f20;--c-lg-4:#a50d2c;--c-lg-5:#d69d56;--c-lg-6:#ff7a6b;--c-lg-7:#f6d77a;--c-lg-8:#ffd77a;--c-lg-9:#f0c58c;--c-lg-10:#d9cdbb;--c-medal-1:#2b1d02;--c-medal-2:#2a1405;--c-medal-3:#1d2228;--c-medal-4:#c4834f;--c-medal-5:#e2b552;--c-medal-6:#dfa678;--c-medal-7:#f3d48a;--c-medal-8:#c3c9d0;--c-medal-9:#e3e7eb;--c-news-1:#7a1428;--c-nt-1:#2a1606;--c-nt-2:#1f5e26;--c-nt-3:#6e4510;--c-nt-4:#7a1428;--c-nt-5:#7a1420;--c-nt-6:#8f1830;--c-nt-7:#6b2fa0;--c-nt-8:#c9932d;--c-nt-9:#ff5a5a;--c-nt-10:#8fdc99;--c-nt-11:#f0c58c;--c-nt-12:#f0cf8f;--c-nt-13:#ffb3bf;--c-pass-1:#2a1213;--c-pass-2:#5a1f20;--c-pass-3:#ffd77a;--c-pod-1:#1a1211;--c-pp-1:#22070c;--c-pp-2:#3b0d15;--c-pp-3:#3a2a1c;--c-pp-4:#5b3d22;--c-pp-5:#6b4a2a;--c-pp-6:#6b5440;--c-pp-7:#7a5f44;--c-pp-8:#8a6534;--c-pp-9:#5b3d8a;--c-pp-10:#8a6a48;--c-pp-11:#9b7d5c;--c-pp-12:#e4d3b0;--c-pp-13:#e9dcc0;--c-preview-1:#a50d2c;--c-preview-2:#ffe1a8;--c-pt-1:#1a1211;--c-ptr-1:#2a1d1b;--c-r-1:#1a1211;--c-r-2:#1a1612;--c-r-3:#3a1608;--c-rc-1:#1d6b30;--c-rc-2:#8a5a12;--c-rc-3:#7fd69a;--c-root-1:#1a1006;--c-root-2:#1d3a4a;--c-root-3:#22414f;--c-root-4:#5e4526;--c-root-5:#2a5163;--c-root-6:#6b5332;--c-root-7:#861a24;--c-root-8:#9e2f30;--c-root-9:#b25440;--c-root-10:#c07a55;--c-root-11:#c99a6c;--c-root-12:#7fb0bf;--c-root-13:#c4ad7e;--c-root-14:#ffd25a;--c-root-15:#ffe27a;--c-root-16:#f0d58a;--c-root-17:#efe0b8;--c-root-18:#d8e4dc;--c-roster-1:#3a1608;--c-rr-1:#7fd69a;--c-sb-1:#1a1110;--c-sb-2:#2a1c10;--c-sb-3:#56402c;--c-sb-4:#2f6b1f;--c-sb-5:#6b4a2a;--c-sb-6:#7a5f44;--c-sb-7:#8a6534;--c-sb-8:#b59d72;--c-sb-9:#c9a66b;--c-sb-10:#f3e7c8;--c-spk-1:#7fd69a;--c-spot-1:#17100b;--c-spot-2:#1a1211;--c-spot-3:#3a1608;--c-spot-4:#5b4128;--c-spot-5:#c9a66b;--c-spot-6:#f1e3c6;--c-srch-1:#c06bff;--c-stamp-1:#1a0b08;--c-stats-1:#b3a9a9;--c-su-1:#2a8d22;--c-su-2:#6b6060;--c-su-3:#c79a0a;--c-su-4:#b02a2a;--c-su-5:#d4600f;--c-su-6:#40bf40;--c-su-7:#d23c3c;--c-su-8:#9a9090;--c-su-9:#e6c34a;--c-su-10:#ff8040;--c-sync-1:#47c26c;--c-title-1:#f3d48a;--c-toast-1:#a32420;--c-toast-2:#f7a097;--c-tsh-1:#070a14;--c-tsh-2:#3a3f55;--c-tt-1:#2a2220;--c-tt-2:#3a2e2c;--c-tt-3:#5b4a46;--c-tt-4:#6d5f5b;--c-tt-5:#c9932d;--c-tt-6:#3fbf5a;--c-tt-7:#7fd48a;--c-tt-8:#f0cf8f;--c-tx-1:#8a6d00;--c-tx-2:#b34a00;--c-tx-3:#40bf40;--c-tx-4:#e6c34a;--c-tx-5:#ff8040;--c-uf-1:#7a5a1c;--c-uf-2:#8a6a2a;--c-uf-3:#b8862e;--c-uf-4:#ffd77a;--c-uf-5:#fff1c9;--c-veil-1:#4d0100;--c-veil-2:#7a0420;--c-veil-3:#d69d56;--c-veil-4:#ffe9d6;--c-whtip-1:#070a14;--c-whtip-2:#3a3f55;--c-whtip-3:#ffd100;--c-wk-1:#7fd69a;--c-wn-1:#1a1110;--c-zm-1:#3a0a10;--c-zm-2:#5a0716;--c-zm-3:#4a3620;--c-zm-4:#5e4526;--c-zm-5:#d9c9a0;--c-zm-6:#e7d6ae;--c-zm-7:#cfe0e6;--c-zm-8:#fff1c9;--c-zm-9:#fff4c9;--c-zm-10:#ffe9c9;--c-zm-11:#f6e7da
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -400,7 +400,7 @@ dialog legend{font-weight:600;font-size:var(--fs-body);line-height:1.5rem;paddin
 .lg-stamp{width:1.625rem;height:1.625rem;border-radius:50%;display:grid;place-items:center;font-size:var(--fs-eyebrow);line-height:1;font-weight:600;letter-spacing:.02em;background:rgb(15 10 9 / .85);border:1.5px solid currentColor;box-shadow:0 1px 3px rgb(0 0 0 / .5)}
 /* Suggest a group */
 /* History */
-.hist-days{gap:0;padding-block:.25rem}
+
 .hist-day{border-top:1px solid var(--sep)}.hist-day:first-child{border-top:0}
 .hist-day>summary{list-style:none;display:flex;align-items:center;gap:.75rem;min-height:3rem;padding:.375rem 0;cursor:pointer}
 .hist-day>summary::-webkit-details-marker{display:none}
@@ -440,21 +440,21 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .first-row:first-child{border-top:0}
 .first-row .who{display:flex;flex-direction:column;gap:2px;min-width:0}
 .sb{gap:.75rem}.sb-h{display:block;margin-bottom:.375rem}
-.sb-up{display:flex;flex-direction:column;gap:.5rem}.sb-up>.linkish{align-self:flex-start}
+
 .sb-lv{display:flex;flex-direction:column;gap:.375rem}.sb-lvn{font-size:var(--fs-caption);font-weight:600;color:var(--sec)}
-.sb-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.375rem}
-.sb-chip{display:flex;align-items:center;gap:.5rem;min-width:0;padding:.25rem .5rem .25rem .25rem;border:1px solid var(--sep);border-radius:var(--r-lg);background:var(--sunken);cursor:default}
-.sb-chip.new{border-color:rgb(212 162 76 / .55)}.sb-chip.new .sb-t .ter{color:var(--gold);font-weight:600}
-.sb-chip{font:inherit;color:inherit;text-align:left;width:100%}.sb-chip.sel,.sb-ic.sel{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.sb-ic{padding:0;cursor:pointer}.sb-chip{cursor:pointer}.sb-detail{margin-top:.375rem}
-.sb-chip:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.sb-chip .tal-ico{width:1.75rem;height:1.75rem}
+
+
+
+.sb-detail{margin-top:.375rem}
+
+
 .sb-t{display:flex;flex-direction:column;min-width:0;line-height:1.15}.sb-t b{font-size:var(--fs-small);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-t .ter{font-size:var(--fs-eyebrow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-all{display:flex;flex-direction:column;gap:.75rem}.sb-all>summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;min-height:2.25rem;padding:.375rem 0}
-.sb-all[open]{gap:.75rem}.sb-school{margin-bottom:.5rem}
-.sb-icons{display:flex;flex-wrap:wrap;gap:.375rem}
-.sb-ic{position:relative;width:2.5rem;height:2.5rem;border-radius:var(--r-md);border:1px solid var(--b-def);background:var(--sunken);overflow:hidden;cursor:default}
-.sb-ic img{width:100%;height:100%;display:block}.sb-ic:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
-.sb-rk{position:absolute;right:1px;bottom:1px;min-width:1rem;padding:0 .1875rem;border-radius:var(--r-sm);background:rgb(0 0 0 / .75);color:var(--c-sb-10);font-size:var(--fs-micro);font-weight:700;line-height:.875rem;text-align:center}
+
+
+
+
+
+
 /* The podium: title holders as little cards on steps, on a lit stage */
 .ap{gap:.75rem;overflow:hidden}
 .ap-head{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;width:100%}
@@ -566,7 +566,7 @@ main.ch-page .card{position:relative}
 :root[data-theme="light"] .ap-p.top .ap-t,:root[data-theme="light"] .ap-p.top .ap-k{color:var(--c-ap-5)}
 :root[data-theme="light"] .ap-v{background:rgb(255 255 255 / .7);color:var(--c-ap-3)}
 :root[data-theme="light"] .ap-pl{color:rgb(58 22 8 / .07)}
-.sb-up>.btn{align-self:flex-start}
+
 /* Card binder */
 .binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16.25rem),1fr));gap:1.25rem;justify-items:center}
 .binder-it{display:flex;flex-direction:column;align-items:center;gap:.5rem}
@@ -789,11 +789,11 @@ main:focus{outline:none}
 :root[data-theme="light"] .su-o{background:var(--c-su-5)}:root[data-theme="light"] .su-y{background:var(--c-su-3)}:root[data-theme="light"] .su-g{background:var(--c-su-1)}:root[data-theme="light"] .su-x{background:var(--c-su-8)}
 .su-key{display:flex;flex-wrap:wrap;gap:.25rem .75rem;padding-left:1.0625rem;margin-bottom:.25rem}.su-key>span{display:inline-flex;align-items:center;gap:.375rem}
 .cm-p>a{display:inline-block;margin:0 0 .5rem 1.0625rem}
-.su-r{background:var(--c-su-7)}:root[data-theme="light"] .su-r{background:var(--c-su-4)}
+
 .rb-best{margin:.25rem 0 .625rem 1.0625rem;padding:.5rem .625rem;border:1px solid rgb(212 162 76 / .45);border-radius:var(--r-xl);background:rgb(212 162 76 / .07)}
 .rb-best .cm-list{padding:0;margin:0}.rb-h{display:block;margin-bottom:.25rem}
 .seg.rb-tabs{margin:0 0 .5rem 1.0625rem;flex:0 1 auto;width:fit-content}
-.rb-note{margin:0 0 .375rem 1.0625rem}.rb-more{margin:0 0 .5rem 1.0625rem}
+.rb-note{margin:0 0 .375rem 1.0625rem}
 .rb-k{color:var(--trim);font-weight:600}.rb-where{display:block;font-size:var(--fs-caption);line-height:1rem}
 @media (prefers-reduced-motion:reduce){.cm-p>summary::before{transition:none}}
 .medal{display:inline-grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;border-radius:50%;font-size:var(--fs-caption);font-weight:600;color:var(--sec);background:var(--sunken);border:1px solid var(--b-sub)}
@@ -1430,20 +1430,7 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 .r-tools .btn,.r-ctrls .btn{border-radius:var(--r-pill)}
 /* Two heading styles inside cards: the card title (h2, display font, 20px) and the section label (.label: small, uppercase, tracked). */
 
-/* F: In Game Today faces, level-up glow, big Character of the Day */
-.now{gap:.75rem}
-.now h2,.gt-sec>h2{margin:0}
-.now-list{display:flex;gap:.75rem 1rem;overflow-x:auto;padding:.25rem .125rem .25rem;scrollbar-width:thin}
-.now-f{flex:none;display:flex;flex-direction:column;align-items:center;gap:.125rem;width:4rem;text-decoration:none;color:var(--text)}
-.now-av{position:relative;width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;font:600 var(--fs-body-sm)/1 var(--display);background:color-mix(in srgb,var(--cc) 14%,var(--sunken));box-shadow:0 0 0 2px var(--raised),0 0 0 3.5px var(--cc);margin-bottom:.25rem;transition:transform var(--dur-2)}
-.now-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.now-av i{position:absolute;right:-1px;bottom:-1px;width:.75rem;height:.75rem;border-radius:50%;background:var(--c-now-3);box-shadow:0 0 0 2px var(--raised)}
-@media (hover:hover) and (pointer:fine){.now-f:hover .now-av{transform:translateY(-2px)}}
-.now-n{font-size:var(--fs-caption);line-height:1rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--cc) 80%,#fff)}
-:root[data-theme="light"] .now-n{color:color-mix(in srgb,var(--cc) 28%,var(--c-now-1))}
-:root[data-theme="light"] .now-av{box-shadow:0 0 0 2px var(--raised),0 0 0 3.5px color-mix(in srgb,var(--cc) 72%,var(--c-now-2))}
-.now-t{font-size:var(--fs-eyebrow);line-height:.875rem;color:var(--ter);white-space:nowrap}
-.now-more{align-self:center;color:var(--ter);font-size:var(--fs-body-sm)}
+/* F: level-up glow, big Character of the Day */
 .gt-sec>h2+.wk-line{margin-top:.5rem}
 /* Levelled up since your last visit: a glow that pulses twice, then stays as a soft edge */
 .roster-t tr.r-row.lvup{border-color:color-mix(in srgb,var(--cc) 55%,transparent);animation:lvglow 1.6s ease-in-out 2;box-shadow:inset 3px 0 0 var(--cc),0 0 0 1px color-mix(in srgb,var(--cc) 35%,transparent),0 0 18px -4px color-mix(in srgb,var(--cc) 55%,transparent)}
@@ -1474,10 +1461,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
   .spot-big .spot-stats,.spot-big .spot-seen,.spot-big .spot-gear{display:none}.spot-big .sub{font-size:var(--fs-small);line-height:1.125rem}}
 
 /* G: the faces live in the side panel, in a grid */
-.gt .now-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.875rem .25rem;overflow:visible;padding:.25rem 0 0}
-.gt .now-f{width:auto;min-width:0}
-.gt .now-more{justify-self:center}
-@media (max-width:980px){.gt .now-list{grid-template-columns:repeat(auto-fill,minmax(4rem,1fr))}}
 
 .gt-eb,.label,.sb-h,.rb-h,.pf-kind,.dg-ach-eb{font:600 var(--fs-caption)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ter)}.gt-eb{margin:0}
 .dings{display:flex;flex-direction:column;gap:.5rem;margin-top:.625rem}
@@ -2006,7 +1989,7 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .jm-wrap{display:flex;flex-direction:column;gap:.75rem}
 .jm-map svg{display:block;width:100%;height:auto}
 .jm-map .zm-dg path{opacity:.5}
-.jm-route{opacity:.95}
+
 .jm-st circle{fill:var(--c-jm-1);stroke:none}.jm-st .jm-in{fill:none;stroke:var(--c-jm-2);stroke-width:.8;opacity:.8}
 .jm-st text{text-anchor:middle;font-family:Figtree,sans-serif;font-weight:700;fill:var(--c-jm-3)}
 .jm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.25rem 1.25rem;margin:0;padding:0;list-style:none}
@@ -2559,7 +2542,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
   ["2026-12-01","Pin your friends, and who's on","Star anyone on the roster to keep them at the top (just on your device; on phones, it's in their row's details). A green dot on someone's face means they were on in the last hour, and Recently on sorts by it. Character pages have shortcuts to each section, a line saying where they were last seen, and a gold dot on gear put on this week.","#roster"],
-  ["2026-12-01","Where everyone is","Activity's Where and When tab has a world map with each guildie's face in the zone the guild scribe last saw them in. Tap a face to open their page.","#activity/where"],
+  ["2026-12-01","Where everyone is","The map on Activity's Where and When tab has a Who's where view: each guildie's face in the zone the guild scribe last saw them in. Tap a face to open their page.","#activity/where"],
   ["2026-12-01","Ornate frames and dungeon loading screens","Cards have gold filigree corners and a gilt edge, and opening a dungeon on the Dungeons page shows its loading screen, who's cleared it and its bosses.","#lfg"],
   ["2026-12-01","Records: arrows, gaps and title history","The leaderboards show who's moved up or down since Monday and how far each of your characters is from the place above, and a new Title History card shows who's held each title and when it changed hands.","#records"],
   ["2026-12-01","Character pages: this week, buddies and trophies","Character pages now have a This Week line, a Trophy Shelf of everything they've earned, Dungeon Buddies (who they run with most), and dungeon clears marked on the levelling graph.","#roster"],
@@ -2587,23 +2570,14 @@ const WHATS_NEW=[
   ["2026-11-25","A tidier site","Cards are now the Cards view on the Roster (with the card of the week on top), so the menu is one shorter. \"Since you were here\" lives in the first tile under the Roster heading, the Roster shows one banner at a time, and a gold dot on a menu item now means something new on the site lives on that page.","#roster"],
   ["2026-11-20","Best Dressed is fairer","Best Dressed now goes by gear score: every slot's item level, weighted by quality, so an epic beats a rare and a rare beats a green, and a higher-level outfit beats a lower one. Character pages show each character's gear score.","#records"],
   ["2026-11-20","Talent trees","Character pages now show the full WoW Forever talent trees, like Wowhead's calculator: what's taken, what's maxed, what's open next and what's still locked. Hover or tap any talent to read it.",null],
-  ["2026-11-20","Guild news, and bragging rights","Big moments from the last few days scroll along the top of every page: epics, guild firsts, level 50s and 60s, titles and milestones. The guild's first epic and first level 60 also get a gold spot on the Roster for a week, and a gold ribbon on their character page for good.",null],
-  ["2026-11-18","What changed, at a glance","A gold dot on Dungeons, Cards, Records or Activity means something changed there since you last looked. Hover it to see what. On phones, Activity is shorter: drop-downs, the top three in each list, and the week in four parts of the day.",null],
-  ["2026-11-18","Easier on phones","Swipe left or right to move between pages, the bottom bar has icons and bigger buttons, search sits in the header as a search box, and pages no longer slide sideways.",null],
-  ["2026-11-16","Levelling timelines","Each character page now charts their level over time, with their best week and milestones. Compare with a guildie to watch a level race.",null],
-  ["2026-11-16","The week in motion","Press play under the Activity map to watch where the guild went, a day at a time, or tap a day to see just that day.","#activity/where"],
-  ["2026-11-16","Anniversaries","A month, three months, six months and a year in the guild show in Guild History, with a cake badge by the name on the day.","#history"],
-  ["2026-11-15","Activity: where the guild plays","A map of the world shaded by time spent in each zone, with every dungeon entrance marked, plus when the guild plays.","#activity/where"],
-  ["2026-11-15","Search finds zones and raids","Type a zone to jump to it on the map, with this week's guild hours.",null],
-  ["2026-11-15","A new look on every page","The logo heading and deeper panels from the Roster, now everywhere.",null],
-  ["2026-11-13","Dungeon kills and loot from the scribe","Boss kills and drops seen in game show in Guild History and on dungeon stamps.","#history"]];
+  ["2026-11-20","Guild news, and bragging rights","Big moments from the last few days scroll along the top of every page: epics, guild firsts, level 50s and 60s, titles and milestones. The guild's first epic and first level 60 also get a gold spot on the Roster for a week, and a gold ribbon on their character page for good.",null]];
 const wnSeen=()=>{try{return localStorage.getItem("wnSeen")||""}catch(e){return""}};
 const wnFresh=()=>WHATS_NEW.filter(x=>x[0]>wnSeen());
 function openWhatsNew(){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const seen=wnSeen(),fresh=wnFresh().length;
   const fmt=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
   const done=()=>{try{localStorage.setItem("wnSeen",WHATS_NEW[0][0])}catch(e){}dlg.close();render()};
   f.replaceChildren(h("div",{class:"wn"},h("div",{class:"spread"},h("h2",{style:"margin:0"},"What's new on the site"),h("span",{class:"small ter"},fresh?fresh+(fresh===1?" since you last looked":" since you last looked"):"You're up to date")),
-    h("ul",{class:"wn-list"},WHATS_NEW.map(([d,t,p,href])=>h("li",{},h("time",{datetime:d},fmt(d)),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
+    h("ul",{class:"wn-list"},WHATS_NEW.filter(([d])=>Date.now()-Date.parse(d+"T00:00:00+08:00")<30*864e5).map(([d,t,p,href])=>h("li",{},h("time",{datetime:d},fmt(d)),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
       href?h("a",{href,onclick:()=>done()},"Take a look →"):null)))),
     h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn primary",onclick:done},"Got it"))));
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
@@ -3225,20 +3199,6 @@ function recentDings(){
     h("div",{class:"dings"},ev.slice(0,5).map(([m,l,at])=>h("div",{class:"spread",style:"flex-wrap:nowrap"},
       h("span",{class:"row",style:"gap:.375rem;flex-wrap:nowrap;min-width:0"},classIcon(m.cls),charLink(m)),
       h("span",{class:"row",style:"gap:.5rem;flex-wrap:nowrap"},h("span",{class:"ding-l",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`},"Lv "+l),h("span",{class:"small ter",style:"white-space:nowrap"},ago(at)))))))}
-// The faces of everyone who's been on today, newest first, ringed in their class colour. A green dot means within the hour.
-function nowRow(){
-  if(!S.members.length)return null;
-  const start=new Date();start.setHours(0,0,0,0);
-  const list=S.members.filter(m=>Date.parse(seenOf(m))>=start.getTime()).sort((a,b)=>Date.parse(seenOf(b))-Date.parse(seenOf(a)));
-  const face=m=>{const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),hot=Date.now()-Date.parse(seenOf(m))<36e5;
-    return h("a",{class:"now-f",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,style:`--cc:${cc}`,title:nameOf(m)+" · level "+(m.level||1)+" · "+ago(seenOf(m))},
-      h("span",{class:"now-av"},av?fadeImg({src:av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(ini)}):ini,hot?h("i",{"aria-label":"On within the hour"}):null),
-      h("span",{class:"now-n"},nameOf(m).split(/\s+/)[0]),h("span",{class:"now-t"},ago(seenOf(m)).replace(" ago","")))};
-  return h("section",{class:"card now","aria-labelledby":"now-h"},
-    h("div",{class:"spread"},h("h2",{id:"now-h"},"In Game Today"),h("span",{class:"row",style:"gap:.75rem"},h("span",{class:"small ter"},list.length?list.length+(list.length===1?" character":" characters"):""))),
-    list.length?h("div",{class:"now-list"},list.slice(0,16).map(face),list.length>16?h("span",{class:"now-more"},"+"+(list.length-16)):null)
-      :emptyArt("moon","Nobody's logged off yet today."),
-    h("p",{class:"small ter",style:"margin:0"},"From the armory, which updates when someone logs off."))}
 function weekLine(){const wk=weekMoves(),l=wk?wk.list:[];
   const n=k=>l.filter(e=>e.kind===k).length,crowns=n("crown"),ups=n("up"),gains=l.filter(e=>e.kind==="gain");
   const bits=[crowns?crowns+(crowns===1?" new top spot":" new top spots"):"",ups?ups+(ups===1?" big climb":" big climbs"):""].filter(Boolean);
@@ -3246,10 +3206,10 @@ function weekLine(){const wk=weekMoves(),l=wk?wk.list:[];
   return h("p",{class:"small wk-line"},h("b",{},"This week: "),txt,!bits.length&&gains.length?gains[0].parts:null," ",h("a",{href:"#records"},"See Records"))}
 
 /* ---------- The guild today ---------- */
-// The side column as one flowing block: In Game Today (with the week's line), Character of the Day and Guild Makeup
+// The side column as one flowing block: recent dings, the week's line, Character of the Day and Guild Makeup
 // (with About the Guild), split by thin lines instead of being separate cards.
 function guildToday(){
-  const wk=h("section",{class:"gt-sec gt-wk"},weekLine());const secs=[nowRow(),recentDings(),wk,guildMakeup()].filter(Boolean).filter(Boolean).map(el=>{
+  const wk=h("section",{class:"gt-sec gt-wk"},weekLine());const secs=[recentDings(),wk,guildMakeup()].filter(Boolean).filter(Boolean).map(el=>{
     const sec=document.createElement("section");for(const a of el.attributes)sec.setAttribute(a.name,a.value);
     sec.classList.remove("card");sec.classList.add("gt-sec");sec.removeAttribute("style");sec.append(...el.childNodes);return sec});
   return secs.length?h("aside",{class:"card gt","aria-label":"The guild today"},secs):null}
@@ -4080,8 +4040,8 @@ function wherePlace(z){const W=ZMAPS.world||{w:860,h:660,ek:[470,10]},off={kalim
   const p=zonePlace(z);if(p){const C=ZMAPS[p.c],o=off[p.c];if(p.city&&C.cities[p.city]){const[x,y]=C.cities[p.city];return{x:x+o[0],y:y+o[1],n:p.city}}
     if(p.zone&&C.zones[p.zone]){const q=C.zones[p.zone];return{x:q.x+o[0],y:q.y+o[1]+8,n:p.zone}}}
   const e=DG_ENTRANCE(z);for(const c of["kalimdor","ek"]){const d=ZMAPS[c]&&ZMAPS[c].dg&&ZMAPS[c].dg[e];if(d)return{x:d[0]+off[c][0],y:d[1]+off[c][1],n:z}}return null}
-function whereMap(){
-  if(!ZMAPS){loadZoneMaps();return h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},"Drawing the map…"))}
+// The Who's where view of the Activity map (ZMAPS is loaded by then): the map and its caption, or null.
+function whereBody(){
   const W=ZMAPS.world||{w:860,h:660,ek:[470,10]},now=Date.now();
   const ppl=S.members.filter(m=>memberState(m)!=="former").map(m=>({m,sc:scribeOf(m)})).filter(x=>x.sc&&x.sc.zone&&x.sc.last)
     .map(x=>({...x,t:Date.parse(x.sc.last)||0,p:wherePlace(x.sc.zone)})).filter(x=>x.p&&now-x.t<14*864e5).sort((a,b)=>b.t-a.t);
@@ -4100,11 +4060,8 @@ function whereMap(){
   map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="wm-over" viewBox="0 0 ${W.w} ${W.h}"><defs>${defs}</defs>${g}</svg>`;
   const busiest=[...at.values()].sort((a,b)=>b.l.length-a.l.length)[0],onNow=ppl.filter(x=>now-x.t<36e5).length,latest=ppl[0];
   if(!ppl.length)return null;
-  return h("section",{class:"card wm-card","aria-labelledby":"wm-h"},
-    h("div",{class:"spread"},h("h2",{id:"wm-h"},"Where everyone is"),h("span",{class:"small ter"},ppl.length+" guildies on the map"+(onNow?" · "+onNow+" on in the last hour":""))),
-    map,
-    h("p",{class:"small ter",style:"margin:0"},"Each face is where that guildie was last seen in game, from the guild scribe"+(latest?" (newest sighting "+ago(latest.sc.last)+")":"")+
-      ". Faces that pulse were on in the last hour; faded ones haven't been on for a couple of days."+(busiest&&busiest.l.length>1?" Busiest: "+busiest.p.n+" ("+busiest.l.length+").":"")))}
+  return[map,h("p",{class:"small ter",style:"margin:0"},ppl.length+(ppl.length===1?" guildie":" guildies")+" on the map"+(onNow?", "+onNow+" on in the last hour":"")+
+      ". Each face is where they were last seen, from the guild scribe"+(latest?" (newest "+ago(latest.sc.last)+")":"")+". Pulsing: on in the last hour; faded: away a couple of days."+(busiest&&busiest.l.length>1?" Busiest: "+busiest.p.n+" ("+busiest.l.length+").":""))]}
 
 // A dungeon opened on the Dungeons page becomes its loading screen: the art big, the name over it, its bosses below.
 function dgLoad(o){const art=dgArt(o.name);if(!art)return null;
@@ -4508,7 +4465,6 @@ function viewActivity(tab){
   if(tab!=="where")return viewHistory();
   const any=S.scribe&&(Object.keys(S.scribe.hours||{}).length||Object.keys(S.scribe.zones||{}).length||Object.keys(S.scribe.zonesOld||{}).length);
   return[actHead("where"),
-    whereMap(),
     wherePlays(),
     whenWePlay(),
     any?null:h("section",{class:"card",style:"gap:.5rem"},h("h2",{},"Nothing noted yet"),emptyArt("compass",h("p",{class:"small ter"},"This page fills in from the guild scribe, an in-game addon an officer runs. Once its notes are uploaded, the busiest hours and a map of the zones show here.")))]}
@@ -4704,8 +4660,12 @@ function weekStrip(){const sc=S.scribe||{},days=[...Array(7)].map((_,i)=>new Dat
 function wherePlays(){const sc=S.scribe;if(!sc)return null;
   const day=S.ui.zmDay||null,dayName=day?new Date(day+"T12:00:00+08:00").toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"short"}):"",range=S.ui.zmRange||"week",tot=zoneTotals(range,day),any=Object.keys(sc.zones||{}).length||Object.keys(sc.zonesOld||{}).length;
   const SPANS=[["week","This week"],["month","4 weeks"],["all","All time"]],pickSpan=k=>{zmStop();setUi({zmRange:k,zmSel:null,zmDay:null},true)};
+  // One map, two views: Who's where (each guildie's face where they were last seen) and Busiest zones (time spent).
+  const who=ZMAPS?whereBody():null,view=who&&S.ui.zmView!=="zones"?"who":"zones";
+  const views=who?seg("Map view",[["who","Who's where"],["zones","Busiest zones"]],view,k=>{zmStop();setUi({zmView:k},true)}):null;
   const head=h("div",{class:"spread",style:"align-items:baseline;flex-wrap:wrap;gap:.5rem"},h("h2",{id:"zm-h"},"Where the Guild Plays"),
-    any?h("div",{class:"wide-only"},seg("Time span",SPANS,day?"":range,pickSpan)):null);
+    h("div",{class:"row",style:"gap:.5rem;flex-wrap:wrap"},views,any&&view==="zones"?h("div",{class:"wide-only"},seg("Time span",SPANS,day?"":range,pickSpan)):null));
+  if(view==="who")return h("section",{class:"card wm-card","aria-labelledby":"zm-h"},head,who);
   if(!any)return h("section",{class:"card","aria-labelledby":"zm-h",style:"gap:.5rem"},head,h("p",{class:"small ter",style:"margin:0"},"Building up. Once the guild scribe has noted where people are (version 0.7 or later), the time guildies spend in each zone shows here on a map."));
   if(!ZMAPS){loadZoneMaps();return h("section",{class:"card","aria-labelledby":"zm-h",style:"gap:.5rem"},head,h("p",{class:"small ter",style:"margin:0"},"Drawing the map…"))}
   // Zones on the map, dungeons and raids (merged by entrance, so Scarlet Monastery's wings are one row), and anywhere else.
