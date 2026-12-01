@@ -3156,8 +3156,9 @@ let visitMarked=false;
 function markVisit(){if(visitMarked||!S.loaded||!S.user)return;visitMarked=true;const now=Date.now();
   for(const m of S.members.filter(owns))if(!(Date.parse(m.visitedAt||"")>now-12*36e5))updateDoc(charRef(m),{visitedAt:new Date(now).toISOString()}).catch(()=>{})}
 // Page opens: each device counts once per page per day (views/<Perth day>_<page>, n). Nothing about who is kept.
+// Only pages that still exist (Today, Weekly recap and Guild level were taken off the site).
 const VIEW_PAGES={roster:"Roster",lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",activity:"Activity",
-  history:"History",today:"Today",recap:"Weekly recap",guild:"Guild level",char:"Character pages"};
+  history:"History",char:"Character pages"};
 function countView(page){
   if(!S.user||!VIEW_PAGES[page]||IS_PREVIEW)return;const day=perthDay();let seen={};
   try{seen=JSON.parse(localStorage.getItem("lg-vw")||"{}")}catch(e){}
