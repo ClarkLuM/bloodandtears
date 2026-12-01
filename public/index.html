@@ -218,7 +218,7 @@ label.check{display:flex;align-items:center;gap:.5rem;min-height:2.5rem;color:va
 .seg button{font:inherit;font-weight:600;height:2rem;padding:0 .75rem;border:0;border-radius:var(--r-md);cursor:pointer;background:transparent;color:var(--sec)}
 .seg button[aria-pressed="true"]{background:var(--raised);color:var(--text)}
 .seg button span{font-weight:400;color:var(--ter)}
-.act-tabs{margin:0 0 1rem}.act-tabs a{display:inline-flex;align-items:center;font-weight:600;height:2rem;padding:0 .875rem;border-radius:var(--r-md);color:var(--sec);text-decoration:none}.act-tabs a[aria-current="page"]{background:var(--raised);color:var(--text)}
+.act-tabs{margin:0 0 1rem}.act-tabs a{display:inline-flex;align-items:center;font-weight:600;height:2rem;padding:0 .875rem;border-radius:var(--r-pill);color:var(--sec);text-decoration:none}.act-tabs a[aria-current="page"]{background:var(--accent-subtle);color:var(--accent-text)}
 @media (hover:hover) and (pointer:fine){.act-tabs a:not([aria-current="page"]):hover{color:var(--text)}}
 
 /* Surfaces */
@@ -2198,6 +2198,11 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .gfy-st{margin-top:.375rem;padding:.0625rem .4rem;border-radius:var(--r-sm);font:600 var(--fs-caption) var(--body);color:#ffd88a;background:rgb(255 216 138/.12)}.gfy-st.done{color:var(--frame-text-3);background:rgb(255 255 255/.06)}
 @media (hover:hover) and (pointer:fine){.gfy-i:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--gilt) 55%,var(--sep))}}
 .gfy-i:active{transform:scale(.98)}
+
+/* Activity tidy: History in two columns on wide screens (big moments across both), a smaller map */
+@media (min-width:1000px){.chr-ents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem;align-content:start}.chr-ents>.chr-big,.chr-ents>.hist-mark{grid-column:1/-1}}
+.chr-row{gap:.75rem}
+@media (min-width:701px){.wm-card .zm-map,#zm-h~.zm-map,section[aria-labelledby="zm-h"] .zm-map{max-width:52rem;margin-inline:auto}}
 </style>
 </head>
 <body>
@@ -3935,10 +3940,12 @@ function raceItems(){
 // one line: "looted [a], [b] and 2 more", "dinged 23 to 25", "cleared A and B", "trained x, y and z".
 // The line takes the time of the newest one.
 const andList=l=>l.flatMap((x,i)=>[i?(i===l.length-1?" and ":", "):"",x]);
-function groupFeed(items){const out=[];
-  for(const x of items){const g=out[out.length-1];
-    if(g&&x.bit!==undefined&&g.bits&&g.k===x.k&&g.m&&x.m&&g.m.id===x.m.id&&g.last-x.t<=3*36e5){g.bits.push(x.bit);g.last=x.t;continue}
-    out.push({...x,bits:x.bit!==undefined?[x.bit]:null,last:x.t})}
+// Folds one person's run of the same kind (dings, loot, clears, training) into one line. byDay: anywhere in the list
+// (History hands it one day at a time), so a busy day is one line per person instead of one per ding.
+function groupFeed(items,byDay){const out=[],at=new Map();
+  for(const x of items){const key=x.bit!==undefined&&x.m?x.m.id+"|"+x.k:null,g=byDay?(key&&at.get(key)):out[out.length-1];
+    if(g&&x.bit!==undefined&&g.bits&&g.k===x.k&&g.m&&x.m&&g.m.id===x.m.id&&(byDay||g.last-x.t<=3*36e5)){g.bits.push(x.bit);g.last=x.t;continue}
+    const n={...x,bits:x.bit!==undefined?[x.bit]:null,last:x.t};out.push(n);if(key&&!at.has(key))at.set(key,n)}
   return out.map(g=>{if(!g.bits||g.bits.length<2)return g;const b=[...g.bits].reverse(),who=g.parts[0];let parts;
     if(g.k==="loot")parts=[who," looted ",...andList(b.length>3?[...b.slice(0,3),(b.length-3)+" more"]:b)];
     else if(g.k==="level"){const lo=Math.min(...b),hi=Math.max(...b);parts=[who," dinged "+(hi-lo===b.length-1?lo+" to "+hi:b.join(", "))+(hi>=60?"!":"")]}
@@ -3980,7 +3987,7 @@ function viewHistory(){
   const label=t=>{const d=new Date(t);d.setHours(0,0,0,0);const n=Math.round((today-d)/864e5);
     return n===0?"Today":n===1?"Yesterday":d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})};
   const days=[];for(const x of items){const l=label(x.t);if(!days.length||days[days.length-1][0]!==l)days.push([l,[]]);days[days.length-1][1].push(x)}
-  for(const d of days)d[1]=groupFeed(d[1]);
+  for(const d of days)d[1]=groupFeed(d[1],true);
   const time=t=>new Date(t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).replace(" ","").toLowerCase();
   // A line above the first thing that happened before this device's last visit (if it was a while ago).
   let marked=!awhile()||!items.length||items[0].t<=lastHere;
@@ -3995,14 +4002,14 @@ function viewHistory(){
     // not what was saved when the fold was drawn, so closing then reopening without a redraw is remembered too.
     // The chronicle: one stretch per day, the day in the margin, the big moments (firsts, guild milestones, level 60s)
     // written up larger with a drawing. A week shows to start; older days load a fortnight at a time.
-    days.length?(()=>{const n=Math.max(7,+S.ui.histDays||7),shown=days.slice(0,n);
+    days.length?(()=>{const n=Math.max(3,+S.ui.histDays||3),shown=days.slice(0,n);
       const when=list=>{const d=new Date(list[0].t),l=label(list[0].t);return[l==="Today"||l==="Yesterday"?l:d.toLocaleDateString("en-AU",{weekday:"long"}),d.toLocaleDateString("en-AU",{day:"numeric",month:"long"})]};
       const isBig=x=>x.big||(x.k==="level"&&(x.bits||[x.bit]).some(v=>+v>=60));
       return h("div",{class:"chron"},shown.map(([l,list])=>{const[w,dm]=when(list);
         return h("section",{class:"chr-day","aria-label":w+", "+dm},h("div",{class:"chr-when","aria-hidden":"true"},h("b",{},w),h("span",{},dm)),
           h("div",{class:"chr-ents"},list.map(x=>[mark(x),isBig(x)?h("div",{class:"chr-big"},eaPic(x.big||"peak"),h("div",{style:"min-width:0"},h("h3",{},x.parts),h("span",{class:"small ter"},time(x.t))))
             :h("div",{class:"hist-row chr-row"},h("span",{style:"min-width:0"},x.parts),h("span",{class:"small ter",style:"white-space:nowrap"},time(x.t)))])))}),
-        days.length>n?h("div",{class:"chr-more"},h("button",{type:"button",class:"btn ghost",onclick:()=>setUi({histDays:n+14})},"Show earlier days")):null)})()
+        days.length>n?h("div",{class:"chr-more"},h("button",{type:"button",class:"btn ghost",onclick:()=>setUi({histDays:n+7})},"Show earlier days")):null)})()
       :all.length?h("p",{class:"empty"},"Nothing matches. Try another character or show everything."):emptyArt("scroll","Nothing yet. Level up and it starts here.")]}
 
 /* ---------- Weekly recap ---------- */
