@@ -2202,7 +2202,7 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 /* Activity tidy: History in two columns on wide screens (big moments across both), a smaller map */
 @media (min-width:1000px){.chr-ents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem;align-content:start}.chr-ents>.chr-big,.chr-ents>.hist-mark{grid-column:1/-1}}
 .chr-row{gap:.75rem}
-@media (min-width:701px){section[aria-labelledby="zm-h"] .zm-map{width:100%;max-width:52rem;margin-inline:auto;align-self:center}}
+.wm-top li{display:flex;flex-direction:column;gap:.25rem;padding:.5rem 0;border-top:1px solid var(--sep)}.wm-top li:first-child{border-top:0}.wm-pl{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
 </style>
 </head>
 <body>
@@ -4106,8 +4106,16 @@ function whereBody(){
   map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="wm-over" viewBox="0 0 ${W.w} ${W.h}"><defs>${defs}</defs>${g}</svg>`;
   const busiest=[...at.values()].sort((a,b)=>b.l.length-a.l.length)[0],onNow=ppl.filter(x=>now-x.t<36e5).length,latest=ppl[0];
   if(!ppl.length)return null;
-  return[map,h("p",{class:"small ter",style:"margin:0"},ppl.length+(ppl.length===1?" guildie":" guildies")+" on the map"+(onNow?", "+onNow+" on in the last hour":"")+
-      ". Each face is where they were last seen, from the guild scribe"+(latest?" (newest "+ago(latest.sc.last)+")":"")+". Pulsing: on in the last hour; faded: away a couple of days."+(busiest&&busiest.l.length>1?" Busiest: "+busiest.p.n+" ("+busiest.l.length+").":""))]}
+  // Beside the map, like Busiest zones: the places with the most guildies, with their faces, and who's on lately.
+  const places=[...at.values()].sort((a,b)=>b.l.length-a.l.length||b.l[0].t-a.l[0].t).slice(0,6),recent=ppl.filter(x=>now-x.t<36e5);
+  const side=h("div",{class:"zm-side",style:"display:flex;flex-direction:column;gap:.75rem;min-width:0"},
+    h("div",{class:"card zm-card"},h("div",{class:"spread"},h("h3",{},"Most guildies"),h("span",{class:"small ter"},"last seen")),
+      h("ul",{class:"zm-top wm-top"},places.map(({p,l})=>h("li",{},h("div",{class:"wm-pl"},h("span",{class:"zm-nm"},h("b",{},p.n)),h("span",{class:"small ter"},l.length+(l.length===1?" guildie":" guildies"))),
+        h("span",{class:"zm-who small"},l.slice(0,3).map(x=>h("span",{class:"row",style:"gap:.25rem"},classIcon(x.m.cls),charLink(x.m),h("span",{class:"ter"},ago(x.sc.last).replace(" ago","")))),
+          l.length>3?h("span",{class:"ter"},"and "+(l.length-3)+" more"):null))))),
+    recent.length?h("div",{class:"card zm-card"},h("div",{class:"spread"},h("h3",{},h("i",{class:"on-dot","aria-hidden":"true"}),"On in the last hour"),h("span",{class:"small ter"},String(recent.length))),
+      h("p",{class:"small",style:"margin:0;line-height:1.7"},recent.slice(0,12).map((x,i)=>[i?", ":"",charLink(x.m)]),recent.length>12?h("span",{class:"ter"}," and "+(recent.length-12)+" more"):null)):null);
+  return[h("div",{class:"zm world"},h("div",{style:"display:flex;flex-direction:column;gap:.5rem;min-width:0"},map,h("p",{class:"small ter",style:"margin:0"},ppl.length+(ppl.length===1?" guildie":" guildies")+" on the map. Each face is where they were last seen, from the guild scribe"+(latest?" (newest "+ago(latest.sc.last)+")":"")+". Pulsing: on in the last hour; faded: away a couple of days.")),side)]}
 
 // A dungeon opened on the Dungeons page becomes its loading screen: the art big, the name over it, its bosses below.
 function dgLoad(o){const art=dgArt(o.name);if(!art)return null;
