@@ -2171,6 +2171,96 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .th-t{font:400 var(--fs-body) var(--display);color:var(--gilt)}.th-who{display:flex;align-items:center;gap:.5rem;min-width:0}
 .th-log{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.3rem;color:var(--sec)}
 @media (max-width:560px){.th-now li{grid-template-columns:minmax(0,1fr) auto}.th-t{grid-column:1/-1}}
+/* ---------- MOCKUPS (mockups branch only) ---------- */
+.mk-bar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:max-content;height:auto;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:calc(100vw - 1rem);padding:.375rem .5rem;border-radius:var(--r-lg);background:rgb(15 10 9/.92);border:1px solid color-mix(in srgb,var(--gilt) 40%,transparent);box-shadow:0 10px 30px rgb(0 0 0/.5);backdrop-filter:blur(8px);font-size:var(--fs-caption);color:#efe6e2}
+.mk-bar>b{font-family:var(--display);font-weight:400;color:var(--gilt);padding:0 .375rem}
+.mk-bar button{display:inline-flex;align-items:center;gap:.3rem;min-height:2rem;padding:0 .625rem;border-radius:var(--r-pill);border:1px solid rgb(255 255 255/.14);background:transparent;color:#bfaea9;font:600 var(--fs-caption) var(--body);cursor:pointer}
+.mk-bar button span{display:inline-grid;place-items:center;width:1.1rem;height:1.1rem;border-radius:50%;background:rgb(255 255 255/.1);font-size:.7rem}
+.mk-bar button[aria-pressed=true]{background:#5a1220;border-color:var(--gilt);color:#fff}
+.mk-bar .mk-hr{display:flex;align-items:center;gap:.375rem;padding:0 .5rem;color:#bfaea9}.mk-bar .mk-hr::after{content:attr(data-t);min-width:3.6em;color:#fff;font-weight:600}
+.mk-bar .mk-hr input{width:8rem;accent-color:var(--gilt)}.mk-bar .linkish{color:var(--gilt);border:0;padding:0 .25rem;min-height:0}
+@media (max-width:720px){.mk-bar{bottom:calc(4.75rem + env(safe-area-inset-bottom,0px));flex-wrap:nowrap;overflow-x:auto;width:auto;left:.5rem;right:.5rem;transform:none;max-width:none;scrollbar-width:none}.mk-bar>b{display:none}.mk-bar button{padding:0 .5rem;white-space:nowrap;flex:none}.mk-bar .mk-hr{flex:none}.mk-bar .mk-hr input{width:6rem}}
+body{padding-bottom:5rem}
+
+/* 1. Where everyone is */
+.wm-card{padding:1.25rem!important;gap:.75rem}.wm-map{position:relative}.wm-over{position:absolute;inset:0;width:100%;height:100%}
+.wm-f{cursor:pointer}.wm-ring{fill:#120c0b;stroke:var(--cc);stroke-width:2.2}.wm-f.old{opacity:.5}
+.wm-ini{fill:var(--cc);font:700 7.5px var(--body);text-anchor:middle}.wm-more{fill:#ffe9b0;font:600 9px var(--body);text-anchor:middle;paint-order:stroke;stroke:#1a1006;stroke-width:2.5}
+.wm-ping{fill:none;stroke:var(--cc);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:wmPing 2.4s var(--ease-out) infinite}
+@keyframes wmPing{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(1.9)}}
+@media (hover:hover) and (pointer:fine){.wm-f:hover .wm-ring{stroke-width:3.5}}
+@media (prefers-reduced-motion:reduce){.wm-ping{animation:none;opacity:.6}}
+
+/* 2. Ornate frames: gold filigree in each corner, a double gilt rule round every card, illuminated letters */
+html.mk-frames .card{position:relative;border-color:color-mix(in srgb,var(--gilt) 42%,transparent);box-shadow:inset 0 0 0 3px var(--raised),inset 0 0 0 4px color-mix(in srgb,var(--gilt) 20%,transparent),0 10px 28px rgb(0 0 0/.28)}
+html.mk-frames .card::after{content:"";position:absolute;inset:3px;pointer-events:none;background:color-mix(in srgb,var(--gilt) 85%,transparent);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%2848 0%29 rotate%2890%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%280 48%29 rotate%28270%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%2848 48%29 rotate%28180%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E");-webkit-mask-position:top left,top right,bottom left,bottom right;-webkit-mask-size:28px 28px;-webkit-mask-repeat:no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%2848 0%29 rotate%2890%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%280 48%29 rotate%28270%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%2848 48%29 rotate%28180%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E");mask-position:top left,top right,bottom left,bottom right;mask-size:28px 28px;mask-repeat:no-repeat}
+html.mk-frames .card>h2:first-child,html.mk-frames .card>.spread:first-child h2{padding-left:.25rem}
+html.mk-frames .page-head h1{position:relative;padding-bottom:.5rem}
+html.mk-frames .page-head h1::after{content:"";position:absolute;left:0;bottom:0;width:min(14rem,70%);height:9px;background:linear-gradient(90deg,var(--gilt),transparent) center/100% 1px no-repeat;
+  -webkit-mask:radial-gradient(circle at 4.5px 4.5px,#000 3.6px,transparent 4px),linear-gradient(#000,#000) 0 50%/100% 1px no-repeat;mask:none}
+html.mk-frames .chr-ents>*:first-child>p:first-of-type::first-letter,html.mk-frames .chr-big p::first-letter{float:left;font:400 2.6em/.85 var(--display);color:var(--gilt);padding:.08em .12em 0 0;text-shadow:0 1px 0 rgb(0 0 0/.4)}
+html.mk-frames .btn.primary{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gilt) 55%,transparent)}
+
+/* 3. The character screen */
+.cs{position:relative;isolation:isolate;margin:0 calc(50% - min(50vw,40rem)) 1.5rem;border-radius:var(--r-xl);overflow:hidden;border:1px solid color-mix(in srgb,var(--cc) 35%,var(--frame-line));
+  background:radial-gradient(60% 55% at 50% 52%,color-mix(in srgb,var(--cc) 22%,transparent),transparent 70%),linear-gradient(180deg,rgb(10 7 6/.35),rgb(10 7 6/.15) 40%,rgb(10 7 6/.85)),var(--cs-bg) center 30%/cover,var(--frame-sunken);
+  color:var(--frame-text);--q0:var(--wow-q0);--q1:var(--frame-text);--q2:var(--wow-q2);--q3:var(--wow-q3-bright);--q4:var(--wow-q4-bright);--q5:var(--wow-q5);--q6:var(--wow-q6);box-shadow:0 24px 60px rgb(0 0 0/.45)}
+.cs-top{text-align:center;padding:1.5rem 1rem .25rem;position:relative;z-index:2}
+.cs-nm{font-size:clamp(2rem,5vw,3.25rem);color:var(--cc);text-shadow:0 2px 16px rgb(0 0 0/.85)}
+.cs-title{margin:.125rem 0 0;color:#ffe2a0;font:400 var(--fs-body) var(--display);letter-spacing:.04em;text-shadow:0 1px 8px #000}
+.cs-sub{margin:.25rem 0 0;color:var(--frame-text-2);font-size:var(--fs-body-sm);text-shadow:0 1px 6px #000}
+.cs-body{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr) minmax(0,16rem);gap:1rem;padding:.75rem 1.25rem 0;min-height:30rem;position:relative}
+.cs-body .doll-col{justify-content:center;gap:.4rem}
+.cs-mid{position:relative;min-width:0}
+.cs-render{position:absolute;left:50%;bottom:-2rem;height:120%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 14px 30px rgb(0 0 0/.7));pointer-events:none}
+.cs-weps{display:flex;justify-content:center;gap:.25rem;padding:1rem 0 .75rem;position:relative;z-index:2}
+.cs-nums{display:flex;justify-content:center;flex-wrap:wrap;gap:.25rem 2rem;padding:.875rem 1rem 1.125rem;border-top:1px solid rgb(255 255 255/.08);background:rgb(10 7 6/.55)}
+.cs-nums div{display:flex;flex-direction:column;align-items:center}.cs-nums b{font:400 var(--fs-h3) var(--display);color:#fff}.cs-nums span{font-size:var(--fs-caption);color:var(--frame-text-3)}
+html.mk-char .ch-page .ch-hero,html.mk-char .gear-card .gear-body>.doll,html.mk-char .gear-card .gs-sum{display:none}
+html.mk-char .ch-page .page-head{margin-top:0}
+@media (max-width:720px){.cs{margin-inline:-1rem;border-radius:0;border-inline:0}.cs-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 .75rem;min-height:0}
+  .cs-mid{grid-column:1/-1;order:-1;height:22rem}.cs-render{height:115%;bottom:-1rem}.cs-body .gs-t{display:none}.cs-body .doll-col{flex-direction:row;flex-wrap:wrap;justify-content:center}.cs-body .gs-row{width:auto}}
+
+/* 4. The roster wall */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:.875rem}
+.wc{position:relative;display:flex;flex-direction:column;justify-content:flex-end;aspect-ratio:3/4;border-radius:var(--r-lg);overflow:hidden;text-decoration:none;isolation:isolate;
+  background:linear-gradient(180deg,transparent 45%,rgb(10 7 6/.92)),var(--wc-bg) center/cover,var(--frame-sunken);border:1px solid color-mix(in srgb,var(--cc) 45%,transparent);box-shadow:0 8px 22px rgb(0 0 0/.35);transition:transform var(--dur-2) var(--ease-out),box-shadow var(--dur-2) var(--ease-out)}
+.wc.mine{border-color:var(--gilt);box-shadow:0 0 0 1px var(--gilt),0 8px 22px rgb(0 0 0/.35)}
+.wc-art{position:absolute;inset:0;z-index:-1}.wc-art img{position:absolute;left:50%;top:-6%;height:118%;width:auto;max-width:none;transform:translateX(-50%)}
+.wc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgb(10 7 6/.95))}
+.wc-ini{position:absolute;inset:0;display:grid;place-items:center;font:400 2.5rem var(--display);color:var(--cc)}
+.wc-lv{position:absolute;top:.5rem;right:.5rem;min-width:2rem;height:2rem;display:grid;place-items:center;border-radius:50%;background:rgb(10 7 6/.8);border:1.5px solid var(--cc);color:#fff;font:700 var(--fs-caption) var(--body)}
+.wc-txt{display:flex;flex-direction:column;gap:.125rem;padding:.75rem}.wc-nm{color:var(--cc);font:400 var(--fs-h3) var(--display);line-height:1.1;text-shadow:0 1px 6px #000}
+.wc-sub{color:#d9c9b4;font-size:var(--fs-caption);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover) and (pointer:fine){.wc:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgb(0 0 0/.45)}}
+@media (max-width:480px){.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem}}
+
+/* 5. Day and night sky behind the front page */
+.gh-sky{position:absolute;z-index:-1;top:0;left:calc(50% - 50vw);width:100vw;height:24rem;pointer-events:none;overflow:hidden;
+  background:linear-gradient(180deg,var(--sky-top,#070b1e),var(--sky-hz,#141a38) 78%);-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent);transition:background var(--dur-6) linear}
+.gh-sky>i{position:absolute;display:block}
+.gh-stars{inset:0;opacity:var(--stars,1);background-image:radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 27% 42%,#fff,transparent),radial-gradient(1.5px 1.5px at 41% 12%,#fff,transparent),radial-gradient(1px 1px at 58% 30%,#fff,transparent),radial-gradient(1px 1px at 66% 8%,#fff,transparent),radial-gradient(1.5px 1.5px at 79% 26%,#fff,transparent),radial-gradient(1px 1px at 88% 14%,#fff,transparent),radial-gradient(1px 1px at 94% 40%,#fff,transparent),radial-gradient(1px 1px at 5% 36%,#fff,transparent),radial-gradient(1px 1px at 34% 24%,#fff,transparent),radial-gradient(1px 1px at 50% 46%,#fff,transparent),radial-gradient(1px 1px at 72% 48%,#fff,transparent);transition:opacity var(--dur-6) linear}
+.gh-sun{left:var(--sun-x,50%);top:var(--sun-y,30%);width:4.5rem;height:4.5rem;margin:-2.25rem;border-radius:50%;opacity:var(--sun-o,0);background:radial-gradient(circle,#fff6d8 0 28%,#ffd27a 34%,rgb(255 200 110/.35) 50%,transparent 70%);transition:opacity var(--dur-6) linear}
+.gh-moon{left:var(--moon-x,50%);top:var(--moon-y,30%);width:2.6rem;height:2.6rem;margin:-1.3rem;border-radius:50%;opacity:var(--moon-o,0);background:radial-gradient(circle at 38% 38%,#fbf6e6,#d9d2bd 60%,#bdb59c);box-shadow:0 0 28px 6px rgb(230 225 200/.28);transition:opacity var(--dur-6) linear}
+.gh-hills{left:0;right:0;bottom:3.5rem;height:6rem;opacity:.55;background:radial-gradient(60% 90% at 18% 100%,rgb(10 7 6/.9) 58%,transparent 60%),radial-gradient(55% 80% at 62% 100%,rgb(10 7 6/.8) 58%,transparent 60%),radial-gradient(40% 70% at 95% 100%,rgb(10 7 6/.9) 58%,transparent 60%)}
+html.mk-sky .page-head.gh{position:relative}html.mk-sky .gh h1,html.mk-sky .gh .gh-week{text-shadow:0 2px 12px rgb(0 0 0/.7)}
+
+/* 6. Dungeon loading screens */
+.dgl{grid-column:1/-1;position:relative;z-index:1;display:flex;flex-direction:column;gap:.75rem;margin:.75rem 1.25rem .25rem}
+.dgl-art{position:relative;aspect-ratio:16/8;max-height:26rem;border-radius:var(--r-lg);overflow:hidden;background:var(--art) center/cover,#0f0a09;border:1px solid color-mix(in srgb,var(--gilt) 35%,transparent);box-shadow:0 18px 40px rgb(0 0 0/.45);animation:dglIn var(--dur-5) var(--ease-out) both}
+.dgl-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgb(8 5 4/.92)),linear-gradient(90deg,rgb(8 5 4/.55),transparent 60%)}
+@keyframes dglIn{from{opacity:0;transform:scale(1.03)}}
+.dgl-t{position:absolute;z-index:1;left:1.25rem;right:1.25rem;bottom:1rem;display:flex;flex-direction:column;gap:.25rem}
+html.mk-dg .dg-item.has-art.open .dg-art{display:none}html.mk-dg .dg-item.has-art.open .dg-sum{padding-top:1rem}html.mk-dg .dg-item.has-art.open .dg-name b{font:400 var(--fs-h3) var(--display);text-shadow:none}
+.dgl-t h3{font-family:var(--display);font-weight:400;font-size:clamp(1.75rem,4.5vw,3rem);color:#fff4dc;line-height:1.05;text-shadow:0 2px 14px #000}
+.dgl-eb{font:600 var(--fs-eyebrow) var(--body);letter-spacing:.12em;text-transform:uppercase;color:#f0d58a}
+.dgl-who{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem;color:#e6dccd;font-size:var(--fs-caption);margin-top:.25rem}.dgl-who>span:last-child{margin-left:.375rem}
+.dgl-f{display:inline-grid;place-items:center;width:1.75rem;height:1.75rem;border-radius:50%;border:2px solid var(--cc);background:#120c0b;color:var(--cc);font:700 .65rem var(--body);margin-right:-.4rem}
+.dgl-bosses{display:flex;flex-direction:column;gap:.375rem}.dgl-bosses>div{display:flex;flex-wrap:wrap;gap:.375rem}
+.dgl-b{padding:.3rem .625rem;border-radius:var(--r-sm);background:var(--sunken);border:1px solid var(--sep);font:400 var(--fs-body-sm) var(--display)}
+@media (prefers-reduced-motion:reduce){.dgl-art{animation:none}}
 </style>
 </head>
 <body>
@@ -2739,7 +2829,7 @@ function rosterFilters(){
   const search=h("div",{class:"r-search"},glass,
     h("input",{id:"r-q",type:"search",placeholder:"Search the roster","aria-label":"Search the roster by name, class, race, spec or profession",value:u.rq||"",autocomplete:"off",
       oninput:e=>{S.ui.rq=e.target.value;S.ui.rOpen=null;schedule()}}));
-  const view=seg("View",[["list","List"],["class","By class"],["cards","Cards"]],u.rView||"list",k=>set({rView:k}));
+  const view=seg("View",[["list","List"],["class","By class"],["cards","Cards"],...(MK.wall?[["wall","Wall"]]:[])],u.rView||"list",k=>set({rView:k}));
   const toggle=h("button",{class:"btn r-ftoggle",type:"button","aria-expanded":String(!!u.rFiltersOpen),"aria-controls":"r-filters",onclick:()=>{if(!u.rFiltersOpen)openAnim("filters");setUi({rFiltersOpen:!u.rFiltersOpen})}},
     icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>',"r-ficon"),"Filters",
     chips.length?h("span",{class:"r-badge","aria-label":chips.length+" on"},String(chips.length)):null);
@@ -2795,6 +2885,7 @@ function viewRoster(){
       // Characters come from the guild list; only officers add one by hand (so nobody can pad the roster).
       my?[isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Add another character"):null,h("a",{class:"btn primary",href:`#char/members/${my.id}`},"My character")]
         :[isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Add a character"):null,h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character")]));
+  if(MK.wall&&!S.ui._mkw){S.ui._mkw=1;u.rView="wall"}
   const {list}=rosterList(),total=S.members.length,view=u.rView||"list";
   const hidden=S.members.filter(m=>!isMine(m)&&memberState(m)==="former").length;
   const clear=()=>setUi({rq:"",role:"All",rCls:"All",rProf:"All",rLv:"all",rClaim:"all",rMem:"current",rSeen:false,rMine:false,rOpen:null},true);
@@ -2834,7 +2925,7 @@ function viewRoster(){
     body=[...inG.flatMap(row),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"6"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
   const empty=h("div",{class:"card"},h("h3",{},total?"Nobody matches":"No one's on the roster yet"),
     total?h("p",{class:"sub"},"Try fewer filters, or a different search."):emptyArt("banner",h("p",{class:"sub"},"The guild list from the armory fills this in within the hour.")),total?h("div",{},h("button",{class:"btn sm",type:"button",onclick:clear},"Clear filters")):null);
-  const results=!list.length?empty:view==="cards"?[cardOfWeek(),h("div",{class:"binder"},list.map(binderIt))]
+  const results=!list.length?empty:view==="wall"&&MK.wall?h("div",{class:"wall"},list.map(wallCard)):view==="cards"?[cardOfWeek(),h("div",{class:"binder"},list.map(binderIt))]
     :h("div",{class:"tablebox"},h("table",{class:"roster-t"},h("thead",{},h("tr",{},[...["Character","Level","Professions","Best loot","Last seen"].map(t=>h("th",{scope:"col"},t)),h("th",{scope:"col"},h("span",{class:"visually-hidden"},"Details"))])),h("tbody",{},body)));
   const tools=h("div",{class:"r-tools-wrap"+(u.rFiltersOpen?" open":"")},rosterFilters(),count);
   // The search, sort and column titles stay at the top while scrolling the list (desktop). The column titles sit just
@@ -2844,7 +2935,7 @@ function viewRoster(){
   // On phones both columns merge into one, in this order: what people come for first, then what they can act on.
   // Phones stack both columns into one, ordered by --o. Cards view hands back two pieces (Card of the Week and the binder), so each gets the number.
   const at=(el,n)=>{if(Array.isArray(el))return el.map(x=>at(x,n));if(el&&el.style)el.style.setProperty("--o",n);return el};
-  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimBanner(),1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),8)),
+  return[MK.sky?skyEl():null,head,MK.map?whereMap():null,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimBanner(),1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),8)),
     h("div",{class:"rl-col"},at(asksCard(),1),at(guildToday(),6),at(siteUse(),12),at(discordBox(),13)))]}
 
 // Their best equipped item: highest quality first (green and up).
@@ -4096,6 +4187,96 @@ function raceCard(){
     :emptyArt(tab==="week"&&gearMode?"chest":tab==="week"?"hourglass":"swords",tab==="week"&&gearMode?"No new loot this week yet.":tab==="week"?"Nobody's levelled this week yet.":"Nobody has an honourable kill yet. Go gank something."),
     tab==="hk"?h("p",{class:"small ter",style:"margin:0"},"From the armory, so it's only as up to date as the last logout."):null)}
 // The roster's side box: just the week's top three moves, and a way to the rest on Records.
+/* ---------- MOCKUPS (the mockups branch only, never the live site) ----------
+   Six ideas to try on the real site with real guildies. The bar at the bottom flips each one on and off. */
+const MK_LIST=[["map","Where everyone is"],["frames","Ornate frames"],["char","Character screen"],["wall","Roster wall"],["sky","Day and night sky"],["dg","Dungeon loading screens"]];
+let MK=(()=>{try{return JSON.parse(localStorage.getItem("bt-mock"))||{}}catch{return{}}})();
+function mkApply(){const r=document.documentElement;for(const[k]of MK_LIST)r.classList.toggle("mk-"+k,!!MK[k])}
+function mkSet(k,v){MK={...MK,[k]:v};try{localStorage.setItem("bt-mock",JSON.stringify(MK))}catch{}mkApply();
+  if(k==="wall")S.ui.rView=v?"wall":"list";if(k==="map"&&v||k==="sky"&&v||k==="wall"&&v)location.hash="#roster";schedule()}
+mkApply();
+function mockBar(){const hr=perthHour();
+  return h("div",{class:"mk-bar",role:"group","aria-label":"Mockups"},h("b",{},"Mockups"),
+    MK_LIST.map(([k,l],i)=>h("button",{type:"button","aria-pressed":String(!!MK[k]),onclick:()=>mkSet(k,!MK[k])},h("span",{},String(i+1)),l)),
+    MK.sky?h("label",{class:"mk-hr"},"Time ",h("input",{type:"range",min:"0",max:"24",step:"0.25",value:String(MK.hr??hr),oninput:e=>{MK.hr=+e.target.value;skyApply()}}),
+      h("button",{type:"button",class:"linkish",onclick:()=>{delete MK.hr;skyApply()}},"Now")):null)}
+
+// 1. Where everyone is: the world map with each guildie's face in the zone the guild scribe last saw them in.
+function perthHour(){const p=new Intl.DateTimeFormat("en-AU",{timeZone:"Australia/Perth",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date());
+  const g=t=>+(p.find(x=>x.type===t)||{}).value||0;return g("hour")+g("minute")/60}
+function wherePlace(z){const W=ZMAPS.world||{w:860,h:660,ek:[470,10]},off={kalimdor:[0,0],ek:W.ek,zephras:[0,0]};
+  const p=zonePlace(z);if(p){const C=ZMAPS[p.c],o=off[p.c];if(p.city&&C.cities[p.city]){const[x,y]=C.cities[p.city];return{x:x+o[0],y:y+o[1],n:p.city}}
+    if(p.zone&&C.zones[p.zone]){const q=C.zones[p.zone];return{x:q.x+o[0],y:q.y+o[1]+8,n:p.zone}}}
+  const e=DG_ENTRANCE(z);for(const c of["kalimdor","ek"]){const d=ZMAPS[c]&&ZMAPS[c].dg&&ZMAPS[c].dg[e];if(d)return{x:d[0]+off[c][0],y:d[1]+off[c][1],n:z}}return null}
+function whereMap(){
+  if(!ZMAPS){loadZoneMaps();return h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},"Drawing the map…"))}
+  const W=ZMAPS.world||{w:860,h:660,ek:[470,10]},now=Date.now();
+  const ppl=S.members.filter(m=>memberState(m)!=="former").map(m=>({m,sc:scribeOf(m)})).filter(x=>x.sc&&x.sc.zone&&x.sc.last)
+    .map(x=>({...x,t:Date.parse(x.sc.last)||0,p:wherePlace(x.sc.zone)})).filter(x=>x.p&&now-x.t<14*864e5).sort((a,b)=>b.t-a.t);
+  const at=new Map();for(const x of ppl){if(!at.has(x.p.n))at.set(x.p.n,{p:x.p,l:[]});at.get(x.p.n).l.push(x)}
+  let defs="",g="",i=0;
+  for(const{p,l}of at.values()){const show=l.slice(0,6),per=Math.min(3,show.length),R=9.5,gap=20;
+    show.forEach((x,k)=>{const row=Math.floor(k/per),col=k%per,inRow=Math.min(per,show.length-row*per),cx=p.x+(col-(inRow-1)/2)*gap,cy=p.y+row*gap;
+      const m=x.m,cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),id="wm"+(i++),fresh=now-x.t<36e5,old=now-x.t>2*864e5;
+      if(av)defs+=`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R-1.5}"/></clipPath>`;
+      const ini=xmlEsc(nameOf(m).split(/\s+/).map(s=>s[0]).join("").slice(0,2).toUpperCase());
+      g+=`<a href="#char/members/${m.id}" class="wm-f${fresh?" on":""}${old?" old":""}" style="--cc:${cc}"><title>${xmlEsc(nameOf(m))}: ${xmlEsc(x.sc.zone)}, ${xmlEsc(ago(x.sc.last))}</title>`+
+        (fresh?`<circle cx="${cx}" cy="${cy}" r="${R+3}" class="wm-ping"/>`:"")+`<circle cx="${cx}" cy="${cy}" r="${R}" class="wm-ring"/>`+
+        (av?`<image href="${xmlEsc(av)}" x="${cx-R}" y="${cy-R}" width="${R*2}" height="${R*2}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`:`<text x="${cx}" y="${cy+3}" class="wm-ini">${ini}</text>`)+`</a>`});
+    if(l.length>6)g+=`<text x="${p.x}" y="${p.y+2*20+6}" class="wm-more">+${l.length-6} more</text>`}
+  const map=h("div",{class:"zm-map wm-map"});
+  map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="wm-over" viewBox="0 0 ${W.w} ${W.h}"><defs>${defs}</defs>${g}</svg>`;
+  const busiest=[...at.values()].sort((a,b)=>b.l.length-a.l.length)[0],onNow=ppl.filter(x=>now-x.t<36e5).length,latest=ppl[0];
+  return h("section",{class:"card wm-card","aria-labelledby":"wm-h"},
+    h("div",{class:"spread"},h("h2",{id:"wm-h"},"Where everyone is"),h("span",{class:"small ter"},ppl.length+" guildies on the map"+(onNow?" · "+onNow+" on in the last hour":""))),
+    map,
+    h("p",{class:"small ter",style:"margin:0"},"Each face is where that guildie was last seen in game, from the guild scribe"+(latest?" (newest sighting "+ago(latest.sc.last)+")":"")+
+      ". Faces that pulse were on in the last hour; faded ones haven't been on for a couple of days."+(busiest&&busiest.l.length>1?" Busiest: "+busiest.p.n+" ("+busiest.l.length+").":"")))}
+
+// 3. The character screen: their class hall full height, the model in the middle, gear around them as in game.
+function chScreen(m,nums){const cc=CLASSES[m.cls]||"#bfaea9",bg=classBg(m)||genericBg(m),rd=charPic(m,"render")||genericFg(m),t=shownTitle(m);
+  return h("section",{class:"cs",style:`--cc:${cc};--cs-bg:${bg?`url("${bg}")`:"none"}`},
+    h("div",{class:"cs-top"},h("h1",{class:"cs-nm"},h("span",{class:"ch-nm"},nameOf(m))),
+      t&&!t.past?h("p",{class:"cs-title"},t.t):null,h("p",{class:"cs-sub"},["Level "+(m.level||1),classLine(m),roleText(m)].filter(Boolean).join(" · "))),
+    h("div",{class:"cs-body"},h("div",{class:"doll-col"},GEAR_LEFT.map(n=>gearRow(m,n,"l"))),
+      h("div",{class:"cs-mid"},rd?h("img",{class:"cs-render",src:rd,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null),
+      h("div",{class:"doll-col"},GEAR_RIGHT.map(n=>gearRow(m,n,"r")))),
+    h("div",{class:"cs-weps"},GEAR_BOTTOM.map(n=>gearSlot(m,n))),
+    h("div",{class:"cs-nums"},nums.map(([l,v])=>h("div",{},h("b",{},v),h("span",{},l)))))}
+
+// 4. The roster wall: everyone as a portrait on their class hall.
+function wallCard(m){const cc=CLASSES[m.cls]||"#bfaea9",bg=classBg(m)||genericBg(m),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?renderPic(m):"",t=shownTitle(m);
+  const ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  return h("a",{class:"wc"+(isMine(m)?" mine":""),href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,style:`--cc:${cc};--wc-bg:${bg?`url("${bg}")`:"none"}`},
+    h("span",{class:"wc-art","aria-hidden":"true"},src?fadeImg({src,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):h("span",{class:"wc-ini"},ini)),
+    h("span",{class:"wc-lv"},String(m.level||1)),
+    h("span",{class:"wc-txt"},h("b",{class:"wc-nm"},nameOf(m)),h("span",{class:"wc-sub"},t&&!t.past?t.t:(classLine(m)||"—"))))}
+
+// 5. The sky over the front page follows the time in Perth: night, dawn, day, dusk.
+const SKY=[[0,"#070b1e","#141a38"],[4.5,"#0a1028","#1c2146"],[5.75,"#2a2a5c","#d0705a"],[7,"#3c64a4","#f0bb7c"],[9,"#2f6fbc","#9ccaea"],[15.5,"#3368b0","#b9d6e8"],
+  [17.5,"#3d4f8f","#f0a060"],[18.6,"#3a2552","#e8603a"],[19.6,"#191a3e","#5a2d55"],[21,"#090d22","#191c3c"],[24,"#070b1e","#141a38"]];
+function skyAt(hr){const mix=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=p(a),B=p(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join("")};
+  let i=0;while(i<SKY.length-2&&SKY[i+1][0]<=hr)i++;const[a,b]=[SKY[i],SKY[i+1]],t=(hr-a[0])/(b[0]-a[0]||1);
+  const sun=hr>=5.6&&hr<=18.8?(hr-5.6)/13.2:null,moon=hr>=19||hr<=5.4?((hr>=19?hr-19:hr+5)/10.4):null,dark=hr<5.5||hr>19.8?1:hr<7?1-(hr-5.5)/1.5:hr>18.3?(hr-18.3)/1.5:0;
+  return{top:mix(a[1],b[1],t),hz:mix(a[2],b[2],t),sun,moon,stars:Math.max(0,Math.min(1,dark))}}
+function skyApply(){const el=document.querySelector(".gh-sky");if(!el)return;const hr=MK.hr??perthHour(),s=skyAt(hr),st=el.style;
+  st.setProperty("--sky-top",s.top);st.setProperty("--sky-hz",s.hz);st.setProperty("--stars",s.stars);
+  const arc=f=>[8+f*84,62-Math.sin(f*Math.PI)*48];
+  if(s.sun!=null){const[x,y]=arc(s.sun);st.setProperty("--sun-x",x+"%");st.setProperty("--sun-y",y+"%");st.setProperty("--sun-o",1)}else st.setProperty("--sun-o",0);
+  if(s.moon!=null){const[x,y]=arc(s.moon);st.setProperty("--moon-x",x+"%");st.setProperty("--moon-y",y+"%");st.setProperty("--moon-o",1)}else st.setProperty("--moon-o",0);
+  const lab=document.querySelector(".mk-hr");if(lab){const v=Math.floor(hr)%24,mm=Math.round((hr%1)*60);lab.dataset.t=(v%12||12)+":"+String(mm).padStart(2,"0")+(v<12?"am":"pm")}}
+setInterval(()=>{if(MK.sky&&MK.hr==null)skyApply()},60000);
+function skyEl(){requestAnimationFrame(skyApply);return h("div",{class:"gh-sky","aria-hidden":"true"},h("i",{class:"gh-stars"}),h("i",{class:"gh-sun"}),h("i",{class:"gh-moon"}),h("i",{class:"gh-hills"}))}
+
+// 6. A dungeon opened on the Dungeons page becomes its loading screen: the art big, the name over it, its bosses below.
+function dgLoad(o){const art=dgArt(o.name);if(!art)return null;
+  const bosses=[];if(DUNGEON_LOOT)for(const v of Object.values(DUNGEON_LOOT))if(Array.isArray(v)&&v[0]===o.name&&v[1]&&!bosses.includes(v[1])&&!/^(trash|zone drop|world drop)$/i.test(v[1]))bosses.push(v[1]);
+  const done=[...S.members,...S.alts].filter(m=>memberState(m)!=="former"&&passportOf(m).some(p=>p.name===o.name));
+  return h("div",{class:"dgl",style:`--art:url("${art}")`},
+    h("div",{class:"dgl-art"},h("div",{class:"dgl-t"},h("span",{class:"dgl-eb"},"Levels "+o.range),h("h3",{},o.name),
+      h("span",{class:"dgl-who"},done.slice(0,8).map(m=>h("span",{class:"dgl-f",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`,title:nameOf(m)},nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase())),
+        h("span",{},done.length?done.length+(done.length===1?" guildie has":" guildies have")+" cleared it":"Nobody in the guild has cleared it yet")))),
+    bosses.length?h("div",{class:"dgl-bosses"},h("span",{class:"dgl-eb"},"Bosses"),h("div",{},bosses.slice(0,12).map(b=>h("span",{class:"dgl-b"},b)))):null)}
 /* ---------- Discord online box ---------- */
 // Uses Discord's public server widget (Server Settings > Widget > Enable Server Widget). No bot or login needed.
 // It shows Discord names, not character names, and leaves out anyone set to invisible.
@@ -4194,7 +4375,7 @@ function rangeBoard(){
           h("span",{class:"dg-n"+(been?"":" zero")},h("b",{},String(been)),h("span",{class:"dg-n-l"}," been")),
           h("span",{class:"dg-n"+(o.need.length?"":" zero")},h("b",{},DG_ALLIANCE.includes(o.name)?"—":String(o.need.length)),h("span",{class:"dg-n-l"},DG_ALLIANCE.includes(o.name)?"":" need it")),
           h("span",{class:"dg-x","aria-hidden":"true"})),
-        open?(()=>{const d=rangeDetail(o);if(d&&d.classList)d.className+=anim("d:"+o.name);return d})():null)}}
+        open&&MK.dg?dgLoad(o):null,open?(()=>{const d=rangeDetail(o);if(d&&d.classList)d.className+=anim("d:"+o.name);return d})():null)}}
 // How many current characters have a dungeon stamped (by hand or from loot).
 // The game's Spelunker achievements (legacy points). Master is everything not in the first two.
 // Hall of Thanes and The Stockade are Alliance-side, so they don't count for us; the board folds them away at the bottom.
@@ -5069,7 +5250,7 @@ function viewChar(coll,id){
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   const bleed=(()=>{const rd=m.armory&&m.armory.render;if(!(safePic(rd)&&!/\/shadow\//.test(rd)))return null;const bg=classBg(m)||genericBg(m);
     return h("div",{class:"ch-bleed","aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:url("${renderPic(m)}");--bl-lg:url("${charPic(m,"render")}")`},h("b"))})();
-  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("a",{href:"#roster",class:"small back-link"},"← Roster"),
+  const out=[MK.char?chScreen(m,nums):null,MK.char?null:bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("a",{href:"#roster",class:"small back-link"},"← Roster"),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
         (()=>{const t=tierOf(+m.level||1),bg=genericBg(m),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?renderPic(m):"";
@@ -5959,7 +6140,7 @@ function render(){
     S.saveErr?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.saveErr),h("button",{class:"btn sm",onclick:()=>{S.saveErr="";render()}},"OK")):null,
     !S.loaded&&!S.error?h("div",{class:"note"},"Loading the roster…"):null,
     body)})(),
-    h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out"))].filter(Boolean));
+    mockBar(),h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out"))].filter(Boolean));
   for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||el.closest("dialog"))continue;el.value=v}
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
