@@ -2171,15 +2171,7 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .th-t{font:400 var(--fs-body) var(--display);color:var(--gilt)}.th-who{display:flex;align-items:center;gap:.5rem;min-width:0}
 .th-log{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.3rem;color:var(--sec)}
 @media (max-width:560px){.th-now li{grid-template-columns:minmax(0,1fr) auto}.th-t{grid-column:1/-1}}
-/* Try-outs bar (officers only) */
-.try-bar{position:fixed;z-index:60;left:50%;transform:translateX(-50%);width:max-content;height:auto;bottom:calc(.75rem + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;gap:.25rem;max-width:calc(100vw - 1rem);padding:.375rem .5rem;border-radius:var(--r-lg);background:rgb(15 10 9/.92);border:1px solid color-mix(in srgb,var(--gilt) 40%,transparent);box-shadow:0 10px 30px rgb(0 0 0/.5);backdrop-filter:blur(8px);font-size:var(--fs-caption);color:#efe6e2}
-.try-bar>b{font-family:var(--display);font-weight:400;color:var(--gilt);padding:0 .375rem}
-.try-bar button{display:inline-flex;align-items:center;gap:.3rem;min-height:2rem;padding:0 .625rem;border-radius:var(--r-pill);border:1px solid rgb(255 255 255/.14);background:transparent;color:#bfaea9;font:600 var(--fs-caption) var(--body);cursor:pointer}
-.try-bar button span{display:inline-grid;place-items:center;width:1.1rem;height:1.1rem;border-radius:50%;background:rgb(255 255 255/.1);font-size:.7rem}
-.try-bar button[aria-pressed=true]{background:#5a1220;border-color:var(--gilt);color:#fff}
-@media (max-width:720px){.try-bar{bottom:calc(4.75rem + env(safe-area-inset-bottom,0px));flex-wrap:nowrap;overflow-x:auto;width:auto;left:.5rem;right:.5rem;transform:none;max-width:none;scrollbar-width:none}.try-bar>b{display:none}.try-bar button{padding:0 .5rem;white-space:nowrap;flex:none}}
-
-/* Try-out: where everyone is */
+/* Where everyone is (Activity) */
 .wm-card{padding:1.25rem!important;gap:.75rem}.wm-map{position:relative}.wm-over{position:absolute;inset:0;width:100%;height:100%}
 .wm-f{cursor:pointer}.wm-ring{fill:#120c0b;stroke:var(--cc);stroke-width:2.2}.wm-f.old{opacity:.5}
 .wm-ini{fill:var(--cc);font:700 7.5px var(--body);text-anchor:middle}.wm-more{fill:#ffe9b0;font:600 9px var(--body);text-anchor:middle;paint-order:stroke;stroke:#1a1006;stroke-width:2.5}
@@ -2200,26 +2192,6 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
   -webkit-mask:radial-gradient(circle at 4.5px 4.5px,#000 3.6px,transparent 4px),linear-gradient(#000,#000) 0 50%/100% 1px no-repeat;mask:none}
 .chr-ents>*:first-child>p:first-of-type::first-letter,.chr-big p::first-letter{float:left;font:400 2.6em/.85 var(--display);color:var(--gilt);padding:.08em .12em 0 0;text-shadow:0 1px 0 rgb(0 0 0/.4)}
 .btn.primary{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gilt) 55%,transparent)}
-
-/* Try-out: the character screen */
-.cs{position:relative;isolation:isolate;margin:0 calc(50% - min(50vw,40rem)) 1.5rem;border-radius:var(--r-xl);overflow:hidden;border:1px solid color-mix(in srgb,var(--cc) 35%,var(--frame-line));
-  background:radial-gradient(60% 55% at 50% 52%,color-mix(in srgb,var(--cc) 22%,transparent),transparent 70%),linear-gradient(180deg,rgb(10 7 6/.35),rgb(10 7 6/.15) 40%,rgb(10 7 6/.85)),var(--cs-bg) center 30%/cover,var(--frame-sunken);
-  color:var(--frame-text);--q0:var(--wow-q0);--q1:var(--frame-text);--q2:var(--wow-q2);--q3:var(--wow-q3-bright);--q4:var(--wow-q4-bright);--q5:var(--wow-q5);--q6:var(--wow-q6);box-shadow:0 24px 60px rgb(0 0 0/.45)}
-.cs-top{text-align:center;padding:1.5rem 1rem .25rem;position:relative;z-index:2}
-.cs-nm{font-size:clamp(2rem,5vw,3.25rem);color:var(--cc);text-shadow:0 2px 16px rgb(0 0 0/.85)}
-.cs-title{margin:.125rem 0 0;color:#ffe2a0;font:400 var(--fs-body) var(--display);letter-spacing:.04em;text-shadow:0 1px 8px #000}
-.cs-sub{margin:.25rem 0 0;color:var(--frame-text-2);font-size:var(--fs-body-sm);text-shadow:0 1px 6px #000}
-.cs-body{display:grid;grid-template-columns:minmax(0,16rem) minmax(0,1fr) minmax(0,16rem);gap:1rem;padding:.75rem 1.25rem 0;min-height:30rem;position:relative}
-.cs-body .doll-col{justify-content:center;gap:.4rem}
-.cs-mid{position:relative;min-width:0}
-.cs-render{position:absolute;left:50%;bottom:-2rem;height:120%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 14px 30px rgb(0 0 0/.7));pointer-events:none}
-.cs-weps{display:flex;justify-content:center;gap:.25rem;padding:1rem 0 .75rem;position:relative;z-index:2}
-.cs-nums{display:flex;justify-content:center;flex-wrap:wrap;gap:.25rem 2rem;padding:.875rem 1rem 1.125rem;border-top:1px solid rgb(255 255 255/.08);background:rgb(10 7 6/.55)}
-.cs-nums div{display:flex;flex-direction:column;align-items:center}.cs-nums b{font:400 var(--fs-h3) var(--display);color:#fff}.cs-nums span{font-size:var(--fs-caption);color:var(--frame-text-3)}
-main:has(.cs-on) .ch-hero,main:has(.cs-on) .gear-card .gear-body>.doll,main:has(.cs-on) .gear-card .gs-sum{display:none}
-main:has(.cs-on) .page-head{margin-top:0}
-@media (max-width:720px){.cs{margin-inline:-1rem;border-radius:0;border-inline:0}.cs-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0 .75rem;min-height:0}
-  .cs-mid{grid-column:1/-1;order:-1;height:22rem}.cs-render{height:115%;bottom:-1rem}.cs-body .gs-t{display:none}.cs-body .doll-col{flex-direction:row;flex-wrap:wrap;justify-content:center}.cs-body .gs-row{width:auto}}
 
 /* Dungeon loading screens */
 .dgl{grid-column:1/-1;position:relative;z-index:1;display:flex;flex-direction:column;gap:.75rem;margin:.75rem 1.25rem .25rem}
@@ -2597,6 +2569,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-01","Where everyone is","Activity's Where and When tab has a world map with each guildie's face in the zone the guild scribe last saw them in. Tap a face to open their page.","#activity/where"],
   ["2026-12-01","Ornate frames and dungeon loading screens","Cards have gold filigree corners and a gilt edge, and opening a dungeon on the Dungeons page shows its loading screen, who's cleared it and its bosses.","#lfg"],
   ["2026-12-01","Records: arrows, gaps and title history","The leaderboards show who's moved up or down since Monday and how far each of your characters is from the place above, and a new Title History card shows who's held each title and when it changed hands.","#records"],
   ["2026-12-01","Character pages: this week, buddies and trophies","Character pages now have a This Week line, a Trophy Shelf of everything they've earned, Dungeon Buddies (who they run with most), and dungeon clears marked on the levelling graph.","#roster"],
@@ -2909,7 +2882,7 @@ function viewRoster(){
   // On phones both columns merge into one, in this order: what people come for first, then what they can act on.
   // Phones stack both columns into one, ordered by --o. Cards view hands back two pieces (Card of the Week and the binder), so each gets the number.
   const at=(el,n)=>{if(Array.isArray(el))return el.map(x=>at(x,n));if(el&&el.style)el.style.setProperty("--o",n);return el};
-  return[head,mkOn("map")?whereMap():null,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimBanner(),1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),8)),
+  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimBanner(),1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),8)),
     h("div",{class:"rl-col"},at(asksCard(),1),at(guildToday(),6),at(siteUse(),12),at(discordBox(),13)))]}
 
 // Their best equipped item: highest quality first (green and up).
@@ -4161,20 +4134,6 @@ function raceCard(){
     :emptyArt(tab==="week"&&gearMode?"chest":tab==="week"?"hourglass":"swords",tab==="week"&&gearMode?"No new loot this week yet.":tab==="week"?"Nobody's levelled this week yet.":"Nobody has an honourable kill yet. Go gank something."),
     tab==="hk"?h("p",{class:"small ter",style:"margin:0"},"From the armory, so it's only as up to date as the last logout."):null)}
 // The roster's side box: just the week's top three moves, and a way to the rest on Records.
-/* ---------- Try-outs (officers only) ----------
-   New ideas on the live site, switched on per device from the bar at the bottom. Only officers see the bar, and the
-   ideas only show for an officer, so guildies never see a half-decided feature. */
-const MK_LIST=[["map","Where everyone is"],["char","Character screen"]];
-let MK=(()=>{try{return JSON.parse(localStorage.getItem("bt-mock"))||{}}catch{return{}}})();
-// Officers, or any device paired to an officer's character (a newly paired device can take a little while to get
-// full officer powers; seeing the try-outs doesn't need them).
-const mkWho=()=>isOfficer()||S.members.some(m=>owns(m)&&isOfficerChar(m));
-const mkOn=k=>!!MK[k]&&mkWho();
-function mkSet(k,v){MK={...MK,[k]:v};try{localStorage.setItem("bt-mock",JSON.stringify(MK))}catch{}if(k==="map"&&v)location.hash="#roster";schedule()}
-function mockBar(){if(!mkWho())return null;
-  return h("div",{class:"try-bar",role:"group","aria-label":"Try-outs (officers only)"},h("b",{},"Try-outs"),
-    MK_LIST.map(([k,l],i)=>h("button",{type:"button","aria-pressed":String(!!MK[k]),onclick:()=>mkSet(k,!MK[k])},h("span",{},String(i+1)),l)))}
-
 // Where everyone is: the world map with each guildie's face in the zone the guild scribe last saw them in.
 function wherePlace(z){const W=ZMAPS.world||{w:860,h:660,ek:[470,10]},off={kalimdor:[0,0],ek:W.ek,zephras:[0,0]};
   const p=zonePlace(z);if(p){const C=ZMAPS[p.c],o=off[p.c];if(p.city&&C.cities[p.city]){const[x,y]=C.cities[p.city];return{x:x+o[0],y:y+o[1],n:p.city}}
@@ -4199,22 +4158,12 @@ function whereMap(){
   const map=h("div",{class:"zm-map wm-map"});
   map.innerHTML=zoneMapSvg("world",new Map(),null)+`<svg class="wm-over" viewBox="0 0 ${W.w} ${W.h}"><defs>${defs}</defs>${g}</svg>`;
   const busiest=[...at.values()].sort((a,b)=>b.l.length-a.l.length)[0],onNow=ppl.filter(x=>now-x.t<36e5).length,latest=ppl[0];
+  if(!ppl.length)return null;
   return h("section",{class:"card wm-card","aria-labelledby":"wm-h"},
     h("div",{class:"spread"},h("h2",{id:"wm-h"},"Where everyone is"),h("span",{class:"small ter"},ppl.length+" guildies on the map"+(onNow?" · "+onNow+" on in the last hour":""))),
     map,
     h("p",{class:"small ter",style:"margin:0"},"Each face is where that guildie was last seen in game, from the guild scribe"+(latest?" (newest sighting "+ago(latest.sc.last)+")":"")+
       ". Faces that pulse were on in the last hour; faded ones haven't been on for a couple of days."+(busiest&&busiest.l.length>1?" Busiest: "+busiest.p.n+" ("+busiest.l.length+").":"")))}
-
-// The character screen: their class hall full height, the model in the middle, gear around them as in game.
-function chScreen(m,nums){const cc=CLASSES[m.cls]||"#bfaea9",bg=classBg(m)||genericBg(m),rd=charPic(m,"render")||genericFg(m),t=shownTitle(m);
-  return h("section",{class:"cs cs-on",style:`--cc:${cc};--cs-bg:${bg?`url("${bg}")`:"none"}`},
-    h("div",{class:"cs-top"},h("h1",{class:"cs-nm"},h("span",{class:"ch-nm"},nameOf(m))),
-      t&&!t.past?h("p",{class:"cs-title"},t.t):null,h("p",{class:"cs-sub"},["Level "+(m.level||1),classLine(m),roleText(m)].filter(Boolean).join(" · "))),
-    h("div",{class:"cs-body"},h("div",{class:"doll-col"},GEAR_LEFT.map(n=>gearRow(m,n,"l"))),
-      h("div",{class:"cs-mid"},rd?h("img",{class:"cs-render",src:rd,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null),
-      h("div",{class:"doll-col"},GEAR_RIGHT.map(n=>gearRow(m,n,"r")))),
-    h("div",{class:"cs-weps"},GEAR_BOTTOM.map(n=>gearSlot(m,n))),
-    h("div",{class:"cs-nums"},nums.map(([l,v])=>h("div",{},h("b",{},v),h("span",{},l)))))}
 
 // A dungeon opened on the Dungeons page becomes its loading screen: the art big, the name over it, its bosses below.
 function dgLoad(o){const art=dgArt(o.name);if(!art)return null;
@@ -4618,6 +4567,7 @@ function viewActivity(tab){
   if(tab!=="where")return viewHistory();
   const any=S.scribe&&(Object.keys(S.scribe.hours||{}).length||Object.keys(S.scribe.zones||{}).length||Object.keys(S.scribe.zonesOld||{}).length);
   return[actHead("where"),
+    whereMap(),
     wherePlays(),
     whenWePlay(),
     any?null:h("section",{class:"card",style:"gap:.5rem"},h("h2",{},"Nothing noted yet"),emptyArt("compass",h("p",{class:"small ter"},"This page fills in from the guild scribe, an in-game addon an officer runs. Once its notes are uploaded, the busiest hours and a map of the zones show here.")))]}
@@ -5198,7 +5148,7 @@ function viewChar(coll,id){
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   const bleed=(()=>{const rd=m.armory&&m.armory.render;if(!(safePic(rd)&&!/\/shadow\//.test(rd)))return null;const bg=classBg(m)||genericBg(m);
     return h("div",{class:"ch-bleed","aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:url("${renderPic(m)}");--bl-lg:url("${charPic(m,"render")}")`},h("b"))})();
-  const out=[mkOn("char")?chScreen(m,nums):null,mkOn("char")?null:bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("a",{href:"#roster",class:"small back-link"},"← Roster"),
+  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("a",{href:"#roster",class:"small back-link"},"← Roster"),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
         (()=>{const t=tierOf(+m.level||1),bg=genericBg(m),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?renderPic(m):"";
@@ -6088,7 +6038,7 @@ function render(){
     S.saveErr?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.saveErr),h("button",{class:"btn sm",onclick:()=>{S.saveErr="";render()}},"OK")):null,
     !S.loaded&&!S.error?h("div",{class:"note"},"Loading the roster…"):null,
     body)})(),
-    mockBar(),h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out"))].filter(Boolean));
+    h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out"))].filter(Boolean));
   for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||el.closest("dialog"))continue;el.value=v}
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
