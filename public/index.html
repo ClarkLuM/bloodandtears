@@ -2207,6 +2207,29 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .dgl-bosses{display:flex;flex-direction:column;gap:.375rem}.dgl-bosses>div{display:flex;flex-wrap:wrap;gap:.375rem}
 .dgl-b{padding:.3rem .625rem;border-radius:var(--r-sm);background:var(--sunken);border:1px solid var(--sep);font:400 var(--fs-body-sm) var(--display)}
 @media (prefers-reduced-motion:reduce){.dgl-art{animation:none}}
+
+/* Roster: on-lately dot on the face, pin star */
+.r-av{position:relative}.r-av.on{overflow:visible}.r-av.on>img{border-radius:50%}
+.r-av.on::after,.on-dot{content:"";display:inline-block;width:.625rem;height:.625rem;border-radius:50%;background:#4cc36a;box-shadow:0 0 0 2px var(--base),0 0 8px rgb(76 195 106/.6)}
+.r-av.on::after{position:absolute;right:-1px;bottom:-1px}
+.on-dot{width:.5rem;height:.5rem;margin-right:.375rem;vertical-align:.05em;box-shadow:0 0 6px rgb(76 195 106/.6)}
+.r-pin{display:inline-grid;place-items:center;flex:none;width:1.5rem;height:1.5rem;padding:0;border:0;border-radius:var(--r-sm);background:transparent;color:var(--ter);cursor:pointer;opacity:0;transition:opacity var(--dur-2) var(--ease-out)}
+.r-pin span{display:grid}.r-pin svg{width:1rem;height:1rem;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.r-pin.on{opacity:1;color:var(--gilt)}.r-pin.on svg{fill:currentColor}
+.r-pin:focus-visible{opacity:1}
+@media (hover:hover) and (pointer:fine){.r-row:hover .r-pin{opacity:.7}.r-pin:hover{opacity:1;color:var(--gilt)}}
+@media (hover:none){.r-pin:not(.on){display:none}}
+/* Character page: last seen, section shortcuts, new gear */
+.ch-seen{display:flex;align-items:center;margin:0}
+.ch-jump{display:flex;flex-wrap:wrap;gap:.375rem;margin:1rem 0 .25rem}
+.ch-jump button{height:2rem;padding:0 .75rem;border-radius:var(--r-pill);border:1px solid var(--sep);background:var(--raised);color:var(--sec);font:600 var(--fs-body-sm) var(--body);cursor:pointer;white-space:nowrap;transition:color var(--dur-2) ease,border-color var(--dur-2) ease}
+@media (hover:hover) and (pointer:fine){.ch-jump button:hover{color:var(--text);border-color:color-mix(in srgb,var(--gilt) 50%,var(--sep))}}
+.card[id^="sec-"]{scroll-margin-top:5rem}
+@media (max-width:720px){.ch-jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding:0 1rem;mask-image:linear-gradient(90deg,transparent,#000 1rem,#000 calc(100% - 1.5rem),transparent)}
+  .ch-jump button[data-on]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 12%,var(--raised))}
+  .ch-jump+.char-tabs{display:none}}
+.gslot.new{position:relative;overflow:visible}
+.gslot.new::after{content:"";position:absolute;top:-3px;right:-3px;width:.625rem;height:.625rem;border-radius:50%;background:var(--gilt);box-shadow:0 0 0 2px var(--frame-sunken),0 0 8px color-mix(in srgb,var(--gilt) 70%,transparent)}
 </style>
 </head>
 <body>
@@ -2569,6 +2592,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-01","Pin your friends, and who's on","Star anyone on the roster to keep them at the top (just on your device; on phones, it's in their row's details). A green dot on someone's face means they were on in the last hour, and Recently on sorts by it. Character pages have shortcuts to each section, a line saying where they were last seen, and a gold dot on gear put on this week.","#roster"],
   ["2026-12-01","Where everyone is","Activity's Where and When tab has a world map with each guildie's face in the zone the guild scribe last saw them in. Tap a face to open their page.","#activity/where"],
   ["2026-12-01","Ornate frames and dungeon loading screens","Cards have gold filigree corners and a gilt edge, and opening a dungeon on the Dungeons page shows its loading screen, who's cleared it and its bosses.","#lfg"],
   ["2026-12-01","Records: arrows, gaps and title history","The leaderboards show who's moved up or down since Monday and how far each of your characters is from the place above, and a new Title History card shows who's held each title and when it changed hands.","#records"],
@@ -2735,7 +2759,7 @@ document.addEventListener("keydown",e=>{if(e.key!=="/"||e.ctrlKey||e.metaKey||e.
 // The whole guild from the armory's guild list, claimed or not. Search and filters work together; the view and sort are
 // remembered in this browser. Rows stay compact and open in place for more.
 const LEVEL_BANDS=[["all","Any level"],["1-19","1–19"],["20-39","20–39"],["40-59","40–59"],["60","60"]];
-const R_SORTS=[["level-desc","Highest level"],["recent","Recently levelled"],["level-asc","Lowest level"],["name","Name"],["class","Class"],["seen","Last seen"]];
+const R_SORTS=[["level-desc","Highest level"],["recent","Recently levelled"],["seen","Recently on"],["level-asc","Lowest level"],["name","Name"],["class","Class"]];
 const inBand=(m,b)=>{if(!b||b==="all")return true;const lv=+m.level||1;if(b==="60")return lv>=60;const[lo,hi]=b.split("-").map(Number);return lv>=lo&&lv<=hi};
 // Current members are on the armory's guild list (checked hourly). Your own characters always show.
 const memberState=m=>{const e=rosterEntry(m);return e===null?"former":"current"};
@@ -2757,7 +2781,7 @@ function rosterList(){
   const by={"level-desc":(a,b)=>(+b.level||0)-(+a.level||0),"level-asc":(a,b)=>(+a.level||0)-(+b.level||0),name:()=>0,
     class:(a,b)=>String(a.cls||"~").localeCompare(String(b.cls||"~")),seen:(a,b)=>(Date.parse(seenOf(b))||0)-(Date.parse(seenOf(a))||0),recent:(a,b)=>lastDing(b)-lastDing(a)}[u.rSort||"level-desc"]||(()=>0);
   // Your own characters sit at the top, whatever the sort.
-  return{list:S.members.filter(keep).sort((a,b)=>(isMine(b)-isMine(a))||by(a,b)||nameOf(a).localeCompare(nameOf(b)))}}
+  return{list:S.members.filter(keep).sort((a,b)=>(isMine(b)-isMine(a))||(isPinned(b)-isPinned(a))||by(a,b)||nameOf(a).localeCompare(nameOf(b)))}}
 // When they last went up a level (from their journey), for the Recently levelled sort.
 const lastDing=m=>Math.max(0,...(Array.isArray(m.journey)?m.journey:[]).filter(j=>/^Reached level \d+/.test(String(j.t||""))).map(j=>Date.parse(j.at||"")||0));
 function rosterFilters(){
@@ -2804,20 +2828,32 @@ function rosterFilters(){
       off?sel("r-claim","Claimed (officers)",CLAIM,u.rClaim||"all",v=>set({rClaim:v})):null),
     shown.length&&!u.rFiltersOpen?h("div",{class:"r-chips"},shown.map(([t,reset])=>h("button",{class:"r-chip",type:"button","aria-label":"Remove filter: "+t,onclick:()=>set(reset)},t,h("span",{"aria-hidden":"true"},"✕")))):null)}
 // The extra details a row opens to.
+// Pinned friends: a star on the roster keeps someone at the top, under your own characters. Saved on this device only.
+let PINS=(()=>{try{return new Set(JSON.parse(localStorage.getItem("bt-pins"))||[])}catch{return new Set()}})();
+const isPinned=m=>PINS.has(m.id);
+function togglePin(m){PINS=new Set(PINS);PINS.has(m.id)?PINS.delete(m.id):PINS.add(m.id);try{localStorage.setItem("bt-pins",JSON.stringify([...PINS]))}catch{}
+  toast(PINS.has(m.id)?nameOf(m)+" pinned to the top":"Unpinned "+nameOf(m));schedule()}
+const pinBtn=m=>h("button",{type:"button",class:"r-pin"+(isPinned(m)?" on":""),"aria-pressed":String(isPinned(m)),"aria-label":(isPinned(m)?"Unpin ":"Pin ")+nameOf(m),title:isPinned(m)?"Pinned to the top (this device)":"Pin to the top",
+  onclick:e=>{e.stopPropagation();togglePin(m)}},(()=>{const i=h("span",{"aria-hidden":"true"});i.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';return i})());
+// On in the last hour (from the guild scribe or the armory).
+const onLately=m=>Date.now()-(Date.parse(seenOf(m)||"")||0)<36e5;
 function rosterDetail(m){
   const st=syncState(m),a=m.armory||{},trees=(a.talents||[]).filter(t=>t&&t.points),prof=Object.entries(m.profs||{}).filter(([p])=>!CLASS_SKILLS[p]).sort((x,y)=>+y[1]-+x[1]);
   const items=Object.values(m.gear||{}).filter(g=>g&&g.id&&+g.q>=3).sort((x,y)=>+y.q-+x.q).slice(0,4);
   const free=!Array.isArray(m.owners);
   // Their trading card sits beside the details, so the roster and the cards feel like one thing.
   return h("div",{class:"r-open"},h("div",{class:"r-card"},flipCard(m)),h("div",{class:"r-detail"},
-    h("div",{},h("h4",{},"Professions"),prof.length?prof.map(([p,v])=>profBar(p,v)):h("p",{class:"small ter"},st.k==="none"||st.k==="wait"?"Shows up once the armory has them.":"None trained.")),
-    h("div",{},h("h4",{},"Build"),
-      h("p",{class:"small"},trees.length?trees.map(t=>t.name+" "+t.points).join(" · "):h("span",{class:"ter"},"No talents from the armory yet.")),
+    h("div",{},h("h4",{},"Professions"),prof.length?prof.map(([p,v])=>profBar(p,v)):h("p",{class:"small ter"},st.k==="none"||st.k==="wait"?"Not on the armory yet.":"None trained.")),
+    h("div",{},h("h4",{},"Talents"),
+      h("p",{class:"small"},trees.length?trees.map(t=>t.name+" "+t.points).join(" · "):h("span",{class:"ter"},"Not on the armory yet.")),
       items.length?[h("h4",{style:"margin-top:.625rem"},"Best gear"),h("div",{class:"r-items"},items.map(qLink))]:null),
-    h("div",{},h("h4",{},"Armory"),h("p",{class:"small"},syncChip(m)),h("p",{class:"small ter",style:"margin-top:.25rem"},st.d),
-      (()=>{const sc=scribeOf(m);return sc&&sc.last?h("p",{class:"small",style:"margin-top:.5rem"},"Last seen "+ago(sc.last)+(sc.zone?" in "+sc.zone:""),h("span",{class:"ter"}," · guild scribe")):null})(),
-      a.hk!=null?h("p",{class:"small",style:"margin-top:.5rem"},(+a.hk||0).toLocaleString("en-AU")+" honourable kills · "+pvpRank(+a.rank||0)):null),
+    // Seen and kills first; the armory's state only when something's off (not found yet, or not checked lately).
+    h("div",{},h("h4",{},"Status"),
+      (()=>{const sc=scribeOf(m),t=seenOf(m);return t?h("p",{class:"small"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,"Seen "+ago(t)+(sc&&sc.zone?" in "+sc.zone:"")):null})(),
+      a.hk!=null?h("p",{class:"small",style:"margin-top:.25rem"},(+a.hk||0).toLocaleString("en-AU")+" kills · "+pvpRank(+a.rank||0)):null,
+      st.k==="fresh"||st.k==="quiet"?null:[h("p",{class:"small",style:"margin-top:.5rem"},syncChip(m)),h("p",{class:"small ter",style:"margin-top:.25rem"},st.d)]),
     h("div",{class:"r-acts"},h("a",{class:"btn sm",href:`#char/members/${m.id}`},"Open their page"),
+      isMine(m)?null:h("button",{class:"btn sm ghost",type:"button",onclick:e=>{e.stopPropagation();togglePin(m)}},isPinned(m)?"Unpin":"Pin to the top"),
       free&&!isMine(m)?h("button",{class:"btn sm primary",type:"button",onclick:e=>{e.stopPropagation();claim(m);location.hash="#char/members/"+m.id}},"This is me"):null,
       )))}
 function viewRoster(){
@@ -2847,10 +2883,10 @@ function viewRoster(){
     const pr=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]);
     const gain=lvGain(m);const tr=h("tr",{class:"r-row"+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
       h("td",{"data-label":"Character"},h("div",{class:"r-who"},
-        h("span",{class:"r-av",style:`--cc:${cc}`,"aria-hidden":"true"},av?fadeImg({src:av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(ini)}):ini),
+        h("span",{class:"r-av"+(onLately(m)?" on":""),style:`--cc:${cc}`,"aria-hidden":"true",title:onLately(m)?"On in the last hour":null},av?fadeImg({src:av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(ini)}):ini),
         h("div",{style:"min-width:0"},
           // One tag at most beside the name (You, then Guild Master, Officer, Not in the guild), so the line under it has room.
-          h("span",{class:"row r-l1",style:"gap:.375rem;flex-wrap:nowrap"},h("a",{class:"linkish r-name",style:`--cc:${cc}`,href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)),annivBadge(m),null,isMine(m)?h("span",{class:"tag gold"},"You"):rosterTag(m)),
+          h("span",{class:"row r-l1",style:"gap:.375rem;flex-wrap:nowrap"},h("a",{class:"linkish r-name",style:`--cc:${cc}`,href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)),isMine(m)?null:pinBtn(m),annivBadge(m),null,isMine(m)?h("span",{class:"tag gold"},"You"):rosterTag(m)),
           h("span",{class:"l2"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,[classLine(m)||"—",roleText(m)].filter(Boolean).join(" · "))))),
       h("td",{"data-label":"Level"},h("span",{class:"r-lv"},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} since you were last here`},"+"+gain):null,
@@ -2999,7 +3035,7 @@ function passportCard(m){
         bud.length?h("div",{class:"buddies"},bud.slice(0,6).map(x=>h("a",{class:"buddy",href:`#char/members/${x.m.id}`,title:"Dungeon buddies: "+x.n+" dungeons together"},crewFace(x.m),h("span",{},nameOf(x.m).split(/\s+/)[0]),h("b",{},x.n)))):null,
         rest.length?h("p",{style:"margin:0"},h("span",{class:"ter"},bud.length?"Also runs with ":"Runs most with "),rest.map((x,i)=>[i?", ":"",h("a",{href:`#char/members/${x.m.id}`},nameOf(x.m)),h("span",{class:"ter"}," \u00d7"+x.n)])):null):null})(),
     spelunkers(m,by,can),
-    whereFrom("Three places: the dungeons ticked here, the guild scribe (the in-game addon) when it sees the guild finish one, and loot that only one dungeon drops, once the armory shows it being worn. The armory can't see what you've run, so tick any it missed. A Spelunker set lands on the card once every dungeon in it is stamped."),
+    whereFrom("Dungeons ticked here, clears the guild scribe saw in game, and loot only one dungeon drops. The armory can't see what you've run, so tick any it missed."),
     seg("Passport view",[["book","Book"],["map","Map"]],S.ui.passView==="map"?"map":"book",k=>setUi({passView:k},true)),
     S.ui.passView==="map"?journeyMap(m,pass):passBook(m,by,DUNGEONS.map(([n,r])=>{const x=by.get(n),mine=!!(m.cleared&&m.cleared[n]);
       // A dungeon stamped from loot looks like any other stamp; the line under it says which item did it.
@@ -5135,7 +5171,7 @@ function viewChar(coll,id){
         h("summary",{},h("h2",{},l),h("span",{class:"small ter"},list.length+(list.length===1?" thing":" things"))),
         h("div",{class:"journey"},list.map(journeyRow)))}):emptyArt("scroll","Nothing yet. Levels, loot and professions show up here."));
   const groups=[["Primary",PRIMARY],["Secondary",SECONDARY]].map(([t,l])=>[t,l.filter(p=>m.profs&&p in m.profs)]).filter(x=>x[1].length);
-  const profCard=h("section",{class:"card",style:"gap:.75rem"},h("h2",{},"Professions"),whereFrom("Skill levels come from Blizzard's armory. The recipes they know come from the guild scribe (the in-game addon), once it has seen their profession window; without it, the recipe book shows what their skill allows."),
+  const profCard=h("section",{class:"card",style:"gap:.75rem"},h("h2",{},"Professions"),whereFrom("Skill levels from the armory. Known recipes from the guild scribe once it's seen their profession window; until then, the book shows what their skill allows."),
     groups.length?h("div",{class:"prof-cols"},groups.map(([t,l])=>h("div",{style:"display:flex;flex-direction:column;gap:.625rem;min-width:0"},h("span",{class:"small ter",style:"font-weight:600"},t),l.map(p=>h("div",{class:"pbar-wrap"},profBar(p,m.profs[p]),rankLine(profBoard(p)[2],m,PROF_NOUN[p]||p.toLowerCase())))))):emptyArt("hammer","No professions logged yet."),
     canMake(m));
   // The top of the page: their face in a class-coloured ring beside the name, then their headline numbers in one strip.
@@ -5160,7 +5196,7 @@ function viewChar(coll,id){
         h("div",{style:"display:flex;flex-direction:column;gap:.25rem;min-width:0"},h("h1",{},h("span",{class:"ch-nm"},nameOf(m)),streakOf(m)?flameEl(streakOf(m),"big"):null),
           h("p",{class:"sub"},[classLine(m),roleText(m),"Level "+(m.level||1)].filter(Boolean).join(" · ")),
           h("span",{class:"ch-lvbar",style:`--cc:${cc}`,"aria-hidden":"true"},h("i",{style:`width:${Math.min(100,Math.round((+m.level||1)/60*100))}%`})),(()=>{const t=shownTitle(m);return t&&t.past?h("div",{class:"titles"},h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t)):null})(),titleTags(m),titleChooser(m),firstTags(m),
-          h("p",{class:"small ter"},seenOf(m)?"Last seen in game "+ago(seenOf(m))+" · ":"","Updated on the site "+(rel(m.updatedAt)||"—")),wrappedBtn(m)))),
+          (()=>{const t=seenOf(m),sc=scribeOf(m);return t?h("p",{class:"ch-seen small ter"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Last seen "+ago(t))+(sc&&sc.zone?", in "+sc.zone:"")):null})(),wrappedBtn(m)))),
     can||isOfficer()?h("div",{class:"row"},moreMenu([
         ["",null,"This character"],
         !m.isAlt&&owns(m)?["Use on another device",()=>makeCode(m)]:null,
@@ -5188,9 +5224,18 @@ function viewChar(coll,id){
   // the character pane, the passport and professions; the narrow one holds the card, talents and journey.
   // On phones the columns dissolve and --o puts each tab's sections back in reading order.
   const o=(el,n)=>{if(el)el.style.setProperty("--o",n);return el};
-  const cells=[h("div",{class:"col col-main"},o(sec(gearCard(m),"gear"),4),o(sec(levelCard(m),"overview"),2),m.isAlt?null:o(sec(passportCard(m),"overview"),3),o(sec(profCard,"profs"),6),o(sec(spellbookCard(m),"gear"),5)),
-    h("div",{class:"col col-side"},o(sec(myCharsCard(m),"overview"),1),o(sec(cardSection(m),"overview"),1),o(sec(trophyCard(m),"overview"),2),o(sec(talentsCard(m),"gear"),5),o(sec(buddiesCard(m),"overview"),3),o(sec(journeyCard,"overview"),2))];
+  const C={gear:gearCard(m),level:levelCard(m),pass:m.isAlt?null:passportCard(m),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),card:cardSection(m),
+    tro:trophyCard(m),tal:talentsCard(m),bud:buddiesCard(m),jour:journeyCard};
+  const cells=[h("div",{class:"col col-main"},o(sec(C.gear,"gear"),4),o(sec(C.level,"overview"),2),o(sec(C.pass,"overview"),3),o(sec(C.profs,"profs"),6),o(sec(C.spells,"gear"),5)),
+    h("div",{class:"col col-side"},o(sec(C.mine,"overview"),1),o(sec(C.card,"overview"),1),o(sec(C.tro,"overview"),2),o(sec(C.tal,"gear"),5),o(sec(C.bud,"overview"),3),o(sec(C.jour,"overview"),2))];
+  // Shortcuts to each section, in reading order. On phones they replace the Overview/Gear/Professions tabs: tapping one
+  // opens its tab and scrolls to it.
+  const jumps=[["level","Levelling"],["tro","Trophies"],["pass","Passport"],["bud","Buddies"],["jour","Journey"],["gear","Gear"],["tal","Talents"],["spells","Spellbook"],["profs","Professions"]]
+    .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l,C[k].dataset.sec]});
   const tab=["overview","gear","profs"].includes(S.ui.charTab)?S.ui.charTab:"overview";
+  if(jumps.length>2)out.push(h("nav",{class:"ch-jump","aria-label":"Jump to"},jumps.map(([k,l,t])=>h("button",{type:"button","data-on":t===tab?"":null,onclick:()=>{
+    const go=()=>{const el=document.getElementById("sec-"+k);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})};
+    if(t!==tab&&matchMedia("(max-width:720px)").matches){S.ui.charTab=t;render();requestAnimationFrame(go)}else go()}},l))));
   out.push(h("div",{class:"char-tabs"},seg("Section",[["overview","Overview"],["gear","Gear"],["profs","Professions"]],tab,k=>{S.ui.charTab=k;render()})));
   const anyIn=[...cells].some(c=>c.querySelector(`[data-sec="${tab}"]`));
   if(!anyIn)cells[0].append(h("section",{class:"card tab-empty","data-sec":tab},emptyArt("chest","Nothing here yet. Gear and talents fill in once the armory finds this character.")));
@@ -5204,7 +5249,7 @@ function charWeek(m){const ws=weekStartMs(),lv=levelPoints(m).filter(p=>p.t>=ws)
   const loot=(Array.isArray(m.journey)?m.journey:[]).filter(j=>/^(Equipped|Got) /.test(j.t||"")&&Date.parse(j.at||"")>=ws&&j.item&&+j.item.q>=3),ep=loot.filter(j=>+j.item.q>=4).length,bl=loot.length-ep,hk=hkWeekOf(m);
   const bits=[lv?["+"+lv,lv===1?"level":"levels"]:null,dg?[String(dg),dg===1?"dungeon":"dungeons"]:null,ep?[String(ep),ep===1?"epic":"epics"]:null,bl?[String(bl),bl===1?"blue":"blues"]:null,hk?["+"+fmtN(hk),hk===1?"kill":"kills"]:null].filter(Boolean);
   return h("div",{class:"wk-strip","aria-label":"This week"},h("span",{class:"wk-eb"},"This week"),
-    bits.length?bits.map(([v,l])=>h("span",{class:"wk-b"},h("b",{},v),l)):h("span",{class:"wk-q"},"Quiet so far. Levels, dungeons, loot and kills since Monday show up here."))}
+    bits.length?bits.map(([v,l])=>h("span",{class:"wk-b"},h("b",{},v),l)):h("span",{class:"wk-q"},"Nothing yet since Monday."))}
 // Dungeon buddies: guildies who cleared the same dungeon on the same day (from passports), or who the guild scribe saw
 // in the group. Each day and dungeon counts once, so a long night in one place isn't five runs.
 function buddiesOf(m){const key=(n,t)=>n+"|"+perthDay(t),mine=new Map(),by=new Map();
@@ -5217,7 +5262,7 @@ function buddiesCard(m){if(m.isAlt)return null;const l=buddiesOf(m).slice(0,5);i
   return h("section",{class:"card bud-card","aria-labelledby":"bud-h"},h("div",{class:"spread"},h("h2",{id:"bud-h"},"Dungeon Buddies"),h("span",{class:"small ter"},"who they run with")),
     h("ol",{class:"bud"},l.map(({m:o,n,last})=>h("li",{},h("span",{class:"bud-who"},classIcon(o.cls),charLink(o)),h("span",{class:"bud-n"},h("b",{},String(n)),n===1?" run":" runs"),
       h("span",{class:"bud-last small ter"},"last: "+last.n+", "+dayMonth(new Date(last.t).toISOString()))))),
-    whereFrom("Guildies who cleared the same dungeon on the same day, from everyone's Dungeon Passport, plus groups the guild scribe saw in game."))}
+    whereFrom("Same dungeon, same day, from everyone's passport, plus groups the guild scribe saw."))}
 // The trophy shelf: everything they've earned in one row of seals: titles (now and before), Hall of Firsts entries,
 // level 60, dungeon milestones, 300 in a profession, an epic, and their time in the guild.
 function trophiesOf(m){const out=[],add=(g,l,c,at,href)=>out.push({g,l,c,at:at||"",href});
@@ -5291,9 +5336,11 @@ function iconImg(it,size,fallback){
   img.addEventListener("error",()=>{i++;if(i<srcs.length)img.src=srcs[i];else img.replaceWith(fallback())});
   return img}
 function slotLabel(name){const sp=h("span",{},slotBase(name)==="Main hand"?"Main hand":slotBase(name)==="Off hand"?"Off hand":slotBase(name));return sp}
+// Items put on since Monday (from their journey), for the little dot on the gear slot.
+function newGearIds(m){const ws=weekStartMs();return new Set((Array.isArray(m.journey)?m.journey:[]).filter(j=>/^Equipped /.test(j.t||"")&&j.item&&j.item.id&&Date.parse(j.at||"")>=ws).map(j=>String(j.item.id)))}
 function gearSlot(m,name){
-  const g=(m.gear||{})[name];
-  if(g&&g.id)return h("a",{class:"gslot q"+(g.q||1),href:whItemUrl(g.id),target:"_blank",rel:"noopener","aria-label":`${name}: ${g.name}`},iconImg(g,"large",()=>document.createTextNode(ini3(g.name))));
+  const g=(m.gear||{})[name],nw=g&&g.id&&newGearIds(m).has(String(g.id));
+  if(g&&g.id)return h("a",{class:"gslot q"+(g.q||1)+(nw?" new":""),href:whItemUrl(g.id),target:"_blank",rel:"noopener","aria-label":`${name}: ${g.name}`+(nw?", new this week":""),title:nw?"New this week":null},iconImg(g,"large",()=>document.createTextNode(ini3(g.name))));
   const img=h("img",{src:WH_ICON("inventoryslot_"+SLOT_ICON[slotBase(name)]),alt:"",loading:"lazy",title:name,onerror:e=>{e.target.replaceWith(slotLabel(name))}});
   return h("span",{class:"gslot empty",role:"img","aria-label":name+": empty"},img)}
 // A slot with its item's name beside it, like the in-game character sheet. Left-hand slots put the name on the left.
@@ -5311,7 +5358,7 @@ function gearCard(m){
   const weps=GEAR_BOTTOM.filter(n=>gear[n]&&gear[n].id);
   return h("section",{class:"card gear-card","aria-labelledby":"gear-h",style:"gap:.75rem"},
     h("div",{class:"spread"},h("h2",{id:"gear-h"},"Gear"),h("span",{class:"small ter"},filled+" of "+GEAR_ALL.length+" · from the armory")),
-    whereFrom("Blizzard's armory, which the site checks a few times a day. Gear changed in game shows up after the armory catches up, usually within a day. Gear score is item level weighted by quality, and a two-hander counts twice."),
+    whereFrom("Blizzard's armory, checked a few times a day; changes usually show within a day. Gear score is item level weighted by quality (a two-hander counts twice)."),
     filled?h("div",{class:"gs-sum"},sum.map(([n,l])=>h("span",{},h("b",{},String(n)),l))):null,
     h("div",{class:"gear-body"},h("div",{class:"doll",style:`--glow:${glow}`+(bg?`;background:linear-gradient(180deg,rgb(15 10 9 / .15),rgb(15 10 9 / .72)),url(${bg}) center/cover,#0f0a09`:"")},
       h("div",{class:"doll-col"},GEAR_LEFT.map(n=>gearRow(m,n,"l"))),
