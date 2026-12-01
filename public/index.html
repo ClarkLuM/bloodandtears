@@ -4166,9 +4166,12 @@ function raceCard(){
    ideas only show for an officer, so guildies never see a half-decided feature. */
 const MK_LIST=[["map","Where everyone is"],["char","Character screen"]];
 let MK=(()=>{try{return JSON.parse(localStorage.getItem("bt-mock"))||{}}catch{return{}}})();
-const mkOn=k=>!!MK[k]&&isOfficer();
+// Officers, or any device paired to an officer's character (a newly paired device can take a little while to get
+// full officer powers; seeing the try-outs doesn't need them).
+const mkWho=()=>isOfficer()||S.members.some(m=>owns(m)&&isOfficerChar(m));
+const mkOn=k=>!!MK[k]&&mkWho();
 function mkSet(k,v){MK={...MK,[k]:v};try{localStorage.setItem("bt-mock",JSON.stringify(MK))}catch{}if(k==="map"&&v)location.hash="#roster";schedule()}
-function mockBar(){if(!isOfficer())return null;
+function mockBar(){if(!mkWho())return null;
   return h("div",{class:"try-bar",role:"group","aria-label":"Try-outs (officers only)"},h("b",{},"Try-outs"),
     MK_LIST.map(([k,l],i)=>h("button",{type:"button","aria-pressed":String(!!MK[k]),onclick:()=>mkSet(k,!MK[k])},h("span",{},String(i+1)),l)))}
 
