@@ -970,7 +970,7 @@ local recRows = {}
 -- them can't open, close or change tabs in a fight. So they live in a holder of their own that is laid over the
 -- Recipes tab out of combat, and is unhooked and hidden the moment combat starts.
 ui.readHold = CreateFrame("Frame", nil, UIParent)
-ui.readHold:SetSize(W - 8, 250); ui.readHold:SetFrameStrata("DIALOG"); ui.readHold:SetFrameLevel(60); ui.readHold:Hide()
+ui.readHold:SetSize(W - 8, 250); ui.readHold:SetFrameStrata("FULLSCREEN"); ui.readHold:SetFrameLevel(10)   -- a layer above the window (which rises in its own layer when clicked), below Settings; ui.readHold:Hide()
 ui.readSync = function()
   if InCombatLockdown() then return end
   local h = ui.readHold
