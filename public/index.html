@@ -3841,30 +3841,39 @@ async function pngSheet(m,W,H,title,draw){
 // Text cut to a width, with an ellipsis.
 function pngFit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);return t.trimEnd()+"…"}
 const PNG_Q=["#9d9d9d","#ffffff","#1eff00","#3b9cff","#b968f5","#ff8000","#e6cc80"];
-// Their gear, laid out like the in-game character sheet: armour down both sides of their picture, weapons below.
+// Their gear, laid out like the in-game character pane: their picture in the middle with the armour icons in a column
+// hugging each side (left: head down to wrist; right: hands down to trinkets) and the weapons in a row underneath.
+// Item names sit on the outer side of each icon so the picture still reads in Discord.
 function gearPng(m){const gear=m.gear||{},a=m.armory||{};
-  return pngSheet(m,760,584,"Gear",async({x,W,cc,rr,body,top})=>{
+  return pngSheet(m,760,590,"Gear",async({x,W,cc,rr,body,top})=>{
     const sum=[a.ilvl?"Item level "+a.ilvl:null,"Gear score "+fmtN(gearScore(m))].filter(Boolean).join(" · ");
     x.textAlign="right";x.fillStyle="#bfaea9";x.font=body(600,13);x.fillText(sum,W-24,70);x.textAlign="left";
-    const S=40,colW=250,midX=24+colW,midW=W-48-colW*2,rowH=46,y0=top;
+    const S=40,rowH=46,nameW=196,y0=top,LX=24+nameW+8,RX=W-24-nameW-8-S,midX=LX+S+8,midW=RX-8-midX,midH=rowH*8-6;
     // Their picture in the middle, on their backdrop
-    x.save();rr(midX+6,y0,midW-12,rowH*8-6,10);x.clip();x.fillStyle="#0f0a09";x.fillRect(midX,y0,midW,rowH*8);
-    const bg=await pngImg(charPic(m,"bg")||genericBg(m));if(bg){const k=Math.max((midW-12)/bg.width,(rowH*8)/bg.height);x.globalAlpha=.6;x.drawImage(bg,midX+6+(midW-12-bg.width*k)/2,y0+(rowH*8-bg.height*k)/2,bg.width*k,bg.height*k);x.globalAlpha=1}
+    x.save();rr(midX,y0,midW,midH,10);x.clip();x.fillStyle="#0f0a09";x.fillRect(midX,y0,midW,midH);
+    const bg=await pngImg(charPic(m,"bg")||genericBg(m));if(bg){const k=Math.max(midW/bg.width,midH/bg.height);x.globalAlpha=.6;x.drawImage(bg,midX+(midW-bg.width*k)/2,y0+(midH-bg.height*k)/2,bg.width*k,bg.height*k);x.globalAlpha=1}
     const ren=await pngImg(charPic(m,"render"))||await pngImg(genericFg(m));
-    if(ren){const k=Math.max((midW-12)/ren.width,(rowH*8)/ren.height)*1.25;x.drawImage(ren,midX+6+(midW-12-ren.width*k)/2,y0+(rowH*8-ren.height*k)*.35,ren.width*k,ren.height*k)}
-    const fade=x.createLinearGradient(0,y0+rowH*8-80,0,y0+rowH*8);fade.addColorStop(0,"rgba(18,12,11,0)");fade.addColorStop(1,"rgba(18,12,11,.9)");x.fillStyle=fade;x.fillRect(midX,y0,midW,rowH*8);
-    x.restore();x.strokeStyle=cc+"66";x.lineWidth=1;rr(midX+6.5,y0+.5,midW-13,rowH*8-7,10);x.stroke();
+    if(ren){const k=Math.max(midW/ren.width,midH/ren.height)*1.25;x.drawImage(ren,midX+(midW-ren.width*k)/2,y0+(midH-ren.height*k)*.35,ren.width*k,ren.height*k)}
+    const fade=x.createLinearGradient(0,y0+midH-80,0,y0+midH);fade.addColorStop(0,"rgba(18,12,11,0)");fade.addColorStop(1,"rgba(18,12,11,.9)");x.fillStyle=fade;x.fillRect(midX,y0,midW,midH);
+    x.restore();x.strokeStyle=cc+"66";x.lineWidth=1;rr(midX+.5,y0+.5,midW-1,midH-1,10);x.stroke();
     const icons=await Promise.all(GEAR_ALL.map(n=>{const g=gear[n];if(!g||!g.id)return null;return pngImg(g.iconUrl||iconSrc(g.id)||(g.icon?WH_ICON(g.icon,"large"):""))}));
-    const slot=(n,X,Y,right,w)=>{const g=gear[n],i=GEAR_ALL.indexOf(n),q=g&&g.id?Math.max(0,Math.min(6,+g.q||1)):-1,ix=right?X+w-S:X;
+    // One slot: the icon at (ix,Y), its name and slot on the side given ("l" = text to the left, "r" = to the right, "b" = below).
+    const slot=(n,ix,Y,side,tw)=>{const g=gear[n],i=GEAR_ALL.indexOf(n),q=g&&g.id?Math.max(0,Math.min(6,+g.q||1)):-1;
       rr(ix,Y,S,S,6);x.fillStyle="#0b0707";x.fill();
       if(icons[i]){x.save();rr(ix+2,Y+2,S-4,S-4,4);x.clip();x.drawImage(icons[i],ix+2,Y+2,S-4,S-4);x.restore()}
       rr(ix+.75,Y+.75,S-1.5,S-1.5,6);x.lineWidth=1.5;x.strokeStyle=q<0?"#3c2f2e":PNG_Q[q];x.stroke();
-      const tx=right?ix-10:ix+S+10,tw=w-S-12;x.textAlign=right?"right":"left";
-      x.font=body(600,13.5);x.fillStyle=q<0?"#6f605e":PNG_Q[q];x.fillText(pngFit(x,q<0?slotBase(n):g.name,tw),tx,Y+17);
-      x.font=body(500,11);x.fillStyle="#8b7b79";x.fillText(q<0?"Empty":slotBase(n),tx,Y+33);x.textAlign="left"};
-    GEAR_LEFT.forEach((n,i)=>slot(n,24,y0+i*rowH,false,colW-10));
-    GEAR_RIGHT.forEach((n,i)=>slot(n,W-24-colW+10,y0+i*rowH,true,colW-10));
-    const wy=y0+rowH*8+8,ww=(W-48)/3;GEAR_BOTTOM.forEach((n,i)=>slot(n,24+i*ww+(i?8:0),wy,false,ww-16))})}
+      const name=q<0?slotBase(n):g.name,sub=q<0?"Empty":slotBase(n);
+      if(side==="b"){x.textAlign="center";x.font=body(600,12.5);x.fillStyle=q<0?"#6f605e":PNG_Q[q];x.fillText(pngFit(x,name,tw),ix+S/2,Y+S+15);x.textAlign="left";return}
+      const tx=side==="l"?ix-10:ix+S+10;x.textAlign=side==="l"?"right":"left";
+      x.font=body(600,13.5);x.fillStyle=q<0?"#6f605e":PNG_Q[q];x.fillText(pngFit(x,name,tw),tx,Y+17);
+      x.font=body(500,11);x.fillStyle="#8b7b79";x.fillText(sub,tx,Y+33);x.textAlign="left"};
+    GEAR_LEFT.forEach((n,i)=>slot(n,LX,y0+i*rowH,"l",nameW-6));
+    GEAR_RIGHT.forEach((n,i)=>slot(n,RX,y0+i*rowH,"r",nameW-6));
+    // Weapons in a row under the picture, as in game: main hand's name to the left, ranged to the right, off hand underneath.
+    const wy=y0+midH+10,cx=midX+midW/2,gap=10,wx=[cx-S*1.5-gap,cx-S/2,cx+S/2+gap];
+    slot("Main hand",wx[0],wy,"l",wx[0]-10-24);
+    slot("Off hand",wx[1],wy,"b",midW-8);
+    slot("Ranged",wx[2],wy,"r",W-24-(wx[2]+S+10))})}
 // Their professions: each skill as a bar, with its rank and where they stand in the guild.
 const PROF_ICON={Alchemy:"trade_alchemy",Blacksmithing:"trade_blacksmithing",Enchanting:"trade_engraving",Engineering:"trade_engineering",Herbalism:"spell_nature_naturetouchgrow",
   Leatherworking:"inv_misc_armorkit_17",Mining:"trade_mining",Skinning:"inv_misc_pelt_wolf_01",Tailoring:"trade_tailoring",Cooking:"inv_misc_food_15",
