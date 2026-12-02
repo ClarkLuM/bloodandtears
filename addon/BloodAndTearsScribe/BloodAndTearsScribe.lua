@@ -736,6 +736,7 @@ local function panel(name, w, h)
   end
   -- A solid panel underneath, so the world and other windows don't show through the lists.
   local bg = tex(fr, "BACKGROUND", 0.086, 0.063, 0.063, 0.9); bg:SetPoint("TOPLEFT", 4, -4); bg:SetPoint("BOTTOMRIGHT", -4, 4)
+  fr.bg = bg
   -- The crimson header with the gingerbread and a gold title
   local hd = tex(fr, "BORDER", 0.122, 0.090, 0.086, 1)
   hd:SetPoint("TOPLEFT", 4, -4); hd:SetPoint("TOPRIGHT", -4, -4); hd:SetHeight(44)
@@ -752,6 +753,12 @@ local function panel(name, w, h)
   fr:Hide()
   if UISpecialFrames then table.insert(UISpecialFrames, name) end   -- Escape closes it
   return fr
+end
+-- A small window that opens over the main one (settings, while you were away, the session summary): a layer above it,
+-- so the main window's text can't show through, and a solid background.
+ui.popup = function(fr)
+  fr:SetFrameStrata("FULLSCREEN_DIALOG"); fr:SetToplevel(true)
+  if fr.bg then fr.bg:SetColorTexture(0.086, 0.063, 0.063, 1) end
 end
 -- The three-bar grip in a window's bottom-right corner, the same as Clark's Simple addons: drag it for any size, click
 -- it for the next size (80, 100, 125, 150%), right-click for normal; Ctrl + mouse wheel over the window works too. The
@@ -998,6 +1005,7 @@ ui.setWin:SetPoint("CENTER", 0, 40)
 ui.setWin.title:SetText("Scribe settings")
 ui.setWin.sub:SetText("Blood and Tears guild scribe")
 ui.grip(ui.setWin, "setScale")
+ui.popup(ui.setWin)
 ui.setPage = CreateFrame("Frame", nil, ui.setWin); ui.setPage:SetPoint("TOPLEFT", 4, -50); ui.setPage:SetPoint("BOTTOMRIGHT", -4, 4)
 local checks = {}
 local function check(key, s, y, after)
@@ -1747,6 +1755,7 @@ end
 local sum = panel("BloodAndTearsScribeSummary", W + 40, 430)
 sum:SetPoint("CENTER", 0, 80)
 ui.grip(sum, "sumScale")
+ui.popup(sum)
 local sumStats = {}
 for i = 1, 4 do
   local box = tex(sum, "BACKGROUND", 0.07, 0.04, 0.03, 1)

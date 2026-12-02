@@ -194,6 +194,7 @@ do
   p:SetPoint("CENTER", 0, 70)
   p.title:SetText("While you were away")
   ui.grip(p, "awayScale")
+  ui.popup(p)
   local stats = {}
   for i = 1, 4 do
     local bw = (W - 24 - 18) / 4
