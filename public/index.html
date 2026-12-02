@@ -5346,7 +5346,12 @@ function viewChar(coll,id){
     .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l,C[k].dataset.sec]});
   const tab=["overview","gear","profs"].includes(S.ui.charTab)?S.ui.charTab:"overview";
   // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
-  const spy=nav=>{if(viewChar.io)viewChar.io.disconnect();if(!window.IntersectionObserver)return;const btns=[...nav.querySelectorAll("button")];
+  // The pills follow the page as it's laid out on this screen: top to bottom (two columns on a computer, one on a
+  // phone), so the bar reads in the same order you scroll. Sections on a hidden phone tab go last, in reading order.
+  const order=nav=>{const pos=b=>{const el=C[b.dataset.k],r=el&&el.getBoundingClientRect();return r&&r.height?r.top+scrollY:Infinity};
+    const btns=[...nav.querySelectorAll("button")],p=new Map(btns.map((b,i)=>[b,[pos(b),i]]));
+    btns.sort((a,b)=>p.get(a)[0]-p.get(b)[0]||p.get(a)[1]-p.get(b)[1]);nav.append(...btns)};
+  const spy=nav=>{order(nav);if(viewChar.io)viewChar.io.disconnect();if(!window.IntersectionObserver)return;const btns=[...nav.querySelectorAll("button")];
     const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=e.target.id.slice(4);
       for(const b of btns){const on=b.dataset.k===k;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}}},{rootMargin:"-25% 0px -65% 0px"});
     for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
