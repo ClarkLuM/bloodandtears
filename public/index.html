@@ -805,6 +805,10 @@ main:focus{outline:none}
 .rec-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .rec-row{display:flex;align-items:center;gap:.75rem;min-height:2.5rem;padding:.25rem .375rem;border-radius:var(--r-md)}
 .rec-row.me{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+/* Leaderboard rows: a soft bar in the character's class colour behind the row, as long as their share of first place. */
+.rec-list.bars{display:flex;flex-direction:column;gap:.25rem}
+.rec-row.bar{background-image:linear-gradient(90deg,color-mix(in srgb,var(--cc) 22%,transparent),color-mix(in srgb,var(--cc) 10%,transparent) var(--w),transparent var(--w));box-shadow:inset 2px 0 0 var(--cc)}
+.rec-row.bar .rec-v{font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
 .rec-who{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0}.rec-who .tag{flex:none}.rec-who a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec-v{font-variant-numeric:tabular-nums;color:var(--sec);white-space:nowrap;font-size:var(--fs-body-sm)}
 .rec-gap{color:var(--ter);padding-left:.875rem;line-height:1rem;font-size:var(--fs-caption)}
@@ -1374,6 +1378,8 @@ dialog.srch-dlg form{padding:1rem;gap:.5rem}
 @media (prefers-reduced-motion:reduce){.boot-gb{animation:gb-pulse 1.8s ease-in-out infinite}@keyframes gb-pulse{50%{opacity:.55}}#boot{transition:none}}
 /* Pictures fade in the first time they load, and a box keeps their space so nothing jumps. */
 img.fade{opacity:0;transition:opacity var(--dur-4) ease}img.fade.in{opacity:1}
+/* The saved copy of a page, shown while the guild loads (see "Saved pages" below): pictures show at once, and nothing is clickable until the live page takes over. */
+#app.shell img.fade{opacity:1;transition:none}#app.shell{cursor:progress}
 @media (prefers-reduced-motion:reduce){img.fade{transition:none}}
 /* Opening something slides it down into place (only when it's opened, not on every redraw). */
 @keyframes slide-open{from{opacity:0;transform:translateY(-.375rem);clip-path:inset(0 0 100% 0)}to{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
@@ -1761,6 +1767,7 @@ html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 1
 .nt-item{display:flex;align-items:center;gap:.5rem;white-space:nowrap;padding:.4375rem 1.75rem .4375rem 1.25rem;position:relative}
 .nt-item::after{content:"";position:absolute;right:0;top:50%;width:.3125rem;height:.3125rem;border-radius:50%;background:var(--sep);transform:translateY(-50%)}
 .nt-tag{font-size:var(--fs-micro);font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.0625rem .4375rem;border-radius:var(--r-sm);background:var(--subtle,rgb(255 255 255/.08));color:var(--sec)}
+.nt-tag.n-veil{background:linear-gradient(90deg,var(--c-veil-1),var(--c-veil-2));color:var(--c-veil-4);box-shadow:inset 0 0 0 1px var(--c-veil-3)}.nt-veil img{flex:none}
 .nt-tag.n-big{background:linear-gradient(90deg,var(--c-nt-8),var(--c-nt-12));color:var(--c-nt-1)}.nt-tag.n-epic{background:var(--c-nt-7);color:#fff}.nt-tag.n-first{background:rgb(230 188 119/.2);color:var(--c-nt-12)}
 .nt-tag.n-ding{background:rgb(127 212 138/.16);color:var(--c-nt-10)}.nt-tag.n-title{background:rgb(240 197 140/.14);color:var(--c-nt-11)}.nt-tag.n-ms{background:rgb(165 13 44/.3);color:var(--c-nt-13)}
 .nt-tx .item-link{white-space:nowrap}.nt-when{font-size:var(--fs-caption);color:var(--ter)}
@@ -1971,12 +1978,21 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
   .page-head.gh>div.gh-id{flex-direction:row;align-items:flex-start;gap:.75rem}.gh-crest{width:3.25rem;height:3.25rem}
   .gh-txt{align-items:flex-start;gap:.125rem}.gh h1{font-size:1.875rem;line-height:2.25rem}
   .gh-orn,.gh-chips{display:none}.gh-week{font-size:var(--fs-body-sm);margin:0}
-  .gh .sync-all{text-align:left}.gh .sync-all .row{justify-content:flex-start}.gh-acts{justify-content:flex-start}}
+  .gh .sync-all{text-align:left}.gh .sync-all .row{justify-content:flex-start}.gh-acts{justify-content:flex-start}
+  /* Shorter still: the header already shows the crest, and the armory status lives on each character's page, so the
+     front page is just the name, the week and one button, sitting side by side where they fit. */
+  .gh-crest,.gh .sync-all{display:none}.page-head.gh{flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+  .gh-acts .btn{height:2.5rem}}
 /* Dungeon loading screens: a faint strip on each row on computers, and the full scene across the top when it's open */
 .dg-item.has-art{position:relative;isolation:isolate}
 .dg-art{position:absolute;z-index:-1;inset:0 0 auto 0;height:100%;pointer-events:none;overflow:hidden}
-@media (min-width:901px){.dg-item.has-art:not(.open) .dg-art::before{content:"";position:absolute;inset:0 auto 0 0;width:42%;background:var(--art-sm) 50% 45%/cover no-repeat;opacity:.26;
-  -webkit-mask:linear-gradient(90deg,#000 20%,transparent);mask:linear-gradient(90deg,#000 20%,transparent)}}
+/* Every dungeon row is its own loading screen: the scene across the whole row (phones too), darkened towards the
+   name so it reads, the name in the display face. Opening one still shows the full scene above its details. */
+.dg-item.has-art:not(.open) .dg-art::before{content:"";position:absolute;inset:0;background:var(--art-sm) 50% 40%/cover no-repeat;opacity:.55}
+.dg-item.has-art:not(.open) .dg-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--raised) 6%,color-mix(in srgb,var(--raised) 72%,transparent) 42%,color-mix(in srgb,var(--raised) 30%,transparent))}
+.dg-item.has-art:not(.open) .dg-sum{min-height:4.75rem}
+.dg-item.has-art .dg-name b{font:400 var(--fs-h4)/1.3 var(--display);text-shadow:0 1px 8px rgb(0 0 0/.6)}
+:root[data-theme="light"] .dg-item.has-art .dg-name b{text-shadow:0 1px 6px rgb(255 255 255/.7)}
 .dg-item.has-art.open .dg-art{height:17rem}
 .dg-item.has-art.open .dg-art::before{content:"";position:absolute;inset:0;background:var(--art) 50% 40%/cover no-repeat}
 .dg-item.has-art.open .dg-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 25%,var(--raised) 98%),linear-gradient(90deg,color-mix(in srgb,var(--raised) 55%,transparent),transparent 65%)}
@@ -2044,7 +2060,7 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 :root[data-theme="light"] .nt-tag.n-ding{background:rgb(46 125 50/.14);color:var(--c-nt-2)}:root[data-theme="light"] .nt-tag.n-title{background:rgb(160 104 30/.16);color:var(--c-nt-3)}
 :root[data-theme="light"] .nt-tag.n-first{background:rgb(160 104 30/.16);color:var(--c-nt-3)}:root[data-theme="light"] .nt-tag.n-ms{background:rgb(142 27 34/.14);color:var(--c-nt-5)}
 :root[data-theme="light"] .nt-tag{color:var(--sec)}
-:root[data-theme="light"] .dg-item.has-art:not(.open) .dg-art::before{opacity:.22;mix-blend-mode:multiply}
+:root[data-theme="light"] .dg-item.has-art:not(.open) .dg-art::before{opacity:.38}
 :root[data-theme="light"] body::before{background:radial-gradient(120% 80% at 50% -10%,rgb(255 246 222/.75),transparent 60%),radial-gradient(140% 120% at 50% 45%,transparent 45%,rgb(110 70 30/.24) 100%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--c-body-1)}
 /* The spellbook */
@@ -2154,6 +2170,11 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%2848 0%29 rotate%2890%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%280 48%29 rotate%28270%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%2848 48%29 rotate%28180%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E");-webkit-mask-position:top left,top right,bottom left,bottom right;-webkit-mask-size:24px 24px;-webkit-mask-repeat:no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%2848 0%29 rotate%2890%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%280 48%29 rotate%28270%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cg transform='translate%2848 48%29 rotate%28180%29' fill='none' stroke='%23000' stroke-linecap='round'%3E %3Cpath d='M1.5 46V12C1.5 6 6 1.5 12 1.5H46' stroke-width='1.6'/%3E %3Cpath d='M6 46V15C6 10 10 6 15 6H46' stroke-width='.8'/%3E %3Cpath d='M11 11c7-1 11 3 10 9-1 4-6 4-6.5 1-.4-2.5 2.5-3.5 3.5-1.5' stroke-width='1.3'/%3E %3Cpath d='M11 11c-1 7 3 11 9 10' stroke-width='1'/%3E %3Cpath d='M1.5 30l3 3-3 3M30 1.5l3 3 3-3' stroke-width='1.1'/%3E %3Ccircle cx='11' cy='11' r='2' fill='%23000' stroke='none'/%3E%3C/g%3E%3C/svg%3E");mask-position:top left,top right,bottom left,bottom right;mask-size:24px 24px;mask-repeat:no-repeat}
 .card.dg-list::after,.card.pt::after,.card.spot-big::after{content:none}
+/* A gilt keystone on the top edge of each card: two scrolls and a diamond, centred, like the clasp on a tome. (Not on
+   character pages, where that edge carries the class-colour line, nor on the plain list cards.) */
+main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"";position:absolute;top:-8px;left:50%;width:112px;height:16px;transform:translateX(-50%);pointer-events:none;
+  background:var(--gilt);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 16'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 8H30c4 0 6-4 3-5.5-2.5-1-4 1.5-2 3' stroke-width='1.3'/%3E%3Cpath d='M110 8H82c-4 0-6-4-3-5.5 2.5-1 4 1.5 2 3' stroke-width='1.3'/%3E%3Cpath d='M30 8c5 0 8 3 12 3M82 8c-5 0-8 3-12 3' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M56 1.5L62.5 8 56 14.5 49.5 8Z' fill='%23000'/%3E%3Ccircle cx='44.5' cy='8' r='1.6' fill='%23000'/%3E%3Ccircle cx='67.5' cy='8' r='1.6' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 16'%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round'%3E%3Cpath d='M2 8H30c4 0 6-4 3-5.5-2.5-1-4 1.5-2 3' stroke-width='1.3'/%3E%3Cpath d='M110 8H82c-4 0-6-4-3-5.5 2.5-1 4 1.5 2 3' stroke-width='1.3'/%3E%3Cpath d='M30 8c5 0 8 3 12 3M82 8c-5 0-8 3-12 3' stroke-width='1'/%3E%3C/g%3E%3Cpath d='M56 1.5L62.5 8 56 14.5 49.5 8Z' fill='%23000'/%3E%3Ccircle cx='44.5' cy='8' r='1.6' fill='%23000'/%3E%3Ccircle cx='67.5' cy='8' r='1.6' fill='%23000'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 1px rgb(0 0 0/.5))}
+@media (max-width:480px){main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{width:84px;height:12px;top:-6px}}
 @media (max-width:720px){.card::after{inset:-1px -.5rem -.375rem}}
 .page-head h1{position:relative;padding-bottom:.5rem}
 .page-head h1::after{content:"";position:absolute;left:0;bottom:0;width:min(14rem,70%);height:9px;background:linear-gradient(90deg,var(--gilt),transparent) center/100% 1px no-repeat;
@@ -2203,9 +2224,12 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .ch-jump{display:flex;flex-wrap:wrap;gap:.375rem;margin:1rem 0 .25rem}
 .ch-jump button{height:2rem;padding:0 .75rem;border-radius:var(--r-pill);border:1px solid var(--sep);background:var(--raised);color:var(--sec);font:600 var(--fs-body-sm) var(--body);cursor:pointer;white-space:nowrap;transition:color var(--dur-2) ease,border-color var(--dur-2) ease}
 @media (hover:hover) and (pointer:fine){.ch-jump button:hover{color:var(--text);border-color:color-mix(in srgb,var(--gilt) 50%,var(--sep))}}
-.card[id^="sec-"]{scroll-margin-top:5rem}
-@media (max-width:720px){.ch-jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding:0 1rem;mask-image:linear-gradient(90deg,transparent,#000 1rem,#000 calc(100% - 1.5rem),transparent)}
-  .ch-jump button[data-on]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 12%,var(--raised))}
+.card[id^="sec-"]{scroll-margin-top:4.5rem}
+/* The jump bar sticks under the top of the screen on a character page, on a frosted strip, one line that scrolls sideways. */
+.ch-jump{position:sticky;top:0;z-index:30;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding:.5rem 1rem;padding-top:calc(.5rem + env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--base) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--sep)}
+.ch-jump::-webkit-scrollbar{display:none}
+.ch-jump button[aria-current]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 28%,var(--raised))}
+@media (max-width:720px){
   .ch-jump+.char-tabs{display:none}}
 .gslot.new{position:relative;overflow:visible}
 .gslot.new::after{content:"";position:absolute;top:-3px;right:-3px;width:.625rem;height:.625rem;border-radius:50%;background:var(--gilt);box-shadow:0 0 0 2px var(--frame-sunken),0 0 8px color-mix(in srgb,var(--gilt) 70%,transparent)}
@@ -2233,6 +2257,17 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 @media (min-width:1000px){.chr-ents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2.5rem;align-content:start}.chr-ents>.chr-big,.chr-ents>.hist-mark{grid-column:1/-1}}
 .chr-row{gap:.75rem}
 .wm-top li{display:flex;flex-direction:column;gap:.25rem;padding:.5rem 0;border-top:1px solid var(--sep)}.wm-top li:first-child{border-top:0}.wm-pl{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline}
+
+/* ---------- One badge style ----------
+   Every small text badge on the site (tags, chips, title and buddy tags, the This Week numbers, news tags, class counts)
+   shares one shape: a pill with a thin outline in its own colour, the same size and weight of text. Each keeps its colour
+   (gold for titles, class colour for classes, grey for plain facts); only the shape is shared. Level discs and medals
+   are numbers, not badges, and keep their round look. */
+:is(.tag,.chip,.gh-chip,.wk-b,.ft-tag,.title-tag,.buddy-tag,.ding-l,.r-cls-c,.r-up,.pt-cnt,.nt-tag){display:inline-flex;align-items:center;gap:.25rem;
+  padding:.0625rem .5rem;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,currentColor 35%,transparent);
+  font:600 var(--fs-caption)/1.125rem var(--body);letter-spacing:0;text-transform:none;white-space:nowrap;vertical-align:middle;box-sizing:border-box}
+:is(.tag,.chip,.gh-chip,.wk-b,.pt-cnt):not(.gold):not(.info){background:color-mix(in srgb,var(--raised) 75%,transparent)}
+.wk-list .wk-b{min-height:1.5rem}
 </style>
 </head>
 <body>
@@ -2245,6 +2280,13 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 <g fill="#9a0628" stroke="#9a0628" stroke-linejoin="round"><path d="M231.8 206.2L254.3 219.2L276.7 206.2L276.7 232.1L254.3 219.2L231.8 232.1Z" stroke-width="4.7"/>
 <circle cx="254.3" cy="273.5" r="12.1" stroke="none"/><circle cx="254.3" cy="325.3" r="11.2" stroke="none"/></g></g></svg><span>Gathering the guild…</span></div>
 <div id="app"></div>
+<script>
+// Saved pages: the last copy of this page (kept on this device by render()) shows straight away while the guild loads,
+// instead of the loading crest. It can't be clicked until the live page replaces it, a second or two later.
+try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.parse(localStorage.getItem("bt-pages")||"{}")[k];
+  if(pg&&pg.html&&Date.now()-pg.at<14*864e5){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.add("shell");a.inert=true;
+    const b=document.getElementById("boot");if(b)b.remove()}}catch(e){}
+</script>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -2566,11 +2608,15 @@ const seg=(label,opts,cur,pick)=>h("div",{class:"seg",role:"group","aria-label":
 /* ---------- Winter Veil ---------- */
 // A festive strip under the header counting down to Christmas (Perth time), from 1 November to Boxing Day.
 // It can be hidden for the season. Snow drifts across it, unless the device asks for less motion.
-function winterVeil(){
+// The Winter Veil countdown (1 to 26 December, Perth time): null outside it or once hidden for the year.
+function veilMsg(){
   const now=new Date(Date.now()+8*36e5),y=now.getUTCFullYear(),xmas=Date.parse(y+"-12-25T00:00:00+08:00"),start=Date.parse(y+"-12-01T00:00:00+08:00");
   if(Date.now()<start||Date.now()>=xmas+2*864e5||S.ui.veilHide===y)return null;
   const days=Math.ceil((xmas-Date.now())/864e5);
-  const msg=days<=0?"Happy Winter Veil! Merry Christmas from Blood and Tears":days===1?"1 day until Christmas":days+" days until Christmas";
+  return{y,msg:days<=0?"Happy Winter Veil! Merry Christmas from Blood and Tears":days===1?"1 day until Christmas":days+" days until Christmas"}}
+// Its own strip only shows when there's no news strip to ride in (the countdown leads the headlines there instead).
+function winterVeil(){
+  if(newsTicker.shown)return null;const v=veilMsg();if(!v)return null;const{y,msg}=v;
   const flakes=Array.from({length:14},(_,i)=>h("i",{class:"flake",style:`left:${(i*7.3+3)%100}%;animation-delay:${-(i*1.7)%9}s;animation-duration:${7+(i%5)*1.6}s;--d:${(i%3)*6-6}px`,"aria-hidden":"true"}));
   return h("div",{class:"veil",role:"note"},flakes,h("div",{class:"wrap veil-in"},
     h("img",{src:"logo.svg",alt:"",width:"22",height:"22"}),h("span",{},h("b",{},"Winter Veil"),"  ·  "+msg),
@@ -2600,6 +2646,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-02","A fresh coat of paint","The site opens straight onto the last page you saw while it catches up. Character pages have a jump bar that follows you down the page, Leaderboards are ranked lists with class-coloured bars, every dungeon row shows its loading screen, cards wear a gilt clasp, and badges all share one look.","#roster"],
   ["2026-12-02","A polish pass","The site opens faster after your first visit of the day, Records tidies up on phones (podium places, This Week, See all), character pages get bigger chart labels, and light mode is easier to read.","#records"],
   ["2026-12-02","Copy gear and professions for Discord","Character pages have a Copy button on Gear and Professions: it makes a picture of that character's gear (laid out like the in-game character sheet) or skills, ready to paste into Discord.","#roster"],
   ["2026-12-02","Hop between your characters","If you've claimed more than one character, their page shows the others up top, so you can jump between them without the roster. On long pages there's a button to get back to the top, too.","#roster"],
@@ -4006,15 +4053,17 @@ function newsItems(){
     else if(x.k==="title"&&x.parts.some(p=>p&&p.classList&&p.classList.contains("feed-title")))add(x.t,"Title","n-title",x.parts);
     else if(x.k==="title"&&x.parts[0]&&x.parts[0].textContent==="Blood and Tears")add(x.t,"Milestone","n-ms",x.parts)}
   return out.sort((a,b)=>b.t-a.t).slice(0,10)}
-function newsTicker(){
-  if(!S.loaded||!S.members.length)return null;const list=newsItems();if(!list.length)return null;
+function newsTicker(){newsTicker.shown=false;
+  if(!S.loaded||!S.members.length)return null;const list=newsItems();if(!list.length)return null;newsTicker.shown=true;
   const one=list.map(x=>h("li",{class:"nt-item"},h("span",{class:"nt-tag "+x.cls},x.tag),h("span",{class:"nt-tx"},x.parts),h("span",{class:"nt-when"},ago(new Date(x.t).toISOString()))));
+  // In December the Winter Veil countdown leads the headlines, so there's one strip across the top instead of two.
+  const veil=veilMsg();if(veil)one.unshift(h("li",{class:"nt-item nt-veil"},h("img",{src:"logo.svg",alt:"",width:"16",height:"16"}),h("span",{class:"nt-tag n-veil"},"Winter Veil"),h("span",{class:"nt-tx"},veil.msg)));
   const track=h("ul",{class:"nt-track"},one),copy=h("ul",{class:"nt-track",inert:"","aria-hidden":"true"},one.map(li=>li.cloneNode(true)));
   // Roughly the same reading speed however many headlines there are.
   const secs=Math.max(30,list.reduce((a,x)=>a+8+String(x.parts.map?x.parts.map(p=>p&&p.textContent||p).join(""):"").length*.18,0));
   // The page redraws often, which makes a new strip each time. Starting each new one where the old one had got to (from
   // a clock that stops while the strip is pointed at) keeps it gliding instead of jumping back to the start.
-  const sig=list.map(x=>x.t+x.tag).join("|")+"|"+Math.round(secs),now=performance.now();
+  const sig=list.map(x=>x.t+x.tag).join("|")+"|"+(veil?veil.msg:"")+"|"+Math.round(secs),now=performance.now();
   if(NT.sig!==sig){NT.sig=sig;NT.t0=now;NT.p=0}
   const top=list[0].t+list[0].tag;if(NT.top!==top){NT.top=top;NT.fresh=now}const live=now-NT.fresh<6000;
   const at=((NT.p||now)-NT.t0)/1000%Math.round(secs);
@@ -4598,23 +4647,17 @@ function rankOfIn(get,m){const rows=ranked(get),r=rows.find(x=>x[0].id===m.id);i
   return{place:r[2],of:rows.length,tied:rows.filter(x=>x[2]===r[2]).length>1,last:rows.length>=3&&r[2]===rows[rows.length-1][2]&&r[2]!==1}}
 const medal=n=>h("span",{class:"medal m"+(n<=3?n:0),"aria-label":ordinal(n)+" place"},String(n));
 // One ranked row: place, character, number. "me" and "spoon" rows get a wash or a tag.
-const recLine=([m,v,pl],fmt,cls="")=>h("li",{class:"rec-row "+cls},medal(pl),h("span",{class:"rec-who"},classIcon(m.cls),charLink(m),moveTag(m),isMine(m)?h("span",{class:"tag gold"},"You"):null,cls.includes("spoon")?h("span",{class:"visually-hidden"},"(wooden spoon)"):null),h("span",{class:"rec-v"},fmt(v)));
+// With max, the row also carries a bar in their class colour, as long as their share of the leader's number.
+const recLine=([m,v,pl],fmt,cls="",max=0)=>h("li",{class:"rec-row "+cls+(max?" bar":""),style:max?`--w:${Math.max(2,Math.round(v/max*100))}%;--cc:${CLASSES[m.cls]||"#bfaea9"}`:null},medal(pl),h("span",{class:"rec-who"},classIcon(m.cls),charLink(m),moveTag(m),isMine(m)?h("span",{class:"tag gold"},"You"):null,cls.includes("spoon")?h("span",{class:"visually-hidden"},"(wooden spoon)"):null),h("span",{class:"rec-v"},fmt(v)));
 const recOpen=k=>!!(S.ui.recOpen||{})[k];
 const recToggle=k=>setUi({recOpen:{...(S.ui.recOpen||{}),[k]:!recOpen(k)}},true);
 // Top 3, then your character and the wooden spoon after a gap. "See all" lists everyone.
-function recList(k,rows,fmt,n=3,total=0){const open=recOpen(k),top=open?rows:rows.slice(0,n);
+function recList(k,rows,fmt,n=3,total=0,max=0){const open=recOpen(k),top=open?rows:rows.slice(0,n);
   const mine=open?[]:rows.filter(r=>isMine(r[0])&&!top.includes(r)),last=!open&&rows.length>n?rows[rows.length-1]:null;
   const gap=sp=>h("li",{class:"rec-gap","aria-hidden":"true"},sp?"··· Wooden spoon":"···");
-  return[h("ol",{class:"rec-list"},top.map((r,i)=>[open&&i===rows.length-1&&rows.length>n?gap(1):null,recLine(r,fmt,open&&i===rows.length-1&&rows.length>n?"spoon":"")]),
-      mine.map(r=>[gap(r===last),recLine(r,fmt,r===last?"spoon me":"me")]),last&&!mine.includes(last)?[gap(1),recLine(last,fmt,"spoon")]:null),
+  return[h("ol",{class:"rec-list"+(max?" bars":"")},top.map((r,i)=>[open&&i===rows.length-1&&rows.length>n?gap(1):null,recLine(r,fmt,open&&i===rows.length-1&&rows.length>n?"spoon":"",max)]),
+      mine.map(r=>[gap(r===last),recLine(r,fmt,r===last?"spoon me":"me",max)]),last&&!mine.includes(last)?[gap(1),recLine(last,fmt,"spoon",max)]:null),
     rows.length>n+1?h("button",{type:"button",class:"btn ghost sm rec-more","aria-expanded":String(open),onclick:()=>recToggle(k)},open?(total?"Show fewer":"Show top 3"):"See all "+(total||rows.length)):null]}
-// The top three on a podium: first in the middle and tallest, a face ringed in class colour, the number under it.
-function podium(rows,fmt){const seat=(r,i)=>{if(!r)return h("div",{class:"pod pod-empty"});const[m,v,pl]=r,cc=CLASSES[m.cls]||"#bfaea9";
-    return h("a",{class:"pod pod-"+i+(isMine(m)?" me":""),href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,style:`--cc:${cc}`,title:nameOf(m)+" · "+fmt(v)},
-      // A card standing on its step: the step carries the place, so there's no medal on the face.
-      h("span",{class:"pod-card"},h("span",{class:"pod-f"},nameOf(m).split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase(),safePic(m.armory&&m.armory.avatar)?h("img",{class:"pod-pic",src:safePic(m.armory.avatar),alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.remove()}):null),
-        h("span",{class:"pod-n"},nameOf(m)),h("span",{class:"pod-v"},fmt(v)),moveTag(m)),h("span",{class:"pod-b"},h("span",{class:"visually-hidden"},ordinal(pl)+" place"),h("span",{"aria-hidden":"true"},String(pl))))};
-  return h("div",{class:"podium"},seat(rows[1],2),seat(rows[0],1),seat(rows[2],3))}
 // The four main boards share one card with a switch. The title and who holds it sit above the list.
 function recBoards(){
   const k=S.ui.recBoard&&REC_BOARDS.some(b=>b[0]===S.ui.recBoard)?S.ui.recBoard:"hk",[,title,get,fmt]=REC_BOARDS.find(b=>b[0]===k),rows=ranked(get);
@@ -4625,7 +4668,8 @@ function recBoards(){
     seg("Board",REC_BOARDS.map(b=>[b[0],names[b[0]]]),k,v=>setUi({recBoard:v},true)),
     h("h3",{class:"visually-hidden"},title),
     h("p",{class:"lb-title small ter"},rows.length+(rows.length===1?" character":" characters")),
-    rows.length>=3?[podium(rows,fmt),recList(k,rows.slice(3),fmt,2,rows.length)]:rows.length?recList(k,rows,fmt,5):emptyArt("podium","Nobody on this board yet."),
+    // A ranked list, not a second podium: the title podium at the top of the page is the showpiece.
+    rows.length?recList(k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
     recGaps(k,rows),REC_PREV[k]&&rows.length?h("p",{class:"small ter",style:"margin:0"},"Arrows show the change since Monday."):null)}finally{recMove=null}}
 // Profession rankings by value, for the Professions page table (members and alts; former members left off).
 // Hall of Titles: a grid of frame tiles, one per title. Tap one for how it's won, its frame, the reign and who's next.
@@ -5301,9 +5345,15 @@ function viewChar(coll,id){
   const jumps=[["level","Levelling"],["tro","Trophies"],["pass","Passport"],["bud","Buddies"],["jour","Journey"],["gear","Gear"],["tal","Talents"],["spells","Spellbook"],["profs","Professions"]]
     .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l,C[k].dataset.sec]});
   const tab=["overview","gear","profs"].includes(S.ui.charTab)?S.ui.charTab:"overview";
-  if(jumps.length>2)out.push(h("nav",{class:"ch-jump","aria-label":"Jump to"},jumps.map(([k,l,t])=>h("button",{type:"button","data-on":t===tab?"":null,onclick:()=>{
+  // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
+  const spy=nav=>{if(viewChar.io)viewChar.io.disconnect();if(!window.IntersectionObserver)return;const btns=[...nav.querySelectorAll("button")];
+    const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=e.target.id.slice(4);
+      for(const b of btns){const on=b.dataset.k===k;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}}},{rootMargin:"-25% 0px -65% 0px"});
+    for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
+  if(jumps.length>2){const nav=h("nav",{class:"ch-jump","aria-label":"Jump to"},jumps.map(([k,l,t])=>h("button",{type:"button","data-k":k,"data-on":t===tab?"":null,onclick:()=>{
     const go=()=>{const el=document.getElementById("sec-"+k);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})};
-    if(t!==tab&&matchMedia("(max-width:720px)").matches){S.ui.charTab=t;render();requestAnimationFrame(go)}else go()}},l))));
+    if(t!==tab&&matchMedia("(max-width:720px)").matches){S.ui.charTab=t;render();requestAnimationFrame(go)}else go()}},l)));
+    out.push(nav);requestAnimationFrame(()=>spy(nav))}
   out.push(h("div",{class:"char-tabs"},seg("Section",[["overview","Overview"],["gear","Gear"],["profs","Professions"]],tab,k=>{S.ui.charTab=k;render()})));
   const anyIn=[...cells].some(c=>c.querySelector(`[data-sec="${tab}"]`));
   if(!anyIn)cells[0].append(h("section",{class:"card tab-empty","data-sec":tab},emptyArt("chest","Nothing here yet. Gear and talents fill in once the armory finds this character.")));
@@ -6125,6 +6175,15 @@ function milestoneToast({badge,title,sub},after){
 function route(){const p=(location.hash||"#roster").slice(1).split("/");
   // The Cards page is now the Roster's Cards view: old links (and the old card games) land there.
   if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]!=="where"))return{page:"activity",tab:"history"};if(p[0]==="activity")return{page:"activity",tab:"where"};if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(["today","recap","guild","style"].includes(p[0]))return{page:p[0]};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
+// Saved pages: a copy of the last few pages seen goes on this device, a moment after each redraw, so the next visit
+// can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
+let savePageT=0;
+function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
+  if(!S.loaded||S.error||$("#app").classList.contains("shell"))return;
+  const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],html=$("#app").innerHTML;if(html.length>6e5)return;
+  const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now()};
+  const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);for(const x of keys.slice(5))delete all[x];
+  localStorage.setItem("bt-pages",JSON.stringify(all))}catch(e){try{localStorage.removeItem("bt-pages")}catch(_){}}},1500)}
 function render(){
   const app=$("#app");
   const keep=document.activeElement&&document.activeElement.id,typed={};
@@ -6136,6 +6195,8 @@ function render(){
   const scrolls={};for(const el of app.querySelectorAll("[data-ks]"))scrolls[el.dataset.ks]=el.scrollTop;
   if(!configured){app.replaceChildren(h("main",{class:"wrap"},h("div",{class:"note warn"},"This copy isn't connected to Firebase yet. Paste your project's config into firebase-config.js.")));return}
   if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn"},S.authError)));return}
+  // A saved page is showing: leave it up until the guild has loaded, then the live page takes over.
+  if(app.classList.contains("shell")){if(!S.user||!S.loaded)return;app.classList.remove("shell");app.inert=false}
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
   const r=route();
   keepSiteData();
@@ -6161,6 +6222,7 @@ function render(){
   fitNews();
   // The loading screen goes once the roster is in (or something's gone wrong, or it's taking too long).
   if(S.loaded||S.error||S.authError||!configured)bootDone();
+  savePage();
   S.anim=null;
   checkDing();checkMilestones();markVisit();recordTitles()}
 // The loading crest: spins while loading; when the guild is in, it eases upright (240ms), redraws itself (860ms),
