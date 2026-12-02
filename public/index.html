@@ -1188,6 +1188,15 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rl-raid{display:flex;flex-direction:column;gap:.5rem;padding-top:.75rem;border-top:1px solid var(--sep);scroll-margin-top:5rem}.rl-raid:first-of-type{border-top:0;padding-top:0}.rl-raid>h3{margin:0}
 /* Calmer sync lines and card back touches */
 .sync-all{display:flex;flex-direction:column;gap:.375rem;margin-top:.375rem}
+/* Sync status Details on the roster: a plain text link that opens a small panel of facts, labels on the left. */
+.sync-link{border:0;background:none;padding:.25rem .125rem;font:inherit;color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:auto}
+.sync-det{width:min(100%,34rem);margin:.375rem auto 0;padding:.75rem 1rem;border:1px solid var(--sep);border-radius:var(--r-lg);background:color-mix(in srgb,var(--raised) 80%,transparent);text-align:left;display:flex;flex-direction:column;gap:.75rem}
+.sd-list{margin:0;display:flex;flex-direction:column;gap:.375rem}
+.sd-row{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.75rem;align-items:baseline}
+.sd-row dt{color:var(--ter);font-size:var(--fs-caption);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.sd-row dd{margin:0;color:var(--sec)}.sd-row dd .on-dot{margin-right:.375rem}.on-dot.quiet{background:var(--ter);box-shadow:none}
+.sd-acts{display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.75rem;border-top:1px solid var(--sep)}
+@media (max-width:480px){.sd-row{grid-template-columns:minmax(0,1fr);gap:0}}
 .sync-more{min-height:2rem}
 /* Sync now and Details sit side by side on a character page: same height on phones too. */
 @media (pointer:coarse),(max-width:640px){.arm-line .btn.sm{min-height:2.75rem}}
@@ -5700,17 +5709,20 @@ function armoryAllLine(){
       isOfficer()&&a.missingN?h("button",{type:"button",class:"tag miss-btn","aria-expanded":String(!!S.ui.missOpen),onclick:()=>setUi({missOpen:!S.ui.missOpen})},a.missingN+(a.missingN===1?" character":" characters")+" not found"):null,
       isOfficer()&&S.optout&&Object.keys(S.optout).length?h("button",{type:"button",class:"tag miss-btn",onclick:openOptOutList},Object.keys(S.optout).length+" opted out"):null,
       err&&isOfficer()?h("span",{class:"tag",style:"color:var(--danger)",title:"Blizzard may have changed their guild page. The rest of the sync still works."},"Couldn't read the guild list "+ago(a.roster.error)):null,
-      h("button",{type:"button",class:"btn ghost sm sync-more","aria-expanded":String(open),onclick:()=>setUi({syncOpen:!open})},open?"Hide details":"Details")),
+      h("button",{type:"button",class:"sync-more sync-link","aria-expanded":String(open),"aria-controls":"sync-det",onclick:()=>setUi({syncOpen:!open})},open?"Hide details":"Details")),
     isOfficer()&&a.missingN&&S.ui.missOpen?h("span",{class:"miss-list"},"No armory page for "+(a.missing||[]).join(", ")+(a.missingN>(a.missing||[]).length?" and more":"")+". New characters show up after they log out past level 10; a renamed one needs its name fixed on the site."):null,
-    open?h("div",{class:"row sync-det",style:"gap:.375rem .75rem;align-items:center"},
-      h("span",{},a.at?"Armory checked "+ago(a.at)+(a.checked?" · "+(a.changed||0)+" of "+a.checked+" updated":"")+" · every hour":"Armory checks every hour"),
-      !err&&a.roster&&a.roster.at?h("span",{},"Guild list read "+ago(a.roster.at)):null,
-      // So it's plain whether the streak count has run, and what it found.
-      (()=>{const sd=S.streaks;if(!sd||!sd.rows)return h("span",{},"Streaks not counted yet (they're counted during a sync)");
-        const live=S.members.concat(S.alts).map(streakLive).filter(n=>n>0),top=Math.max(0,...live);
-        return h("span",{},"Streaks counted"+(sd.at?" "+ago(sd.at):"")+" · "+live.length+" seen today or yesterday"+(top?", longest "+top+(top===1?" day":" days"):""))})(),
-      S.user?h("button",{class:"btn sm",disabled:!!busy,onclick:go},busy?"Syncing everyone…":"⟳ Sync everyone"):null,
-      scribeLine()):null)}
+    // Details: a small panel, one fact per line (label on the left, what it says on the right), buttons along the foot.
+    open?(()=>{const sd=S.streaks,live=S.members.concat(S.alts).map(streakLive).filter(n=>n>0),top=Math.max(0,...live);
+      const line=(k,...v)=>h("div",{class:"sd-row"},h("dt",{},k),h("dd",{},...v));
+      const sc=scribeParts();
+      return h("div",{class:"sync-det",id:"sync-det"},
+        h("dl",{class:"sd-list"},
+          line("Armory",a.at?"Checked "+ago(a.at)+(a.checked?", "+(a.changed||0)+" of "+a.checked+" updated":""):"Not checked yet",h("span",{class:"ter"}," · every hour")),
+          !err&&a.roster&&a.roster.at?line("Guild list","Read "+ago(a.roster.at)):null,
+          line("Streaks",!sd||!sd.rows?"Not counted yet (they're counted during a sync)":"Counted"+(sd.at?" "+ago(sd.at):"")+", "+live.length+" on a streak"+(top?", longest "+top+(top===1?" day":" days"):"")),
+          sc.file?line("Guild scribe",sc.file):null,
+          ...sc.helpers.map(x=>line("Auto upload",x))),
+        h("div",{class:"sd-acts"},S.user?h("button",{class:"btn sm",disabled:!!busy,onclick:go},busy?"Syncing everyone…":"⟳ Sync everyone"):null,...sc.btns))})():null)}
 // The guild scribe: when its file was last uploaded, and (for officers and guild scribes) the upload button.
 // A plain file picker: Chrome's "remember this file" picker refuses anything under Program Files, where WoW usually lives.
 async function sendScribeFile(file){
@@ -5752,23 +5764,24 @@ function downloadAddonFile(){
   const blob=new Blob([addonFile()],{type:"text/plain"}),a=h("a",{href:URL.createObjectURL(blob),download:"SiteData.lua"});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast("Saved SiteData.lua. Put it in the BloodAndTearsScribe addon folder, replacing the one there, then /reload in game.")}
-function scribeLine(){const sc=S.scribe,can=isOfficer()||isScribe();
+// The guild scribe, for the sync Details panel: when its file was last uploaded, and the buttons (upload for officers
+// and guild scribes, the addon's data file for anyone).
+function scribeParts(){const sc=S.scribe,can=isOfficer()||isScribe();
   const tip="In your WoW folder: _forever_\\WTF\\Account\\<account>\\SavedVariables\\BloodAndTearsScribe.lua";
-  const up=!can?null:(()=>{const inp=h("input",{type:"file",accept:".lua,text/plain",class:"visually-hidden",id:"scribe-file",onchange:e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(file)sendScribeFile(file)}});
-      return[inp,h("label",{for:"scribe-file",class:"btn sm",title:tip},"Upload the scribe file")]})();
-  return h("span",{class:"row",style:"gap:.375rem .75rem;align-items:center"},sc&&sc.up?h("span",{},"Guild scribe file from "+(sc.by||"an officer")+", uploaded "+ago(sc.up)):can?h("span",{},"No guild scribe file yet"):null,up,
-    h("button",{class:"btn sm ghost",type:"button",title:"A snapshot of the site for the Scribe addon: passports, professions, recipes, alts, titles",onclick:downloadAddonFile},"Download for the addon"),
-    helperLine(),
-    can?h("button",{class:"btn sm ghost",type:"button",title:"A small helper for your Windows computer that uploads the scribe file and fetches the addon's site data by itself",onclick:openAutoUpload},"Set up automatic upload"):null)}
+  const up=!can?[]:(()=>{const inp=h("input",{type:"file",accept:".lua,text/plain",class:"visually-hidden",id:"scribe-file",onchange:e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(file)sendScribeFile(file)}});
+      return[inp,h("label",{for:"scribe-file",class:"btn sm ghost",title:tip},"Upload the scribe file")]})();
+  return{file:sc&&sc.up?"From "+(sc.by||"an officer")+", uploaded "+ago(sc.up):can?"No file yet":null,helpers:helperParts(),
+    btns:[...up,h("button",{class:"btn sm ghost",type:"button",title:"A snapshot of the site for the Scribe addon: passports, professions, recipes, alts, titles",onclick:downloadAddonFile},"Download for the addon"),
+      can?h("button",{class:"btn sm ghost",type:"button",title:"A small helper for your Windows computer that uploads the scribe file and fetches the addon's site data by itself",onclick:openAutoUpload},"Set up automatic upload"):null]}}
 // Automatic upload: a small helper for a scribe's Windows computer (public/scribe-helper.txt, made into a .cmd file
 // with their own upload key). Every 15 minutes it uploads the notes file if it changed and saves the site's latest
 // data as SiteData.lua. The key comes from scribeKey and is shown only inside the file; making a new one replaces it.
 // Each automatic-upload helper checks in at least hourly. Whose computer it's on comes from the characters that person
 // owns on the site. Not heard from for three hours: shown as quiet (the computer may just be off).
-function helperLine(){const hs=Object.entries(S.helpers||{}).filter(([,v])=>v&&v.seen);if(!hs.length)return null;
+function helperParts(){const hs=Object.entries(S.helpers||{}).filter(([,v])=>v&&v.seen);
   const who=uid=>{const m=S.members.find(x=>Array.isArray(x.owners)&&x.owners.includes(uid));return m?nameOf(m):"a scribe"};
-  return h("span",{class:"helper-line"},hs.sort((a,b)=>String(b[1].seen).localeCompare(String(a[1].seen))).map(([uid,v],i)=>{const quiet=Date.now()-Date.parse(v.seen)>3*36e5;
-    return h("span",{class:quiet?"ter":""},i?" · ":"",h("i",{class:"dot",style:`width:.5rem;height:.5rem;background:${quiet?"var(--ter)":"#3ba55d"}`})," Automatic upload on "+who(uid)+"'s computer: "+(quiet?"quiet, last heard from "+ago(v.seen):"checked in "+ago(v.seen))+(v.up?", last upload "+ago(v.up):""))}))}
+  return hs.sort((a,b)=>String(b[1].seen).localeCompare(String(a[1].seen))).map(([uid,v])=>{const quiet=Date.now()-Date.parse(v.seen)>3*36e5;
+    return h("span",{class:quiet?"ter":""},h("i",{class:"on-dot"+(quiet?" quiet":""),"aria-hidden":"true"}),who(uid)+"'s computer, "+(quiet?"quiet since "+ago(v.seen):"checked in "+ago(v.seen))+(v.up?", last upload "+ago(v.up):""))})}
 const SCRIBE_AUTO_URL="https://australia-southeast1-loot-goblins-roster.cloudfunctions.net/scribeAuto";
 function openAutoUpload(){
   const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;
