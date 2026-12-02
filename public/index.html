@@ -497,7 +497,10 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
   .ap-lv{min-width:1.375rem;height:1.375rem;font-size:var(--fs-eyebrow);top:.25rem;right:.25rem}
   .ap-plate,.ap-p.top .ap-plate{min-height:6.5rem;padding:.5rem .25rem .5rem;gap:.125rem}.ap-p.top .ap-plate{min-height:7.75rem}
   .ap-k{font-size:var(--fs-micro);letter-spacing:.08em}.ap-t,.ap-p.top .ap-t{font-size:var(--fs-body-sm);line-height:1.0625rem}.ap-p.top .ap-t{font-size:var(--fs-body)}
-  .ap-nl{display:none}.ap-ns{display:inline}.ap-q,.ap-r{display:none}.ap-v{font-size:var(--fs-micro);padding:.0625rem .375rem;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.ap-pl{font-size:var(--fs-display-l);right:.125rem;bottom:-.5rem}}
+  .ap-nl{display:none}.ap-ns{display:inline}.ap-q,.ap-r{display:none}.ap-v{font-size:var(--fs-micro);padding:.0625rem .375rem;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.ap-pl{font-size:var(--fs-display-l);right:.125rem;bottom:-.5rem}
+  /* Phones and small tablets: the place number sits whole under the value instead of half-hidden behind it, and a long value ("1,329 gear score") wraps rather than cutting off. */
+  .ap-plate,.ap-p.top .ap-plate{padding-bottom:2.5rem}.ap-pl{bottom:.375rem;right:50%;transform:translateX(50%);font-size:2rem;color:rgb(255 255 255 / .14)}.ap-p.top .ap-pl{color:rgb(255 226 160 / .3)}
+  .ap-v{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;padding:.125rem .5rem}}
 @media (prefers-reduced-motion:reduce){.ap-card{transition:none}}
 .wf{font-size:var(--fs-caption);line-height:1.125rem;color:var(--ter)}.wf>summary{cursor:pointer;width:fit-content;list-style:none;display:inline-flex;align-items:center;gap:.25rem;min-height:1.5rem;color:var(--sec)}
 .wf>summary::-webkit-details-marker{display:none}.wf>summary::before{content:"?";display:inline-grid;place-items:center;width:1rem;height:1rem;border-radius:50%;border:1px solid var(--sep);font-size:var(--fs-micro);font-weight:700}
@@ -565,7 +568,7 @@ main.ch-page .card{position:relative}
 :root[data-theme="light"] .ap-k{color:color-mix(in srgb,var(--p1) 40%,var(--c-ap-4))}
 :root[data-theme="light"] .ap-p.top .ap-t,:root[data-theme="light"] .ap-p.top .ap-k{color:var(--c-ap-5)}
 :root[data-theme="light"] .ap-v{background:rgb(255 255 255 / .7);color:var(--c-ap-3)}
-:root[data-theme="light"] .ap-pl{color:rgb(58 22 8 / .07)}
+:root[data-theme="light"] .ap-pl{color:rgb(58 22 8 / .07)}@media (max-width:760px){:root[data-theme="light"] .ap-pl{color:rgb(58 22 8 / .18)}}
 
 /* Card binder */
 .binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16.25rem),1fr));gap:1.25rem;justify-items:center}
@@ -805,7 +808,7 @@ main:focus{outline:none}
 .rec-who{display:flex;align-items:center;gap:.5rem;flex:1;min-width:0}.rec-who .tag{flex:none}.rec-who a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec-v{font-variant-numeric:tabular-nums;color:var(--sec);white-space:nowrap;font-size:var(--fs-body-sm)}
 .rec-gap{color:var(--ter);padding-left:.875rem;line-height:1rem;font-size:var(--fs-caption)}
-.rec-more{align-self:flex-start;margin:.25rem 0 0 -.75rem}
+.rec-more{align-self:flex-start;margin:.25rem 0 0}
 .rec-top{display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);gap:.75rem;align-items:start}
 @media (max-width:960px){.rec-top,.rec-a{grid-template-columns:minmax(0,1fr)}}
 .lb{gap:.75rem}.lb .seg{width:100%}.lb .seg button{flex:1}.lb-title{margin:0;color:var(--sec)}
@@ -930,7 +933,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .rr-roles{display:flex;flex-direction:column;gap:.5rem}.rr-role{display:grid;grid-template-columns:4rem minmax(0,1fr) 3rem;gap:.5rem;align-items:center}.rr-n{font-variant-numeric:tabular-nums;text-align:right}
 .rr-raid .track{background:color-mix(in srgb,var(--text) 12%,transparent)}
 .veil{position:relative;overflow:hidden;background:linear-gradient(90deg,var(--c-veil-1),var(--c-veil-2) 50%,var(--c-veil-1));color:var(--c-veil-4);border-bottom:2px dashed var(--c-veil-3)}
-.veil-in{position:relative;display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:2.5rem;font-size:var(--fs-body-sm);text-align:center}.veil-in b{color:var(--gold-hi)}
+.veil-in{position:relative;display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:2.5rem;font-size:var(--fs-body-sm);text-align:center}.veil-in b{color:var(--gold-hi)}:root[data-theme="light"] .veil-in b{color:var(--c-veil-4)}/* the banner stays dark red in light mode, so the light theme's dark gold would vanish on it */
 .veil-x{position:absolute;right:0;top:50%;transform:translateY(-50%);width:2.75rem;height:2.5rem;border:0;background:none;color:var(--c-veil-4);font-size:var(--fs-h4);cursor:pointer;border-radius:var(--r-md)}@media (hover:hover) and (pointer:fine){.veil-x:hover{background:rgb(0 0 0/.2)}}
 .flake{position:absolute;top:-.5rem;width:.3125rem;height:.3125rem;border-radius:50%;background:#fff;opacity:.55;animation:flake linear infinite;pointer-events:none}
 @keyframes flake{to{transform:translate(var(--d),3.25rem)}}
@@ -1182,6 +1185,8 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 /* Calmer sync lines and card back touches */
 .sync-all{display:flex;flex-direction:column;gap:.375rem;margin-top:.375rem}
 .sync-more{min-height:2rem}
+/* Sync now and Details sit side by side on a character page: same height on phones too. */
+@media (pointer:coarse),(max-width:640px){.arm-line .btn.sm{min-height:2.75rem}}
 
 @media (pointer:coarse),(max-width:640px){.r-x{width:2.75rem;height:2.75rem}.mk-more>summary{padding:.875rem 0}.sync-more{min-height:2.75rem}.lg-tab{min-height:2.25rem}.linkish.small,.foot-link{min-height:2.5rem}.cm-tog{width:2.75rem;height:2.75rem}}
 .mk-more summary{cursor:pointer;color:var(--sec);font-weight:600}
@@ -1250,6 +1255,8 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .lv-stats{display:flex;gap:1.5rem;flex-wrap:wrap}.lv-stats div{display:flex;flex-direction:column}.lv-stats b{font-size:var(--fs-h4);color:var(--ginger);font-variant-numeric:tabular-nums}.lv-stats span{font-size:var(--fs-caption);color:var(--ter)}
 .lv-svg{display:block;width:100%;height:auto;overflow:visible}
 .lv-g{stroke:var(--sep)}.lv-ax{font:500 10px Figtree,system-ui,sans-serif;fill:var(--ter)}
+/* The chart shrinks to fit a phone, and its labels with it: draw them bigger there so they still read at about 11px. */
+@media (max-width:640px){.lv-ax{font-size:17px}}
 .lv-l1{fill:none;stroke:var(--accent-text);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .lv-l2{fill:none;stroke:var(--ter);stroke-width:1.6;stroke-dasharray:4 3;stroke-linejoin:round}
 .lv-mk{fill:var(--raised);stroke:var(--accent-text);stroke-width:2}.lv-now{fill:var(--accent-text);stroke:var(--raised);stroke-width:2}
@@ -1633,7 +1640,8 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 @media (hover:hover) and (pointer:fine){.pod:hover .pod-f{transform:translateY(-2px)}}
 .pod-m{position:absolute;right:-.375rem;bottom:-.375rem}.pod-m .medal{width:1.375rem;height:1.375rem;font-size:var(--fs-eyebrow);box-shadow:0 0 0 2px var(--raised)}
 .pod-n{font-size:var(--fs-body-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--cc) 80%,#fff)}
-:root[data-theme="light"] .pod-n{color:color-mix(in srgb,var(--cc) 40%,var(--c-pod-1))}
+/* Light mode: class colours like the rogue yellow need more of the dark mixed in to read on the pale cards. */
+:root[data-theme="light"] .pod-n{color:color-mix(in srgb,var(--cc) 28%,var(--c-pod-1))}
 .pod-v{font-size:var(--fs-caption);color:var(--sec);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pod-b{align-self:stretch;margin-top:.5rem;display:grid;place-items:start center;padding-top:.375rem;border-radius:var(--r-lg) var(--r-lg) 0 0;font:400 var(--fs-h4)/1 var(--display);color:var(--ter);background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 22%,var(--sunken)),var(--sunken));border:1px solid color-mix(in srgb,var(--sep) 70%,transparent);border-bottom:0}
 .pod-1 .pod-b{height:4.5rem;color:var(--gold-hi)}.pod-2 .pod-b{height:3.25rem}.pod-3 .pod-b{height:2.25rem}
@@ -2103,6 +2111,8 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .wk-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .5rem;margin:.75rem 0 0;padding:.5rem .75rem;border:1px solid var(--sep);border-radius:var(--r-lg);background:color-mix(in srgb,var(--pcc,var(--gilt)) 7%,var(--sunken))}
 .wk-eb{font:600 var(--fs-eyebrow) var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--gilt);margin-right:.25rem}
 .wk-b{display:inline-flex;align-items:baseline;gap:.25rem;white-space:nowrap;padding:.125rem .5rem;border-radius:var(--r-pill);background:var(--raised);border:1px solid var(--sep);font-size:var(--fs-body-sm);color:var(--sec)}.wk-b b{color:var(--text);font-variant-numeric:tabular-nums}
+/* Every badge in This Week is the same width, so the sentences beside them start in one straight line; the gold medal sits bare, without a pill around it. */
+.wk-list .wk-b{min-width:3.5rem;justify-content:center;align-items:center}.wk-list .wk-b.crown{border:0;background:none;padding:0}
 .wk-q{font-size:var(--fs-body-sm);color:var(--ter)}
 .bud{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .bud li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .75rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--sep)}.bud li:first-child{border-top:0}
@@ -2590,6 +2600,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-02","A polish pass","The site opens faster after your first visit of the day, Records tidies up on phones (podium places, This Week, See all), character pages get bigger chart labels, and light mode is easier to read.","#records"],
   ["2026-12-02","Copy gear and professions for Discord","Character pages have a Copy button on Gear and Professions: it makes a picture of that character's gear (laid out like the in-game character sheet) or skills, ready to paste into Discord.","#roster"],
   ["2026-12-02","Hop between your characters","If you've claimed more than one character, their page shows the others up top, so you can jump between them without the roster. On long pages there's a button to get back to the top, too.","#roster"],
   ["2026-12-01","Good for You Now, and name previews","The Dungeons page opens with the three dungeons that suit your character right now and how many guildies are in range. On a computer, hover any character's name for a quick look at their level, class and where they were last seen. And the roster tags anyone who's levelled today.","#lfg"],
@@ -2862,6 +2873,7 @@ function rosterDetail(m){
       )))}
 function viewRoster(){
   const my=me(),u=S.ui;
+  const claimCard=claimBanner();
   // The front page opens on the guild itself: the crest, the name, and one line on how the week is going.
   const head=h("div",{class:"page-head gh"},h("div",{class:"gh-id"},h("img",{class:"gh-crest",src:"logo.svg",alt:"",width:"96",height:"96"}),
       h("div",{class:"gh-txt"},h("h1",{},"Blood and Tears"),h("div",{class:"gh-orn"},h("span",{},"Horde \u00b7 WoW Forever")),h("p",{class:"gh-week"},weekHeadline()),
@@ -2872,7 +2884,8 @@ function viewRoster(){
       isOfficer()?h("button",{class:"btn ghost",onclick:()=>openEdit(null,{})},"Add someone else"):null,
       // Characters come from the guild list; only officers add one by hand (so nobody can pad the roster).
       my?[isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Add another character"):null,h("a",{class:"btn primary",href:`#char/members/${my.id}`},"My character")]
-        :[isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Add a character"):null,h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character")]));
+        // The claim card just below has its own button and says what claiming does, so the header only shows one when that card is hidden.
+        :[isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Add a character"):null,claimCard?null:h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character")]));
   const {list}=rosterList(),total=S.members.length,view=u.rView||"list";
   const hidden=S.members.filter(m=>!isMine(m)&&memberState(m)==="former").length;
   const clear=()=>setUi({rq:"",role:"All",rCls:"All",rProf:"All",rLv:"all",rClaim:"all",rMem:"current",rSeen:false,rMine:false,rOpen:null},true);
@@ -2922,7 +2935,7 @@ function viewRoster(){
   // On phones both columns merge into one, in this order: what people come for first, then what they can act on.
   // Phones stack both columns into one, ordered by --o. Cards view hands back two pieces (Card of the Week and the binder), so each gets the number.
   const at=(el,n)=>{if(Array.isArray(el))return el.map(x=>at(x,n));if(el&&el.style)el.style.setProperty("--o",n);return el};
-  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimBanner(),1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),8)),
+  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),8)),
     h("div",{class:"rl-col"},at(asksCard(),1),at(guildToday(),6),at(siteUse(),12),at(discordBox(),13)))]}
 
 // Their best equipped item: highest quality first (green and up).
@@ -2945,7 +2958,7 @@ function cardOfWeek(){
   let m=e&&e.m,why=e?e.parts:null;
   if(!m){const best=S.members.map(x=>[x,weekGained(x)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];if(!best)return null;m=best[0];why=[charLink(m)," gained "+best[1]+(best[1]===1?" level":" levels")+" this week"]}
   const a=m.armory||{},t=titlesOf(m);
-  const nums=[["Level",String(m.level||1)],["Honourable kills",(+a.hk||0).toLocaleString("en-AU")],["Dungeons",passportOf(m).length+" of "+DUNGEONS.length],["Gear score",fmtN(gearScore(m))]];
+  const nums=[["Level",String(m.level||1)],["Kills",(+a.hk||0).toLocaleString("en-AU")],["Dungeons",passportOf(m).length+" of "+DUNGEONS.length],["Gear score",fmtN(gearScore(m))]];
   const profs=Object.entries(m.profs||{}).filter(([p,v])=>!CLASS_SKILLS[p]&&+v>0).sort((x,y)=>(PRIMARY.includes(y[0])-PRIMARY.includes(x[0]))||+y[1]-+x[1]).slice(0,4);
   return h("section",{class:"card cow","aria-labelledby":"cow-h",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`},
     h("div",{class:"cow-card"},flipCard(m)),
@@ -3294,7 +3307,7 @@ function guildTotals(){
   const wkAgo=Date.now()-7*864e5,cur=all.filter(m=>isMine(m)||memberState(m)==="current");v.chars=cur.length;
   // Three, not five: levels this week are in the This Week tile and the guild level, and epics are in the Hall of Firsts.
   const tiles=[["chars","Characters",cur.filter(m=>Date.parse(m.joined||m.createdAt||"")>=wkAgo).length,"Joined in the last seven days"],
-    ["hk","Honour kills",all.reduce((t,m)=>t+hkWeekOf(m),0)],["sixty","Level 60s"]];
+    ["hk","PvP kills",all.reduce((t,m)=>t+hkWeekOf(m),0)],["sixty","Level 60s"]];
   return h("section",{class:"totals t3","aria-label":"Guild totals"},tiles.map(([k,label,wk,tip,verb])=>{const nx=MS_STEPS[k]?msNext(k,v[k]):null;
     const next=nx?"Next guild milestone: "+fmtN(nx.n)+" ("+fmtN(nx.n-v[k])+" to go)":"";
     // Nobody's got there yet: say so, and point at the Hall of Firsts.
@@ -3302,7 +3315,7 @@ function guildTotals(){
       onclick:e=>{e.preventDefault();setUi({raceTab:"firsts"},true);location.hash="#records";setTimeout(()=>{const el=document.getElementById("race-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},250)}},
       h("span",{},k==="epics"?"First epic:":"First 60:"),h("b",{},"up for grabs"));
         return h("div",{class:"total",title:[tip,next].filter(Boolean).join(". ")||null},
-      h("b",{},fmtN(v[k])),h("span",{},/\ds$/.test(label)?[label.slice(0,-1),h("span",{class:"lc"},"s")]:label),wk?h("small",{},"+"+fmtN(wk)+(verb?" "+verb:"")+" this week"):null,
+      h("b",{},fmtN(v[k])),h("span",{},/\ds$/.test(label)?[label.slice(0,-1),h("span",{class:"lc"},"s")]:label),wk?h("small",{},"+"+fmtN(wk)+(verb?" "+verb:"")+" this\u00a0week"):null,
       // The way to the next guild milestone: how many to go, and a bar along the bottom.
       nx?h("em",{class:"total-to"},fmtN(nx.n-v[k])+" to "+fmtN(nx.n)):null,
       nx?h("i",{class:"total-next","aria-hidden":"true"},h("s",{style:`width:${Math.round(nx.pct*100)}%`})):null,
@@ -5223,7 +5236,7 @@ function viewChar(coll,id){
   // The top of the page: their face in a class-coloured ring beside the name, then their headline numbers in one strip.
   const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),ar=m.armory||{};
   const filledN=GEAR_ALL.filter(n=>(m.gear||{})[n]&&m.gear[n].id).length;
-  const nums=[["Level",String(m.level||1)],ar.hk!==undefined?["Honourable kills",(+ar.hk||0).toLocaleString("en-AU")]:null,
+  const nums=[["Level",String(m.level||1)],ar.hk!==undefined?["Kills",(+ar.hk||0).toLocaleString("en-AU")]:null,
     m.isAlt?null:["Dungeons",passportOf(m).length+" of "+DUNGEONS.length],ar.ilvl?["Item level",String(ar.ilvl)]:null,
     m.isAlt?null:["Gear score",fmtN(gearScore(m))]].filter(Boolean);
   // Full-bleed profile: their armory render on their class hall, across the top of the page behind the name.
@@ -5729,7 +5742,7 @@ function armoryLine(m,can){
     a&&a.at?h("span",{},"Checked "+ago(a.at)):null,
     a&&a.url?h("a",{href:a.url,target:"_blank",rel:"noopener"},"View on armory"):null,
     can?h("button",{class:"btn sm",disabled:busy,onclick:sync},busy?"Syncing…":"⟳ Sync now"):null,
-    h("button",{type:"button",class:"btn ghost sm sync-more","aria-expanded":String(open),onclick:()=>setUi({armOpen:!open})},open?"Hide details":"Details"),
+    h("button",{type:"button",class:"btn sm sync-more","aria-expanded":String(open),onclick:()=>setUi({armOpen:!open})},open?"Hide details":"Details"),
     open?h("span",{class:"arm-bits",style:"flex-basis:100%"},a&&a.at?bits.slice(1):bits,h("span",{},syncState(m).d)):null)}
 /* ---------- Edit character dialog ---------- */
 // Most of a character fills itself in from the armory (level, class, race, spec, professions and gear), so the form is
@@ -6146,7 +6159,9 @@ function render(){
 function bootDone(){const b=document.getElementById("boot");if(!b||b.classList.contains("gone")||b.classList.contains("landing"))return;
   const fade=()=>{b.classList.add("gone");setTimeout(()=>b.remove(),500)};
   const mark=b.querySelector(".boot-gb"),reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
-  if(reduce||!mark||!mark.animate||S.error||S.authError)return fade();
+  // The full fly-in plays on the first visit of the day; after that the crest just fades so the guild shows straight away.
+  let seen=false;const day=new Date().toDateString();try{seen=localStorage.getItem("bt-crest-day")===day;localStorage.setItem("bt-crest-day",day)}catch(e){}
+  if(seen||reduce||!mark||!mark.animate||S.error||S.authError)return fade();
   b.classList.add("landing");
   // Where the spin is right now, so it finishes the turn instead of snapping.
   const m=new DOMMatrix(getComputedStyle(mark).transform),deg=(Math.atan2(m.b,m.a)*180/Math.PI+360)%360,sc=Math.hypot(m.a,m.b)||1;
