@@ -151,6 +151,8 @@ Version 0.8.0 adds **a window and a session summary**, all drawn by the addon it
 - **This week:** the five busiest zones over seven days with bars, a weekday-by-hour chart in the site's five shades, and the busiest hour. It works from this scribe's own notes, so it's a small view of what the Activity page shows in full.
 Version 0.10.3 tidies the window: the game's own buttons with smaller light labels (the chosen tab lit, gold label), text shadows and the site's ink colours over a 90% panel, sentence-case headings, the close button inside a dark header with the site's red line, taller list rows with faint dividers.
 
+Version 0.21.0 gives the scribe the same look as Clark's Simple addons: the game's own window frame (`BasicFrameTemplateWithInset`, title in the title bar, no logo or crimson header), the game's own buttons, gold section headings with a faint line, white and grey text, and the Scribe tab's numbers as small tiles with icons. The guild logo stays on the addons-menu entry and the site news line.
+
 Version 0.20.0 slims the window down to three tabs: **Today**, **Recipes** (your professions and their Read buttons only) and **Scribe**, plus the Settings window. Clark cut the Week, Dungeons and Loot tabs, the Alts page, the logout session summary, the "While you were away" panel, and the recipe search, Missing list and alt-click lookup, since the site does all of these. Everything the scribe notes and shares is unchanged, and dungeon marks already in the notes still go up with each upload (new ones are made on the site's passport). The older version notes below describe those features as they were built.
 
 Version 0.19.0 brings the site and the addon closer, and matches Clark's other addons:

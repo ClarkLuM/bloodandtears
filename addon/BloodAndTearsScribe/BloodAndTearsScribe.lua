@@ -542,7 +542,7 @@ end
 -- fonts and plain coloured textures, so it needs no other files except the gingerbread logo (logo.tga).
 ---------------------------------------------------------------------------------------------------------------------
 local LOGO = "Interface\\AddOns\\" .. (ADDON or "BloodAndTearsScribe") .. "\\logo"
-local GOLD, DIM, INK = "|cffe0a862", "|cffa6948e", "|cffefe6e2"   -- the site's accent text, tertiary and primary ink
+local GOLD, DIM, INK = "|cffffd100", "|cffaaaaaa", "|cffffffff"   -- the game's own gold, grey and white (like Clark's Simple addons)
 local QHEX = { [0] = "|cff9d9d9d", "|cffffffff", "|cff1eff00", "|cff0070dd", "|cffa335ee", "|cffff8000", "|cffe6cc80" }
 local W = 430
 -- Small pictures inside text (the game's fonts have no symbols): a sword for a run, a bag for a drop, light for a ding.
@@ -683,33 +683,27 @@ local function text(parent, font, justify)
   -- Easier to read over a see-through panel: a soft shadow under every line, and the site's ink colours instead of the
   -- game's dim grey and bright white.
   fs:SetShadowColor(0, 0, 0, 0.9); fs:SetShadowOffset(1, -1)
-  if font == "GameFontDisableSmall" then fs:SetTextColor(0.75, 0.68, 0.66)
-  elseif font == nil or font == "GameFontHighlightSmall" or font == "GameFontHighlight" then fs:SetTextColor(0.937, 0.902, 0.886)
-  elseif font == "GameFontNormalLarge" or font == "GameFontNormalHuge" then fs:SetTextColor(0.941, 0.773, 0.549) end
   return fs
 end
 local function panel(name, w, h)
-  local fr = CreateFrame("Frame", name, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  fr:SetSize(w, h)
-  fr:SetFrameStrata("DIALOG")
-  if fr.SetBackdrop then
-    fr:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-      tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-    fr:SetBackdropColor(0.086, 0.063, 0.063, 0)
-    fr:SetBackdropBorderColor(0.36, 0.27, 0.25, 1)
+  -- The game's own window frame (title bar, close button, inset), the same as Clark's Simple addons.
+  local ok, fr = pcall(CreateFrame, "Frame", name, UIParent, "BasicFrameTemplateWithInset")
+  if not (ok and fr) then
+    fr = CreateFrame("Frame", name, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+    if fr.SetBackdrop then
+      fr:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
+        insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+      fr:SetBackdropColor(0.06, 0.07, 0.08, 0.95)
+    end
+    local x = CreateFrame("Button", nil, fr, "UIPanelCloseButton"); x:SetPoint("TOPRIGHT", -2, -2)
   end
-  -- A solid panel underneath, so the world and other windows don't show through the lists.
-  local bg = tex(fr, "BACKGROUND", 0.086, 0.063, 0.063, 0.9); bg:SetPoint("TOPLEFT", 4, -4); bg:SetPoint("BOTTOMRIGHT", -4, 4)
-  fr.bg = bg
-  -- The crimson header with the gingerbread and a gold title
-  local hd = tex(fr, "BORDER", 0.122, 0.090, 0.086, 1)
-  hd:SetPoint("TOPLEFT", 4, -4); hd:SetPoint("TOPRIGHT", -4, -4); hd:SetHeight(44)
-  local line = tex(fr, "BORDER", 0.647, 0.051, 0.173, 1)
-  line:SetPoint("TOPLEFT", hd, "BOTTOMLEFT"); line:SetPoint("TOPRIGHT", hd, "BOTTOMRIGHT"); line:SetHeight(2)
-  local logo = fr:CreateTexture(nil, "ARTWORK"); logo:SetTexture(LOGO); logo:SetSize(32, 32); logo:SetPoint("TOPLEFT", 12, -10)
-  fr.title = text(fr, "GameFontNormalLarge"); fr.title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 8, -1)
-  fr.sub = text(fr, "GameFontDisableSmall"); fr.sub:SetPoint("TOPLEFT", fr.title, "BOTTOMLEFT", 0, -2)
-  local x = CreateFrame("Button", nil, fr, "UIPanelCloseButton"); x:SetSize(28, 28); x:SetPoint("TOPRIGHT", -8, -12)
+  fr:SetSize(w, h)
+  fr:SetFrameStrata("DIALOG"); fr:SetToplevel(true)
+  local hasTitle = type(rawget(fr, "TitleText") or fr.TitleText) == "table"
+  fr.title = hasTitle and fr.TitleText or fr:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  if not hasTitle then fr.title:SetPoint("TOP", 0, -8) end
+  -- Older code sets a subtitle; the game's frame has no room for one.
+  fr.sub = fr:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); fr.sub:Hide()
   fr:EnableMouse(true); fr:SetMovable(true); fr:SetClampedToScreen(true)
   fr:RegisterForDrag("LeftButton")
   fr:SetScript("OnDragStart", function(self) if not (db and db.ui.lock) then self:StartMoving() end end)
@@ -722,7 +716,6 @@ end
 -- so the main window's text can't show through, and a solid background.
 ui.popup = function(fr)
   fr:SetFrameStrata("FULLSCREEN_DIALOG"); fr:SetToplevel(true)
-  if fr.bg then fr.bg:SetColorTexture(0.086, 0.063, 0.063, 1) end
 end
 -- The three-bar grip in a window's bottom-right corner, the same as Clark's Simple addons: drag it for any size, click
 -- it for the next size (80, 100, 125, 150%), right-click for normal; Ctrl + mouse wheel over the window works too. The
@@ -798,7 +791,7 @@ local function rows(parent, n, top)
     r.right = text(r, "GameFontDisableSmall", "RIGHT"); r.right:SetPoint("RIGHT", 0, 0)
     r.main = text(r, "GameFontHighlightSmall"); r.main:SetPoint("LEFT", 19, 0); r.main:SetPoint("RIGHT", r.right, "LEFT", -6, 0)
     r.bar = tex(r, "BACKGROUND", 0.10, 0.06, 0.05, 1); r.bar:SetPoint("BOTTOMLEFT", 16, -1); r.bar:SetPoint("BOTTOMRIGHT", 0, -1); r.bar:SetHeight(3)
-    r.fill = tex(r, "ARTWORK", 0.839, 0.616, 0.337, 1); r.fill:SetPoint("TOPLEFT", r.bar); r.fill:SetPoint("BOTTOMLEFT", r.bar); r.fill:SetWidth(1)
+    r.fill = tex(r, "ARTWORK", 1, 0.82, 0, 0.8); r.fill:SetPoint("TOPLEFT", r.bar); r.fill:SetPoint("BOTTOMLEFT", r.bar); r.fill:SetWidth(1)
     r.bar:Hide(); r.fill:Hide()
     -- A row can carry a few lines to show on hover (the grouped level-ups).
     r:EnableMouse(true)
@@ -839,16 +832,13 @@ end
 local function wowButton(b, w, h, label)
   b:SetSize(w, h)
   b:SetText(label)
+  -- The game's own button look; small buttons get the small font so their labels fit.
   local fs = b.GetFontString and b:GetFontString()
-  if fs then
-    fs:SetFontObject("GameFontHighlightSmall")
-    fs:SetShadowColor(0, 0, 0, 1); fs:SetShadowOffset(1, -1)
-    fs:SetTextColor(0.93, 0.89, 0.86)
-  end
+  if fs and h <= 22 then fs:SetFontObject("GameFontNormalSmall") end
   b.setOn = function(self, on)
     if on then self:LockHighlight() else self:UnlockHighlight() end
     local f = self:GetFontString()
-    if f then if on then f:SetTextColor(1, 0.82, 0.35) else f:SetTextColor(0.93, 0.89, 0.86) end end
+    if f then if on then f:SetTextColor(1, 1, 1) else f:SetTextColor(1, 0.82, 0) end end
   end
   return b
 end
@@ -867,7 +857,7 @@ ui.dropdown = function(parent, w, prefix, opts, pick)
   if drop.SetBackdrop then
     drop:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
       tile = true, tileSize = 16, edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    drop:SetBackdropColor(0.086, 0.063, 0.063, 1); drop:SetBackdropBorderColor(0.36, 0.27, 0.25, 1)
+    drop:SetBackdropColor(0.06, 0.07, 0.08, 0.97); drop:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
   end
   for i, o in ipairs(opts) do
     local ob = CreateFrame("Button", nil, drop); ob:SetSize(w - 8, 20); ob:SetPoint("TOPLEFT", 4, -5 - (i - 1) * 20)
@@ -895,24 +885,32 @@ ui.foot = function(parent, lines)
   end
   return fs
 end
-local win = panel("BloodAndTearsScribeWindow", W, 490)
+local win = panel("BloodAndTearsScribeWindow", W, 462)
 win:SetPoint("CENTER", 0, 60)
-win.title:SetText("Blood and Tears")
+win.title:SetText("Blood and Tears Scribe")
 ui.ver = (GetAddOnMetadata or (C_AddOns and C_AddOns.GetAddOnMetadata) or function() return "" end)(ADDON, "Version") or ""
 win.sub:SetText("Guild scribe " .. ui.ver)
 ui.grip(win, "scale", function() if ui.onScale then ui.onScale() end end)
 local pages, tabs, current = {}, {}, "today"
 local function page(key)
-  local p = CreateFrame("Frame", nil, win); p:SetPoint("TOPLEFT", 4, -90); p:SetPoint("BOTTOMRIGHT", -4, 4); p:Hide()
+  local p = CreateFrame("Frame", nil, win); p:SetPoint("TOPLEFT", 4, -62); p:SetPoint("BOTTOMRIGHT", -4, 4); p:Hide()
   pages[key] = p; return p
 end
-local function label(p, s, y) local l = text(p, "GameFontNormalSmall"); l:SetPoint("TOPLEFT", 14, y); l:SetText(s); l:SetTextColor(0.651, 0.580, 0.557); return l end
+-- A section heading in the game's gold with a faint gold line after it (as in Clark's Simple Gathering).
+local function label(p, s, y)
+  local l = p:CreateFontString(nil, "OVERLAY", "GameFontNormal"); l:SetPoint("TOPLEFT", 14, y); l:SetText(s)
+  local line = p:CreateTexture(nil, "ARTWORK"); line:SetColorTexture(1, 0.82, 0, 0.25); line:SetHeight(1)
+  line:SetPoint("LEFT", l, "RIGHT", 8, 0); line:SetPoint("RIGHT", p, "RIGHT", -14, 0)
+  l.line = line
+  return l
+end
 
 -- Today
 local pToday = page("today")
 -- From the site: one line of guild news and the raid countdown (filled in by Pages.lua from SiteData.lua).
 ui.siteRow = rows(pToday, 1, -8)[1]
 local onlineLabel = label(pToday, "Online now", -33)
+onlineLabel.line:SetPoint("RIGHT", pToday, "RIGHT", -172, 0)   -- stops short of the Sort button
 local onlineRows = rows(pToday, 7, -58)
 local todayLabel = label(pToday, "Today", -208)
 local feedRows = rows(pToday, 7, -226)
@@ -922,23 +920,32 @@ local todayFoot = ui.foot(pToday)
 local pScribe = page("scribe")
 label(pScribe, "In the notes file", -6)
 local big = {}
-for i = 1, 3 do
-  local n = text(pScribe, "GameFontNormalHuge"); n:SetPoint("TOPLEFT", 14 + (i - 1) * 126, -26)
-  local l = text(pScribe, "GameFontDisableSmall"); l:SetPoint("TOPLEFT", n, "BOTTOMLEFT", 0, -2)
+for i, icon in ipairs({ "Interface\\Icons\\INV_Misc_PocketWatch_01", "Interface\\Icons\\INV_Sword_04", "Interface\\Icons\\INV_Misc_Bag_08" }) do
+  -- A tile: icon, the number, and what it counts (as in Clark's Simple Gathering).
+  local tw = (W - 28 - 12) / 3
+  local t = CreateFrame("Frame", nil, pScribe, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  t:SetSize(tw, 38); t:SetPoint("TOPLEFT", 14 + (i - 1) * (tw + 6), -28)
+  if t.SetBackdrop then
+    t:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
+    t:SetBackdropColor(0, 0, 0, 0.35); t:SetBackdropBorderColor(1, 0.82, 0, 0.18)
+  end
+  local ic = t:CreateTexture(nil, "ARTWORK"); ic:SetSize(24, 24); ic:SetPoint("LEFT", 6, 0); ic:SetTexture(icon); ic:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  local n = text(t, "GameFontHighlight"); n:SetPoint("TOPLEFT", ic, "TOPRIGHT", 6, 1); n:SetPoint("RIGHT", t, "RIGHT", -4, 0)
+  local l = text(t, "GameFontDisableSmall"); l:SetPoint("BOTTOMLEFT", ic, "BOTTOMRIGHT", 6, -1); l:SetPoint("RIGHT", t, "RIGHT", -4, 0)
   big[i] = { n = n, l = l }
 end
-local scribeInfo = text(pScribe, "GameFontHighlightSmall"); scribeInfo:SetPoint("TOPLEFT", 14, -84); scribeInfo:SetWidth(W - 28)
+local scribeInfo = text(pScribe, "GameFontHighlightSmall"); scribeInfo:SetPoint("TOPLEFT", 14, -78); scribeInfo:SetWidth(W - 28)
 if scribeInfo.SetWordWrap then scribeInfo:SetWordWrap(true) end
 scribeInfo:SetHeight(58); scribeInfo:SetJustifyV("TOP")
 ui.pScribe = pScribe
 -- Settings have their own small window (the Settings button in the header, or Shift-click in the addons menu).
-ui.setWin = panel("BloodAndTearsScribeSettings", W, 260)
+ui.setWin = panel("BloodAndTearsScribeSettings", W, 236)
 ui.setWin:SetPoint("CENTER", 0, 40)
-ui.setWin.title:SetText("Scribe settings")
+ui.setWin.title:SetText("Blood and Tears Scribe Settings")
 ui.setWin.sub:SetText("Blood and Tears guild scribe")
 ui.grip(ui.setWin, "setScale")
 ui.popup(ui.setWin)
-ui.setPage = CreateFrame("Frame", nil, ui.setWin); ui.setPage:SetPoint("TOPLEFT", 4, -50); ui.setPage:SetPoint("BOTTOMRIGHT", -4, 4)
+ui.setPage = CreateFrame("Frame", nil, ui.setWin); ui.setPage:SetPoint("TOPLEFT", 4, -26); ui.setPage:SetPoint("BOTTOMRIGHT", -4, 4)
 local checks = {}
 local function check(key, s, y, after)
   local c = CreateFrame("CheckButton", nil, ui.setPage, "UICheckButtonTemplate")
@@ -1076,7 +1083,7 @@ local TABS = { { "today", "Today" }, { "recipes", "Recipes" }, { "scribe", "Scri
 do
   local b = ui.dropdown(pToday, 150, "Sort: ", { { "zone", "Zone" }, { "level", "Level" }, { "name", "Name" }, { "class", "Class" } },
     function(k) db.ui.sort = k; ui.onOff = 0; refresh() end)
-  b:SetPoint("TOPRIGHT", -14, -6)
+  b:SetPoint("TOPRIGHT", -14, -29)
   pToday:EnableMouseWheel(true)
   pToday:SetScript("OnMouseWheel", function(_, d) ui.onOff = math.max(0, (ui.onOff or 0) - d); refresh() end)
   ui.sortOnline = function()
@@ -1113,8 +1120,8 @@ local function show(key)
 end
 for i, t in ipairs(TABS) do
   local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
-  local tw = (W - 28 - 4 * (#TABS - 1)) / #TABS
-  wowButton(b, tw, 24, t[2]); b:SetPoint("TOPLEFT", 14 + (i - 1) * (tw + 4), -56)
+  local tw = (W - 28 - 4 * #TABS - 84) / #TABS
+  wowButton(b, tw, 24, t[2]); b:SetPoint("TOPLEFT", 14 + (i - 1) * (tw + 4), -30)
   b.key = t[1]
   b:SetScript("OnClick", function() show(t[1]) end)
   local g = b:CreateTexture(nil, "OVERLAY"); g:SetPoint("TOPLEFT", 3, -3); g:SetPoint("BOTTOMRIGHT", -3, 3); g:SetColorTexture(1, 0.78, 0.25, 0.30)
@@ -1132,7 +1139,7 @@ for i, t in ipairs(TABS) do
   tabs[i] = b
 end
 do
-  local b = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 68, 20, "Settings"); b:SetPoint("TOPRIGHT", -38, -16)
+  local b = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 84, 24, "Settings"); b:SetPoint("TOPRIGHT", -14, -30)
   b:SetScript("OnClick", function() if ui.setWin:IsShown() then ui.setWin:Hide() else ui.setWin:Show() end end)
 end
 
@@ -1309,7 +1316,7 @@ do
   if t.SetSpacing then t:SetSpacing(3) end
   head:SetText("What's new in " .. ui.ver)
   t:SetText(GOLD .. "Slimmer|r  Week, Dungeons, Loot, Alts, the logout summary and the away panel are gone (the site has them). It still notes everything.\n"
-    .. GOLD .. "Recipes|r  Just your professions and their Read buttons.\n"
+    .. GOLD .. "New look|r  The game's own window frame, like Clark's Simple addons.\n"
     .. GOLD .. "From the site|r  News and the raid countdown at the top of Today.\n"
     .. GOLD .. "Upload check|r  Above: when your notes last reached the site.\n"
     .. GOLD .. "Addons menu|r  Replaces the minimap button. Shift-click it for settings.")

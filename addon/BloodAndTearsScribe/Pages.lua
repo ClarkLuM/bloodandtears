@@ -15,7 +15,7 @@ do
   if m.SetBackdrop then
     m:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
       tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
-    m:SetBackdropColor(0.086, 0.063, 0.063, 0.96); m:SetBackdropBorderColor(0.36, 0.27, 0.25, 1)
+    m:SetBackdropColor(0.06, 0.07, 0.08, 0.97); m:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
   end
   local title = text(m, "GameFontNormalSmall", "CENTER"); title:SetPoint("TOP", 0, -9); title:SetWidth(108)
   local function item(s, y, fn)
