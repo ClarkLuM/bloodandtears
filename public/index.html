@@ -1064,6 +1064,15 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .toast-undo{font:inherit;font-weight:600;background:none;border:0;color:var(--c-toast-1);margin-left:1rem;padding:.25rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 :root[data-theme="light"] .toast-undo{color:var(--c-toast-2)}
 /* Toasts slide up from the bottom (200ms, easing out) and leave a little faster (150ms). */
+.to-top{position:fixed;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));z-index:17;width:2.75rem;height:2.75rem;display:grid;place-items:center;border-radius:50%;border:1px solid var(--sep);background:var(--raised);color:var(--sec);box-shadow:0 4px 14px rgb(0 0 0/.28);cursor:pointer;
+  opacity:0;visibility:hidden;transform:translateY(.5rem);transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out),visibility 0s var(--dur-3),color var(--dur-2) ease,border-color var(--dur-2) ease}
+.to-top.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.to-top:active{transform:scale(.94)}
+.to-top svg{width:1.125rem;height:1.125rem}
+@media (hover:hover) and (pointer:fine){.to-top:hover{color:var(--text);border-color:color-mix(in srgb,var(--gilt) 55%,var(--sep))}}
+@media (prefers-reduced-motion:reduce){.to-top{transform:none}}
+@media (max-width:700px){.to-top{bottom:calc(4.75rem + env(safe-area-inset-bottom,0px))}}
+body:has(dialog[open]) .to-top,body:has(.toast:not([hidden])) .to-top{opacity:0;visibility:hidden}
 .toast{transition:transform var(--dur-3) var(--ease-out),opacity var(--dur-3) var(--ease-out),visibility 0s}
 .toast[hidden]{display:flex;visibility:hidden;opacity:0;transform:translate(-50%,calc(100% + 1.5rem));pointer-events:none;transition:transform var(--dur-2) ease-in,opacity var(--dur-2) ease-in,visibility 0s var(--dur-2)}
 .spot.opening{animation:spotSwap var(--dur-3) cubic-bezier(.23,1,.32,1)}
@@ -2170,6 +2179,17 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 @media (hover:none){.r-pin:not(.on){display:none}}
 /* Character page: last seen, section shortcuts, new gear */
 .ch-seen{display:flex;align-items:center;margin:0}
+.copy-ic{display:inline-grid;place-items:center}
+.ch-top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-width:0}
+.ch-mine{display:flex;align-items:center;gap:.375rem;min-width:0;overflow-x:auto;scrollbar-width:none}
+.ch-mine::-webkit-scrollbar{display:none}
+.ch-mine-l{margin-right:.125rem;flex:none}
+.ch-mine-a{display:inline-flex;align-items:center;gap:.375rem;height:2rem;padding:0 .625rem 0 .5rem;border-radius:var(--r-pill);border:1px solid var(--sep);background:var(--raised);color:var(--sec);font:600 var(--fs-body-sm) var(--body);text-decoration:none;white-space:nowrap;flex:none;transition:color var(--dur-2) ease,border-color var(--dur-2) ease}
+.ch-mine-a b{font-weight:600;color:var(--ter);font-variant-numeric:tabular-nums}
+.ch-mine-a.on{color:var(--text);border-color:color-mix(in srgb,var(--cc) 70%,var(--sep));background:color-mix(in srgb,var(--cc) 12%,var(--raised))}
+@media (hover:hover) and (pointer:fine){.ch-mine-a:not(.on):hover{color:var(--text);border-color:color-mix(in srgb,var(--cc) 55%,var(--sep))}}
+@media (max-width:560px){.ch-top{flex-direction:column;align-items:stretch;gap:.5rem}.ch-top .back-link{align-self:flex-start}
+  .ch-mine{margin-inline:-1rem;padding:0 1rem;mask-image:linear-gradient(90deg,#000 calc(100% - 1.5rem),transparent)}}
 .ch-jump{display:flex;flex-wrap:wrap;gap:.375rem;margin:1rem 0 .25rem}
 .ch-jump button{height:2rem;padding:0 .75rem;border-radius:var(--r-pill);border:1px solid var(--sep);background:var(--raised);color:var(--sec);font:600 var(--fs-body-sm) var(--body);cursor:pointer;white-space:nowrap;transition:color var(--dur-2) ease,border-color var(--dur-2) ease}
 @media (hover:hover) and (pointer:fine){.ch-jump button:hover{color:var(--text);border-color:color-mix(in srgb,var(--gilt) 50%,var(--sep))}}
@@ -2570,6 +2590,8 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-02","Copy gear and professions for Discord","Character pages have a Copy button on Gear and Professions: it makes a picture of that character's gear (laid out like the in-game character sheet) or skills, ready to paste into Discord.","#roster"],
+  ["2026-12-02","Hop between your characters","If you've claimed more than one character, their page shows the others up top, so you can jump between them without the roster. On long pages there's a button to get back to the top, too.","#roster"],
   ["2026-12-01","Good for You Now, and name previews","The Dungeons page opens with the three dungeons that suit your character right now and how many guildies are in range. On a computer, hover any character's name for a quick look at their level, class and where they were last seen. And the roster tags anyone who's levelled today.","#lfg"],
   ["2026-12-01","Pin your friends, and who's on","Star anyone on the roster to keep them at the top (just on your device; on phones, it's in their row's details). A green dot on someone's face means they were on in the last hour, and Recently on sorts by it. Character pages have shortcuts to each section, a line saying where they were last seen, and a gold dot on gear put on this week.","#roster"],
   ["2026-12-01","Where everyone is","The map on Activity's Where and When tab has a Who's where view: each guildie's face in the zone the guild scribe last saw them in. Tap a face to open their page.","#activity/where"],
@@ -3351,6 +3373,15 @@ function guildMakeup(){
       missing.length&&missing.length<Object.keys(CLASSES).length?h("p",{class:"small ter",style:"margin:.5rem 0 0"},"Nobody's playing "+(missing.length===1?"a "+missing[0]:missing.slice(0,-1).join(", ")+" or "+missing[missing.length-1])+" yet."):null),
     aboutCard(true))}
 
+/* ---------- Your other characters ---------- */
+// On a character page of yours, small links to your other characters, so you can hop between them without the roster.
+function mineSwitch(m){
+  if(!isMine(m))return null;
+  const mine=[...S.members,...S.alts].filter(x=>x===m||isMine(x)&&(x.isAlt||memberState(x)!=="former")).sort((a,b)=>(+b.level||0)-(+a.level||0)||nameOf(a).localeCompare(nameOf(b)));
+  if(mine.length<2)return null;
+  return h("nav",{class:"ch-mine","aria-label":"Your characters"},h("span",{class:"ch-mine-l small ter"},"Yours"),
+    mine.map(x=>{const here=x===m;return h("a",{href:`#char/${x.isAlt?"alts":"members"}/${x.id}`,class:"ch-mine-a"+(here?" on":""),"aria-current":here?"page":null,style:`--cc:${CLASSES[x.cls]||"var(--sep)"}`},
+      classIcon(x.cls),h("span",{},nameOf(x)),h("b",{},String(x.level||1)))}))}
 /* ---------- Since you were last here ---------- */
 // This device remembers when the site was last open on it (lg-last, in this browser only). If that was over an hour
 // ago, the roster opens with what's happened since, and History marks where you left off.
@@ -3754,15 +3785,91 @@ async function cardPng(m){
     x.font=body(700,12);x.fillStyle="#efe6e2";const vw=x.measureText(v).width;x.fillText(v,mx,H-17*K);mx+=Math.max(lw,vw)+10*K}
   if(d.lv>=60){g=x.createLinearGradient(0,0,W,H);g.addColorStop(.3,"rgba(255,255,255,0)");g.addColorStop(.45,"rgba(255,230,170,.22)");g.addColorStop(.55,"rgba(170,220,255,.18)");g.addColorStop(.7,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H)}
   x.restore();return new Promise(res=>c.toBlob(res,"image/png"))}
-async function copyCard(m){
-  toast("Making the card picture…");
-  // The copy is started straight away with the picture still being made, so the browser still counts it as the click's
-  // copy (fetching a character's picture can take a few seconds, and a late copy is refused).
-  const made=cardPng(m);
-  try{if(!navigator.clipboard||!window.ClipboardItem)throw 0;await navigator.clipboard.write([new ClipboardItem({"image/png":made.then(b=>b||Promise.reject(new Error("no image")))})]);toast("Card copied. Paste it in Discord with Ctrl+V.");return}
+// Copies a picture for Discord, or saves it when the browser can't copy pictures. The copy is started straight away
+// with the picture still being made, so the browser still counts it as the click's copy (fetching a character's
+// picture can take a few seconds, and a late copy is refused).
+async function copyPng(make,file,what){
+  toast("Making the "+what+" picture…");const made=make();
+  try{if(!navigator.clipboard||!window.ClipboardItem)throw 0;await navigator.clipboard.write([new ClipboardItem({"image/png":made.then(b=>b||Promise.reject(new Error("no image")))})]);toast(what[0].toUpperCase()+what.slice(1)+" copied. Paste it in Discord with Ctrl+V.");return}
   catch(e){}
-  const blob=await made;if(!blob){toast("Couldn't make the card image.");return}
-  const a=h("a",{href:URL.createObjectURL(blob),download:nameOf(m).replace(/\s+/g,"-")+"-card.png"});document.body.append(a);a.click();a.remove();toast("Card saved as a picture. Drag it into Discord.")}
+  const blob=await made;if(!blob){toast("Couldn't make the "+what+" picture.");return}
+  const a=h("a",{href:URL.createObjectURL(blob),download:file+".png"});document.body.append(a);a.click();a.remove();toast(what[0].toUpperCase()+what.slice(1)+" saved as a picture. Drag it into Discord.")}
+// A small "Copy for Discord" button for a section's heading.
+const copyBtn=(fn,label)=>{const ic=h("span",{class:"copy-ic","aria-hidden":"true"});
+  ic.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+  return h("button",{type:"button",class:"btn ghost sm copy-png",title:label,"aria-label":label,onclick:fn},ic,h("span",{},"Copy"))};
+const pngName=m=>nameOf(m).replace(/\s+/g,"-");
+const copyCard=m=>copyPng(()=>cardPng(m),pngName(m)+"-card","card");
+// Pictures for the canvas: Blizzard lets the site draw its generic pictures but not a character's own, so those
+// come through cardPicture. Wowhead's icons can be drawn directly.
+const pngLoad1=src=>new Promise(ok=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src;setTimeout(()=>ok(null),6000)});
+const pngImg=async src=>{if(!src)return null;const im=await pngLoad1(src);if(im||!fns||!/^https:\/\/render\.worldofwarcraft\.com\//.test(src))return im;
+  try{const r=await httpsCallable(fns,"cardPicture")({url:src});return r.data&&r.data.data?await pngLoad1(r.data.data):null}catch(e){return null}};
+// The shared look of the Discord pictures: a dark panel in a thin gold frame, the character's name in their class
+// colour across the top, and the guild's crest and address along the foot.
+async function pngSheet(m,W,H,title,draw){
+  try{await document.fonts.load('400 20px Marcellus');await document.fonts.ready}catch(e){}
+  const K=2,c=document.createElement("canvas");c.width=W*K;c.height=H*K;const x=c.getContext("2d");x.scale(K,K);
+  const cc=CLASSES[m.cls]||"#d4a65c",rr=(X,Y,w,hh,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+hh,r);x.arcTo(X+w,Y+hh,X,Y+hh,r);x.arcTo(X,Y+hh,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+  let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#e8c987");g.addColorStop(.45,"#8a6534");g.addColorStop(.7,"#d4a65c");g.addColorStop(1,"#6e4f28");
+  rr(0,0,W,H,14);x.fillStyle=g;x.fill();rr(3,3,W-6,H-6,11);x.fillStyle="#120c0b";x.fill();
+  x.save();rr(3,3,W-6,H-6,11);x.clip();g=x.createRadialGradient(W*.2,0,0,W*.2,0,W*.9);g.addColorStop(0,cc+"33");g.addColorStop(1,cc+"00");x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();
+  const disp=sz=>`400 ${sz}px Marcellus, Georgia, serif`,body=(wt,sz)=>`${wt} ${sz}px Figtree, sans-serif`;
+  x.textBaseline="alphabetic";x.textAlign="left";x.fillStyle=cc;x.font=disp(30);x.fillText(nameOf(m),24,48,W-200);
+  x.fillStyle="#bfaea9";x.font=body(500,13);x.fillText(["Level "+(m.level||1),classLine(m)].filter(Boolean).join(" · "),24,70,W-200);
+  x.textAlign="right";x.fillStyle="#d4a65c";x.font=disp(17);x.fillText(title,W-24,46);x.textAlign="left";
+  x.fillStyle="rgba(212,166,92,.35)";x.fillRect(24,86,W-48,1);
+  const ctx={x,W,H,K,cc,rr,disp,body,top:104,bottom:H-44};await draw(ctx);
+  x.fillStyle="rgba(212,166,92,.35)";x.fillRect(24,H-38,W-48,1);
+  const crest=await pngLoad1("logo.svg");if(crest)x.drawImage(crest,24,H-30,20,20);
+  x.fillStyle="#d4a65c";x.font=disp(14);x.fillText("Blood and Tears",crest?50:24,H-15);
+  x.textAlign="right";x.fillStyle="#8b7b79";x.font=body(500,11);x.fillText("bloodandtears.web.app · "+new Date().toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}),W-24,H-15);
+  return new Promise(res=>c.toBlob(res,"image/png"))}
+// Text cut to a width, with an ellipsis.
+function pngFit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);return t.trimEnd()+"…"}
+const PNG_Q=["#9d9d9d","#ffffff","#1eff00","#3b9cff","#b968f5","#ff8000","#e6cc80"];
+// Their gear, laid out like the in-game character sheet: armour down both sides of their picture, weapons below.
+function gearPng(m){const gear=m.gear||{},a=m.armory||{};
+  return pngSheet(m,760,584,"Gear",async({x,W,cc,rr,body,top})=>{
+    const sum=[a.ilvl?"Item level "+a.ilvl:null,"Gear score "+fmtN(gearScore(m))].filter(Boolean).join(" · ");
+    x.textAlign="right";x.fillStyle="#bfaea9";x.font=body(600,13);x.fillText(sum,W-24,70);x.textAlign="left";
+    const S=40,colW=250,midX=24+colW,midW=W-48-colW*2,rowH=46,y0=top;
+    // Their picture in the middle, on their backdrop
+    x.save();rr(midX+6,y0,midW-12,rowH*8-6,10);x.clip();x.fillStyle="#0f0a09";x.fillRect(midX,y0,midW,rowH*8);
+    const bg=await pngImg(charPic(m,"bg")||genericBg(m));if(bg){const k=Math.max((midW-12)/bg.width,(rowH*8)/bg.height);x.globalAlpha=.6;x.drawImage(bg,midX+6+(midW-12-bg.width*k)/2,y0+(rowH*8-bg.height*k)/2,bg.width*k,bg.height*k);x.globalAlpha=1}
+    const ren=await pngImg(charPic(m,"render"))||await pngImg(genericFg(m));
+    if(ren){const k=Math.max((midW-12)/ren.width,(rowH*8)/ren.height)*1.25;x.drawImage(ren,midX+6+(midW-12-ren.width*k)/2,y0+(rowH*8-ren.height*k)*.35,ren.width*k,ren.height*k)}
+    const fade=x.createLinearGradient(0,y0+rowH*8-80,0,y0+rowH*8);fade.addColorStop(0,"rgba(18,12,11,0)");fade.addColorStop(1,"rgba(18,12,11,.9)");x.fillStyle=fade;x.fillRect(midX,y0,midW,rowH*8);
+    x.restore();x.strokeStyle=cc+"66";x.lineWidth=1;rr(midX+6.5,y0+.5,midW-13,rowH*8-7,10);x.stroke();
+    const icons=await Promise.all(GEAR_ALL.map(n=>{const g=gear[n];if(!g||!g.id)return null;return pngImg(g.iconUrl||iconSrc(g.id)||(g.icon?WH_ICON(g.icon,"large"):""))}));
+    const slot=(n,X,Y,right,w)=>{const g=gear[n],i=GEAR_ALL.indexOf(n),q=g&&g.id?Math.max(0,Math.min(6,+g.q||1)):-1,ix=right?X+w-S:X;
+      rr(ix,Y,S,S,6);x.fillStyle="#0b0707";x.fill();
+      if(icons[i]){x.save();rr(ix+2,Y+2,S-4,S-4,4);x.clip();x.drawImage(icons[i],ix+2,Y+2,S-4,S-4);x.restore()}
+      rr(ix+.75,Y+.75,S-1.5,S-1.5,6);x.lineWidth=1.5;x.strokeStyle=q<0?"#3c2f2e":PNG_Q[q];x.stroke();
+      const tx=right?ix-10:ix+S+10,tw=w-S-12;x.textAlign=right?"right":"left";
+      x.font=body(600,13.5);x.fillStyle=q<0?"#6f605e":PNG_Q[q];x.fillText(pngFit(x,q<0?slotBase(n):g.name,tw),tx,Y+17);
+      x.font=body(500,11);x.fillStyle="#8b7b79";x.fillText(q<0?"Empty":slotBase(n),tx,Y+33);x.textAlign="left"};
+    GEAR_LEFT.forEach((n,i)=>slot(n,24,y0+i*rowH,false,colW-10));
+    GEAR_RIGHT.forEach((n,i)=>slot(n,W-24-colW+10,y0+i*rowH,true,colW-10));
+    const wy=y0+rowH*8+8,ww=(W-48)/3;GEAR_BOTTOM.forEach((n,i)=>slot(n,24+i*ww+(i?8:0),wy,false,ww-16))})}
+// Their professions: each skill as a bar, with its rank and where they stand in the guild.
+const PROF_ICON={Alchemy:"trade_alchemy",Blacksmithing:"trade_blacksmithing",Enchanting:"trade_engraving",Engineering:"trade_engineering",Herbalism:"spell_nature_naturetouchgrow",
+  Leatherworking:"inv_misc_armorkit_17",Mining:"trade_mining",Skinning:"inv_misc_pelt_wolf_01",Tailoring:"trade_tailoring",Cooking:"inv_misc_food_15",
+  "First Aid":"spell_holy_sealofsacrifice",Fishing:"trade_fishing"};
+function profPng(m){const list=[...PRIMARY,...SECONDARY].filter(p=>m.profs&&p in m.profs),rowH=58;
+  return pngSheet(m,560,104+list.length*rowH+56,"Professions",async({x,W,rr,body,top})=>{
+    const icons=await Promise.all(list.map(p=>pngImg(WH_ICON(PROF_ICON[p]||"inv_misc_questionmark","large"))));
+    list.forEach((p,i)=>{const sk=Math.max(0,Math.min(300,+m.profs[p]||0)),y=top+i*rowH,S=40,r=rankOfIn(profBoard(p)[2],m);
+      rr(24,y,S,S,6);x.fillStyle="#0b0707";x.fill();if(icons[i]){x.save();rr(26,y+2,S-4,S-4,4);x.clip();x.drawImage(icons[i],26,y+2,S-4,S-4);x.restore()}
+      rr(24.75,y+.75,S-1.5,S-1.5,6);x.lineWidth=1.5;x.strokeStyle="#4a3a39";x.stroke();
+      const tx=24+S+14,tw=W-24-tx;
+      x.font=body(700,15);x.fillStyle="#efe6e2";x.fillText(p,tx,y+15);const pw=x.measureText(p).width;
+      if(!CLASS_SKILLS[p]){x.font=body(500,12);x.fillStyle="#8b7b79";const where=r&&r.of>1?(r.place===1&&!r.tied?"best "+(PROF_NOUN[p]||p.toLowerCase())+" in the guild":(r.tied?"joint ":"")+ordinal(r.place)+" of "+r.of+" in the guild"):"";
+        x.fillText(pngFit(x,rankOf(sk)+(where?" · "+where:""),W-24-90-(tx+pw+8)),tx+pw+8,y+15)}
+      x.textAlign="right";x.font=body(700,13);x.fillStyle=sk>=300?"#e8c987":"#bfaea9";x.fillText(sk+" / 300",W-24,y+15);x.textAlign="left";
+      rr(tx,y+26,tw,8,4);x.fillStyle="#281e1d";x.fill();
+      if(sk){const g=x.createLinearGradient(tx,0,tx+tw,0);g.addColorStop(0,"#8a6534");g.addColorStop(1,sk>=300?"#f3d98f":"#d4a65c");rr(tx,y+26,Math.max(8,tw*sk/300),8,4);x.fillStyle=g;x.fill()}
+      x.fillStyle="#120c0b";for(const c of[75,150,225])x.fillRect(tx+tw*c/300-1,y+26,2,8)})})}
 function cardSection(m){
   const d=cardData(m),[min,tname]=d.tier,next=TIERS.slice().reverse().find(x=>x[0]>d.lv);
   let flav=null;
@@ -4579,6 +4686,7 @@ function viewRecords(){
     h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
 // When the guild plays: how many guildies are online by day of the week and hour (Perth), from the guild scribe's
 // five-minute checks. It only knows hours when the scribe was online, so blank cells are "not watched", not "empty".
+const inPerth=()=>{try{return new Date().getTimezoneOffset()===-480}catch(e){return true}};
 const DOW=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 // Phones: the week as four parts of the day, big enough to tap, each showing how many are on on average.
 const QUARTERS=[["Night","12–6am"],["Morning","6–12"],["Arvo","12–6pm"],["Evening","6–12pm"]];
@@ -4597,14 +4705,15 @@ function wwpQuarters(avg,best,nowD,nowH,hourName){
     tip,h("p",{class:"small ter",style:"margin:.25rem 0 0"},"The number in each square is how many are on, on average. Gold is the busiest, white is now."))}
 function whenWePlay(){const hrs=(S.scribe&&S.scribe.hours)||{},keys=Object.keys(hrs);if(!keys.length)return null;
   const days=new Set(keys.map(k=>k.slice(0,10))),sum=Array.from({length:7},()=>Array(24).fill(0)),cnt=Array.from({length:7},()=>Array(24).fill(0));
-  for(const k of keys){const d=(new Date(k.slice(0,10)+"T00:00:00Z").getUTCDay()+6)%7,hr=+k.slice(11,13);sum[d][hr]+=+hrs[k]||0;cnt[d][hr]++}
+  // The notes are kept by Perth hour; each one is moved to the viewer's own clock (the same thing in Perth).
+  for(const k of keys){const t=new Date(k.slice(0,10)+"T"+k.slice(11,13)+":00:00+08:00");if(isNaN(t))continue;const d=(t.getDay()+6)%7,hr=t.getHours();sum[d][hr]+=+hrs[k]||0;cnt[d][hr]++}
   const avg=sum.map((r,d)=>r.map((v,hr)=>cnt[d][hr]?v/cnt[d][hr]:null)),max=Math.max(1,...avg.flat().filter(v=>v!=null));
   let best=null;avg.forEach((r,d)=>r.forEach((v,hr)=>{if(v!=null&&(!best||v>best[2]))best=[d,hr,v]}));
   const hourName=hr=>(hr%12||12)+(hr<12?"am":"pm");
   const head=h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wwp-h"},"When the Guild Plays"),h("span",{class:"small ter"},days.size+(days.size===1?" day":" days")+" of notes"));
   if(days.size<3)return h("section",{class:"card","aria-labelledby":"wwp-h",style:"gap:.5rem"},head,h("p",{class:"small ter",style:"margin:0"},"Building up. This fills in once the guild scribe has a few days of notes."));
   // Five shades, the same as the zone map's. The busiest hour is outlined in gold and the hour it is now in white.
-  const pn=new Date(Date.now()+8*36e5),nowD=(pn.getUTCDay()+6)%7,nowH=pn.getUTCHours();
+  const pn=new Date(),nowD=(pn.getDay()+6)%7,nowH=pn.getHours();
   const cell=(d,hr)=>{const v=avg[d][hr],q=v==null?0:Math.max(1,Math.ceil(v/max*5)),pk=best&&best[0]===d&&best[1]===hr,nw=d===nowD&&hr===nowH;
     return h("span",{class:"wwp-c"+(v==null?" none":" q"+q)+(pk?" peak":"")+(nw?" now":""),title:DOW[d]+" "+hourName(hr)+": "+(v==null?"not watched":(Math.round(v*10)/10)+" online on average")+(nw?" (now)":"")})};
   return h("section",{class:"card","aria-labelledby":"wwp-h",style:"gap:.75rem"},head,
@@ -4614,7 +4723,7 @@ function whenWePlay(){const hrs=(S.scribe&&S.scribe.hours)||{},keys=Object.keys(
       ...DOW.flatMap((n,d)=>[h("span",{class:"wwp-d"},n.slice(0,3)),...Array.from({length:24},(_,hr)=>cell(d,hr))])),
     wwpQuarters(avg,best,nowD,nowH,hourName),
     h("div",{class:"wwp-key small ter wide-only"},"Fewer",[1,2,3,4,5].map(q=>h("i",{class:"wwp-c q"+q})),"More",h("span",{class:"wwp-k2"},h("i",{class:"wwp-c q3 peak"}),"Busiest"),h("span",{class:"wwp-k2"},h("i",{class:"wwp-c q1 now"}),"Now")),
-    h("p",{class:"small ter",style:"margin:0"},"Perth time. Counted every five minutes while the guild scribe is online, plus the hour each guildie was last on, so blank hours just weren't watched."))}
+    h("p",{class:"small ter",style:"margin:0"},(inPerth()?"Perth time":"Your local time")+". Counted every five minutes while the guild scribe is online, plus the hour each guildie was last on, so blank hours just weren't watched."))}
 // Where the Guild Plays: at each five-minute read the guild scribe notes the zone of every guildie online, as minutes per
 // zone per day (guild/scribe zones: day → zone → character id → minutes, "_" for guildies the site doesn't know; days
 // over two months old are folded into zonesOld). The maps are our own drawing (azeroth.json, made by tools/maps).
@@ -5108,7 +5217,7 @@ function viewChar(coll,id){
         h("summary",{},h("h2",{},l),h("span",{class:"small ter"},list.length+(list.length===1?" thing":" things"))),
         h("div",{class:"journey"},list.map(journeyRow)))}):emptyArt("scroll","Nothing yet. Levels, loot and professions show up here."));
   const groups=[["Primary",PRIMARY],["Secondary",SECONDARY]].map(([t,l])=>[t,l.filter(p=>m.profs&&p in m.profs)]).filter(x=>x[1].length);
-  const profCard=h("section",{class:"card",style:"gap:.75rem"},h("h2",{},"Professions"),whereFrom("Skill levels from the armory. Known recipes from the guild scribe once it's seen their profession window; until then, the book shows what their skill allows."),
+  const profCard=h("section",{class:"card",style:"gap:.75rem"},h("div",{class:"spread"},h("h2",{},"Professions"),groups.length?copyBtn(()=>copyPng(()=>profPng(m),pngName(m)+"-professions","professions"),"Copy "+nameOf(m)+"'s professions as a picture for Discord"):null),whereFrom("Skill levels from the armory. Known recipes from the guild scribe once it's seen their profession window; until then, the book shows what their skill allows."),
     groups.length?h("div",{class:"prof-cols"},groups.map(([t,l])=>h("div",{style:"display:flex;flex-direction:column;gap:.625rem;min-width:0"},h("span",{class:"small ter",style:"font-weight:600"},t),l.map(p=>h("div",{class:"pbar-wrap"},profBar(p,m.profs[p]),rankLine(profBoard(p)[2],m,PROF_NOUN[p]||p.toLowerCase())))))):emptyArt("hammer","No professions logged yet."),
     canMake(m));
   // The top of the page: their face in a class-coloured ring beside the name, then their headline numbers in one strip.
@@ -5121,7 +5230,7 @@ function viewChar(coll,id){
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   const bleed=(()=>{const rd=m.armory&&m.armory.render;if(!(safePic(rd)&&!/\/shadow\//.test(rd)))return null;const bg=classBg(m)||genericBg(m);
     return h("div",{class:"ch-bleed","aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:url("${renderPic(m)}");--bl-lg:url("${charPic(m,"render")}")`},h("b"))})();
-  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("a",{href:"#roster",class:"small back-link"},"← Roster"),
+  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"small back-link"},"← Roster"),mineSwitch(m)),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
         (()=>{const t=tierOf(+m.level||1),bg=genericBg(m),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?renderPic(m):"";
@@ -5294,7 +5403,7 @@ function gearCard(m){
   const sum=[il?[il,"item level"]:null,ep?[ep,ep===1?"epic":"epics"]:null,bl?[bl,bl===1?"blue":"blues"]:null,gr?[gr,gr===1?"green":"greens"]:null,[GEAR_ALL.length-filled,GEAR_ALL.length-filled===1?"empty slot":"empty slots"]].filter(Boolean);
   const weps=GEAR_BOTTOM.filter(n=>gear[n]&&gear[n].id);
   return h("section",{class:"card gear-card","aria-labelledby":"gear-h",style:"gap:.75rem"},
-    h("div",{class:"spread"},h("h2",{id:"gear-h"},"Gear"),h("span",{class:"small ter"},filled+" of "+GEAR_ALL.length+" · from the armory")),
+    h("div",{class:"spread"},h("h2",{id:"gear-h"},"Gear"),h("span",{class:"row",style:"gap:.75rem"},h("span",{class:"small ter"},filled+" of "+GEAR_ALL.length+" · from the armory"),filled?copyBtn(()=>copyPng(()=>gearPng(m),pngName(m)+"-gear","gear"),"Copy "+nameOf(m)+"'s gear as a picture for Discord"):null)),
     whereFrom("Blizzard's armory, checked a few times a day; changes usually show within a day. Gear score is item level weighted by quality (a two-hander counts twice)."),
     filled?h("div",{class:"gs-sum"},sum.map(([n,l])=>h("span",{},h("b",{},String(n)),l))):null,
     h("div",{class:"gear-body"},h("div",{class:"doll",style:`--glow:${glow}`+(bg?`;background:linear-gradient(180deg,rgb(15 10 9 / .15),rgb(15 10 9 / .72)),url(${bg}) center/cover,#0f0a09`:"")},
@@ -6098,6 +6207,13 @@ function subscribe(){
 addEventListener("online",render);addEventListener("offline",render);
 // Refresh who's online every minute while the page is open.
 if(DISCORD_SERVER_ID){loadWidget();setInterval(loadWidget,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadWidget()})}
+// Back to the top: a small round button that shows once a long page has been scrolled well down.
+{const b=document.createElement("button");b.type="button";b.className="to-top";b.setAttribute("aria-label","Back to top");b.title="Back to top";
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  b.onclick=()=>{const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:0,behavior:calm?"auto":"smooth"});
+    const t=document.querySelector("#app h1");if(t){t.tabIndex=-1;t.focus({preventScroll:true})}};
+  document.body.append(b);let on=false;const check=()=>{const want=scrollY>innerHeight*1.5;if(want!==on){on=want;b.classList.toggle("on",on)}};
+  addEventListener("scroll",check,{passive:true});addEventListener("hashchange",()=>requestAnimationFrame(check))}
 // Each page remembers how far down it was scrolled (in the browser's history entry), so Back returns to the same spot.
 let scrollSave=0;
 addEventListener("scroll",()=>{if(scrollSave)return;scrollSave=setTimeout(()=>{scrollSave=0;try{history.replaceState({...(history.state||{}),y:scrollY},"")}catch(e){}},150)},{passive:true});
