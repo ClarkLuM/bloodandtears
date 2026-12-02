@@ -512,10 +512,6 @@ f:SetScript("OnEvent", function(_, event, ...)
     pcall(readCraft)
   elseif event == "SKILL_LINES_CHANGED" then
     if ui.skills then pcall(ui.skills) end
-  elseif event == "TIME_PLAYED_MSG" then
-    if ui.played then ui.played(a1) end
-  elseif event == "PLAYER_MONEY" then
-    if ui.noteMe then ui.noteMe() end
   elseif event == "PLAYER_REGEN_DISABLED" then
     if ui.combat then ui.combat() end
   elseif event == "PLAYER_REGEN_ENABLED" then
@@ -523,12 +519,8 @@ f:SetScript("OnEvent", function(_, event, ...)
     refresh()
   elseif event == "PLAYER_LEVEL_UP" then
     levelUp(a1)
-  elseif event == "PLAYER_CAMPING" or event == "PLAYER_QUITING" then
-    if ui.loggingOut then pcall(ui.loggingOut) end
   elseif event == "CHAT_MSG_ADDON" then
     if ui.addonMsg then pcall(ui.addonMsg, a1, a2, a3, a4) end
-  elseif event == "LOGOUT_CANCEL" then
-    if ui.logoutCancelled then pcall(ui.logoutCancelled) end
   end
   end, ...)
   if not ok and db then
@@ -538,8 +530,8 @@ f:SetScript("OnEvent", function(_, event, ...)
   end
 end)
 for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "GROUP_ROSTER_UPDATE", "ZONE_CHANGED_NEW_AREA",
-  "CHAT_MSG_SYSTEM", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "TIME_PLAYED_MSG", "PLAYER_MONEY", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "ENCOUNTER_END", "CHAT_MSG_LOOT",
-  "PLAYER_CAMPING", "PLAYER_QUITING", "LOGOUT_CANCEL", "CRAFT_SHOW", "CRAFT_UPDATE", "SKILL_LINES_CHANGED",
+  "CHAT_MSG_SYSTEM", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "ENCOUNTER_END", "CHAT_MSG_LOOT",
+  "CRAFT_SHOW", "CRAFT_UPDATE", "SKILL_LINES_CHANGED",
   "CHAT_MSG_ADDON" }) do
   pcall(f.RegisterEvent, f, e)
 end
@@ -628,7 +620,6 @@ local function itemText(l)
 end
 local function clock(t) local h, mi = tonumber(date("!%H", t + PERTH)), date("!%M", t + PERTH); return ((h % 12 == 0) and 12 or h % 12) .. ":" .. mi .. (h < 12 and "am" or "pm") end
 local function hrs(min) if min < 60 then return math.floor(min + 0.5) .. "m" elseif min < 600 then return (math.floor(min / 6 + 0.5) / 10) .. "h" else return math.floor(min / 60 + 0.5) .. "h" end end
-local function dur(sec) local m = math.floor(sec / 60); if m < 60 then return m .. "m" end return math.floor(m / 60) .. "h " .. (m % 60 < 10 and "0" or "") .. (m % 60) .. "m" end
 
 -- Today's notes, newest first: dungeon runs (bosses grouped per dungeon), good drops, and guildies' level-ups.
 local function todayFeed(since)
@@ -679,33 +670,6 @@ local function zoneTotals(days)
 end
 
 -- Average guildies online by weekday (Monday first) and hour, Perth time, from the hourly counts.
-local function hourGrid()
-  local sum, cnt = {}, {}
-  for d = 0, 6 do sum[d], cnt[d] = {}, {} end
-  for k, v in pairs(db.hours) do
-    local y, mo, dd, h = k:match("^(%d+)-(%d+)-(%d+) (%d+)$")
-    if y then
-      local ok, ts = pcall(time, { year = tonumber(y), month = tonumber(mo), day = tonumber(dd), hour = 12 })
-      if ok and ts then
-        local wd = (tonumber(date("%w", ts)) + 6) % 7
-        h = tonumber(h)
-        sum[wd][h] = (sum[wd][h] or 0) + v; cnt[wd][h] = (cnt[wd][h] or 0) + 1
-      end
-    end
-  end
-  local avg, max, best = {}, 0, nil
-  for d = 0, 6 do
-    avg[d] = {}
-    for h = 0, 23 do
-      if cnt[d][h] then
-        local a = sum[d][h] / cnt[d][h]; avg[d][h] = a
-        if a > max then max = a; best = { d, h, a } end
-      end
-    end
-  end
-  return avg, max, best
-end
-
 -------------------------------------------------------------------- frame helpers
 local function tex(parent, layer, r, g, b, a)
   local t = parent:CreateTexture(nil, layer or "ARTWORK")
@@ -954,38 +918,6 @@ local todayLabel = label(pToday, "Today", -208)
 local feedRows = rows(pToday, 7, -226)
 local todayFoot = ui.foot(pToday)
 
--- This week
-local pWeek = page("week")
-label(pWeek, "Zones this week", -11)
--- Sort the zones (and scroll them with the mouse wheel).
-ui.zoneDD = ui.dropdown(pWeek, 150, "Sort: ", { { "time", "Most time" }, { "people", "Most guildies" }, { "name", "A to Z" } }, function(k) db.ui.zoneSort = k; ui.zoneOff = 0; refresh() end)
-ui.zoneDD:SetPoint("TOPRIGHT", -14, -6)
-pWeek:EnableMouseWheel(true)
-pWeek:SetScript("OnMouseWheel", function(_, d) ui.zoneOff = math.max(0, (ui.zoneOff or 0) - d); refresh() end)
-local zoneRows = rows(pWeek, 5, -36)
-for _, r in ipairs(zoneRows) do r:SetHeight(24) end
-for i, r in ipairs(zoneRows) do r:ClearAllPoints(); r:SetPoint("TOPLEFT", 14, -36 - (i - 1) * 24) end
-label(pWeek, "When the guild plays (Perth time)", -172)
-local grid, CELL_W, CELL_H = {}, 13, 11
-local dayNames = { "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun" }
-for d = 0, 6 do
-  local l = text(pWeek, "GameFontDisableSmall"); l:SetPoint("TOPLEFT", 14, -202 - d * (CELL_H + 2)); l:SetText(dayNames[d + 1])
-  grid[d] = {}
-  for h = 0, 23 do
-    local c = tex(pWeek, "ARTWORK", 0.13, 0.08, 0.06, 1)
-    c:SetSize(CELL_W, CELL_H); c:SetPoint("TOPLEFT", 50 + h * (CELL_W + 1), -202 - d * (CELL_H + 2))
-    grid[d][h] = c
-  end
-end
-for _, h in ipairs({ 0, 6, 12, 18 }) do
-  local l = text(pWeek, "GameFontDisableSmall"); l:SetPoint("BOTTOMLEFT", grid[0][h], "TOPLEFT", 0, 2)
-  l:SetText(h == 0 and "12am" or h == 12 and "12pm" or (h % 12) .. (h < 12 and "am" or "pm"))
-end
-local weekFoot = text(pWeek, "GameFontHighlightSmall"); weekFoot:SetPoint("TOPLEFT", 14, -302); weekFoot:SetWidth(W - 28)
-local weekNote = ui.foot(pWeek)
-weekNote:SetText("From this scribe's own notes. The site has the whole picture.")
-local SHADES = { { 0.29, 0.10, 0.12 }, { 0.43, 0.10, 0.15 }, { 0.64, 0.09, 0.18 }, { 0.83, 0.16, 0.27 }, { 0.94, 0.34, 0.42 } }
-
 -- Scribe
 local pScribe = page("scribe")
 label(pScribe, "In the notes file", -6)
@@ -1000,7 +932,7 @@ if scribeInfo.SetWordWrap then scribeInfo:SetWordWrap(true) end
 scribeInfo:SetHeight(58); scribeInfo:SetJustifyV("TOP")
 ui.pScribe = pScribe
 -- Settings have their own small window (the Settings button in the header, or Shift-click in the addons menu).
-ui.setWin = panel("BloodAndTearsScribeSettings", W, 330)
+ui.setWin = panel("BloodAndTearsScribeSettings", W, 260)
 ui.setWin:SetPoint("CENTER", 0, 40)
 ui.setWin.title:SetText("Scribe settings")
 ui.setWin.sub:SetText("Blood and Tears guild scribe")
@@ -1023,30 +955,7 @@ upload:SetText(GOLD .. "Getting the notes to the site|r  ·  hover for the steps
 -- Recipes: your professions, when each was last read, and a button that opens its window (the game only shares a
 -- recipe list while that window is open, and only lets an addon open it from a click, through a secure button).
 local pRecipes = page("recipes")
--- "Who can make it?": search every recipe list the scribe holds (yours, and any guildie whose scribe shared theirs).
-local search = CreateFrame("EditBox", nil, pRecipes, "InputBoxTemplate")
-search:SetSize(W - 40, 22); search:SetPoint("TOPLEFT", 20, -6); search:SetAutoFocus(false)
-search:SetMaxLetters(60)
-local searchHint = text(pRecipes, "GameFontDisableSmall"); searchHint:SetPoint("LEFT", search, "LEFT", 2, 0)
-searchHint:SetText("Who can make it? Type a name, or alt-click any item")
-search:SetScript("OnEscapePressed", function(self) self:SetText(""); self:ClearFocus() end)
-search:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
--- A small cross at the right end of the box clears it (shown only while there's text).
-do
-  local x = CreateFrame("Button", nil, search)
-  x:SetSize(16, 16); x:SetPoint("RIGHT", search, "RIGHT", -3, 0)
-  local t = x:CreateTexture(nil, "ARTWORK"); t:SetAllPoints(); t:SetTexture("Interface\\FriendsFrame\\ClearBroadcastIcon"); t:SetAlpha(0.6)
-  x:SetScript("OnEnter", function(self) t:SetAlpha(1); GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine("Clear the search", 1, 1, 1); GameTooltip:Show() end)
-  x:SetScript("OnLeave", function() t:SetAlpha(0.6); GameTooltip:Hide() end)
-  x:SetScript("OnClick", function() search:SetText(""); search:ClearFocus(); searchHint:Show() end)
-  x:Hide()
-  search.clear = x
-  if search.SetTextInsets then search:SetTextInsets(0, 20, 0, 0) end
-end
-search:SetScript("OnTextChanged", function(self) if self.clear then self.clear:SetShown((self:GetText() or "") ~= "") end ui.hitOff = 0; ui.missing = nil; refresh() end)
-search:SetScript("OnEditFocusGained", function() searchHint:Hide() end)
-search:SetScript("OnEditFocusLost", function(self) if self:GetText() == "" then searchHint:Show() end end)
-local recLabel = label(pRecipes, "Your professions", -37)
+local recLabel = label(pRecipes, "Your professions", -8)
 local CRAFTS = { Alchemy = "Alchemy", Blacksmithing = "Blacksmithing", Cooking = "Cooking", Enchanting = "Enchanting", Engineering = "Engineering",
   ["First Aid"] = "First Aid", Leatherworking = "Leatherworking", Tailoring = "Tailoring", Mining = "Smelting" }
 local recRows = {}
@@ -1072,51 +981,19 @@ ui.combat = function()
   h:ClearAllPoints(); h:SetPoint("CENTER", UIParent, "CENTER"); h:Hide()
 end
 for i = 1, 5 do
-  local r = CreateFrame("Frame", nil, pRecipes); r:SetSize(W - 28, 34); r:SetPoint("TOPLEFT", 14, -56 - (i - 1) * 36)
+  local r = CreateFrame("Frame", nil, pRecipes); r:SetSize(W - 28, 34); r:SetPoint("TOPLEFT", 14, -30 - (i - 1) * 36)
   r.name = text(r, "GameFontHighlight"); r.name:SetPoint("TOPLEFT", 0, -2)
   r.info = text(r, "GameFontDisableSmall"); r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.info:SetWidth(W - 200)
-  r.miss = wowButton(CreateFrame("Button", nil, r, "UIPanelButtonTemplate"), 68, 22, "Missing"); r.miss:SetPoint("RIGHT", -80, 0)
-  r.miss:SetScript("OnClick", function() ui.missing = r.prof; ui.hitOff = 0; refresh() end)
-  r.miss:SetScript("OnEnter", function(self) GameTooltip:SetOwner(self, "ANCHOR_RIGHT"); GameTooltip:AddLine("Recipes you don't know yet", 1, 1, 1); GameTooltip:Show() end)
-  r.miss:SetScript("OnLeave", function() GameTooltip:Hide() end)
   local ok, b = pcall(CreateFrame, "Button", nil, ui.readHold, "SecureActionButtonTemplate,UIPanelButtonTemplate")
   if ok and b then
-    wowButton(b, 76, 22, "Read"); b:SetPoint("TOPRIGHT", ui.readHold, "TOPRIGHT", -6, -62 - (i - 1) * 36)
+    wowButton(b, 76, 22, "Read"); b:SetPoint("TOPRIGHT", ui.readHold, "TOPRIGHT", -6, -36 - (i - 1) * 36)
     if b.RegisterForClicks then b:RegisterForClicks("AnyUp", "AnyDown") end
     b:SetAttribute("type", "spell")
     r.btn = b
   end
   r:Hide(); recRows[i] = r
 end
-local recEmpty = text(pRecipes, "GameFontDisableSmall"); recEmpty:SetPoint("TOPLEFT", 14, -56); recEmpty:SetWidth(W - 28)
-local hitRows = {}
-for i = 1, 8 do
-  local r = CreateFrame("Frame", nil, pRecipes); r:SetSize(W - 28, 34); r:SetPoint("TOPLEFT", 14, -56 - (i - 1) * 36)
-  r.name = text(r, "GameFontHighlight"); r.name:SetPoint("TOPLEFT", 0, -2); r.name:SetWidth(W - 28)
-  r.info = text(r, "GameFontDisableSmall"); r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.info:SetWidth(W - 28)
-  -- Hover for the item's own tooltip; shift-click to put its link in chat.
-  local function linkOf()
-    local id = r.recipe and (db.itemIds[r.recipe] or Item.ids[r.recipe])
-    if id and id < 0 then return "spell:" .. -id, id end
-    if id then local l = Item.link(id); return l or ("item:" .. id), id end
-    return r.recipe and Item.link(r.recipe), nil
-  end
-  local hl = tex(r, "HIGHLIGHT", 1, 1, 1, 0.05); hl:SetAllPoints()
-  r:EnableMouse(true)
-  r:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    local l = linkOf()
-    if not (l and pcall(GameTooltip.SetHyperlink, GameTooltip, l:match("|H(item:[^|]+)|h") or l)) then GameTooltip:AddLine(self.recipe or "", 1, 1, 1) end
-    pcall(Item.tipRecipe, self.recipe)
-    GameTooltip:Show()
-  end)
-  r:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  r:SetScript("OnMouseUp", function()
-    local l = linkOf()
-    if l and IsModifiedClick and IsModifiedClick("CHATLINK") and ChatEdit_InsertLink and l:find("|H") then ChatEdit_InsertLink(l) end
-  end)
-  r:Hide(); hitRows[i] = r
-end
+local recEmpty = text(pRecipes, "GameFontDisableSmall"); recEmpty:SetPoint("TOPLEFT", 14, -30); recEmpty:SetWidth(W - 28)
 local recFoot = ui.foot(pRecipes, { "How recipes get to the site", "1. Click Read: the profession's window opens and the scribe notes every recipe in it.",
   "2. Close the window. Do it once per profession, and again after learning new ones (this tab says when).",
   "3. Type /reload or log out to save, then upload the file on the site.",
@@ -1170,114 +1047,12 @@ local function ago(t)
   if d < 3600 then return math.max(1, math.floor(d / 60)) .. "m ago" elseif d < 86400 then return math.floor(d / 3600) .. "h ago" end
   local n = math.floor(d / 86400); return n == 1 and "yesterday" or n .. " days ago"
 end
-local function fillSearch(q)
-  q = q:lower()
-  local found, order = {}, {}
-  -- The notes' lists (yours and shared ones), then the site's for anyone the notes don't have.
-  local lists, have = {}, {}
-  for who, profs in pairs(db.recipes) do for prof, r in pairs(profs) do lists[#lists + 1] = { who, prof, r.list or {} }; have[first(who) .. "|" .. prof] = true end end
-  local sd = site()
-  if sd then for full, c in pairs(sd.chars) do
-    if type(c.recipes) == "table" then for prof, l in pairs(c.recipes) do
-      if not have[first(full) .. "|" .. prof] and type(l) == "table" then lists[#lists + 1] = { full, prof, l } end
-    end end
-  end end
-  for _, L in ipairs(lists) do
-    local who, prof = L[1], L[2]
-    do
-      for _, n in ipairs(L[3]) do
-        if n:lower():find(q, 1, true) then
-          if not found[n] then found[n] = {}; order[#order + 1] = n end
-          found[n][#found[n] + 1] = { who = who, prof = prof }
-        end
-      end
-    end
-  end
-  table.sort(order, function(a, b)
-    local sa, sb = a:lower():sub(1, #q) == q, b:lower():sub(1, #q) == q
-    if sa ~= sb then return sa end
-    return a < b
-  end)
-  local off = math.max(0, math.min(ui.hitOff or 0, #order - #hitRows)); ui.hitOff = off; ui.hitN = #order
-  recLabel:SetText(#order == 0 and "Nobody the scribe knows of can make that" or (#order .. (#order == 1 and " recipe" or " recipes") .. " match" .. (#order > #hitRows and ("  ·  " .. (off + 1) .. "–" .. math.min(#order, off + #hitRows) .. ", scroll for more") or "")))
-  for i, r in ipairs(hitRows) do
-    local n = order[i + off]
-    if n then
-      local bits = {}
-      for _, c in ipairs(found[n]) do
-        local m, full = guildie(c.who)
-        local sc = not m and siteChar(c.who)
-        -- Crafters who are online right now come first, with a green dot.
-        local on = ui.isOn and ui.isOn(full or c.who)
-        bits[#bits + 1] = (on and "0|TInterface\\FriendsFrame\\StatusIcon-Online:12:12|t" or "1") .. nameIn(full or c.who, m and m.class or sc and sc.cls) .. " " .. ui.profIcon(c.prof, 12)
-      end
-      table.sort(bits)
-      for bi, b in ipairs(bits) do bits[bi] = b:sub(2) end
-      local id = db.itemIds[n] or Item.ids[n]
-      local icon = id and Item.icon(id)
-      r.recipe = n
-      r.name:SetText((icon and ("|T" .. icon .. ":16:16|t ") or "") .. n); r.info:SetText(table.concat(bits, ",  ")); r:Show()
-    else r:Hide() end
-  end
-  for _, r in ipairs(recRows) do r:Hide() end
-  recEmpty:SetText("")
-end
-ui.isOn = function(name)
-  if not name then return false end
-  local f = first(name)
-  for _, o in ipairs(onlineNow) do if o.name == name or first(o.name) == f then return true end end
-  return false
-end
-do
-  local back = wowButton(CreateFrame("Button", nil, pRecipes, "UIPanelButtonTemplate"), 60, 22, "Back"); back:SetPoint("TOPRIGHT", -14, -31)
-  back:SetScript("OnClick", function() ui.missing = nil; ui.hitOff = 0; refresh() end)
-  back:Hide(); ui.backBtn = back
-  pRecipes:EnableMouseWheel(true)
-  pRecipes:SetScript("OnMouseWheel", function(_, d) ui.hitOff = math.max(0, (ui.hitOff or 0) - d); refresh() end)
-  -- The recipes for one of your professions that you don't know yet: the ones you could learn now first.
-  ui.fillMissing = function(mine)
-    local prof = ui.missing
-    local got = mine[prof] or mine[CRAFTS[prof] or ""]
-    local all = Item.list(prof)
-    if not got or not all then ui.missing = nil; return false end
-    local have = {}
-    for _, n in ipairs(got.list or {}) do have[n] = true end
-    local rank = 0
-    for _, p in ipairs(myProfs) do if p.name == prof then rank = tonumber(p.rank) or 0 end end
-    local miss = {}
-    for _, e in ipairs(all) do if not have[e.name] then miss[#miss + 1] = e end end
-    table.sort(miss, function(a, b) if a.skill ~= b.skill then return a.skill < b.skill end return a.name < b.name end)
-    local off = math.max(0, math.min(ui.hitOff or 0, #miss - #hitRows)); ui.hitOff = off
-    recLabel:SetText(ui.profIcon(prof, 12) .. prof .. ": " .. #miss .. " you don't know yet" .. (#miss > #hitRows and ("  ·  " .. (off + 1) .. "–" .. math.min(#miss, off + #hitRows) .. ", scroll") or ""))
-    for i, r in ipairs(hitRows) do
-      local e = miss[i + off]
-      if e then
-        local id = db.itemIds[e.name] or Item.ids[e.name]
-        local icon = id and Item.icon(id)
-        r.recipe = e.name
-        r.name:SetText((icon and ("|T" .. icon .. ":16:16|t ") or "") .. e.name)
-        r.info:SetText((e.skill <= rank and (GOLD .. "You can learn this now|r") or (DIM .. "Needs " .. prof .. " " .. e.skill .. "|r")) .. DIM .. "  ·  " .. (Item.whereText(e) or Item.SRC[e.src] or "source unknown") .. "|r")
-        r:Show()
-      else r:Hide() end
-    end
-    for _, r in ipairs(recRows) do r:Hide() end
-    recEmpty:SetText(#miss == 0 and ("You know every " .. prof .. " recipe the site lists.") or "")
-    back:Show()
-    return true
-  end
-end
 local function fillRecipes()
-  ui.backBtn:Hide()
-  ui.readHide = true
   local me = UnitName("player") or "?"
-  local q = search:GetText() or ""
-  if q:gsub("%s", "") ~= "" and #q >= 2 then fillSearch(q:gsub("^%s+", ""):gsub("%s+$", "")); return end
-  for _, r in ipairs(hitRows) do r:Hide() end
   recLabel:SetText("Professions for " .. fullName(me))
   readSkills()
   local mine = db.recipes[me] or {}
   local by = db.ui.learnedBy and db.ui.learnedBy[me] or {}
-  if ui.missing and ui.fillMissing(mine) then return end
   ui.readHide = false
   -- Mining's window is Smelting, but the game files its recipes under Mining.
   for i, r in ipairs(recRows) do
@@ -1290,169 +1065,13 @@ local function fillRecipes()
       elseif learned and learned > got.at then r.info:SetText(GOLD .. "You've learned something new since. Read it again.|r")
       else r.info:SetText(#got.list .. " recipes, read " .. ago(got.at)) end
       r.prof = p.name
-      r.miss:SetShown(got and Item.list(p.name) and true or false)
       r:Show()
     else r:Hide() end
   end
   recEmpty:SetText(#myProfs == 0 and "No crafting professions on this character." or (InCombatLockdown() and (DIM .. "The Read buttons come back when you leave combat.|r") or ""))
 end
 
--- Dungeons: the ones for your level (the site's list and ranges), whether you've been (from the dungeon runs), and
--- which guildies online now are in range, plus how many more are offline.
-local DUNGEONS = { { "Ragefire Chasm", 13, 18 }, { "Hall of Thanes", 13, 20 }, { "Ruins of Lordaeron", 15, 22 }, { "Wailing Caverns", 15, 24 },
-  { "The Deadmines", 17, 26 }, { "Shadowfang Keep", 20, 30 }, { "Blackfathom Deeps", 24, 32 }, { "The Stockade", 25, 29 },
-  { "Excavation Site: Wetlands", 26, 33 }, { "City of Dalaran", 28, 35 }, { "Razorfen Kraul", 29, 38 }, { "Gnomeregan", 29, 38 },
-  { "Scarlet Monastery: Graveyard", 30, 38 }, { "Scarlet Monastery: Library", 33, 41 }, { "The Drowned City", 35, 42 },
-  { "Scarlet Monastery: Armory", 36, 44 }, { "Razorfen Downs", 37, 46 }, { "Scarlet Monastery: Cathedral", 38, 46 },
-  { "Krol'Dok Stronghold", 40, 47 }, { "Uldaman", 41, 51 }, { "Zul'Farrak", 44, 54 }, { "Maraudon", 46, 55 }, { "Alcaz Island Prison", 48, 55 },
-  { "Sunken Temple", 50, 60 }, { "Blackrock Depths", 52, 60 }, { "Dire Maul: East", 54, 60 }, { "Lower Blackrock Spire", 55, 60 },
-  { "Blackmaw Hold", 55, 60 }, { "Upper Blackrock Spire", 55, 60 }, { "Dire Maul: West", 56, 60 }, { "Dire Maul: North", 56, 60 },
-  { "Shaper's Terrace", 58, 60 }, { "Stratholme: Living", 58, 60 }, { "Stratholme: Undead", 58, 60 }, { "Scholomance", 58, 60 } }
--- The site's achievement groups; everything not in the first two is Master.
-local DG_GROUPS = {
-  { "Novice", "Novice Spelunker", { "Ragefire Chasm", "Ruins of Lordaeron", "Wailing Caverns", "The Deadmines", "Shadowfang Keep", "Excavation Site: Wetlands" } },
-  { "Experienced", "Experienced Spelunker", { "City of Dalaran", "Blackfathom Deeps", "Gnomeregan", "The Drowned City", "Scarlet Monastery: Graveyard", "Scarlet Monastery: Library",
-    "Scarlet Monastery: Armory", "Scarlet Monastery: Cathedral", "Razorfen Kraul", "Krol'Dok Stronghold" } },
-  { "Master", "Master Spelunker", nil } }
-local function groupOf(name)
-  for _, g in ipairs(DG_GROUPS) do if g[3] then for _, n in ipairs(g[3]) do if n == name then return g end end end end
-  return DG_GROUPS[3]
-end
-local pDungeons = page("dungeons")
-local dgBand, dgScroll = "mine", 0
-local dgLabel = text(pDungeons, "GameFontNormalSmall"); dgLabel:SetPoint("TOPLEFT", 14, -37); dgLabel:SetWidth(W - 28)
--- Which dungeons to show: the ones for your level, or one of the site's achievement groups.
-local dgBtns = {}
-ui.dgShow = ui.dropdown(pDungeons, 150, "Show: ", { { "mine", "For your level" }, { "Novice", "Novice" }, { "Experienced", "Experienced" }, { "Master", "Master" }, { "all", "Every dungeon" } },
-  function(k) dgBand, dgScroll = k, 0; refresh() end)
-ui.dgShow:SetPoint("TOPLEFT", 14, -6)
-ui.dgSortDD = ui.dropdown(pDungeons, 150, "Sort: ", { { "level", "By level" }, { "name", "A to Z" }, { "todo", "Not done first" }, { "online", "Guildies online" } },
-  function(k) db.ui.dgSort = k; dgScroll = 0; refresh() end)
-ui.dgSortDD:SetPoint("TOPRIGHT", -14, -6)
-local ROWS_DG, ROW_H = 8, 36
-local dgRows = {}
-for i = 1, ROWS_DG do
-  local r = CreateFrame("Frame", nil, pDungeons); r:SetSize(W - 28, ROW_H - 2); r:SetPoint("TOPLEFT", 14, -56 - (i - 1) * ROW_H)
-  r.name = text(r, "GameFontHighlight"); r.name:SetPoint("TOPLEFT", 0, -1)
-  r.flag = text(r, "GameFontNormalSmall", "RIGHT"); r.flag:SetPoint("TOPRIGHT", 0, -2)
-  r.name:SetPoint("RIGHT", r.flag, "LEFT", -8, 0)
-  r.range = text(r, "GameFontDisableSmall"); r.range:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.range:SetWidth(W - 28)
-  -- Click a dungeon to mark it done (or not): the notes only know runs the scribe saw, so older ones need marking once.
-  local hit = CreateFrame("Button", nil, r); hit:SetAllPoints()
-  local hl = tex(hit, "HIGHLIGHT", 1, 1, 1, 0.05); hl:SetAllPoints()
-  hit:SetScript("OnClick", function()
-    local me, d = UnitName("player") or "?", r.dungeon
-    if not d then return end
-    db.stamps[me] = db.stamps[me] or {}
-    db.stamps[me][d] = (not db.stamps[me][d]) and now() or nil
-    refresh()
-  end)
-  hit:SetScript("OnEnter", function(self)
-    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(r.dungeon or "", 1, 1, 1)
-    if r.whoText and r.whoText ~= "" then GameTooltip:AddLine("Online and in range: " .. r.whoText, 1, 1, 1, true) end
-    GameTooltip:AddLine(r.marked and "Marked as done. Click to unmark." or r.fromSite and "Stamped in your passport on the site." or r.seen and "The scribe saw you here." or "Done it before? Click to mark it.", 0.75, 0.75, 0.75)
-    GameTooltip:Show()
-  end)
-  hit:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  r:Hide(); dgRows[i] = r
-end
-pDungeons:EnableMouseWheel(true)
-local dgMore = text(pDungeons, "GameFontDisableSmall", "RIGHT"); dgMore:SetPoint("BOTTOMRIGHT", -24, 10)
-local dgFoot = ui.foot(pDungeons, { "Dungeons", "Click a dungeon you'd done before the scribe was running to mark it as done.", "Hover one for who's online and in range." })
-dgFoot:SetText("Click a dungeon to mark it done  ·  hover for more")
--- Seen by the scribe: a dungeon run or a boss kill there with you in the group. The game names Scarlet Monastery and
--- Dire Maul without the wing, so those count for every wing.
-local function sameDungeon(z, dname)
-  if not z or z == "" then return false end
-  local base = dname:match("^(.-):") or dname
-  local zb = z:gsub("^The ", ""):lower()
-  return z == dname or z == base or zb == base:gsub("^The ", ""):lower() or zb == dname:gsub("^The ", ""):lower()
-end
-local function seenIn(dname, me)
-  for _, r in pairs(db.runs) do if sameDungeon(r.zone, dname) and r.who and r.who[me] then return true end end
-  for _, k in ipairs(db.kills) do if sameDungeon(k.zone, dname) and k.who and k.who[me] then return true end end
-  return false
-end
-local dgCount = 0
-pDungeons:SetScript("OnMouseWheel", function(_, delta)
-  dgScroll = math.max(0, math.min(math.max(0, dgCount - ROWS_DG), dgScroll - delta))
-  refresh()
-end)
-local function fillDungeons()
-  local me, lv = UnitName("player") or "?", UnitLevel("player") or 1
-  ui.dgShow:set(dgBand); ui.dgSortDD:set(db.ui.dgSort or "level")
-  local list = {}
-  if dgBand == "all" then
-    for _, d in ipairs(DUNGEONS) do list[#list + 1] = d end
-  elseif dgBand == "mine" then
-    for _, d in ipairs(DUNGEONS) do if lv >= d[2] and lv <= d[3] then list[#list + 1] = d end end
-    if #list == 0 then for _, d in ipairs(DUNGEONS) do if d[2] > lv then list[#list + 1] = d; if #list >= 3 then break end end end end
-  else
-    for _, d in ipairs(DUNGEONS) do if groupOf(d[1])[1] == dgBand then list[#list + 1] = d end end
-  end
-  dgCount = #list
-  local done = 0
-  local scm = siteChar(me)
-  local onSite = {}
-  if scm and type(scm.dungeons) == "table" then for _, n in ipairs(scm.dungeons) do onSite[n] = true end end
-  local isDone = {}
-  for _, d in ipairs(list) do if seenIn(d[1], me) or onSite[d[1]] or (db.stamps[me] and db.stamps[me][d[1]]) then done = done + 1; isDone[d[1]] = true end end
-  do
-    local by = db.ui.dgSort or "level"
-    local inRange = {}
-    if by == "online" then
-      for _, d in ipairs(list) do
-        local n = 0
-        for _, o in ipairs(onlineNow) do local l = tonumber(o.level) or 0; if l >= d[2] and l <= d[3] and first(o.name) ~= me then n = n + 1 end end
-        inRange[d[1]] = n
-      end
-    end
-    local pos = {}
-    for i, d in ipairs(list) do pos[d[1]] = i end
-    table.sort(list, function(x, y)
-      if by == "name" then return x[1] < y[1] end
-      if by == "todo" and (isDone[x[1]] or false) ~= (isDone[y[1]] or false) then return not isDone[x[1]] end
-      if by == "online" and inRange[x[1]] ~= inRange[y[1]] then return inRange[x[1]] > inRange[y[1]] end
-      return pos[x[1]] < pos[y[1]]
-    end)
-  end
-  if dgBand == "all" then dgLabel:SetText(GOLD .. "Every dungeon|r" .. DIM .. "   " .. done .. " of " .. #list .. " done by " .. fullName(me) .. "|r")
-  elseif dgBand == "mine" then dgLabel:SetText(GOLD .. "For " .. fullName(me) .. ", level " .. lv .. "|r" .. DIM .. "   " .. done .. " of " .. #list .. " done|r")
-  else local g; for _, x in ipairs(DG_GROUPS) do if x[1] == dgBand then g = x end end
-    dgLabel:SetText(GOLD .. g[2] .. "|r" .. DIM .. "   " .. done .. " of " .. #list .. " done by " .. fullName(me) .. "|r") end
-  local on = {}
-  for _, o in ipairs(onlineNow) do on[o.name] = o end
-  local fresh = now() - 14 * 86400
-  for i, r in ipairs(dgRows) do
-    local d = list[i + dgScroll]
-    if d then
-      r.dungeon = d[1]
-      r.marked = db.stamps[me] and db.stamps[me][d[1]] and true or false
-      local sc = siteChar(me)
-      r.seen = seenIn(d[1], me)
-      if not r.seen and sc and type(sc.dungeons) == "table" then for _, n in ipairs(sc.dungeons) do if n == d[1] then r.seen = true; r.fromSite = true end end end
-      r.name:SetText(d[1])
-      r.flag:SetText((r.seen or r.marked) and (DIM .. "Been|r") or lv < d[2] and (DIM .. "From level " .. d[2] .. "|r") or (GOLD .. "Not yet|r"))
-      local names, off = {}, 0
-      for name, m in pairs(db.members) do
-        local l = m.level or 0
-        if not m.gone and l >= d[2] and l <= d[3] and first(name) ~= me then
-          if on[name] then names[#names + 1] = nameIn(name, m.class) .. " " .. DIM .. l .. "|r"
-          elseif (m.last or 0) >= fresh then off = off + 1 end
-        end
-      end
-      table.sort(names)
-      r.whoText = table.concat(names, ", ")
-      r.range:SetText("Levels " .. d[2] .. "–" .. d[3] .. "  ·  " .. (#names > 0 and (#names .. " online in range: " .. r.whoText) or "nobody online in range") .. (off > 0 and (DIM .. "  +" .. off .. " offline|r") or ""))
-      r:Show()
-    else r:Hide() end
-  end
-  dgMore:SetText(#list > ROWS_DG and ((dgScroll + 1) .. "–" .. math.min(#list, dgScroll + ROWS_DG) .. " of " .. #list .. "  ·  scroll") or "")
-end
-
--- Tabs along the top
-local TABS = { { "today", "Today" }, { "week", "Week" }, { "dungeons", "Dungeons" }, { "recipes", "Recipes" }, { "loot", "Loot" }, { "scribe", "Scribe" } }
+local TABS = { { "today", "Today" }, { "recipes", "Recipes" }, { "scribe", "Scribe" } }
 -- The Online list: sort it (the button cycles zone, level, name, class) and scroll it with the mouse wheel.
 do
   local b = ui.dropdown(pToday, 150, "Sort: ", { { "zone", "Zone" }, { "level", "Level" }, { "name", "Name" }, { "class", "Class" } },
@@ -1515,8 +1134,6 @@ end
 do
   local b = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 68, 20, "Settings"); b:SetPoint("TOPRIGHT", -38, -16)
   b:SetScript("OnClick", function() if ui.setWin:IsShown() then ui.setWin:Hide() else ui.setWin:Show() end end)
-  local a = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 48, 20, "Alts"); a:SetPoint("RIGHT", b, "LEFT", -4, 0)
-  a:SetScript("OnClick", function() show(current == "alts" and (ui.back or "today") or "alts") end)
 end
 
 
@@ -1574,28 +1191,6 @@ local function fillToday()
   todayFoot:SetText(nr > 0 and (GOLD .. nr .. (nr == 1 and " profession needs" or " professions need") .. " reading for the site: see the Recipes tab.|r")
     or (z and ("Busiest today: " .. z[1] .. ", " .. hrs(z[2]) .. " of guild time") or ""))
 end
-local function fillWeek()
-  local list = zoneTotals(7)
-  local top = list[1] and list[1][2] or 1
-  local by = db.ui.zoneSort or "time"
-  ui.zoneDD:set(by)
-  if by == "people" then table.sort(list, function(a, b) if a[3] ~= b[3] then return a[3] > b[3] end return a[2] > b[2] end)
-  elseif by == "name" then table.sort(list, function(a, b) return a[1] < b[1] end) end
-  local off = math.max(0, math.min(ui.zoneOff or 0, #list - #zoneRows)); ui.zoneOff = off
-  for i, r in ipairs(zoneRows) do
-    local z = list[i + off]
-    if z then setRow(r, GOLD .. (i + off) .. "|r", INK .. z[1] .. "|r" .. DIM .. "  " .. z[3] .. (z[3] == 1 and " guildie" or " guildies") .. "|r", hrs(z[2]), z[2] / top) else r:Hide() end
-  end
-  if not list[1] then setRow(zoneRows[1], "", DIM .. "No zone time noted this week yet.|r", "") end
-  local avg, max, best = hourGrid()
-  for d = 0, 6 do for h = 0, 23 do
-    local a, c = avg[d][h], grid[d][h]
-    if a and max > 0 then local s = SHADES[math.max(1, math.ceil(a / max * 5))]; c:SetColorTexture(s[1], s[2], s[3], 1)
-    else c:SetColorTexture(0.13, 0.08, 0.06, 1) end
-  end end
-  local dn = { "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays" }
-  weekFoot:SetText(best and ("Busiest: " .. GOLD .. dn[best[1] + 1] .. " around " .. ((best[2] % 12 == 0) and 12 or best[2] % 12) .. (best[2] < 12 and "am" or "pm") .. "|r, " .. (math.floor(best[3] * 10 + 0.5) / 10) .. " online") or "Busiest hours show after a few days of notes.")
-end
 local function fillScribe()
   local days, firstDay = {}, nil
   for k in pairs(db.hours) do local d = k:sub(1, 10); days[d] = true; if not firstDay or d < firstDay then firstDay = d end end
@@ -1615,7 +1210,7 @@ end
 refresh = function()
   if not db then return end
   if not win:IsShown() then ui.readSync(); return end
-  if current == "today" then fillToday() elseif current == "week" then fillWeek() elseif current == "dungeons" then fillDungeons() elseif current == "recipes" then fillRecipes() elseif current == "loot" then ui.fillLoot() elseif current == "alts" then ui.fillAlts() else fillScribe() end
+  if current == "today" then fillToday() elseif current == "recipes" then fillRecipes() else fillScribe() end
   if current == "today" then db.ui.seen = now() end
   ui.readSync()
 end
@@ -1653,11 +1248,10 @@ ui.compartment = function()
   })
 end
 
-check("summary", "Show my session summary when I log out", -164)
-check("lock", "Lock the windows in place", -188)
-check("share", "Share notes with guildies who run the scribe too", -212)
+check("lock", "Lock the windows in place", -164)
+check("share", "Share notes with guildies who run the scribe too", -188)
 -- Your main, for "alt of" on your other characters (here, and for other scribes over the sharing).
-local mainLabel = text(ui.setPage, "GameFontHighlightSmall"); mainLabel:SetPoint("TOPLEFT", 16, -156)
+local mainLabel = text(ui.setPage, "GameFontHighlightSmall"); mainLabel:SetPoint("TOPLEFT", 16, -86)
 local mainBtn = wowButton(CreateFrame("Button", nil, ui.setPage, "UIPanelButtonTemplate"), 160, 22, "")
 mainBtn:SetPoint("LEFT", mainLabel, "RIGHT", 8, 0)
 mainBtn:SetScript("OnClick", function()
@@ -1674,14 +1268,14 @@ ui.mainBtn = function() local mn = myMain(); mainLabel:SetText("Your main:"); ma
 -- Window size: drag the slider (or roll the mouse wheel over it); the window resizes when you let go.
 do
   local p = ui.setPage
-  local l = text(p, "GameFontHighlightSmall"); l:SetPoint("TOPLEFT", 16, -194)
+  local l = text(p, "GameFontHighlightSmall"); l:SetPoint("TOPLEFT", 16, -124)
   local sl = CreateFrame("Slider", nil, p)
-  sl:SetOrientation("HORIZONTAL"); sl:SetSize(220, 16); sl:SetPoint("TOPLEFT", 16, -214)
+  sl:SetOrientation("HORIZONTAL"); sl:SetSize(220, 16); sl:SetPoint("TOPLEFT", 16, -144)
   sl:SetMinMaxValues(70, 150); sl:SetValueStep(5)
   if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
   local track = tex(sl, "BACKGROUND", 0.20, 0.13, 0.11, 1); track:SetPoint("LEFT", 0, 0); track:SetPoint("RIGHT", 0, 0); track:SetHeight(4)
   sl:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
-  local hint = text(p, "GameFontDisableSmall"); hint:SetPoint("TOPLEFT", 16, -236); hint:SetText("70% to 150%. Good for smaller screens.")
+  local hint = text(p, "GameFontDisableSmall"); hint:SetPoint("TOPLEFT", 16, -166); hint:SetText("70% to 150%. Good for smaller screens.")
   local function pct() return math.max(70, math.min(150, math.floor((sl:GetValue() or 100) / 5 + 0.5) * 5)) end
   local dirty = false
   local function apply()
@@ -1714,155 +1308,35 @@ do
   t:SetJustifyV("TOP"); t:SetHeight(136)
   if t.SetSpacing then t:SetSpacing(3) end
   head:SetText("What's new in " .. ui.ver)
-  t:SetText(GOLD .. "From the site|r  News and the raid countdown at the top of Today.\n"
+  t:SetText(GOLD .. "Slimmer|r  Week, Dungeons, Loot, Alts, the logout summary and the away panel are gone (the site has them). It still notes everything.\n"
+    .. GOLD .. "Recipes|r  Just your professions and their Read buttons.\n"
+    .. GOLD .. "From the site|r  News and the raid countdown at the top of Today.\n"
     .. GOLD .. "Upload check|r  Above: when your notes last reached the site.\n"
-    .. GOLD .. "Addons menu|r  Replaces the minimap button. Shift-click it for settings.\n"
-    .. GOLD .. "Settings|r  Now in a small window of their own.\n"
-    .. GOLD .. "Resize|r  Drag or click the corner grip on any scribe window.")
+    .. GOLD .. "Addons menu|r  Replaces the minimap button. Shift-click it for settings.")
 end
 
--------------------------------------------------------------------- the session summary
--- What you did since you logged in: levels, time played, zones (counted each minute), bosses, good drops, and the
--- guildies you were grouped with. Shown during the logout countdown, or any time with /scribe summary.
-local sess
-local function sessionTick()
-  if not sess then return end
-  if ui.noteMe then ui.noteMe() end
-  local z = GetRealZoneText and GetRealZoneText() or nil
-  if z and z ~= "" then sess.zones[z] = (sess.zones[z] or 0) + 1 end
-  local me = UnitName("player")
-  for n in pairs(groupNames()) do
-    if n ~= short(me) then local m, full = guildie(n); if m then sess.with[full] = (sess.with[full] or 0) + 1 end end
-  end
-end
+-------------------------------------------------------------------- logging in
 ui.login = function()
   local me = UnitName("player")
   if me then db.mine[me] = { lv = UnitLevel("player"), at = now(), class = select(2, UnitClass("player")) } end
   if ui.sharing then ui.sharing() end
-  sess = { t = now(), level = UnitLevel("player"), zones = {}, with = {} }
   -- Back on the tab you left, at the size you chose; and note whether this is a new version.
   if db.ui.tab and pages[db.ui.tab] then current = db.ui.tab end
   ui.applyScale()
   ui.news = db.ui.ver ~= ui.ver
-  if ui.awayStart then pcall(ui.awayStart) end   -- before noteMe, which marks you as on now
-  if ui.noteMe then ui.noteMe() end
-  if ui.askPlayed then C_Timer.After(6, function() pcall(ui.askPlayed) end) end
-  C_Timer.NewTicker(60, sessionTick)
   readSkills()
   if ui.compartment then pcall(ui.compartment) end
 end
-
-local sum = panel("BloodAndTearsScribeSummary", W + 40, 430)
-sum:SetPoint("CENTER", 0, 80)
-ui.grip(sum, "sumScale")
-ui.popup(sum)
-local sumStats = {}
-for i = 1, 4 do
-  local box = tex(sum, "BACKGROUND", 0.07, 0.04, 0.03, 1)
-  local bw = (W + 40 - 24 - 18) / 4
-  box:SetSize(bw, 46); box:SetPoint("TOPLEFT", 12 + (i - 1) * (bw + 6), -58)
-  local n = text(sum, "GameFontNormalLarge", "CENTER"); n:SetPoint("TOP", box, "TOP", 0, -7); n:SetWidth(bw)
-  local l = text(sum, "GameFontDisableSmall", "CENTER"); l:SetPoint("BOTTOM", box, "BOTTOM", 0, 6); l:SetWidth(bw)
-  sumStats[i] = { n = n, l = l }
-end
-local sumLines = {}
-for i = 1, 16 do
-  local fs = text(sum, "GameFontHighlightSmall"); fs:SetPoint("TOPLEFT", 16, -114 - (i - 1) * 16); fs:SetWidth(W + 8)
-  sumLines[i] = fs
-end
--- Items named in the summary: hover for the tooltip, shift-click to link in chat.
-pcall(function()
-  sum:SetHyperlinksEnabled(true)
-  sum:SetScript("OnHyperlinkEnter", function(self, link)
-    GameTooltip:SetOwner(self, "ANCHOR_CURSOR")
-    if pcall(GameTooltip.SetHyperlink, GameTooltip, link) then GameTooltip:Show() end
-  end)
-  sum:SetScript("OnHyperlinkLeave", function() GameTooltip:Hide() end)
-  sum:SetScript("OnHyperlinkClick", function(_, link)
-    if not (IsModifiedClick and IsModifiedClick("CHATLINK") and ChatEdit_InsertLink) then return end
-    local l = Item.link(link)
-    if l then ChatEdit_InsertLink(l) end
-  end)
-end)
-local close = wowButton(CreateFrame("Button", nil, sum, "UIPanelButtonTemplate"), 90, 24, "Close"); close:SetPoint("BOTTOMRIGHT", -26, 12)
-close:SetScript("OnClick", function() sum:Hide() end)
-
-local function fillSummary(leaving)
-  if not sess then return end
-  local me, t = UnitName("player"), now()
-  local lv = UnitLevel("player")
-  sum.title:SetText(fullName(me) .. "'s session")
-  sum.sub:SetText("Level " .. (sess.level or lv) .. (lv ~= sess.level and (" to " .. lv) or "") .. "  ·  " .. clock(sess.t) .. " to " .. clock(t))
-  local bosses, drops = {}, {}
-  for _, k in ipairs(db.kills) do if k.t >= sess.t then bosses[#bosses + 1] = k end end
-  for _, l in ipairs(db.loot) do if l.t >= sess.t and l.who == short(me) then drops[#drops + 1] = l end end
-  local vals = { { (lv - (sess.level or lv) >= 0 and "+" or "") .. (lv - (sess.level or lv)), "Levels" }, { dur(t - sess.t), "Played" }, { #bosses, "Bosses" }, { #drops, "Drops" } }
-  for i, v in ipairs(vals) do sumStats[i].n:SetText(v[1]); sumStats[i].l:SetText(v[2]) end
-  local out = {}
-  local zl = {}
-  for z, m in pairs(sess.zones) do zl[#zl + 1] = { z, m } end
-  table.sort(zl, function(a, b) return a[2] > b[2] end)
-  if #zl > 0 then
-    out[#out + 1] = GOLD .. "Where you went|r"
-    local bits = {}
-    for i = 1, math.min(4, #zl) do bits[#bits + 1] = INK .. zl[i][1] .. "|r " .. DIM .. hrs(zl[i][2]) .. "|r" end
-    out[#out + 1] = table.concat(bits, "   ")
-  end
-  if #bosses > 0 then
-    out[#out + 1] = GOLD .. "Dungeons|r"
-    local by, order = {}, {}
-    for _, k in ipairs(bosses) do local z = k.zone or "?"; if not by[z] then by[z] = {}; order[#order + 1] = z end; table.insert(by[z], k.boss) end
-    for i = 1, math.min(3, #order) do local z = order[i]; out[#out + 1] = INK .. z .. "|r" .. DIM .. "  ·  " .. table.concat(by[z], ", ") .. "|r" end
-  end
-  if #drops > 0 then
-    out[#out + 1] = GOLD .. "Drops|r"
-    local bits = {}
-    for i = 1, math.min(6, #drops) do bits[#bits + 1] = itemText(drops[i]) end
-    out[#out + 1] = table.concat(bits, "  ")
-    if #drops > 6 then out[#out + 1] = DIM .. "and " .. (#drops - 6) .. " more|r" end
-  end
-  local wl = {}
-  for n, m in pairs(sess.with) do wl[#wl + 1] = { n, m } end
-  table.sort(wl, function(a, b) return a[2] > b[2] end)
-  if #wl > 0 then
-    out[#out + 1] = GOLD .. "With guildies|r"
-    local bits = {}
-    for i = 1, math.min(5, #wl) do local m = db.members[wl[i][1]]; bits[#bits + 1] = nameIn(wl[i][1], m and m.class) .. DIM .. " " .. hrs(wl[i][2]) .. "|r" end
-    out[#out + 1] = table.concat(bits, ",  ")
-  end
-  if #out == 0 then out[1] = DIM .. "A quiet one. Nothing noted this session yet.|r" end
-  for i, fs in ipairs(sumLines) do fs:SetText(out[i] or "") end
-  sum:SetHeight(math.max(200, 114 + #out * 16 + 50))
-end
-ui.loggingOut = function() if db and db.ui.summary and sess then sessionTick(); fillSummary(true); sum:Show() end end
-ui.logoutCancelled = function() sum:Hide() end
 
 -------------------------------------------------------------------- /scribe
 SLASH_BTSCRIBE1 = "/scribe"
 SlashCmdList.BTSCRIBE = function(arg)
   if not db then return end
   arg = (arg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-  if arg == "summary" then fillSummary(false); sum:Show(); return end
   if arg == "settings" or arg == "options" then ui.setWin:Show(); return end
   if arg == "reset" then win:ClearAllPoints(); win:SetPoint("CENTER", 0, 60); win:Show(); return end
-  if arg == "week" then show("week") elseif arg == "dungeons" then show("dungeons") elseif arg == "recipes" then show("recipes") elseif arg == "files" or arg == "file" then show("scribe") end
+  if arg == "recipes" then show("recipes") elseif arg == "files" or arg == "file" then show("scribe") end
   if win:IsShown() and arg == "" then win:Hide() else win:Show() end
-end
-
--- Alt-click any item (in your bags, a chat link, a vendor, the auction house) to look up who can make it: the
--- scribe's window opens on the recipe search with that item's name. Shift-click is left alone (it links to chat).
-if hooksecurefunc and HandleModifiedItemClick then
-  pcall(hooksecurefunc, "HandleModifiedItemClick", function(link)
-    pcall(function()
-      if not db or type(link) ~= "string" then return end
-      if not (IsAltKeyDown and IsAltKeyDown()) or (IsShiftKeyDown and IsShiftKeyDown()) or (IsControlKeyDown and IsControlKeyDown()) then return end
-      local name = link:match("%[(.-)%]")
-      if not name or name == "" then return end
-      show("recipes"); win:Show()
-      searchHint:Hide()
-      search:SetText(name:sub(1, 60))
-    end)
-  end)
 end
 
 ---------------------------------------------------------------------------------------------------------------------
