@@ -437,16 +437,35 @@ exports.scribeAuto = onRequest({ region: REGION, maxInstances: 1, timeoutSeconds
   const now = new Date().toISOString();
   await db().doc("guild/helpers").set({ [uid]: { seen: now } }, { merge: true });
   const text = req.rawBody ? req.rawBody.toString("utf8") : "";
-  let result = null;
+  let result = null, report = null;
   if (text.trim()) {
-    try { result = await scribeUploadAs(uid, text); }
-    catch (e) { res.status(400).json({ error: e.message || "Upload failed." }); return; }
-    await q.docs[0].ref.set({ used: now }, { merge: true });
-    await db().doc("guild/helpers").set({ [uid]: { seen: now, up: now } }, { merge: true });
-  }
+    try { result = await scribeUploadAs(uid, text); report = { at: now, ok: true, text: uploadSummary(result) }; }
+    catch (e) {
+      // A problem with the file itself (wrong file, another guild's) goes back to the addon as a report, so the scribe
+      // sees it in game. Anything else (the server having a bad moment) is an error, and the helper tries again later.
+      if (!(e instanceof HttpsError && ["invalid-argument", "failed-precondition"].includes(e.code))) { res.status(400).json({ error: e.message || "Upload failed." }); return; }
+      report = { at: now, ok: false, text: short(e.message || "The site couldn't read the notes file.", 200) };
+    }
+    if (report.ok) await q.docs[0].ref.set({ used: now }, { merge: true });
+    await db().doc("guild/helpers").set({ [uid]: { seen: now, ...(report.ok ? { up: now } : {}), report } }, { merge: true });
+  } else report = ((((await db().doc("guild/helpers").get()).data() || {})[uid]) || {}).report || null;
+  // The site data, plus this scribe's own last upload report on the end (Scribe 0.19.0 shows it on its Scribe tab).
+  // The report's time goes into siteAt, so the helper writes SiteData.lua again whenever there's a new report.
   const sd = (await db().doc("guild/sitedata").get()).data() || {};
-  res.json({ ok: true, result, siteData: sd.text || "", siteAt: sd.at || "" });
+  let siteData = sd.text || "", siteAt = sd.at || "";
+  if (siteData && report && report.at) {
+    siteData += `BloodAndTearsSiteData.upload = {t=${Math.floor(Date.parse(report.at) / 1000) || 0},ok=${report.ok ? "true" : "false"},text=${luaStr(report.text)}}\n`;
+    siteAt += "|" + report.at;
+  }
+  res.json({ ok: true, result, ...(report && !report.ok ? { error: report.text } : {}), siteData, siteAt });
 });
+// One line on what an upload added, for the addon: "47 guildies matched. New: 3 level-ups, 2 dungeon runs."
+function uploadSummary(r) {
+  const a = (r && r.added) || {}, bits = [], n = (x, one, many) => { if (x > 0) bits.push(x + " " + (x === 1 ? one : many)); };
+  n((r && r.levelled || []).length, "level-up", "level-ups"); n(a.runs, "dungeon run", "dungeon runs"); n(a.kills, "boss kill", "boss kills");
+  n(a.loot, "drop", "drops"); n(a.events, "join or leave", "joins and leaves"); n(r && r.recipeChars, "recipe list", "recipe lists");
+  return ((r && r.matched) || 0) + " guildies matched. " + (bits.length ? "New: " + bits.join(", ") + "." : "Nothing new since the last upload.");
+}
 // The site keeps a copy of its "Download for the addon" file here (refreshed when an officer or scribe has the site
 // open), so the helper can bring it to the addon without anyone pressing the button.
 exports.saveSiteData = onCall({ region: REGION, maxInstances: 2 }, async req => {
@@ -454,9 +473,55 @@ exports.saveSiteData = onCall({ region: REGION, maxInstances: 2 }, async req => 
   if (!(await canScribe(req.auth.uid))) throw new HttpsError("permission-denied", "Only officers and guild scribes.");
   const text = String((req.data && req.data.text) || "");
   if (!/^-- Blood and Tears: a snapshot of the guild site/.test(text) || text.length > 400000) throw new HttpsError("invalid-argument", "That isn't the site's addon file.");
-  await db().doc("guild/sitedata").set({ text, at: new Date().toISOString() });
+  const extra = cleanExtra(req.data && req.data.extra);
+  await db().doc("guild/sitedata").set({ text, at: new Date().toISOString(), ...(extra ? { extra } : {}) });
   return { ok: true };
 });
+// The parts of the addon's site data only the browser works out (passports, titles, card of the week, the news),
+// kept so the server can rebuild the rest (levels, professions, recipes, alts, who's in the guild) every hour.
+function cleanExtra(x) {
+  if (!x || typeof x !== "object") return null;
+  const strs = (a, n, len) => (Array.isArray(a) ? a : []).slice(0, n).map(v => short(v, len)).filter(Boolean);
+  const chars = {};
+  for (const [name, c] of Object.entries(x.chars || {}).slice(0, 1500)) if (c && typeof c === "object") chars[short(name, 60)] = { dungeons: strs(c.dungeons, 60, 60), titles: strs(c.titles, 30, 60) };
+  const news = (Array.isArray(x.news) ? x.news : []).slice(0, 12).filter(n => n && +n.t > 0 && n.text).map(n => ({ t: +n.t, tag: short(n.tag, 30), text: short(n.text, 200) }));
+  return { cow: short(x.cow, 60), chars, news, raidsOpen: +x.raidsOpen > 0 ? +x.raidsOpen : 0 };
+}
+const luaStr = v => '"' + String(v ?? "").replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/[\r\n]+/g, " ") + '"';
+const SITE_CLASS_SKILLS = new Set(["Lockpicking", "Comprehension"]);
+// The addon's site data (SiteData.lua), the same file as the site's "Download for the addon". Built in the browser
+// by addonFile() too; keep the two the same shape.
+function siteDataText({ at, cow, rows, news, raidsOpen }) {
+  const t = Math.floor(Date.parse(at) / 1000) || 0, now = Date.now();
+  // Firsts stay news for a week, everything else for three days (FIRST_DAYS and NEWS_DAYS on the site).
+  const fresh = (news || []).filter(n => now - n.t < (/first/i.test(n.tag) ? 7 : 3) * 864e5).slice(0, 8);
+  return "-- Blood and Tears: a snapshot of the guild site for the Scribe addon. Save it as SiteData.lua in\n-- World of Warcraft\\_forever_\\Interface\\AddOns\\BloodAndTearsScribe, replacing the one there, then /reload.\n" +
+    "BloodAndTearsSiteData = {\n at=" + luaStr(at) + ",\n t=" + t + ",\n cotw=" + luaStr(cow) + ",\n raidsOpen=" + (Math.floor((+raidsOpen || 0) / 1000)) + ",\n news={\n" +
+    fresh.map(n => "  {t=" + Math.floor(n.t / 1000) + ",tag=" + luaStr(n.tag) + ",text=" + luaStr(n.text) + "},").join("\n") + "\n },\n chars={\n" + rows.join("\n") + "\n },\n}\n";
+}
+// Every hour (after the armory sync) and after each scribe upload: rebuild the addon's site data from what the server
+// holds, so the helper on scribes' computers brings fresh levels, professions and recipes without anyone having the
+// site open. Waits until a browser has sent the parts only it works out (extra).
+async function buildSiteData() {
+  const ref = db().doc("guild/sitedata"), cur = (await ref.get()).data() || {}, ex = cur.extra;
+  if (!ex || typeof ex !== "object") return null;
+  const roster = ((await db().doc("guild/roster").get()).data() || {}).members;
+  const inGuild = Array.isArray(roster) ? new Set(roster.map(x => keyOf(x && x.name))) : null;
+  const members = (await db().collection("members").get()).docs.map(d => ({ id: d.id, ...d.data() }));
+  const alts = (await db().collection("alts").get()).docs.map(d => ({ id: d.id, ...d.data(), isAlt: true }));
+  const byId = new Map(members.map(m => [m.id, m])), chars = ex.chars || {};
+  const rows = [...members, ...alts].filter(m => !inGuild || inGuild.has(keyOf(plainName(m)))).map(m => {
+    const name = plainName(m), main = m.isAlt ? byId.get(m.owner) : null, c = chars[name] || {};
+    const profs = Object.entries(m.profs || {}).filter(([p, v]) => !SITE_CLASS_SKILLS.has(p) && +v > 0).map(([p, v]) => "[" + luaStr(p) + "]=" + (+v | 0)).join(",");
+    const rec = Object.entries(m.recipes || {}).map(([p, v]) => "[" + luaStr(p) + "]={" + (Array.isArray(v && v.list) ? v.list : []).slice(0, 800).map(luaStr).join(",") + "}").join(",");
+    return "  [" + luaStr(name) + "]={lv=" + (+m.level || 1) + ",cls=" + luaStr(String(m.cls || "").toUpperCase().replace(/\s+/g, "")) + (main ? ",main=" + luaStr(plainName(main)) : "") +
+      ",dungeons={" + (c.dungeons || []).map(luaStr).join(",") + "},profs={" + profs + "},titles={" + (c.titles || []).map(luaStr).join(",") + "}" + (rec ? ",recipes={" + rec + "}" : "") + "},";
+  });
+  const at = new Date().toISOString(), text = siteDataText({ at, cow: ex.cow, rows, news: ex.news, raidsOpen: ex.raidsOpen });
+  if (text.length > 900000) { logger.warn("site data too big", text.length); return null; }
+  await ref.set({ text, at, by: "server" }, { merge: true });
+  return at;
+}
 // Check every character (mains and alts) against the armory, then note when it finished in guild/armory.
 // Officers can fix anyone's character, remove leavers and edit the guild basics.
 // Add officers by character name here. Each name is tied to the first character on the site with that name,
@@ -1094,11 +1159,12 @@ async function scribeUploadAs(uid, text) {
   for (const k of Object.keys(raids).sort().slice(0, -60)) delete raids[k];
   // Dungeon runs (who was in the group inside a dungeon, per dungeon per day), boss kills and good loot inside
   // dungeons and raids. The site turns them into Dungeon Passport stamps, feed lines and loot.
-  const runs = { ...(cur.runs || {}) };
+  const runs = { ...(cur.runs || {}) }, added = { runs: 0, kills: 0, loot: 0, events: 0 };
   for (const r of Object.values(sv.runs || {})) {
     if (!r || !isDay(r.day) || !r.zone) continue;
     const ids = idsOf(r.who); if (!ids.length) continue;
     const k = short(r.day + " " + short(r.zone, 60), 80), old = runs[k];
+    if (!old) added.runs++;
     runs[k] = { day: r.day, zone: short(r.zone, 60), ids: [...new Set([...((old && old.ids) || []), ...ids])] };
   }
   for (const k of Object.keys(runs).sort().slice(0, -200)) delete runs[k];
@@ -1136,7 +1202,7 @@ async function scribeUploadAs(uid, text) {
   for (const x of Array.isArray(sv.kills) ? sv.kills : Object.values(sv.kills || {})) {
     if (!x || !x.boss) continue; const at = iso(x.t), boss = short(x.boss, 60), sig = at + "|" + boss;
     if (!at || seenK.has(sig)) continue; seenK.add(sig);
-    const ids = idsOf(x.who); if (ids.length) kills.push({ at, boss, zone: short(x.zone, 60), ids });
+    const ids = idsOf(x.who); if (ids.length) { kills.push({ at, boss, zone: short(x.zone, 60), ids }); added.kills++; }
   }
   kills.sort((a, b) => (a.at < b.at ? -1 : 1));
   let newGood = false;
@@ -1145,6 +1211,7 @@ async function scribeUploadAs(uid, text) {
     if (!x || !x.name || !(+x.id > 0) || !(+x.q >= 2)) continue;
     const hit = who(x.who), at = iso(x.t); if (!hit || !at) continue;
     const sig = at + "|" + hit.id + "|" + String(x.id); if (seenL.has(sig)) continue; seenL.add(sig);
+    added.loot++;
     loot.push({ at, id: hit.id, item: { id: String(+x.id), q: Math.min(7, +x.q), name: short(x.name, 120) }, zone: short(x.zone, 60) });
     if (+x.q >= 3) newGood = true;
   }
@@ -1155,7 +1222,7 @@ async function scribeUploadAs(uid, text) {
     if (!e || !["joined", "left", "removed"].includes(e.what) || !e.who || opt[keyOf(e.who)]) continue;
     const at = iso(e.t), sig = at + "|" + e.what + "|" + keyOf(e.who); if (!at || seenE.has(sig)) continue; seenE.add(sig);
     const hit = byName.get(keyOf(e.who));
-    events.push({ at, what: e.what, name: short(e.who, 40), ...(hit ? { id: hit.id } : {}) });
+    events.push({ at, what: e.what, name: short(e.who, 40), ...(hit ? { id: hit.id } : {}) }); added.events++;
   }
   events.sort((a, b) => (a.at < b.at ? -1 : 1));
   // Recipes: the uploader's own characters, plus guildies whose own scribes shared theirs over the addon channel (0.10.0).
@@ -1188,7 +1255,9 @@ async function scribeUploadAs(uid, text) {
   await ref.set({ stamps, members, days, hours, raids, runs, zones, zonesOld, kills: kills.slice(-300), loot: loot.slice(-300), events: events.slice(-200), at: iso(sv.at) || new Date().toISOString(), by: short((sv.by && listed.filter(n => keyOf(n).startsWith(keyOf(sv.by) + " ")).length === 1 ? listed.find(n => keyOf(n).startsWith(keyOf(sv.by) + " ")) : sv.by), 40), up: new Date().toISOString() });
   await saveStreaks().catch(err => logger.warn("streaks", err.message));
   if (levelled.length || newGood) await updateFirsts().catch(err => logger.warn("firsts", err.message));
-  return { matched, unknown: unknown.slice(0, 20), unknownN: unknown.length, raids: Object.keys(sv.raids || {}).length, recipeChars, levelled: levelled.slice(0, 20),
+  // New levels and recipe lists reach the addon's site data straight away, not at the next hourly rebuild.
+  if (levelled.length || recipeChars) await buildSiteData().catch(err => logger.warn("site data", err.message));
+  return { matched, added, unknown: unknown.slice(0, 20), unknownN: unknown.length, raids: Object.keys(sv.raids || {}).length, recipeChars, levelled: levelled.slice(0, 20),
     runs: Object.keys(sv.runs || {}).length, zoneDays, kills: (Array.isArray(sv.kills) ? sv.kills : Object.values(sv.kills || {})).length };
 }
 async function syncAll() {
@@ -1209,6 +1278,7 @@ async function syncAll() {
   await saveWeekRecap().catch(err => logger.warn("recaps", err.message));
   await saveTitles().catch(err => logger.warn("titles", err.message));
   await saveStreaks().catch(err => logger.warn("streaks", err.message));
+  await buildSiteData().catch(err => logger.warn("site data", err.message));
   const now = new Date().toISOString(), prev = (await db().doc("guild/armory").get()).data() || {};
   // Remember when the guild list was last read, and say so if it couldn't be (Blizzard may have changed their site).
   // missing: characters the armory had no page for this time (new, under level 10, or renamed), so the roster can say so.

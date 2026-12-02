@@ -146,10 +146,18 @@ Version 0.7.0 adds up **time in each zone**: at each read, every guildie online 
 
 Version 0.8.0 adds **a window and a session summary**, all drawn by the addon itself with the game's fonts and a gingerbread logo (`logo.tga`, 64×64):
 
-- A **minimap button** (drag it round the edge; `/scribe button` hides or shows it) opens the window, and a red pip counts today's new notes since you last looked. `/scribe` also opens it; Escape closes it; it can be dragged and locked.
+- A **minimap button** opened the window, with a red pip counting today's new notes (replaced in 0.19.0 by an entry in the game's addons menu). `/scribe` also opens it; Escape closes it; it can be dragged and locked.
 - **Today:** guildies online now (class colour, level, zone, from the latest guild list read), today's notes newest first (each dungeon with its boss count and how many guildies were with you, every rare-or-better drop, and guildies' dings from the guild list), and the busiest zone today.
 - **This week:** the five busiest zones over seven days with bars, a weekday-by-hour chart in the site's five shades, and the busiest hour. It works from this scribe's own notes, so it's a small view of what the Activity page shows in full.
 Version 0.10.3 tidies the window: the game's own buttons with smaller light labels (the chosen tab lit, gold label), text shadows and the site's ink colours over a 90% panel, sentence-case headings, the close button inside a dark header with the site's red line, taller list rows with faint dividers.
+
+Version 0.19.0 brings the site and the addon closer, and matches Clark's other addons:
+
+- **From the site:** the top line of the Today tab shows the newest guild news (firsts for a week, other headlines for three days, the same as the site's news strip; hover for all of them) and the raid countdown. They come in `SiteData.lua` as `news` and `raidsOpen`.
+- **Upload check:** the Scribe tab says when this scribe's notes last reached the site and what they added ("47 guildies matched. New: 3 level-ups, 2 dungeon runs"), or why the site turned the file down. The automatic upload helper brings this back as `BloodAndTearsSiteData.upload` on the end of `SiteData.lua` (see Automatic scribe upload). Uploads through the site's button don't get one.
+- **Addons menu:** no minimap button; the scribe has an entry in the game's addons menu by the minimap (click opens the window, Shift-click the settings, the tooltip counts new notes and professions to read).
+- **Settings** are in a small window of their own (the Settings button, Shift-click in the addons menu, or `/scribe settings`).
+- **Resize grip:** every scribe window has the three-bar grip in its bottom-right corner (drag, click for 80/100/125/150%, right-click for normal, Ctrl + mouse wheel), its size kept in `db.ui`.
 
 Version 0.16.0 splits the addon into files (listed in the .toc, loaded in order): `SiteData.lua` (from the site), `RecipeData.lua` (written by `tools/recipes/addon_data.py`), `BloodAndTearsScribe.lua` (notes, sharing, window, main tabs) and `Pages.lua` (Loot, Alts, the right-click menu), which builds from the parts the main file lends out as `NS.k`. New features go in their own files the same way, which keeps the main file clear of Lua's limit of 200 names per file. A new file needs a full game restart once.
 
@@ -212,4 +220,8 @@ Every colour on the site comes from the design system in `opendesigner/` (OpenDe
 
 ## Automatic scribe upload
 
-Officers and guild scribes can press "Set up automatic upload" on the Roster (Details). It makes a personal upload key (`scribeKey`; only its SHA-256 is kept, in `scribeKeys/<uid>`) and downloads `BloodAndTears-AutoUpload.cmd`, built from `public/scribe-helper.txt`. Double-clicked on Windows, it finds the WoW Forever folder, copies itself to `%LOCALAPPDATA%\BloodAndTears` and adds a scheduled task ("Blood and Tears scribe upload") that runs hidden every 15 minutes: it posts the notes file to `scribeAuto` when it has changed, and writes the site's latest addon data (kept in `guild/sitedata` by `saveSiteData`, refreshed while an officer or scribe has the site open) to `SiteData.lua`. Double-click it again to remove it. A new key switches the old one off.
+Officers and guild scribes can press "Set up automatic upload" on the Roster (Details). It makes a personal upload key (`scribeKey`; only its SHA-256 is kept, in `scribeKeys/<uid>`) and downloads `BloodAndTears-AutoUpload.cmd`, built from `public/scribe-helper.txt`. Double-clicked on Windows, it finds the WoW Forever folder, copies itself to `%LOCALAPPDATA%\BloodAndTears` and adds a scheduled task ("Blood and Tears scribe upload") that runs hidden every 15 minutes: it posts the notes file to `scribeAuto` when it has changed, and writes the site's latest addon data (kept in `guild/sitedata`) to `SiteData.lua`. Double-click it again to remove it. A new key switches the old one off.
+
+The addon data stays fresh by itself. When an officer or scribe has the site open, it sends the file (`saveSiteData`, at most every 30 minutes) along with the parts only the browser works out: passports, titles, card of the week and the news (kept as `extra`). The server rebuilds the file from those parts and its own levels, professions, recipes, alts and guild list every hour after the armory sync (`buildSiteData`), and straight after an upload that brings new levels or recipe lists. Passports, titles and news still move only when someone has the site open.
+
+Each upload's report (`uploadSummary`) is kept per helper in `guild/helpers` and added to the end of the file the helper fetches, with its time in `siteAt`, so the helper writes `SiteData.lua` again whenever there's a new report. A file the site turns down (the wrong file, another guild's) comes back as a report the addon shows, rather than an error the helper retries every 15 minutes.

@@ -193,6 +193,7 @@ do
   local p = k.panel("BloodAndTearsScribeAway", W, 300)
   p:SetPoint("CENTER", 0, 70)
   p.title:SetText("While you were away")
+  ui.grip(p, "awayScale")
   local stats = {}
   for i = 1, 4 do
     local bw = (W - 24 - 18) / 4
@@ -202,9 +203,9 @@ do
     stats[i] = { n = n, l = l }
   end
   local list = rows(p, 14, -112)
-  local open = wowButton(CreateFrame("Button", nil, p, "UIPanelButtonTemplate"), 140, 22, "Open the Today tab"); open:SetPoint("BOTTOMRIGHT", -14, 12)
+  local open = wowButton(CreateFrame("Button", nil, p, "UIPanelButtonTemplate"), 140, 22, "Open the Today tab"); open:SetPoint("BOTTOMRIGHT", -26, 12)
   open:SetScript("OnClick", function() p:Hide(); k.show("today"); win:Show() end)
-  local foot = text(p, "GameFontDisableSmall"); foot:SetPoint("BOTTOMLEFT", 14, 16); foot:SetWidth(W - 180)
+  local foot = text(p, "GameFontDisableSmall"); foot:SetPoint("BOTTOMLEFT", 14, 16); foot:SetWidth(W - 192)
   foot:SetText("From the guild list and guildies' scribes.")
   local since, loginAt, before = nil, nil, nil
 
@@ -292,5 +293,62 @@ do
     end)
   end
   ui.awayShow = function() if since and build() > 0 then p:Show() end end
-  k.check("away", "Show what happened while I was away, when I log in", -410)
+  k.check("away", "Show what happened while I was away, when I log in", -236)
+end
+
+-- From the site (SiteData.lua, which the automatic upload helper keeps fresh): the top line of the Today tab shows the
+-- raid countdown and the newest guild news (hover for all of it), and the Scribe tab says when this scribe's notes last
+-- reached the site and what they added.
+do
+  local function site() return type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil end
+  local function ago(t)
+    local s = now() - t
+    if s < 3600 then local m = math.max(1, math.floor(s / 60)); return m .. (m == 1 and " minute ago" or " minutes ago") end
+    if s < 172800 then local h = math.floor(s / 3600); return h .. (h == 1 and " hour ago" or " hours ago") end
+    return math.floor(s / 86400) .. " days ago"
+  end
+  local function raidLine(sd)
+    local t = tonumber(sd.raidsOpen); if not t or t <= 0 then return nil end
+    local s = t - now()
+    if s <= 0 then return s > -7 * 86400 and "Raids are open" or nil end
+    local d = math.ceil(s / 86400)
+    return d <= 1 and "Raids open tomorrow" or ("Raids open in " .. d .. " days")
+  end
+  ui.fillSite = function(r)
+    local sd = site()
+    local news = {}
+    for _, n in ipairs(sd and type(sd.news) == "table" and sd.news or {}) do if type(n) == "table" and n.text and n.text ~= "" then news[#news + 1] = n end end
+    local raid = sd and raidLine(sd)
+    local tip = { "|cffe0a862From the site|r" }
+    if raid then tip[#tip + 1] = raid end
+    for _, n in ipairs(news) do tip[#tip + 1] = DIM .. (n.tag or "") .. "|r  " .. n.text end
+    if not sd then
+      setRow(r, "|T" .. "Interface\\AddOns\\BloodAndTearsScribe\\logo:14:14|t", DIM .. "No site data yet. The site's automatic upload brings it.|r", "")
+      return
+    end
+    local top = news[1]
+    local main = top and (INK .. top.text .. "|r") or (DIM .. "No guild news in the last few days.|r")
+    setRow(r, "|T" .. "Interface\\AddOns\\BloodAndTearsScribe\\logo:14:14|t", main, raid and (GOLD .. raid .. "|r") or "", nil, #tip > 1 and tip or nil)
+  end
+  -- The upload report, under the notes file numbers on the Scribe tab.
+  local p = ui.pScribe
+  local head = label(p, "Reaching the site", -148)
+  local line = text(p, "GameFontHighlightSmall"); line:SetPoint("TOPLEFT", 14, -166); line:SetWidth(W - 28)
+  if line.SetWordWrap then line:SetWordWrap(true) end
+  line:SetJustifyV("TOP"); line:SetHeight(42)
+  ui.fillUpload = function()
+    local sd = site()
+    local up = sd and type(sd.upload) == "table" and sd.upload or nil
+    local siteAt = sd and tonumber(sd.t)
+    local dataLine = sd and ("Site data from " .. (siteAt and siteAt > 0 and ago(siteAt) or tostring(sd.at or "?"):sub(1, 10)) .. ".") or "No site data yet."
+    if up and tonumber(up.t) then
+      if up.ok then
+        line:SetText(GOLD .. "Uploaded " .. ago(tonumber(up.t)) .. ".|r " .. tostring(up.text or "") .. "  " .. DIM .. dataLine .. "|r")
+      else
+        line:SetText("|cffff6060Upload turned down " .. ago(tonumber(up.t)) .. ":|r " .. tostring(up.text or "") .. "  " .. DIM .. dataLine .. "|r")
+      end
+    else
+      line:SetText(DIM .. "No upload report yet. The site's automatic upload helper sends one after each upload. " .. dataLine .. "|r")
+    end
+  end
 end

@@ -76,7 +76,8 @@ function Run-Once($cfg, [switch]$Loud) {
   if ($body.Length -gt 0) {
     Set-Prop $cfg 'uploaded' $stamp
     $res = $r.result; $line = 'Uploaded the notes'
-    if ($res) { $line += ': ' + $res.matched + ' guildies matched' + $(if ($res.levelled -and $res.levelled.Count) { ', levels: ' + ($res.levelled -join ', ') } else { '' }) }
+    if ($r.error) { $line = 'The site turned down the notes file: ' + $r.error }
+    elseif ($res) { $line += ': ' + $res.matched + ' guildies matched' + $(if ($res.levelled -and $res.levelled.Count) { ', levels: ' + ($res.levelled -join ', ') } else { '' }) }
     Log $line; if ($Loud) { Write-Host ('  ' + $line) -ForegroundColor Green }
   }
   if ($r.siteData -and [string]$r.siteAt -ne [string]$cfg.siteAt) {

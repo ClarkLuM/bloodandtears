@@ -5726,18 +5726,28 @@ async function sendScribeFile(file){
 // "Download for the addon": a snapshot of the site for the Scribe addon (SiteData.lua in its folder, read on /reload).
 // Everyone on the site: level, class, main (for alts), dungeon passport, professions, titles, recipes, Card of the Week.
 const luaStr=v=>'"'+String(v==null?"":v).replace(/\\/g,"\\\\").replace(/"/g,'\\"').replace(/[\r\n]+/g," ")+'"';
-function addonFile(){
+// The parts of the addon's site data only the browser works out (passports, titles, card of the week, the news). They
+// go to the server with the file, so it can rebuild the rest every hour (buildSiteData in functions/index.js, which
+// writes the same file; keep the two the same shape).
+function siteExtra(){
   const cow=(()=>{try{const c=cardOfWeek();return c&&c.m?nameOf(c.m):""}catch(e){return ""}})();
+  const chars={};
+  for(const m of [...S.members,...S.alts])chars[nameOf(m)]={dungeons:passportOf(m).map(x=>x.name),titles:(()=>{try{return titlesOf(m).map(x=>x.t)}catch(e){return[]}})()};
+  const plain=p=>p==null||p===false?"":Array.isArray(p)?p.map(plain).join(""):typeof p==="object"&&"textContent" in p?p.textContent:String(p);
+  const news=(()=>{try{return newsItems().map(x=>({t:x.t,tag:x.tag,text:plain(x.parts).replace(/\s+/g," ").trim()}))}catch(e){return[]}})();
+  return{cow,chars,news,raidsOpen:RAIDS_OPEN}}
+function addonFile(ex){ex=ex||siteExtra();const now=Date.now();
   const rows=[...S.members,...S.alts].filter(m=>memberState(m)!=="former"||isMine(m)).map(m=>{
-    const main=m.isAlt?memberById(m.owner):null;
+    const main=m.isAlt?memberById(m.owner):null,c=ex.chars[nameOf(m)]||{};
     const profs=Object.entries(m.profs||{}).filter(([p,v])=>!CLASS_SKILLS[p]&&+v>0).map(([p,v])=>"["+luaStr(p)+"]="+(+v|0)).join(",");
-    const dg=passportOf(m).map(x=>luaStr(x.name)).join(",");
-    const ti=(()=>{try{return titlesOf(m).map(x=>luaStr(x.t)).join(",")}catch(e){return ""}})();
     const rec=Object.entries(m.recipes||{}).map(([p,v])=>"["+luaStr(p)+"]={"+(Array.isArray(v&&v.list)?v.list:[]).slice(0,800).map(luaStr).join(",")+"}").join(",");
     return "  ["+luaStr(nameOf(m))+"]={lv="+(+m.level||1)+",cls="+luaStr(String(m.cls||"").toUpperCase().replace(/\s+/g,""))+(main?",main="+luaStr(nameOf(main)):"")+
-      ",dungeons={"+dg+"},profs={"+profs+"},titles={"+ti+"}"+(rec?",recipes={"+rec+"}":"")+"},"});
+      ",dungeons={"+(c.dungeons||[]).map(luaStr).join(",")+"},profs={"+profs+"},titles={"+(c.titles||[]).map(luaStr).join(",")+"}"+(rec?",recipes={"+rec+"}":"")+"},"});
+  // Firsts stay news for a week, the rest for three days (the same as the news strip).
+  const news=ex.news.filter(n=>now-n.t<(/first/i.test(n.tag)?FIRST_DAYS:NEWS_DAYS)*864e5).slice(0,8);
   return "-- Blood and Tears: a snapshot of the guild site for the Scribe addon. Save it as SiteData.lua in\n-- World of Warcraft\\_forever_\\Interface\\AddOns\\BloodAndTearsScribe, replacing the one there, then /reload.\n"+
-    "BloodAndTearsSiteData = {\n at="+luaStr(new Date().toISOString())+",\n cotw="+luaStr(cow)+",\n chars={\n"+rows.join("\n")+"\n },\n}\n"}
+    "BloodAndTearsSiteData = {\n at="+luaStr(new Date(now).toISOString())+",\n t="+Math.floor(now/1000)+",\n cotw="+luaStr(ex.cow)+",\n raidsOpen="+Math.floor((ex.raidsOpen||0)/1000)+",\n news={\n"+
+    news.map(n=>"  {t="+Math.floor(n.t/1000)+",tag="+luaStr(n.tag)+",text="+luaStr(n.text)+"},").join("\n")+"\n },\n chars={\n"+rows.join("\n")+"\n },\n}\n"}
 function downloadAddonFile(){
   const blob=new Blob([addonFile()],{type:"text/plain"}),a=h("a",{href:URL.createObjectURL(blob),download:"SiteData.lua"});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
@@ -5780,13 +5790,13 @@ function openAutoUpload(){
     h("p",{class:"small ter"},"The file has your own upload key in it, so keep it to yourself. Downloading a new one switches the old one off. It only reads the scribe file and writes SiteData.lua, and only talks to this site."),
     h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close"),btn)));
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
-// Officers and scribes keep the server's copy of the addon's site data fresh while they have the site open (at most
-// every 30 minutes from one browser), so the helper always has something recent to bring to the addon.
+// Officers and scribes send the server the addon's site data while they have the site open (at most every 30 minutes
+// from one browser). The server keeps the parts only the browser works out and rebuilds the rest every hour.
 let siteDataBusy=false;
 function keepSiteData(){if(siteDataBusy||!fns||!S.loaded||!S.members.length||!(isOfficer()||isScribe()))return;
   let last=0;try{last=+localStorage.getItem("lg-sd")||0}catch(e){}
   if(Date.now()-last<30*60e3)return;siteDataBusy=true;
-  setTimeout(async()=>{try{await httpsCallable(fns,"saveSiteData")({text:addonFile()});try{localStorage.setItem("lg-sd",String(Date.now()))}catch(e){}}catch(e){}siteDataBusy=false},4000)}
+  setTimeout(async()=>{try{const ex=siteExtra();await httpsCallable(fns,"saveSiteData")({text:addonFile(ex),extra:ex});try{localStorage.setItem("lg-sd",String(Date.now()))}catch(e){}}catch(e){}siteDataBusy=false},4000)}
 function armoryLine(m,can){
   const a=m.armory,busy=S.ui.armBusy===m.id;
   const sync=async()=>{if(!fns){toast("Sync isn't switched on yet.");return}S.ui.armBusy=m.id;render();
