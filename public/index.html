@@ -160,7 +160,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:radial-gradient(110% 70% at 50% -10%,rgb(150 45 30/.28),transparent 60%),radial-gradient(140% 110% at 50% 40%,transparent 48%,rgb(0 0 0/.62) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--base)}
 :root[data-theme="light"] body::before{background:radial-gradient(110% 70% at 50% -10%,rgb(255 236 200/.7),transparent 60%),radial-gradient(140% 110% at 50% 40%,transparent 50%,rgb(120 80 40/.2) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--base)}
 body{background:var(--base)}html{background:var(--base)}body{background:transparent}
-.embers{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}html.scrolling .embers i,html.scrolling .flake{animation-play-state:paused}
+.embers{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+/* Each page has a faint Horde skyline along the bottom of the screen: Orgrimmar, Thunder Bluff, the Undercity's ruins,
+   the Crossroads. Line silhouettes drawn here, very low contrast, so they never compete with what's on the page. */
+.zone-bg{position:fixed;left:0;right:0;bottom:0;height:min(15rem,32vh);z-index:-1;pointer-events:none;color:var(--gilt);opacity:.045;transition:opacity .6s}
+.zone-bg svg{position:absolute;left:50%;bottom:0;width:max(100%,70rem);height:100%;transform:translateX(-50%)}
+.zone-bg.swap{opacity:0}
+:root[data-theme="light"] .zone-bg{color:#6b4a26;opacity:.06}
+@media (max-width:640px){.zone-bg{height:9rem;opacity:.04}}html.scrolling .embers i,html.scrolling .flake{animation-play-state:paused}
+.nt-ic{display:inline-flex;align-items:center;gap:.3125rem;white-space:nowrap}.nt-ic .cls-ic{width:.875rem;height:.875rem;opacity:.9}
 .embers i{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:50%;background:var(--c-embers-1);box-shadow:0 0 6px 2px rgb(255 140 60/.55);opacity:0;animation:ember linear infinite}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.75}100%{transform:translate(var(--dx,30px),-92vh);opacity:0}}
 :root[data-theme="light"] .embers{display:none}
@@ -1065,6 +1073,12 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .gslot{width:2.75rem;height:2.75rem;border-radius:var(--r-md);padding:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:rgb(15 10 9 / .7);border:1px solid var(--frame-line-strong);color:var(--frame-text-4);font:600 var(--fs-eyebrow)/.625rem Figtree,sans-serif;text-align:center;text-decoration:none}
 .gslot img{width:100%;height:100%;display:block;object-fit:cover}
 .gslot.empty img{opacity:.55}
+/* Rarity glow: uncommon and better shine softly in their colour, epics and up a little more. */
+.gslot.q2{box-shadow:0 0 6px -1px color-mix(in srgb,var(--wow-q2) 55%,transparent),inset 0 0 8px -2px color-mix(in srgb,var(--wow-q2) 45%,transparent)}
+.gslot.q3{box-shadow:0 0 8px -1px color-mix(in srgb,var(--wow-q3-bright) 65%,transparent),inset 0 0 9px -2px color-mix(in srgb,var(--wow-q3-bright) 50%,transparent)}
+.gslot.q4{box-shadow:0 0 11px 0 color-mix(in srgb,var(--wow-q4-bright) 70%,transparent),inset 0 0 10px -2px color-mix(in srgb,var(--wow-q4-bright) 55%,transparent)}
+.gslot.q5{box-shadow:0 0 12px 1px color-mix(in srgb,var(--wow-q5) 70%,transparent),inset 0 0 10px -2px color-mix(in srgb,var(--wow-q5) 55%,transparent)}
+.gslot.q6,.gslot.q7{box-shadow:0 0 11px 0 color-mix(in srgb,var(--wow-q6) 65%,transparent),inset 0 0 10px -2px color-mix(in srgb,var(--wow-q6) 50%,transparent)}
 .gslot.q0{border:2px solid var(--wow-q0)}.gslot.q1{border:2px solid #ffffff}.gslot.q2{border:2px solid var(--wow-q2)}.gslot.q3{border:2px solid var(--wow-q3)}.gslot.q4{border:2px solid var(--wow-q4)}.gslot.q5{border:2px solid var(--wow-q5)}.gslot.q6,.gslot.q7{border:2px solid var(--wow-q6)}
 
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1986,6 +2000,20 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 :root[data-theme="light"] .gh::before{background:radial-gradient(45% 60% at 50% 25%,rgb(165 13 44/.1),transparent 75%)}
 .page-head.gh>div.gh-id{display:flex;flex-direction:column;align-items:center;gap:.625rem;min-width:0}
 .gh-crest{width:6rem;height:6rem;filter:drop-shadow(0 6px 18px rgb(0 0 0/.5))}
+/* The guild banner: the crest on a crimson cloth hanging from a gilt rod, swaying a little as if in a breeze. */
+.gh-hang{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:.375rem;filter:drop-shadow(0 10px 18px rgb(0 0 0/.45))}
+.gh-hang::before{content:"";position:absolute;top:0;left:50%;width:9.5rem;height:.4375rem;transform:translateX(-50%);border-radius:1rem;z-index:1;
+  background:linear-gradient(180deg,#f0d08c,var(--gilt) 45%,var(--gilt-deep));box-shadow:0 2px 3px rgb(0 0 0/.4)}
+.gh-hang::after{content:"";position:absolute;top:-.1875rem;left:50%;width:10.75rem;height:.8125rem;transform:translateX(-50%);z-index:1;
+  background:radial-gradient(circle at .40625rem 50%,var(--gilt) 0 .34rem,transparent .36rem),radial-gradient(circle at calc(100% - .40625rem) 50%,var(--gilt) 0 .34rem,transparent .36rem)}
+.gh-banner{width:7.5rem;padding:1.125rem 0 2.75rem;display:flex;justify-content:center;transform-origin:50% 0;animation:gh-sway 7s ease-in-out infinite;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
+  background:linear-gradient(90deg,var(--gilt-deep) 0 2px,var(--gilt) 2px 4px,transparent 4px calc(100% - 4px),var(--gilt) calc(100% - 4px) calc(100% - 2px),var(--gilt-deep) calc(100% - 2px)),
+    linear-gradient(90deg,rgb(0 0 0/.25),transparent 30%,rgb(255 255 255/.06) 55%,transparent 75%,rgb(0 0 0/.3)),linear-gradient(180deg,#8c1328,#5c0c1b 65%,#420914)}
+.gh-banner .gh-crest{width:5.25rem;height:5.25rem;filter:drop-shadow(0 3px 6px rgb(0 0 0/.55))}
+@keyframes gh-sway{0%,100%{transform:rotate(-1.6deg) skewX(.6deg)}50%{transform:rotate(1.6deg) skewX(-.6deg)}}
+html.scrolling .gh-banner{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.gh-banner{animation:none}}
 .gh-txt{display:flex;flex-direction:column;align-items:center;gap:.5rem;min-width:0}
 .gh h1{font-size:var(--fs-display-l);line-height:3.5rem;letter-spacing:.01em}
 .gh-orn{display:flex;align-items:center;gap:.75rem;width:min(26rem,100%);color:var(--gilt)}
@@ -2000,7 +2028,7 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 @media (max-width:640px){
   /* Small on phones so the roster list stays near the top: crest beside the name, one line on the week. */
   .gh{align-items:stretch;text-align:left;padding:.25rem 0 .5rem;gap:.625rem}.gh::before{left:0;transform:none;width:100%}
-  .page-head.gh>div.gh-id{flex-direction:row;align-items:flex-start;gap:.75rem}.gh-crest{width:3.25rem;height:3.25rem}
+  .page-head.gh>div.gh-id{flex-direction:row;align-items:flex-start;gap:.75rem}.gh-crest{width:3.25rem;height:3.25rem}.gh-hang{display:none}
   .gh-txt{align-items:flex-start;gap:.125rem}.gh h1{font-size:1.875rem;line-height:2.25rem}
   .gh-orn,.gh-chips{display:none}.gh-week{font-size:var(--fs-body-sm);margin:0}
   .gh .sync-all{text-align:left}.gh .sync-all .row{justify-content:flex-start}.gh-acts{justify-content:flex-start}
@@ -2502,6 +2530,8 @@ function claimBanner(){
     h("div",{class:"row"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character"),isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Not listed? Add it"):h("span",{class:"small ter",style:"align-self:center"},"Not listed? New guildies show up within the hour."),
       h("button",{class:"btn ghost",type:"button",onclick:()=>{setUi({claimHide:true},true);toast("Hidden. Claim any time from a character's page.")}},"Not now")))}
 const charLink=m=>h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m));
+// A name with a small class icon in front, for lists that otherwise show bare names (feed lines, title holders).
+const nameTag=(m,txt)=>h("span",{class:"nt-ic"},classIcon(m.cls),txt||charLink(m));
 // Class icons from Wowhead's icon set (where the gear icons come from), ringed in the class colour.
 // If an icon can't load, the old colour dot takes its place.
 const classIcon=cls=>{const c=CLASSES[cls];if(!c)return h("span",{class:"dot",style:"background:transparent"});
@@ -2671,6 +2701,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-03","Banners, glows and skylines","The front page hangs the guild crest on a swaying banner, gear slots glow in their rarity colour, guild feed lines and title holders show a small class icon, kill counts count up, and each page has a faint Horde skyline along the bottom: Orgrimmar, Thunder Bluff, the Undercity and the Crossroads.","#roster"],
   ["2026-12-03","Speed records and level pace","Records has Speed Records: the fastest timed clear of each dungeon and the quickest to 60. Character pages show time played on each level. Both come from the guild scribe (version 0.22.0 and up).","#records"],
   ["2026-12-02","A fresh coat of paint","The site opens straight onto the last page you saw while it catches up. Character pages have a jump bar that follows you down the page, Leaderboards are ranked lists with class-coloured bars, every dungeon row shows its loading screen, cards wear a gilt clasp, and badges all share one look.","#roster"],
   ["2026-12-02","A polish pass","The site opens faster after your first visit of the day, Records tidies up on phones (podium places, This Week, See all), character pages get bigger chart labels, and light mode is easier to read.","#records"],
@@ -2951,7 +2982,7 @@ function viewRoster(){
   const my=me(),u=S.ui;
   const claimCard=claimBanner();
   // The front page opens on the guild itself: the crest, the name, and one line on how the week is going.
-  const head=h("div",{class:"page-head gh"},h("div",{class:"gh-id"},h("img",{class:"gh-crest",src:"logo.svg",alt:"",width:"96",height:"96"}),
+  const head=h("div",{class:"page-head gh"},h("div",{class:"gh-id"},h("div",{class:"gh-hang","aria-hidden":"true"},h("div",{class:"gh-banner"},h("img",{class:"gh-crest",src:"logo.svg",alt:"",width:"84",height:"84"}))),
       h("div",{class:"gh-txt"},h("h1",{},"Blood and Tears"),h("div",{class:"gh-orn"},h("span",{},"Horde \u00b7 WoW Forever")),h("p",{class:"gh-week"},weekHeadline()),
         h("div",{class:"gh-chips"},(()=>{const hot=S.members.filter(m=>Date.now()-Date.parse(seenOf(m)||"")<36e5).length,dc=S.widget?Math.max(+S.widget.presence_count||0,(S.widget.members||[]).length):0;
           return[hot?h("span",{class:"gh-chip"},h("i",{class:"gh-dot"}),hot+" on in the last hour"):null,dc?h("span",{class:"gh-chip"},dc+" on Discord"):null,h("span",{class:"gh-chip"},S.members.filter(m=>memberState(m)!=="former").length+" characters")]})()),
@@ -3383,7 +3414,7 @@ function guildTotals(){
       onclick:e=>{e.preventDefault();setUi({raceTab:"firsts"},true);location.hash="#records";setTimeout(()=>{const el=document.getElementById("race-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},250)}},
       h("span",{},k==="epics"?"First epic:":"First 60:"),h("b",{},"up for grabs"));
         return h("div",{class:"total",title:[tip,next].filter(Boolean).join(". ")||null},
-      h("b",{},fmtN(v[k])),h("span",{},/\ds$/.test(label)?[label.slice(0,-1),h("span",{class:"lc"},"s")]:label),wk?h("small",{},"+"+fmtN(wk)+(verb?" "+verb:"")+" this\u00a0week"):null,
+      h("b",k==="hk"?{"data-count":v[k],"data-ck":"hk-guild"}:{},fmtN(v[k])),h("span",{},/\ds$/.test(label)?[label.slice(0,-1),h("span",{class:"lc"},"s")]:label),wk?h("small",{},"+"+fmtN(wk)+(verb?" "+verb:"")+" this\u00a0week"):null,
       // The way to the next guild milestone: how many to go, and a bar along the bottom.
       nx?h("em",{class:"total-to"},fmtN(nx.n-v[k])+" to "+fmtN(nx.n)):null,
       nx?h("i",{class:"total-next","aria-hidden":"true"},h("s",{style:`width:${Math.round(nx.pct*100)}%`})):null,
@@ -3582,6 +3613,44 @@ function eaPic(kind){
   // Six slow embers (there were twelve): enough for the warmth, calm enough to read over.
   for(let i=0;i<6;i++){const s=document.createElement("i");s.style.left=(4+Math.random()*92)+"%";s.style.setProperty("--dx",(Math.random()*60-20)+"px");
     s.style.animationDuration=(10+Math.random()*10)+"s";s.style.animationDelay=(-Math.random()*18)+"s";e.append(s)}document.body.prepend(e)})();
+// The Horde skyline behind each page (see .zone-bg). Drawn from a few simple shapes so it weighs almost nothing.
+const ZONE=(()=>{const W=1600,G=240,f=n=>Math.round(n*10)/10;
+  const spikes=(x0,x1,base,ht,st)=>{let d=`M${x0} ${base}`;for(let x=x0;x<x1;x+=st)d+=`L${f(x+st/2)} ${f(base-ht*(.8+((x*7)%5)/12))}L${f(Math.min(x1,x+st))} ${base}`;return d+"Z"};
+  const hut=(cx,w,ht)=>`M${cx-w/2} ${G}C${cx-w/2} ${G-ht*.9} ${cx-w*.2} ${G-ht} ${cx} ${G-ht}C${cx+w*.2} ${G-ht} ${cx+w/2} ${G-ht*.9} ${cx+w/2} ${G}Z`+
+    `M${cx-w*.3} ${G-ht*.78}Q${cx-w*.5} ${G-ht*1.25} ${cx-w*.62} ${G-ht*1.5}Q${cx-w*.36} ${G-ht*1.2} ${cx-w*.18} ${G-ht*.92}Z`+
+    `M${cx+w*.3} ${G-ht*.78}Q${cx+w*.5} ${G-ht*1.25} ${cx+w*.62} ${G-ht*1.5}Q${cx+w*.36} ${G-ht*1.2} ${cx+w*.18} ${G-ht*.92}Z`;
+  const tent=(cx,w,ht,y=G)=>`M${cx-w/2} ${y}L${cx} ${y-ht}L${cx+w/2} ${y}Z M${cx-w*.12} ${y-ht*.75}L${cx-w*.2} ${y-ht*1.15}L${cx-w*.06} ${y-ht*.82}Z M${cx+w*.12} ${y-ht*.75}L${cx+w*.2} ${y-ht*1.15}L${cx+w*.06} ${y-ht*.82}Z`;
+  const mesa=(x,w,top)=>`M${x} ${G}L${x+w*.08} ${G-top*.4}L${x+w*.04} ${G-top*.55}L${x+w*.12} ${G-top}L${x+w*.88} ${G-top}L${x+w*.96} ${G-top*.55}L${x+w*.92} ${G-top*.4}L${x+w} ${G}Z`;
+  const totem=(x,y,ht)=>`M${x-3} ${y}L${x-3} ${y-ht}L${x-9} ${y-ht-4}L${x-3} ${y-ht-8}L${x-3} ${y-ht-14}L${x+3} ${y-ht-14}L${x+3} ${y-ht-8}L${x+9} ${y-ht-4}L${x+3} ${y-ht}L${x+3} ${y}Z`;
+  const tower=(x,w,ht,broken)=>{let d=`M${x} ${G}L${x} ${G-ht}`;const n=Math.max(3,Math.round(w/10)),cw=w/n;
+    for(let i=0;i<n;i++){const top=G-ht-(i%2?0:9)-(broken&&i>=n-2?-(i-n+3)*14:0);d+=`L${f(x+i*cw)} ${f(top)}L${f(x+(i+1)*cw)} ${f(top)}`}return d+`L${x+w} ${G}Z`};
+  const spire=(x,w,ht)=>`M${x} ${G}L${x} ${G-ht}L${x+w/2} ${G-ht-w*2.2}L${x+w} ${G-ht}L${x+w} ${G}Z`;
+  const tree=(x,ht,w)=>`M${x-2} ${G}L${x-2} ${G-ht}L${x+2} ${G-ht}L${x+2} ${G}Z M${x-w/2} ${G-ht}Q${x} ${G-ht-22} ${x+w/2} ${G-ht}Q${x} ${G-ht-8} ${x-w/2} ${G-ht}Z`;
+  const ground=bumps=>{let d=`M0 ${W}`;d=`M0 ${G+20}L0 ${G}`;for(const[x,y]of bumps)d+=`L${x} ${y}`;return d+`L${W} ${G}L${W} ${G+20}Z`};
+  const S={
+    org:[ground([[300,G-6],[700,G-2],[1100,G-8],[1400,G-3]]),spikes(0,520,G,34,26),spikes(1080,W,G,34,26),hut(180,150,70),hut(430,120,58),hut(1200,140,66),hut(1450,170,80),
+      `M640 ${G}L640 ${G-110}Q800 ${G-200} 960 ${G-110}L960 ${G}L920 ${G}L920 ${G-96}Q800 ${G-160} 680 ${G-96}L680 ${G}Z`,
+      `M640 ${G-110}Q600 ${G-170} 560 ${G-188}Q610 ${G-150} 628 ${G-96}Z M960 ${G-110}Q1000 ${G-170} 1040 ${G-188}Q990 ${G-150} 972 ${G-96}Z`,tent(800,46,40,G-150)],
+    tb:[ground([[400,G-4],[900,G-2],[1300,G-5]]),mesa(80,380,150),mesa(560,460,190),mesa(1120,400,140),tent(190,46,40,G-150),tent(300,56,48,G-150),
+      tent(700,60,50,G-190),tent(860,48,42,G-190),tent(1230,52,44,G-140),tent(1380,44,38,G-140),totem(400,G-150,46),totem(980,G-190,58),totem(1460,G-140,40),
+      `M460 ${G-130}Q510 ${G-112} 560 ${G-140}L560 ${G-136}Q510 ${G-106} 460 ${G-126}Z M1020 ${G-160}Q1070 ${G-130} 1120 ${G-120}L1120 ${G-116}Q1070 ${G-124} 1020 ${G-156}Z`],
+    uc:[ground([[350,G-5],[800,G-3],[1250,G-7]]),tower(120,90,120,1),tower(240,60,80,0),spire(330,40,150),tower(420,180,90,1),tower(640,70,170,0),spire(735,60,190),
+      tower(830,120,110,1),tower(1000,70,70,1),spire(1100,44,140),tower(1180,160,95,1),tower(1380,80,135,0),`M1480 ${G}L1480 ${G-60}L1530 ${G-75}L1560 ${G-40}L1600 ${G-50}L1600 ${G}Z`],
+    xr:[ground([[200,G-8],[600,G-3],[1000,G-10],[1500,G-4]]),tree(160,60,110),tree(420,46,90),tree(1180,70,130),tree(1460,52,100),
+      tower(700,60,130,0),`M690 ${G-130}L760 ${G-130}L748 ${G-150}L702 ${G-150}Z`,tent(820,90,60),tent(920,70,48),hut(1010,90,42),spikes(560,680,G,24,20),spikes(1030,1110,G,22,18)]};
+  const el=document.createElement("div");el.className="zone-bg";el.setAttribute("aria-hidden","true");document.body.prepend(el);let cur="";
+  return k=>{if(!S[k]||k===cur)return;cur=k;const draw=()=>{el.innerHTML=`<svg viewBox="0 0 ${W} ${G+20}" preserveAspectRatio="xMidYMax meet"><path fill="currentColor" d="${S[k].join("")}"/></svg>`;el.classList.remove("swap")};
+    if(el.firstChild){el.classList.add("swap");setTimeout(draw,350)}else draw()}})();
+const RACE_ZONE={Tauren:"tb",Undead:"uc",Scourge:"uc",Orc:"org",Troll:"org"};
+// Kill counts count up the first time they show on each visit (and from the old number when they go up), then sit
+// still through redraws. With reduced motion they just show.
+const countSeen=new Map();
+function countUps(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(const el of document.querySelectorAll("[data-count]")){const k=el.dataset.ck,to=+el.dataset.count;if(!k||!(to>0))continue;
+    const from=countSeen.has(k)?countSeen.get(k):0;countSeen.set(k,to);if(from>=to)continue;
+    const t0=performance.now(),dur=Math.min(1400,500+Math.log10(to-from+1)*250);el.textContent=fmtN(from);
+    const step=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmtN(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(step)};
+    requestAnimationFrame(step)}}
 // While the page is scrolling, the embers and snow hold still (smoother scrolling, kinder to phone batteries).
 (()=>{let t=0;addEventListener("scroll",()=>{if(!t)document.documentElement.classList.add("scrolling");clearTimeout(t);t=setTimeout(()=>{t=0;document.documentElement.classList.remove("scrolling")},200)},{passive:true})})();
 const FLAME='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.3 1c.3 2.2-.8 3.300-2 4.600C5.100 6.900 4 8.200 4 10.100 4 12.800 5.800 15 8 15s4-2.100 4-4.700c0-1.500-.6-2.700-1.300-3.700-.3.900-.8 1.500-1.400 1.800.4-2.500-.2-5.200-1-7.400z"/></svg>';
@@ -4001,7 +4070,7 @@ function journeyText(j,m){const t=String(j.t||""),eq=/^(Equipped|Got) (.+)$/.exe
 /* ---------- Guild feed ---------- */
 // Built from what's already saved: journeys, new characters, the Hall of Firsts and guild milestones. Nothing extra is stored.
 // Lines use game slang ("dinged", "looted"); the saved journey text stays plain because other parts read it.
-const feedWho=m=>isMine(m)?h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)+" (you)"):charLink(m);
+const feedWho=m=>nameTag(m,isMine(m)?h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)+" (you)"):null);
 function feedItems(){
   // Each line has a kind, so Guild History can filter: level, loot, title, guild (joins and leaves), prof, pvp, dungeon, other.
   const out=[],push=(at,parts,k="other",m=null,bit)=>{const t=Date.parse(at||"");if(t)out.push({t,parts,k,who:m?nameOf(m).toLowerCase():"",m,bit})};
@@ -4712,7 +4781,7 @@ function quickest60(){return[...S.members,...S.alts].filter(m=>memberState(m)!==
 function speedCard(){const cl=fastestClears(),q=quickest60();if(!cl.length&&!q.length)return null;
   const tabs=[...(cl.length?[["clears","Fastest clears"]]:[]),...(q.length?[["60","Quickest to 60"]]:[])],tab=tabs.some(t=>t[0]===S.ui.spdTab)?S.ui.spdTab:tabs[0][0];
   const day=t=>new Date(t).toLocaleDateString("en-AU",{day:"numeric",month:"short"});
-  const names=l=>l.slice(0,5).flatMap((m,i)=>[i?", ":"",charLink(m)]).concat(l.length>5?[" and "+(l.length-5)+" more"]:[]);
+  const names=l=>l.slice(0,5).flatMap((m,i)=>[i?", ":"",nameTag(m)]).concat(l.length>5?[" and "+(l.length-5)+" more"]:[]);
   return h("section",{class:"card","aria-labelledby":"spd-h"},
     h("div",{class:"spread",style:"gap:.5rem 1rem"},h("h2",{id:"spd-h"},"Speed Records"),tabs.length>1?seg("Show",tabs,tab,k=>setUi({spdTab:k},true)):null),
     tab==="clears"?h("ol",{class:"spd"},cl.map(c=>h("li",{},h("b",{},c.d),h("span",{class:"spd-t"},fmtPlayed(c.secs)),
@@ -4744,7 +4813,7 @@ function hallOfTitles(inner){
       :x.tied?"Tied: "+x.tied.slice(0,3).map(r=>first(r[0])).join(", ")+(x.tied.length>3?"…":""):x.rows.length===1?"Only "+nameOf(x.rows[0][0])+" so far":"Up for grabs";
     const more=open?h("div",{class:"hot-more small"+anim("t:"+x.k)},
       h("span",{class:"ter"},x.how+(fr?" · "+(/frame$/i.test(fr.name)?fr.name:fr.name+" frame"):"")),
-      x.holder?h("span",{},charLink(x.holder[0])," · "+x.fmt(x.holder[1])+(rg?" · "+rg.text.toLowerCase():"")):null,
+      x.holder?h("span",{},nameTag(x.holder[0])," · "+x.fmt(x.holder[1])+(rg?" · "+rg.text.toLowerCase():"")):null,
       x.tied?h("span",{},"Tied: ",x.tied.map((r,i)=>[i?", ":"",charLink(r[0])])," · "+x.fmt(x.tied[0][1])):null,
       x.next?h("span",{},"Next: ",charLink(x.next[0])," · ",x.fmt(x.next[1])):x.holder?null:h("span",{class:"ter"},"Be alone at the top of the board to take it.")):null;
     return h("li",{class:"hot-tile"+(open?" open":"")+(x.holder&&isMine(x.holder[0])?" me":"")+(x.holder?"":" free"),style:fr?`--f0:${fr.f[0]};--f1:${fr.f[1]}`:null},
@@ -5424,7 +5493,7 @@ function viewChar(coll,id){
           h("span",{class:"small ter"},"It's claimed on another phone or computer. This asks for this one to be added; an officer or your other device approves it."))):null)),
     dupeBanner(m),
     reqOf(m)&&!myReq(m)&&(owns(m)||isOfficer())?h("div",{class:"card ask",style:"margin-top:1rem"},askRow(m)):null];
-  out.push(h("section",{class:"totals ch-nums t"+Math.min(4,nums.length),"aria-label":"At a glance"},nums.map(([l,v])=>h("div",{class:"total"},h("b",{},v),h("span",{},l)))));
+  out.push(h("section",{class:"totals ch-nums t"+Math.min(4,nums.length),"aria-label":"At a glance"},nums.map(([l,v])=>h("div",{class:"total"},h("b",l==="Kills"?{"data-count":+(m.armory||{}).hk||0,"data-ck":"hk-"+m.id}:{},v),h("span",{},l)))));
   if(!m.isAlt)out.push(charWeek(m));
   out.push(armoryLine(m,can||!!S.user));
   // On phones the page is split into sections (one at a time); on wider screens everything shows.
@@ -6328,6 +6397,8 @@ function render(){
   const views={roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
   const body=r.page==="char"?viewChar(r.coll,r.id):r.page==="activity"?viewActivity(r.tab):views[r.page]();
   document.documentElement.classList.add("gl-ember");
+  {const cm=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null;
+   ZONE(cm?RACE_ZONE[cm.race]||"org":{roster:"org",professions:"org",records:"tb",lfg:"uc",raids:"uc",activity:"xr",style:"org"}[r.page]||"org")}
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.
   const net=!navigator.onLine?(S.pending?"You're offline. Your changes are saved on this device and will sync when you reconnect.":"You're offline. Showing the last copy saved on this device."):S.slowSync?"Still syncing your changes…":"";
   app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="raids"?"lfg":r.page),
@@ -6343,6 +6414,7 @@ function render(){
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
+  try{countUps()}catch(e){}
   fitNews();
   // The loading screen goes once the roster is in (or something's gone wrong, or it's taking too long).
   if(S.loaded||S.error||S.authError||!configured)bootDone();
