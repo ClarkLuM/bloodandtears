@@ -161,13 +161,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
 :root[data-theme="light"] body::before{background:radial-gradient(110% 70% at 50% -10%,rgb(255 236 200/.7),transparent 60%),radial-gradient(140% 110% at 50% 40%,transparent 50%,rgb(120 80 40/.2) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--base)}
 body{background:var(--base)}html{background:var(--base)}body{background:transparent}
 .embers{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-/* Each page has a faint Horde skyline along the bottom of the screen: Orgrimmar, Thunder Bluff, the Undercity's ruins,
-   the Crossroads. Line silhouettes drawn here, very low contrast, so they never compete with what's on the page. */
-.zone-bg{position:fixed;left:0;right:0;bottom:0;height:min(15rem,32vh);z-index:-1;pointer-events:none;color:var(--gilt);opacity:.045;transition:opacity .6s}
-.zone-bg svg{position:absolute;left:50%;bottom:0;width:max(100%,70rem);height:100%;transform:translateX(-50%)}
-.zone-bg.swap{opacity:0}
-:root[data-theme="light"] .zone-bg{color:#6b4a26;opacity:.06}
-@media (max-width:640px){.zone-bg{height:9rem;opacity:.04}}html.scrolling .embers i,html.scrolling .flake{animation-play-state:paused}
 .nt-ic{display:inline-flex;align-items:center;gap:.3125rem;white-space:nowrap}.nt-ic .cls-ic{width:.875rem;height:.875rem;opacity:.9}
 .embers i{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:50%;background:var(--c-embers-1);box-shadow:0 0 6px 2px rgb(255 140 60/.55);opacity:0;animation:ember linear infinite}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.75}100%{transform:translate(var(--dx,30px),-92vh);opacity:0}}
@@ -2700,7 +2693,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-03","Banners, glows and skylines","The front page hangs the guild crest on a swaying banner, gear slots glow in their rarity colour, guild feed lines and title holders show a small class icon, and each page has a faint Horde skyline along the bottom: Orgrimmar, Thunder Bluff, the Undercity and the Crossroads.","#roster"],
+  ["2026-12-03","A banner and a glow","The front page hangs the guild crest on a swaying banner, gear slots glow in their rarity colour, and guild feed lines and title holders show a small class icon.","#roster"],
   ["2026-12-03","Speed records and level pace","Records has Speed Records: the fastest timed clear of each dungeon and the quickest to 60. Character pages show time played on each level. Both come from the guild scribe (version 0.22.0 and up).","#records"],
   ["2026-12-02","A fresh coat of paint","The site opens straight onto the last page you saw while it catches up. Character pages have a jump bar that follows you down the page, Leaderboards are ranked lists with class-coloured bars, every dungeon row shows its loading screen, cards wear a gilt clasp, and badges all share one look.","#roster"],
   ["2026-12-02","A polish pass","The site opens faster after your first visit of the day, Records tidies up on phones (podium places, This Week, See all), character pages get bigger chart labels, and light mode is easier to read.","#records"],
@@ -3612,35 +3605,6 @@ function eaPic(kind){
   // Six slow embers (there were twelve): enough for the warmth, calm enough to read over.
   for(let i=0;i<6;i++){const s=document.createElement("i");s.style.left=(4+Math.random()*92)+"%";s.style.setProperty("--dx",(Math.random()*60-20)+"px");
     s.style.animationDuration=(10+Math.random()*10)+"s";s.style.animationDelay=(-Math.random()*18)+"s";e.append(s)}document.body.prepend(e)})();
-// The Horde skyline behind each page (see .zone-bg). Drawn from a few simple shapes so it weighs almost nothing.
-const ZONE=(()=>{const W=1600,G=240,f=n=>Math.round(n*10)/10;
-  const spikes=(x0,x1,base,ht,st)=>{let d=`M${x0} ${base}`;for(let x=x0;x<x1;x+=st)d+=`L${f(x+st/2)} ${f(base-ht*(.8+((x*7)%5)/12))}L${f(Math.min(x1,x+st))} ${base}`;return d+"Z"};
-  const hut=(cx,w,ht)=>`M${cx-w/2} ${G}C${cx-w/2} ${G-ht*.9} ${cx-w*.2} ${G-ht} ${cx} ${G-ht}C${cx+w*.2} ${G-ht} ${cx+w/2} ${G-ht*.9} ${cx+w/2} ${G}Z`+
-    `M${cx-w*.3} ${G-ht*.78}Q${cx-w*.5} ${G-ht*1.25} ${cx-w*.62} ${G-ht*1.5}Q${cx-w*.36} ${G-ht*1.2} ${cx-w*.18} ${G-ht*.92}Z`+
-    `M${cx+w*.3} ${G-ht*.78}Q${cx+w*.5} ${G-ht*1.25} ${cx+w*.62} ${G-ht*1.5}Q${cx+w*.36} ${G-ht*1.2} ${cx+w*.18} ${G-ht*.92}Z`;
-  const tent=(cx,w,ht,y=G)=>`M${cx-w/2} ${y}L${cx} ${y-ht}L${cx+w/2} ${y}Z M${cx-w*.12} ${y-ht*.75}L${cx-w*.2} ${y-ht*1.15}L${cx-w*.06} ${y-ht*.82}Z M${cx+w*.12} ${y-ht*.75}L${cx+w*.2} ${y-ht*1.15}L${cx+w*.06} ${y-ht*.82}Z`;
-  const mesa=(x,w,top)=>`M${x} ${G}L${x+w*.08} ${G-top*.4}L${x+w*.04} ${G-top*.55}L${x+w*.12} ${G-top}L${x+w*.88} ${G-top}L${x+w*.96} ${G-top*.55}L${x+w*.92} ${G-top*.4}L${x+w} ${G}Z`;
-  const totem=(x,y,ht)=>`M${x-3} ${y}L${x-3} ${y-ht}L${x-9} ${y-ht-4}L${x-3} ${y-ht-8}L${x-3} ${y-ht-14}L${x+3} ${y-ht-14}L${x+3} ${y-ht-8}L${x+9} ${y-ht-4}L${x+3} ${y-ht}L${x+3} ${y}Z`;
-  const tower=(x,w,ht,broken)=>{let d=`M${x} ${G}L${x} ${G-ht}`;const n=Math.max(3,Math.round(w/10)),cw=w/n;
-    for(let i=0;i<n;i++){const top=G-ht-(i%2?0:9)-(broken&&i>=n-2?-(i-n+3)*14:0);d+=`L${f(x+i*cw)} ${f(top)}L${f(x+(i+1)*cw)} ${f(top)}`}return d+`L${x+w} ${G}Z`};
-  const spire=(x,w,ht)=>`M${x} ${G}L${x} ${G-ht}L${x+w/2} ${G-ht-w*2.2}L${x+w} ${G-ht}L${x+w} ${G}Z`;
-  const tree=(x,ht,w)=>`M${x-2} ${G}L${x-2} ${G-ht}L${x+2} ${G-ht}L${x+2} ${G}Z M${x-w/2} ${G-ht}Q${x} ${G-ht-22} ${x+w/2} ${G-ht}Q${x} ${G-ht-8} ${x-w/2} ${G-ht}Z`;
-  const ground=bumps=>{let d=`M0 ${W}`;d=`M0 ${G+20}L0 ${G}`;for(const[x,y]of bumps)d+=`L${x} ${y}`;return d+`L${W} ${G}L${W} ${G+20}Z`};
-  const S={
-    org:[ground([[300,G-6],[700,G-2],[1100,G-8],[1400,G-3]]),spikes(0,520,G,34,26),spikes(1080,W,G,34,26),hut(180,150,70),hut(430,120,58),hut(1200,140,66),hut(1450,170,80),
-      `M640 ${G}L640 ${G-110}Q800 ${G-200} 960 ${G-110}L960 ${G}L920 ${G}L920 ${G-96}Q800 ${G-160} 680 ${G-96}L680 ${G}Z`,
-      `M640 ${G-110}Q600 ${G-170} 560 ${G-188}Q610 ${G-150} 628 ${G-96}Z M960 ${G-110}Q1000 ${G-170} 1040 ${G-188}Q990 ${G-150} 972 ${G-96}Z`,tent(800,46,40,G-150)],
-    tb:[ground([[400,G-4],[900,G-2],[1300,G-5]]),mesa(80,380,150),mesa(560,460,190),mesa(1120,400,140),tent(190,46,40,G-150),tent(300,56,48,G-150),
-      tent(700,60,50,G-190),tent(860,48,42,G-190),tent(1230,52,44,G-140),tent(1380,44,38,G-140),totem(400,G-150,46),totem(980,G-190,58),totem(1460,G-140,40),
-      `M460 ${G-130}Q510 ${G-112} 560 ${G-140}L560 ${G-136}Q510 ${G-106} 460 ${G-126}Z M1020 ${G-160}Q1070 ${G-130} 1120 ${G-120}L1120 ${G-116}Q1070 ${G-124} 1020 ${G-156}Z`],
-    uc:[ground([[350,G-5],[800,G-3],[1250,G-7]]),tower(120,90,120,1),tower(240,60,80,0),spire(330,40,150),tower(420,180,90,1),tower(640,70,170,0),spire(735,60,190),
-      tower(830,120,110,1),tower(1000,70,70,1),spire(1100,44,140),tower(1180,160,95,1),tower(1380,80,135,0),`M1480 ${G}L1480 ${G-60}L1530 ${G-75}L1560 ${G-40}L1600 ${G-50}L1600 ${G}Z`],
-    xr:[ground([[200,G-8],[600,G-3],[1000,G-10],[1500,G-4]]),tree(160,60,110),tree(420,46,90),tree(1180,70,130),tree(1460,52,100),
-      tower(700,60,130,0),`M690 ${G-130}L760 ${G-130}L748 ${G-150}L702 ${G-150}Z`,tent(820,90,60),tent(920,70,48),hut(1010,90,42),spikes(560,680,G,24,20),spikes(1030,1110,G,22,18)]};
-  const el=document.createElement("div");el.className="zone-bg";el.setAttribute("aria-hidden","true");document.body.prepend(el);let cur="";
-  return k=>{if(!S[k]||k===cur)return;cur=k;const draw=()=>{el.innerHTML=`<svg viewBox="0 0 ${W} ${G+20}" preserveAspectRatio="xMidYMax meet"><path fill="currentColor" d="${S[k].join("")}"/></svg>`;el.classList.remove("swap")};
-    if(el.firstChild){el.classList.add("swap");setTimeout(draw,350)}else draw()}})();
-const RACE_ZONE={Tauren:"tb",Undead:"uc",Scourge:"uc",Orc:"org",Troll:"org"};
 // While the page is scrolling, the embers and snow hold still (smoother scrolling, kinder to phone batteries).
 (()=>{let t=0;addEventListener("scroll",()=>{if(!t)document.documentElement.classList.add("scrolling");clearTimeout(t);t=setTimeout(()=>{t=0;document.documentElement.classList.remove("scrolling")},200)},{passive:true})})();
 const FLAME='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.3 1c.3 2.2-.8 3.300-2 4.600C5.100 6.900 4 8.200 4 10.100 4 12.800 5.800 15 8 15s4-2.100 4-4.700c0-1.500-.6-2.700-1.300-3.700-.3.900-.8 1.500-1.400 1.800.4-2.500-.2-5.200-1-7.400z"/></svg>';
@@ -6387,8 +6351,6 @@ function render(){
   const views={roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
   const body=r.page==="char"?viewChar(r.coll,r.id):r.page==="activity"?viewActivity(r.tab):views[r.page]();
   document.documentElement.classList.add("gl-ember");
-  {const cm=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null;
-   ZONE(cm?RACE_ZONE[cm.race]||"org":{roster:"org",professions:"org",records:"tb",lfg:"uc",raids:"uc",activity:"xr",style:"org"}[r.page]||"org")}
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.
   const net=!navigator.onLine?(S.pending?"You're offline. Your changes are saved on this device and will sync when you reconnect.":"You're offline. Showing the last copy saved on this device."):S.slowSync?"Still syncing your changes…":"";
   app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="raids"?"lfg":r.page),
