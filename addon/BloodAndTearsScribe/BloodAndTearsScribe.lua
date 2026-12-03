@@ -87,6 +87,7 @@ local EVENTS_KEPT = 200       -- joins and leaves
 local RAIDS_KEPT = 60
 local RUNS_KEPT = 120         -- dungeon runs (who was in your group inside a dungeon, per dungeon per day)
 local KILLS_KEPT = 300        -- boss kills in dungeons and raids
+local CLEARS_KEPT = 200       -- timed dungeon runs (entering to the last boss), for the site's Fastest clears
 local LOOT_KEPT = 300         -- uncommon-or-better loot your group received inside dungeons and raids
 local ZONE_DAYS_KEPT = 42    -- days of minutes-per-zone kept
 local PERTH = 8 * 3600        -- the guild's day runs on Perth time
@@ -122,6 +123,8 @@ local function init()
   db.stamps = db.stamps or {}   -- dungeons a player marked as done on the Dungeons tab, per character
   db.mine = db.mine or {}       -- this account's characters that have logged in with the scribe (for alts and mains)
   db.itemIds = db.itemIds or {} -- what each recipe makes, by item id (for item tooltips in the recipe search)
+  db.clears = db.clears or {}   -- timed dungeon runs: when the group went in, the last boss kill, which bosses (0.22.0)
+  db.played = db.played or {}   -- per character, time played (seconds) when it reached each level (0.22.0)
   if db.ui.pip == nil then db.ui.pip = true end
   if db.ui.share == nil then db.ui.share = true end
   if db.ui.summary == nil then db.ui.summary = true end
@@ -158,6 +161,7 @@ local function prune()
   table.sort(rk)
   for i = 1, #rk - RUNS_KEPT do db.runs[rk[i]] = nil end
   while #db.kills > KILLS_KEPT do table.remove(db.kills, 1) end
+  while #db.clears > CLEARS_KEPT do table.remove(db.clears, 1) end
   while #db.loot > LOOT_KEPT do table.remove(db.loot, 1) end
 end
 
@@ -301,10 +305,37 @@ local function inInstance()
   local name, instanceType = GetInstanceInfo()
   if instanceType == "party" or instanceType == "raid" then return name, instanceType end
 end
+-- Run timing (0.22.0): a timed run starts when the group goes into a dungeon and ends at the last boss it kills there.
+-- Going out and back in (a corpse run) keeps the same run. Killing a boss that this run already killed means the
+-- dungeon was reset, so a new run starts from when you last went in. A run first seen after a login or /reload inside
+-- the dungeon is marked "late": its start isn't known, so the site leaves it off the Fastest clears.
+local inside, wentIn, loginAt = nil, 0, 0
+local function clearFor(zone)
+  local c = db.clears[#db.clears]
+  if c and c.zone == zone and now() - (c.t1 or c.t0) < 7200 then return c end
+end
+local function newClear(zone, t0)
+  local c = { zone = zone, t0 = t0, n = 0, b = {}, who = {} }
+  if now() - loginAt < 20 and t0 >= loginAt then c.late = true end
+  table.insert(db.clears, c)
+  return c
+end
+local function timeRun(zone)
+  if inside ~= zone then inside = zone; wentIn = now() end
+  local c = clearFor(zone) or newClear(zone, now())
+  for n in pairs(groupNames()) do c.who[n] = true end
+end
+local function timeKill(zone, boss)
+  local c = clearFor(zone) or newClear(zone, wentIn > 0 and wentIn or now())
+  if c.b[boss] then c = newClear(zone, wentIn > 0 and wentIn or now()) end
+  c.b[boss] = true; c.n = c.n + 1; c.t1 = now()
+  for n in pairs(groupNames()) do c.who[n] = true end
+end
 local function readRun()
   if not db then return end
   local zone, kind = inInstance()
-  if kind ~= "party" or not zone then return end
+  if kind ~= "party" or not zone then inside = nil return end
+  pcall(timeRun, zone)
   local key = dayOf(now()) .. " " .. zone
   local r = db.runs[key] or { zone = zone, day = dayOf(now()), who = {} }
   for n in pairs(groupNames()) do r.who[n] = true end
@@ -329,6 +360,8 @@ local function bossKilled(boss, success)
   local who = groupNames()
   table.insert(db.kills, { t = now(), zone = zone, boss = boss, who = who })
   readRun()
+  local _, kind = inInstance()
+  if kind == "party" and zone then pcall(timeKill, zone, boss) end
   prune()
   refresh()
 end
@@ -410,12 +443,34 @@ local function myEntry()
   end
   return found
 end
+-- Time played at each level (0.22.0), for the site's level pace. The game's "time played" answer gives the total and
+-- the time at this level, so total minus that is when this level was reached. Asked quietly at login and after each
+-- ding: the usual "Total time played" lines are kept out of chat when the scribe asked.
+local quietPlayed = false
+local function askPlayed()
+  if not RequestTimePlayed then return end
+  quietPlayed = true
+  C_Timer.After(6, function() quietPlayed = false end)
+  pcall(RequestTimePlayed)
+end
+if type(ChatFrame_DisplayTimePlayed) == "function" then
+  local orig = ChatFrame_DisplayTimePlayed
+  ChatFrame_DisplayTimePlayed = function(...) if quietPlayed then quietPlayed = false return end return orig(...) end
+end
+local function timePlayed(total, thisLevel)
+  local me, lv = UnitName("player"), UnitLevel("player")
+  if not db or not me or type(total) ~= "number" or type(thisLevel) ~= "number" or not lv or lv < 1 then return end
+  local p = db.played[me] or {}; db.played[me] = p
+  p[lv] = math.max(0, math.floor(total - thisLevel))
+  if lv == 1 then p[1] = 0 end
+end
 local function levelUp(newLevel)
   local m = myEntry()
   if not m or type(newLevel) ~= "number" then return end
   m.ups = m.ups or {}
   m.ups[newLevel] = now()
   m.level = newLevel
+  C_Timer.After(3, askPlayed)
   refresh()
 end
 
@@ -489,6 +544,8 @@ f:SetScript("OnEvent", function(_, event, ...)
     askRoster()
     -- The guild list only refreshes when asked: ask every five minutes.
     C_Timer.NewTicker(300, askRoster)
+    loginAt = now()
+    C_Timer.After(12, askPlayed)
     if ui.login then pcall(ui.login) end
   elseif event == "GUILD_ROSTER_UPDATE" then
     readRoster()
@@ -498,6 +555,7 @@ f:SetScript("OnEvent", function(_, event, ...)
       for i = #db.loot, 1, -1 do local w = db.loot[i].who; if w ~= mine and not guildie(w) then table.remove(db.loot, i) end end
     end
   elseif event == "GROUP_ROSTER_UPDATE" or event == "ZONE_CHANGED_NEW_AREA" or event == "PLAYER_ENTERING_WORLD" then
+    if event == "PLAYER_ENTERING_WORLD" and (a1 or a2) then loginAt = now() end
     readRaid()
     pcall(readRun)
   elseif event == "ENCOUNTER_END" then
@@ -519,6 +577,9 @@ f:SetScript("OnEvent", function(_, event, ...)
     refresh()
   elseif event == "PLAYER_LEVEL_UP" then
     levelUp(a1)
+    if not myEntry() then C_Timer.After(3, askPlayed) end
+  elseif event == "TIME_PLAYED_MSG" then
+    timePlayed(a1, a2)
   elseif event == "CHAT_MSG_ADDON" then
     if ui.addonMsg then pcall(ui.addonMsg, a1, a2, a3, a4) end
   end
@@ -531,7 +592,7 @@ f:SetScript("OnEvent", function(_, event, ...)
 end)
 for _, e in ipairs({ "ADDON_LOADED", "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "GROUP_ROSTER_UPDATE", "ZONE_CHANGED_NEW_AREA",
   "CHAT_MSG_SYSTEM", "TRADE_SKILL_SHOW", "TRADE_SKILL_LIST_UPDATE", "TRADE_SKILL_UPDATE", "PLAYER_REGEN_ENABLED", "PLAYER_REGEN_DISABLED", "PLAYER_LEVEL_UP", "PLAYER_ENTERING_WORLD", "ENCOUNTER_END", "CHAT_MSG_LOOT",
-  "CRAFT_SHOW", "CRAFT_UPDATE", "SKILL_LINES_CHANGED",
+  "CRAFT_SHOW", "CRAFT_UPDATE", "SKILL_LINES_CHANGED", "TIME_PLAYED_MSG",
   "CHAT_MSG_ADDON" }) do
   pcall(f.RegisterEvent, f, e)
 end
@@ -1354,6 +1415,7 @@ end
 --      every 15 minutes, and in reply to someone else's. A copy that holds more for a day sends that day.
 --   H  hours online, Z zone minutes, K boss kills, U dungeon runs, S last-seen times (one day's worth each).
 --   P  the sender's own level and professions; R its own recipe lists (in pieces).
+--   C  a timed dungeon run (0.22.0); L the sender's own time played at each level (0.22.0).
 -- Everything merges by keeping the larger number (or the newer list), so the same thing heard twice counts once.
 ---------------------------------------------------------------------------------------------------------------------
 local PREFIX, SYNC_DAYS = "BTScribe1", 14
@@ -1387,6 +1449,7 @@ local function daySum(d)
   for _, who in pairs(db.zones[d] or {}) do for _, m in pairs(who) do n = n + m end end
   for _, k in ipairs(db.kills) do if dayOf(k.t) == d then n = n + 7 end end
   for _, r in pairs(db.runs) do if r.day == d then for _ in pairs(r.who or {}) do n = n + 3 end end end
+  for _, c in ipairs(db.clears) do if c.t1 and dayOf(c.t0) == d then n = n + 5 * (c.n or 0) end end
   for _, m in pairs(db.members) do if m.last and dayOf(m.last) == d then n = n + 1 end end
   return math.floor(n + 0.5)
 end
@@ -1430,6 +1493,13 @@ local function sendDay(d)
     if r.day == d then local w = {}; for n in pairs(r.who or {}) do w[#w + 1] = clean(n, 30) end
       send("U~" .. d .. "~" .. clean(r.zone, 50) .. "~" .. table.concat(w, ",")) end
   end
+  for _, c in ipairs(db.clears) do
+    if c.t1 and dayOf(c.t0) == d then
+      local w = {}
+      for n in pairs(c.who or {}) do w[#w + 1] = clean(n, 30) end
+      send("C~" .. c.t0 .. "~" .. c.t1 .. "~" .. clean(c.zone, 50) .. "~" .. (c.late and 1 or 0) .. "~" .. (c.n or 0) .. "~" .. table.concat(w, ","))
+    end
+  end
   local seen = {}
   for name, m in pairs(db.members) do if m.last and dayOf(m.last) == d then seen[#seen + 1] = clean(name, 40) .. ":" .. m.last end end
   sendList("S~", seen)
@@ -1470,6 +1540,9 @@ end
 local function sendMine()
   local me = UnitName("player")
   local line = myProfLine(); if line then send(line) end
+  local pl = me and db.played[me]
+  if pl then local items = {}; for lv, t in pairs(pl) do items[#items + 1] = lv .. ":" .. t end
+    if #items > 0 then sendList("L~" .. clean(me, 40) .. "~", items) end end
   for prof in pairs((me and db.recipes[me]) or {}) do sendRecipes(me, prof) end
 end
 -- A recipe list is only sent again when it changed.
@@ -1536,6 +1609,28 @@ ui.addonMsg = function(prefix, msg, channel, sender)
     for name, t in (f[2] or ""):gmatch("([^:,]+):(%d+)") do
       local m, v = db.members[name], num(t, 1e9, now() + 600)
       if m and v and v > (m.last or 0) then m.last = v; m.days = m.days or {}; m.days[dayOf(v)] = true end
+    end
+  elseif kind == "C" then
+    local t0, t1, zone = num(f[2], 1e9, 4e9), num(f[3], 1e9, 4e9), clean(f[4], 50)
+    if not t0 or not t1 or t1 < t0 or zone == "" then return end
+    local who, n = {}, num(f[6], 0, 40) or 0
+    for x in (f[7] or ""):gmatch("[^,]+") do who[clean(x, 30)] = true end
+    local same
+    for _, c in ipairs(db.clears) do if c.zone == zone and math.abs(c.t0 - t0) < 900 then same = c break end end
+    if same then
+      for x in pairs(who) do same.who[x] = true end
+      if n > (same.n or 0) or (n == (same.n or 0) and t1 - t0 < (same.t1 or t1) - same.t0 and f[5] ~= "1") then
+        same.t0, same.t1, same.n, same.late = t0, t1, n, f[5] == "1" or nil
+      end
+    else
+      table.insert(db.clears, { zone = zone, t0 = t0, t1 = t1, n = n, b = {}, who = who, late = f[5] == "1" or nil })
+      table.sort(db.clears, function(a, c) return a.t0 < c.t0 end)
+    end
+  elseif kind == "L" and f[2] and f[2] ~= "" then
+    local name = clean(f[2], 40)
+    local p = db.played[name] or {}; db.played[name] = p
+    for lv, t in (f[3] or ""):gmatch("(%d+):(%d+)") do
+      local l, v = num(lv, 1, 60), num(t, 0, 1e8); if l and v and p[l] == nil then p[l] = v end
     end
   elseif kind == "P" and f[2] and f[2] ~= "" then
     local p = { lv = num(f[3], 1, 60), at = now(), ranks = {} }

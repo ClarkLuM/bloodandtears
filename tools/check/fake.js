@@ -34,6 +34,10 @@ const seed={
 }
 {const d=new Date(Date.now()+8*36e5);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);const wk=d.toISOString().slice(0,10);for(const m of Object.values(seed.members))if(m.armory&&m.armory.hkWeek&&m.armory.hkWeek.wk==="WEEK")m.armory.hkWeek.wk=wk}
 const store=window.__seed||JSON.parse(JSON.stringify(seed));window.__store=store;window.__log=[];
+// Scribe 0.22.0 data: time played per level, and timed dungeon runs for Records' Speed Records.
+if(store.members&&store.members[ME])store.members[ME].played={10:14000,12:20500,13:24500,14:29800,18:52000,19:58400,20:65100,22:80300,24:99000};
+if(store.members&&store.members.u2)store.members.u2.played={34:262000};
+{const hrs=x=>new Date(Date.now()-x*36e5).toISOString();store.guild=store.guild||{};if(!store.guild.scribe)store.guild.scribe={clears:[{at:hrs(30),zone:"Ragefire Chasm",secs:1990,n:4,ids:[ME,"u3"]},{at:hrs(50),zone:"Ragefire Chasm",secs:1700,n:3,ids:[ME]},{at:hrs(5),zone:"Wailing Caverns",secs:4021,n:7,ids:["u2",ME]}]}}
 if(window.__seedPatch){store.guild=store.guild||{};store.guild.firsts=window.__seedPatch}
 if(window.__streaks){store.guild=store.guild||{};store.guild.streaks=window.__streaks}
 if(window.__officers){store.guild=store.guild||{};store.guild.officers=window.__officers}

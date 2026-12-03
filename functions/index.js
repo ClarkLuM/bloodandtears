@@ -1168,6 +1168,22 @@ async function scribeUploadAs(uid, text) {
     runs[k] = { day: r.day, zone: short(r.zone, 60), ids: [...new Set([...((old && old.ids) || []), ...ids])] };
   }
   for (const k of Object.keys(runs).sort().slice(0, -200)) delete runs[k];
+  // Timed dungeon runs (scribe 0.22.0): from going in to the last boss, for Records' Fastest clears. Runs first seen
+  // after a login inside the dungeon ("late") have no real start, so they're left out. Two scribes timing the same run
+  // keep the one with more bosses (then the quicker).
+  const clears = Array.isArray(cur.clears) ? cur.clears.slice() : [];
+  for (const c of Array.isArray(sv.clears) ? sv.clears : Object.values(sv.clears || {})) {
+    if (!c || c.late || !c.zone || !(+c.t0 > 1e9) || !(+c.t1 > +c.t0)) continue;
+    const secs = Math.round(+c.t1 - +c.t0), n = Math.max(0, Math.min(40, Math.floor(+c.n || 0)));
+    if (secs < 60 || secs > 6 * 3600 || !n) continue;
+    const ids = idsOf(c.who); if (!ids.length) continue;
+    const zone = short(c.zone, 60), at = iso(c.t0), same = clears.findIndex(x => x.zone === zone && Math.abs(Date.parse(x.at) - Date.parse(at)) < 9e5);
+    const row = { at, zone, secs, n, ids };
+    if (same < 0) clears.push(row);
+    else { const o = clears[same]; row.ids = [...new Set([...(o.ids || []), ...ids])];
+      if (n > o.n || (n === o.n && secs < o.secs)) clears[same] = row; else clears[same] = { ...o, ids: row.ids }; }
+  }
+  clears.sort((a, b) => (a.at < b.at ? -1 : 1));
   // Time in each zone (scribe 0.7+): minutes per guildie per zone per day, for the Records map. Stored by character id;
   // guildies the site doesn't know are added up under "_". The addon keeps adding to today's numbers, so re-uploads take
   // the larger figure instead of adding. Days over two months old are folded into zonesOld (all-time totals); uploads
@@ -1252,7 +1268,15 @@ async function scribeUploadAs(uid, text) {
     for (const [d, t] of Object.entries(ds)) { const at = iso(t); if (at && Object.keys(o).length < 60) o[short(d, 60)] = at; }
     stamps[hit.id] = o;
   }
-  await ref.set({ stamps, members, days, hours, raids, runs, zones, zonesOld, kills: kills.slice(-300), loot: loot.slice(-300), events: events.slice(-200), at: iso(sv.at) || new Date().toISOString(), by: short((sv.by && listed.filter(n => keyOf(n).startsWith(keyOf(sv.by) + " ")).length === 1 ? listed.find(n => keyOf(n).startsWith(keyOf(sv.by) + " ")) : sv.by), 40), up: new Date().toISOString() });
+  // Time played at each level (scribe 0.22.0), per character, for level pace on character pages. Opted-out names skipped.
+  let playedChars = 0;
+  for (const [name, p] of Object.entries(sv.played || {})) {
+    const hit = ownChar(name); if (!hit || opt[keyOf(name)] || !p || typeof p !== "object") continue;
+    const d = dataOf.get(hit.coll + "/" + hit.id) || {}, have = d.played && typeof d.played === "object" ? d.played : {}, out = { ...have };
+    for (const [l, t] of Object.entries(p)) { const lv = Math.floor(+l), v = Math.floor(+t); if (lv >= 1 && lv <= 60 && v >= 0 && v < 1e8) out[lv] = v; }
+    if (JSON.stringify(out) !== JSON.stringify(have)) { await db().doc(`${hit.coll}/${hit.id}`).set({ played: out }, { merge: true }); playedChars++; }
+  }
+  await ref.set({ clears: clears.slice(-300), stamps, members, days, hours, raids, runs, zones, zonesOld, kills: kills.slice(-300), loot: loot.slice(-300), events: events.slice(-200), at: iso(sv.at) || new Date().toISOString(), by: short((sv.by && listed.filter(n => keyOf(n).startsWith(keyOf(sv.by) + " ")).length === 1 ? listed.find(n => keyOf(n).startsWith(keyOf(sv.by) + " ")) : sv.by), 40), up: new Date().toISOString() });
   await saveStreaks().catch(err => logger.warn("streaks", err.message));
   if (levelled.length || newGood) await updateFirsts().catch(err => logger.warn("firsts", err.message));
   // New levels and recipe lists reach the addon's site data straight away, not at the next hourly rebuild.
