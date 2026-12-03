@@ -2006,13 +2006,12 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
   background:linear-gradient(180deg,#f0d08c,var(--gilt) 45%,var(--gilt-deep));box-shadow:0 2px 3px rgb(0 0 0/.4)}
 .gh-hang::after{content:"";position:absolute;top:-.1875rem;left:50%;width:10.75rem;height:.8125rem;transform:translateX(-50%);z-index:1;
   background:radial-gradient(circle at .40625rem 50%,var(--gilt) 0 .34rem,transparent .36rem),radial-gradient(circle at calc(100% - .40625rem) 50%,var(--gilt) 0 .34rem,transparent .36rem)}
-.gh-banner{width:7.5rem;padding:1.125rem 0 2.75rem;display:flex;justify-content:center;transform-origin:50% 0;animation:gh-sway 7s ease-in-out infinite;
+.gh-banner{width:7.5rem;padding:1.125rem 0 2.75rem;display:flex;justify-content:center;transform-origin:50% 0;animation:gh-sway 8s ease-in-out infinite;will-change:transform;backface-visibility:hidden;
   clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);
   background:linear-gradient(90deg,var(--gilt-deep) 0 2px,var(--gilt) 2px 4px,transparent 4px calc(100% - 4px),var(--gilt) calc(100% - 4px) calc(100% - 2px),var(--gilt-deep) calc(100% - 2px)),
     linear-gradient(90deg,rgb(0 0 0/.25),transparent 30%,rgb(255 255 255/.06) 55%,transparent 75%,rgb(0 0 0/.3)),linear-gradient(180deg,#8c1328,#5c0c1b 65%,#420914)}
 .gh-banner .gh-crest{width:5.25rem;height:5.25rem;filter:drop-shadow(0 3px 6px rgb(0 0 0/.55))}
-@keyframes gh-sway{0%,100%{transform:rotate(-1.6deg) skewX(.6deg)}50%{transform:rotate(1.6deg) skewX(-.6deg)}}
-html.scrolling .gh-banner{animation-play-state:paused}
+@keyframes gh-sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 @media (prefers-reduced-motion:reduce){.gh-banner{animation:none}}
 .gh-txt{display:flex;flex-direction:column;align-items:center;gap:.5rem;min-width:0}
 .gh h1{font-size:var(--fs-display-l);line-height:3.5rem;letter-spacing:.01em}
@@ -2701,7 +2700,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-03","Banners, glows and skylines","The front page hangs the guild crest on a swaying banner, gear slots glow in their rarity colour, guild feed lines and title holders show a small class icon, kill counts count up, and each page has a faint Horde skyline along the bottom: Orgrimmar, Thunder Bluff, the Undercity and the Crossroads.","#roster"],
+  ["2026-12-03","Banners, glows and skylines","The front page hangs the guild crest on a swaying banner, gear slots glow in their rarity colour, guild feed lines and title holders show a small class icon, and each page has a faint Horde skyline along the bottom: Orgrimmar, Thunder Bluff, the Undercity and the Crossroads.","#roster"],
   ["2026-12-03","Speed records and level pace","Records has Speed Records: the fastest timed clear of each dungeon and the quickest to 60. Character pages show time played on each level. Both come from the guild scribe (version 0.22.0 and up).","#records"],
   ["2026-12-02","A fresh coat of paint","The site opens straight onto the last page you saw while it catches up. Character pages have a jump bar that follows you down the page, Leaderboards are ranked lists with class-coloured bars, every dungeon row shows its loading screen, cards wear a gilt clasp, and badges all share one look.","#roster"],
   ["2026-12-02","A polish pass","The site opens faster after your first visit of the day, Records tidies up on phones (podium places, This Week, See all), character pages get bigger chart labels, and light mode is easier to read.","#records"],
@@ -2982,7 +2981,7 @@ function viewRoster(){
   const my=me(),u=S.ui;
   const claimCard=claimBanner();
   // The front page opens on the guild itself: the crest, the name, and one line on how the week is going.
-  const head=h("div",{class:"page-head gh"},h("div",{class:"gh-id"},h("div",{class:"gh-hang","aria-hidden":"true"},h("div",{class:"gh-banner"},h("img",{class:"gh-crest",src:"logo.svg",alt:"",width:"84",height:"84"}))),
+  const head=h("div",{class:"page-head gh"},h("div",{class:"gh-id"},h("div",{class:"gh-hang","aria-hidden":"true"},h("div",{class:"gh-banner",style:`animation-delay:-${Math.round(performance.now()%8000)}ms`},h("img",{class:"gh-crest",src:"logo.svg",alt:"",width:"84",height:"84"}))),
       h("div",{class:"gh-txt"},h("h1",{},"Blood and Tears"),h("div",{class:"gh-orn"},h("span",{},"Horde \u00b7 WoW Forever")),h("p",{class:"gh-week"},weekHeadline()),
         h("div",{class:"gh-chips"},(()=>{const hot=S.members.filter(m=>Date.now()-Date.parse(seenOf(m)||"")<36e5).length,dc=S.widget?Math.max(+S.widget.presence_count||0,(S.widget.members||[]).length):0;
           return[hot?h("span",{class:"gh-chip"},h("i",{class:"gh-dot"}),hot+" on in the last hour"):null,dc?h("span",{class:"gh-chip"},dc+" on Discord"):null,h("span",{class:"gh-chip"},S.members.filter(m=>memberState(m)!=="former").length+" characters")]})()),
@@ -3414,7 +3413,7 @@ function guildTotals(){
       onclick:e=>{e.preventDefault();setUi({raceTab:"firsts"},true);location.hash="#records";setTimeout(()=>{const el=document.getElementById("race-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},250)}},
       h("span",{},k==="epics"?"First epic:":"First 60:"),h("b",{},"up for grabs"));
         return h("div",{class:"total",title:[tip,next].filter(Boolean).join(". ")||null},
-      h("b",k==="hk"?{"data-count":v[k],"data-ck":"hk-guild"}:{},fmtN(v[k])),h("span",{},/\ds$/.test(label)?[label.slice(0,-1),h("span",{class:"lc"},"s")]:label),wk?h("small",{},"+"+fmtN(wk)+(verb?" "+verb:"")+" this\u00a0week"):null,
+      h("b",{},fmtN(v[k])),h("span",{},/\ds$/.test(label)?[label.slice(0,-1),h("span",{class:"lc"},"s")]:label),wk?h("small",{},"+"+fmtN(wk)+(verb?" "+verb:"")+" this\u00a0week"):null,
       // The way to the next guild milestone: how many to go, and a bar along the bottom.
       nx?h("em",{class:"total-to"},fmtN(nx.n-v[k])+" to "+fmtN(nx.n)):null,
       nx?h("i",{class:"total-next","aria-hidden":"true"},h("s",{style:`width:${Math.round(nx.pct*100)}%`})):null,
@@ -3642,15 +3641,6 @@ const ZONE=(()=>{const W=1600,G=240,f=n=>Math.round(n*10)/10;
   return k=>{if(!S[k]||k===cur)return;cur=k;const draw=()=>{el.innerHTML=`<svg viewBox="0 0 ${W} ${G+20}" preserveAspectRatio="xMidYMax meet"><path fill="currentColor" d="${S[k].join("")}"/></svg>`;el.classList.remove("swap")};
     if(el.firstChild){el.classList.add("swap");setTimeout(draw,350)}else draw()}})();
 const RACE_ZONE={Tauren:"tb",Undead:"uc",Scourge:"uc",Orc:"org",Troll:"org"};
-// Kill counts count up the first time they show on each visit (and from the old number when they go up), then sit
-// still through redraws. With reduced motion they just show.
-const countSeen=new Map();
-function countUps(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
-  for(const el of document.querySelectorAll("[data-count]")){const k=el.dataset.ck,to=+el.dataset.count;if(!k||!(to>0))continue;
-    const from=countSeen.has(k)?countSeen.get(k):0;countSeen.set(k,to);if(from>=to)continue;
-    const t0=performance.now(),dur=Math.min(1400,500+Math.log10(to-from+1)*250);el.textContent=fmtN(from);
-    const step=t=>{if(!el.isConnected)return;const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmtN(Math.round(from+(to-from)*e));if(p<1)requestAnimationFrame(step)};
-    requestAnimationFrame(step)}}
 // While the page is scrolling, the embers and snow hold still (smoother scrolling, kinder to phone batteries).
 (()=>{let t=0;addEventListener("scroll",()=>{if(!t)document.documentElement.classList.add("scrolling");clearTimeout(t);t=setTimeout(()=>{t=0;document.documentElement.classList.remove("scrolling")},200)},{passive:true})})();
 const FLAME='<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8.3 1c.3 2.2-.8 3.300-2 4.600C5.100 6.900 4 8.200 4 10.100 4 12.800 5.800 15 8 15s4-2.100 4-4.700c0-1.500-.6-2.700-1.300-3.700-.3.900-.8 1.500-1.400 1.800.4-2.500-.2-5.200-1-7.400z"/></svg>';
@@ -5493,7 +5483,7 @@ function viewChar(coll,id){
           h("span",{class:"small ter"},"It's claimed on another phone or computer. This asks for this one to be added; an officer or your other device approves it."))):null)),
     dupeBanner(m),
     reqOf(m)&&!myReq(m)&&(owns(m)||isOfficer())?h("div",{class:"card ask",style:"margin-top:1rem"},askRow(m)):null];
-  out.push(h("section",{class:"totals ch-nums t"+Math.min(4,nums.length),"aria-label":"At a glance"},nums.map(([l,v])=>h("div",{class:"total"},h("b",l==="Kills"?{"data-count":+(m.armory||{}).hk||0,"data-ck":"hk-"+m.id}:{},v),h("span",{},l)))));
+  out.push(h("section",{class:"totals ch-nums t"+Math.min(4,nums.length),"aria-label":"At a glance"},nums.map(([l,v])=>h("div",{class:"total"},h("b",{},v),h("span",{},l)))));
   if(!m.isAlt)out.push(charWeek(m));
   out.push(armoryLine(m,can||!!S.user));
   // On phones the page is split into sections (one at a time); on wider screens everything shows.
@@ -6414,7 +6404,6 @@ function render(){
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
-  try{countUps()}catch(e){}
   fitNews();
   // The loading screen goes once the roster is in (or something's gone wrong, or it's taking too long).
   if(S.loaded||S.error||S.authError||!configured)bootDone();
