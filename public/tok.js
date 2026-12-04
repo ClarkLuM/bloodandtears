@@ -256,7 +256,7 @@ function found(){const sc=root.querySelector(".sc");stopTalk();
     el("button",{onclick:e=>{e.currentTarget.parentNode.remove();show(idx+1,true)}},"One more"),el("p",{style:"margin:10px 0 0;font-size:12px;opacity:.7"},"Zug zug.")))}
 
 // ---------- word-by-word captions, read aloud by the browser's own voice ----------
-const TALK_FAST=1.25;
+const TALK_FAST=1.25;let curU=null;
 function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);const CH=4;let w=-1,timer=0,done=false,gotB=false,gen=0,sents=[],k=0;
   const chunk=i=>{const s=Math.floor(i/CH)*CH;cap.textContent="";words.slice(s,s+CH).forEach((t,j)=>cap.append(el("span",{class:s+j===i?"on":""},t)))};
   const setW=i=>{if(i===w||i>=words.length)return;w=i;chunk(i);bar.style.width=((i+1)/words.length*100)+"%"};
@@ -273,9 +273,17 @@ function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);con
     const u=new SpeechSynthesisUtterance(s);if(voice)u.voice=voice;u.rate=Math.min(2,rv.rate*TALK_FAST);u.pitch=rv.pitch;u.volume=1;
     const pre=s.split(/\s+/);u.onstart=()=>{if(!open){try{speechSynthesis.cancel()}catch(e){}return}if(g===gen&&!gotB)setW(start)};
     u.onboundary=e=>{if(g!==gen||(e.name&&e.name!=="word"))return;gotB=true;clearTimeout(timer);let n=0,c=0;for(const p of pre){if(!p)continue;const at=s.indexOf(p,c);if(at>e.charIndex)break;c=at+p.length;n++}setW(start+Math.max(0,n-1))};
-    u.onend=()=>{if(done||g!==gen)return;if(!gotB)setW(Math.min(words.length-1,start+pre.filter(Boolean).length-1));sayNext()};
-    // No voice on this device (or it was blocked): carry on as silent captions from where we got to.
-    u.onerror=e=>{if(done||g!==gen||(e&&/interrupted|canceled/.test(e.error)))return;silent(400)};
+    // Browsers sometimes drop a line without ever saying it finished (Chrome forgets utterances it isn't holding on to,
+    // and some voices just stop). Keep hold of it, and if it goes quiet for too long, move on to the next sentence.
+    let ended=false,dog=0,quiet=0,t0=Date.now();curU=u;
+    const done1=()=>{if(ended||done||g!==gen)return;ended=true;clearTimeout(dog);if(!gotB)setW(Math.min(words.length-1,start+pre.filter(Boolean).length-1));sayNext()};
+    const lim=2500+pre.length*500/u.rate;
+    const watch=()=>{if(ended||done||g!==gen)return;let busy=false;try{busy=(speechSynthesis.speaking||speechSynthesis.pending)&&!speechSynthesis.paused}catch(e){}
+      quiet=busy?0:quiet+1;if(quiet<2&&Date.now()-t0<lim*2){dog=setTimeout(watch,600);return}try{speechSynthesis.cancel()}catch(e){}done1()};
+    u.onend=done1;
+    // An interruption we didn't ask for: carry on with the next sentence.
+    u.onerror=e=>{if(ended||done||g!==gen)return;if(e&&/interrupted|canceled/.test(e.error))return done1();ended=true;clearTimeout(dog);silent(400)};
+    dog=setTimeout(watch,900);
     if(!gotB){clearTimeout(timer);const n=pre.filter(Boolean).length;let j=0;const est=()=>{if(done||gotB||g!==gen||j>=n-1)return;j++;setW(start+j);timer=setTimeout(est,210)};timer=setTimeout(est,240)}
     speechSynthesis.speak(u)};
   // The mute button only switches the voice off or on; the story keeps its place.
