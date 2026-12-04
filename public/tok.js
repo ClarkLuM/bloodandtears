@@ -215,7 +215,7 @@ function makeReel(){if(!deck.length){deck=shuffle(STORIES.map((_,i)=>i));if(deck
   const si=deck.pop();lastStory=si;const x=ctx(),S=STORIES[si],n=reels.length;pickScene(S.v);
   const who=(S.by&&x[S.by])||x[["a","b","c","d"][n%4]]||"a guildie",info=x._info(who)||{};
   const rv0=RACE_VOICE[raceKey(info.race)]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fem=info.gender==="female",rv={...rv0,gender:fem?"female":"male",pitch:Math.min(2,rv0.pitch+(fem?.35:0))},fx=rv.fx||(t=>t),title=fill(S.t,x);
-  const said=[title+(/[.?!]$/.test(title)?"":"."),Math.random()<.5?pick(rv.hi):"",fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",Math.random()<.5?pick(rv.bye):""].filter(Boolean).join(" ");
+  const said=[title+(/[.?!]$/.test(title)?"":"."),Math.random()<.8?pick(rv.hi):"",fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",Math.random()<.8?pick(rv.bye):""].filter(Boolean).join(" ");
   return{title,said,rv,who,info,comment:fill(S.c,x),scene,likes:LIKES(),comments:String(Math.floor(Math.random()*900)+40),liked:false}}
 function show(i,same){stopTalk();if(i<0)i=0;idx=i;let fresh=false;while(reels.length<=idx){reels.push(makeReel());fresh=true;seen++}
   const r=reels[idx],who=r.who,info=r.info,title=r.title,comment=r.comment;scene=lastScene=r.scene;SST[scene]=null;music(muted?null:scene);
