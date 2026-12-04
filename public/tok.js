@@ -12,6 +12,12 @@ document.addEventListener("keydown",e=>{if(open||e.ctrlKey||e.metaKey||e.altKey)
   if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;
   if(e.key.length!==1){return}keys=(keys+e.key.toLowerCase()).slice(-WORD.length);if(keys===WORD){keys="";start()}});
 
+// Trigger 3: type "zugzug" into any search box on the site (the header Search, roster search and so on).
+document.addEventListener("input",e=>{const t=e.target;if(open||!t||t.tagName!=="INPUT"||t.type!=="search")return;
+  if(String(t.value).toLowerCase().replace(/[^a-z]/g,"")!==WORD)return;
+  t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.blur();const d=t.closest("dialog");if(d&&d.open)try{d.close()}catch(x){}
+  setTimeout(start,50)},true);
+
 // ---------- guild data (from the page, when it's there) ----------
 const guild=()=>{let g=null;try{g=typeof window.btTok==="function"?window.btTok():null}catch(e){}
   const chars=(g&&Array.isArray(g.chars)?g.chars:[]).filter(c=>c&&c.name&&c.name!=="Unnamed");return{chars,me:g&&g.me||null}};
