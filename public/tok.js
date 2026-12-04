@@ -175,7 +175,7 @@ const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localSto
 
 function start(){if(open)return;open=true;lastFocus=document.activeElement;
   if(!document.getElementById("bt-tok-css"))document.head.append(el("style",{id:"bt-tok-css"},CSS));
-  muted=store("bt-tok-mute")==="1"||!("speechSynthesis" in window);
+  muted=store("bt-tok-mute")==="1";
   reels=[];deck=[];idx=0;seen=0;
   root=el("div",{class:"bt-tok",role:"dialog","aria-modal":"true","aria-label":"OrcTok"});
   const sc=el("div",{class:"sc"});root.append(el("div",{class:"ph"},el("div",{class:"notch"}),sc));
@@ -202,7 +202,8 @@ const onKey=e=>{if(!open)return;const k=e.key;
   else if(k==="m"){e.stopPropagation();toggleMute()}
   else if(k==="l"){e.stopPropagation();like()}
   else if(k==="/")e.stopPropagation()};
-function toggleMute(){muted=!muted;store("bt-tok-mute",muted?"1":"0");const b=root&&root.querySelector(".mute");if(b)b.textContent=muted?"🔇":"🔊";show(idx,true)}
+function toggleMute(){muted=!muted;store("bt-tok-mute",muted?"1":"0");const b=root&&root.querySelector(".mute");if(b)b.textContent=muted?"🔇":"🔊";
+  if(MG&&AC)try{MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(muted?0:.55,AC.currentTime,.03)}catch(e){}if(run&&run.mute)run.mute(muted)}
 
 // Tapping a poster opens their character page (BloodTok closes first).
 function goTo(href){if(!href||!/^#char\/members\/[\w%-]+$/.test(href))return false;pushed=false;close();location.hash=href;return true}
@@ -218,7 +219,7 @@ function makeReel(){if(!deck.length){deck=shuffle(STORIES.map((_,i)=>i));if(deck
   const said=[title+(/[.?!]$/.test(title)?"":"."),Math.random()<.8?pick(rv.hi):"",fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",Math.random()<.8?pick(rv.bye):""].filter(Boolean).join(" ");
   return{title,said,rv,who,info,comment:fill(S.c,x),scene,likes:LIKES(),comments:String(Math.floor(Math.random()*900)+40),liked:false}}
 function show(i,same){stopTalk();if(i<0)i=0;idx=i;let fresh=false;while(reels.length<=idx){reels.push(makeReel());fresh=true;seen++}
-  const r=reels[idx],who=r.who,info=r.info,title=r.title,comment=r.comment;scene=lastScene=r.scene;SST[scene]=null;music(muted?null:scene);
+  const r=reels[idx],who=r.who,info=r.info,title=r.title,comment=r.comment;scene=lastScene=r.scene;SST[scene]=null;music(scene);
   const ccol=CLS_COL[info.cls]||"#fff";const pic=/^https:\/\/render\.worldofwarcraft\.com\/[\w\/.?=-]+$/.test(info.pic||"")?info.pic:"";const face=pic?`background-image:url("${pic}");background-size:cover`:"";const handle="@"+String(who).toLowerCase().replace(/[^a-z0-9']+/g,"");
   const feed=root.querySelector(".feed");const old=feed.querySelector(".slide");
   curLiked=false;
@@ -252,33 +253,36 @@ function found(){const sc=root.querySelector(".sc");stopTalk();
     el("button",{onclick:e=>{e.currentTarget.parentNode.remove();show(idx+1,true)}},"One more"),el("p",{style:"margin:10px 0 0;font-size:12px;opacity:.7"},"Zug zug.")))}
 
 // ---------- word-by-word captions, read aloud by the browser's own voice ----------
-function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);const CH=4;let w=-1,timer=0,done=false,gotB=false;
+function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);const CH=4;let w=-1,timer=0,done=false,gotB=false,gen=0,sents=[],k=0;
   const chunk=i=>{const s=Math.floor(i/CH)*CH;cap.textContent="";words.slice(s,s+CH).forEach((t,j)=>cap.append(el("span",{class:s+j===i?"on":""},t)))};
   const setW=i=>{if(i===w||i>=words.length)return;w=i;chunk(i);bar.style.width=((i+1)/words.length*100)+"%"};
-  const finish=()=>{if(done)return;done=true;clearTimeout(timer);run=null;setTimeout(()=>{if(open&&run===null&&root&&root.contains(cap))next(1)},1400)};
-  run={stop:()=>{done=true;clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){}}};
+  const finish=()=>{if(done)return;done=true;gen++;clearTimeout(timer);run=null;setTimeout(()=>{if(open&&run===null&&root&&root.contains(cap))next(1)},1400)};
   const tick=()=>{if(done)return;if(w+1>=words.length)return finish();setW(w+1);const t=words[w];timer=setTimeout(tick,180+t.length*38+(/[.,?!]$/.test(t)?260:0))};
-  setW(0);
-  if(muted){timer=setTimeout(tick,500);return}
-  // Say it sentence by sentence (long single utterances get cut off in some browsers).
-  const sents=[];let acc=0;text.replace(/[^.?!]+[.?!]*\s*/g,s=>{sents.push({s,start:acc});acc+=s.split(/\s+/).filter(Boolean).length;return s});
-  const voice=pickVoice(rv.gender);let k=0;
-  const sayNext=()=>{if(done)return;if(k>=sents.length)return finish();const {s,start}=sents[k++];
+  // Silent: the captions carry on by themselves from wherever they are.
+  const silent=d=>{gen++;clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){}if(!done)timer=setTimeout(tick,d)};
+  // Voiced: speak from word `from` onwards, sentence by sentence (long single utterances get cut off in some browsers).
+  const voiced=from=>{gen++;clearTimeout(timer);if(from>=words.length)return finish();sents=[];k=0;let acc=from;
+    words.slice(from).join(" ").replace(/[^.?!]+[.?!]*\s*/g,s=>{sents.push({s,start:acc});acc+=s.split(/\s+/).filter(Boolean).length;return s});
+    try{speechSynthesis.cancel();sayNext()}catch(e){silent(500)}};
+  const voice=pickVoice(rv.gender);
+  const sayNext=()=>{if(done)return;if(k>=sents.length)return finish();const g=gen,{s,start}=sents[k++];
     const u=new SpeechSynthesisUtterance(s);if(voice)u.voice=voice;u.rate=rv.rate;u.pitch=rv.pitch;u.volume=1;
-    const pre=s.split(/\s+/);u.onstart=()=>{if(!gotB)setW(start)};
-    u.onboundary=e=>{if(e.name&&e.name!=="word")return;gotB=true;clearTimeout(timer);let n=0,c=0;for(const p of pre){if(!p)continue;const at=s.indexOf(p,c);if(at>e.charIndex)break;c=at+p.length;n++}setW(start+Math.max(0,n-1))};
-    u.onend=()=>{if(done)return;if(!gotB)setW(Math.min(words.length-1,start+pre.filter(Boolean).length-1));sayNext()};
+    const pre=s.split(/\s+/);u.onstart=()=>{if(g===gen&&!gotB)setW(start)};
+    u.onboundary=e=>{if(g!==gen||(e.name&&e.name!=="word"))return;gotB=true;clearTimeout(timer);let n=0,c=0;for(const p of pre){if(!p)continue;const at=s.indexOf(p,c);if(at>e.charIndex)break;c=at+p.length;n++}setW(start+Math.max(0,n-1))};
+    u.onend=()=>{if(done||g!==gen)return;if(!gotB)setW(Math.min(words.length-1,start+pre.filter(Boolean).length-1));sayNext()};
     // No voice on this device (or it was blocked): carry on as silent captions from where we got to.
-    u.onerror=e=>{if(done||(e&&e.error==='interrupted'))return;done=true;clearTimeout(timer);try{speechSynthesis.cancel()}catch(x){}done=false;run={stop:()=>{done=true;clearTimeout(timer)}};timer=setTimeout(tick,400)};
-    if(!gotB){clearTimeout(timer);const n=pre.filter(Boolean).length;let j=0;const est=()=>{if(done||gotB||j>=n-1)return;j++;setW(start+j);timer=setTimeout(est,260)};timer=setTimeout(est,300)}
+    u.onerror=e=>{if(done||g!==gen||(e&&/interrupted|canceled/.test(e.error)))return;silent(400)};
+    if(!gotB){clearTimeout(timer);const n=pre.filter(Boolean).length;let j=0;const est=()=>{if(done||gotB||g!==gen||j>=n-1)return;j++;setW(start+j);timer=setTimeout(est,260)};timer=setTimeout(est,300)}
     speechSynthesis.speak(u)};
-  try{speechSynthesis.cancel();sayNext()}catch(e){muted=true;timer=setTimeout(tick,500)}}
+  // The mute button only switches the voice off or on; the story keeps its place.
+  run={stop:()=>{done=true;gen++;clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){}},mute:m=>{if(done)return;m?silent(300):voiced(w+1)}};
+  setW(0);
+  if(muted||!("speechSynthesis" in window))timer=setTimeout(tick,500);else voiced(0)}
 function stopTalk(){if(run){const r=run;run=null;r.stop()}}
 // Stop the voice dead, including anything still queued (some browsers need a second nudge).
 function hush(){try{speechSynthesis.cancel();setTimeout(()=>{if(!open)speechSynthesis.cancel()},60)}catch(e){}}
-// Switching tabs only pauses it (sound stops at once); coming back replays the reel. It stays open until the × or a click outside the phone.
+// It keeps playing when you switch tabs or alt-tab away, and stays open until the ×, Escape, Back or a click outside the phone.
 const unsel=()=>{try{getSelection().removeAllRanges()}catch(e){}};
-document.addEventListener("visibilitychange",()=>{if(!open)return;if(document.hidden){stopTalk();music(null,true);hush()}else show(idx,true)});
 document.addEventListener("selectstart",e=>{if(open)e.preventDefault()});
 // ---------- a little loop of music for each scene, made on the spot by the browser (no audio files) ----------
 let AC=null,MG=null,mTimer=0,mStep=0,mNext=0,mSong=null,mNoise=null;
@@ -320,10 +324,10 @@ function music(name,hard){
     try{MG.gain.setTargetAtTime(0,AC.currentTime,.08)}catch(e){}return}
   try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
     if(!MG){const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;MG=AC.createGain();MG.gain.value=0;MG.connect(lp).connect(AC.destination)}
-    if(AC.state==="suspended")AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(.55,AC.currentTime,.1)}catch(e){return}
+    if(AC.state==="suspended")AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(muted?0:.55,AC.currentTime,.1)}catch(e){return}
   mSong=SONGS[name]||SONGS.run;mStep=0;mNext=AC.currentTime+.08;
   if(!mTimer)mTimer=setInterval(()=>{if(!mSong||!AC)return;const sp=60/mSong.bpm/4;
-    while(mNext<AC.currentTime+.25){const i=mStep%mSong.len,b=Math.floor(mStep/mSong.len);try{mSong.step(i,mNext,b)}catch(e){}mStep++;mNext+=sp}},60)}
+    while(mNext<AC.currentTime+(document.hidden?1.6:.25)){const i=mStep%mSong.len,b=Math.floor(mStep/mSong.len);try{mSong.step(i,mNext,b)}catch(e){}mStep++;mNext+=sp}},60)}
 
 // A man's or woman's voice to match the poster's character, where the device has both.
 const FEM=/female|woman|samantha|victoria|karen|zira|susan|moira|tessa|fiona|serena|kate|hazel|libby|sonia|natasha|catherine|allison|ava|nicky|google uk english female/i,
