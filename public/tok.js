@@ -119,7 +119,7 @@ const CSS=`
 .bt-tok .rail .liked .ic{color:#ff3b5c;animation:btt-pop .35s}
 @keyframes btt-pop{50%{transform:scale(1.35)}}
 .bt-tok .meta{position:absolute;left:14px;right:76px;bottom:44px;z-index:4;text-shadow:0 1px 3px #000;font-size:14px;line-height:1.35}
-.bt-tok .meta b{font-size:15px}.bt-tok .meta .cls{font-weight:700;font-size:13px}.bt-tok .meta .snd{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden}
+.bt-tok .meta b{font-size:15px}.bt-tok .go{cursor:pointer}.bt-tok .meta .cls{font-weight:700;font-size:13px}.bt-tok .meta .snd{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden}
 .bt-tok .meta .snd em{flex:1;overflow:hidden;font-style:normal}.bt-tok .meta .snd span{display:inline-block;animation:btt-mq 9s linear infinite}
 @keyframes btt-mq{from{transform:translateX(30%)}to{transform:translateX(-100%)}}
 .bt-tok .bar{position:absolute;left:0;right:0;bottom:30px;height:3px;background:rgb(255 255 255/.25);z-index:4}.bt-tok .bar i{display:block;height:100%;width:0;background:#fff}
@@ -176,6 +176,8 @@ const onKey=e=>{if(!open)return;const k=e.key;
   else if(k==="/")e.stopPropagation()};
 function toggleMute(){muted=!muted;store("bt-tok-mute",muted?"1":"0");const b=root&&root.querySelector(".mute");if(b)b.textContent=muted?"🔇":"🔊";show(idx,true)}
 
+// Tapping a poster opens their character page (BloodTok closes first).
+function goTo(href){if(!href||!/^#char\/members\/[\w%-]+$/.test(href))return false;pushed=false;close();location.hash=href;return true}
 // ---------- one story on screen ----------
 let curLiked=false;
 // The feed remembers every video it has shown: scrolling back up replays the same one (same story, poster,
@@ -193,13 +195,13 @@ function show(i,same){stopTalk();if(i<0)i=0;idx=i;let fresh=false;while(reels.le
   const feed=root.querySelector(".feed");const old=feed.querySelector(".slide");
   curLiked=false;
   const slide=el("div",{class:"slide"},
-    el("div",{class:"title"},el("small",{},el("i",{style:face}),"r/BloodAndTears · ",handle),title),
+    el("div",{class:"title"},el("small",{class:info.href?"go":"",onclick:()=>goTo(info.href)},el("i",{style:face}),"r/BloodAndTears · ",handle),title),
     el("div",{class:"cap","aria-live":"off"}),
-    el("div",{class:"rail"},el("button",{class:"av",style:"border-color:"+ccol+";"+face,"aria-label":"Follow "+who,onclick:e=>{e.currentTarget.style.opacity=.6}}),
+    el("div",{class:"rail"},el("button",{class:"av",style:"border-color:"+ccol+";"+face,"aria-label":info.href?"Open the page for "+who:"Follow "+who,onclick:e=>{if(!goTo(info.href))e.currentTarget.style.opacity=.6}}),
       el("button",{class:"lk","aria-label":"Like",onclick:()=>like()},el("span",{class:"ic"},"♥"),el("span",{},r.likes)),
       el("button",{"aria-label":"Comments",onclick:()=>showComment(comment)},el("span",{class:"ic"},"💬"),el("span",{},r.comments)),
       el("button",{"aria-label":"Share",onclick:()=>share(title)},el("span",{class:"ic"},"↪"),el("span",{},"Share"))),
-    el("div",{class:"meta"},el("b",{},handle),info.cls?el("span",{class:"cls",style:"color:"+ccol}," · "+(info.level?"Level "+info.level+" ":"")+[info.race,info.cls].filter(Boolean).join(" ")):null,el("div",{},"#zugzug #horde #bloodandtears #fyp"),el("div",{class:"snd"},"♫",el("em",{},el("span",{},"original sound · "+who+" · "+(SONGS[scene]||SONGS.run).name)))),
+    el("div",{class:"meta"},el("b",{class:info.href?"go":"",onclick:()=>goTo(info.href)},handle),info.cls?el("span",{class:"cls",style:"color:"+ccol}," · "+(info.level?"Level "+info.level+" ":"")+[info.race,info.cls].filter(Boolean).join(" ")):null,el("div",{},"#zugzug #horde #bloodandtears #fyp"),el("div",{class:"snd"},"♫",el("em",{},el("span",{},"original sound · "+who+" · "+(SONGS[scene]||SONGS.run).name)))),
     el("div",{class:"bar"},el("i",{})));
   if(old)old.remove();feed.append(slide);if(r.liked){curLiked=true;slide.querySelector(".rail .lk").classList.add("liked")}
   const cm=root.querySelector(".cm");if(cm)cm.remove();const fd=root.querySelector(".found");if(fd)fd.remove();
