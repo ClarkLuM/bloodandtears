@@ -21,7 +21,7 @@ const CLS_COL={Warrior:"#C69B6D",Paladin:"#F48CBA",Hunter:"#AAD372",Rogue:"#FFF4
 // Each race reads its story in its own way: deeper, faster, slower, and with a line of its own at each end.
 const RACE_VOICE={
  Orc:{pitch:.45,rate:1.02,hi:["Zug zug.","Listen up, grunts.","Lok'tar, friends."],bye:["Back to work.","Strength and honour.","For the Horde."]},
- Troll:{pitch:1.1,rate:1.2,hi:["Ey, mon.","Hey dere, mon.","Ya, ya, listen up."],bye:["Later, mon.","Ya feel me, mon?","Stay cool, mon."],fx:t=>t.replace(/\bthe\b/g,"da").replace(/\bThe\b/g,"Da").replace(/\bthis\b/g,"dis").replace(/\bthat\b/g,"dat").replace(/\bthey\b/g,"dey").replace(/\bthere\b/g,"dere")},
+ Troll:{pitch:1.1,rate:1.2,hi:["Ay, mon.","Hey dere, mon.","Ya, ya, listen up."],bye:["Later, mon.","Ya feel me, mon?","Stay cool, mon."],fx:t=>t.replace(/\bthe\b/g,"da").replace(/\bThe\b/g,"Da").replace(/\bthis\b/g,"dis").replace(/\bthat\b/g,"dat").replace(/\bthey\b/g,"dey").replace(/\bthere\b/g,"dere")},
  Undead:{pitch:.2,rate:.9,hi:["Hmm. The living.","Ah. Another day of not being alive.","Gather round, mortals."],bye:["Back to the crypt.","I'll be in the Undercity. Brooding.","Death is only the beginning. Of this video."]},
  Tauren:{pitch:.05,rate:.8,hi:["Peace, little one.","Greetings, friend.","Sit. Listen."],bye:["Walk with the Earth Mother.","Moo. I mean, farewell.","The plains are patient. So am I."]},
  Skyborne:{pitch:1.35,rate:1.12,hi:["Hello from up here!"],bye:["Mind your head on the way down."]}
