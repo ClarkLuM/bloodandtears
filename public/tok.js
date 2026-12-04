@@ -32,6 +32,8 @@ const RACE_VOICE={
  Tauren:{pitch:.05,rate:.8,hi:["Greetings, traveller.","Hail.","Peace, friend.","Well met.","What brings you here?","Ah, I've been expecting you.","How may I aid you?"],bye:["Walk with the Earth Mother.","Go in peace.","Ancestors watch over you.","May the eternal sun shine upon thee.","Winds be at your back.","We shall meet again."]},
  Skyborne:{pitch:1.35,rate:1.12,hi:["Welcome, friend.","Winds welcome you.","Anu'dora.","Hello.","Land with grace."],bye:["Until we meet again.","May the winds guide you.","Goodbye.","For the shen'dorei."]}
 };
+// The armory's race name, however it's spelled ("Undead", "Forsaken", "Skyborne Elf"...), to one of the voices above.
+const raceKey=r=>{r=String(r||"").toLowerCase();return /orc/.test(r)?"Orc":/troll/.test(r)?"Troll":/tauren/.test(r)?"Tauren":/undead|forsaken|scourge/.test(r)?"Undead":/skyborne|shen.?dorei/.test(r)?"Skyborne":""};
 const NPC=["Grukk","Mogra","Zul'jin's cousin","Throk","Ugla","a random Tauren","Bonechewer","Snorri"];
 const ctx=()=>{const {chars,me}=guild(),pool=chars.length?chars:NPC.map((n,i)=>({name:n,level:20+Math.floor(Math.random()*30),cls:["Warrior","Shaman","Hunter","Rogue","Priest","Mage","Warlock","Druid"][i],race:["Orc","Troll","Undead","Tauren"][i%4]}));
   const by=(f)=>pool.filter(f);const top=pool.slice().sort((a,b)=>b.level-a.level)[0];
@@ -212,7 +214,7 @@ let reels=[],deck=[],lastStory=-1;
 function makeReel(){if(!deck.length){deck=shuffle(STORIES.map((_,i)=>i));if(deck[deck.length-1]===lastStory&&deck.length>1)deck.unshift(deck.pop())}
   const si=deck.pop();lastStory=si;const x=ctx(),S=STORIES[si],n=reels.length;pickScene(S.v);
   const who=(S.by&&x[S.by])||x[["a","b","c","d"][n%4]]||"a guildie",info=x._info(who)||{};
-  const rv0=RACE_VOICE[info.race]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fem=info.gender==="female",rv={...rv0,gender:fem?"female":"male",pitch:Math.min(2,rv0.pitch+(fem?.35:0))},fx=rv.fx||(t=>t),title=fill(S.t,x);
+  const rv0=RACE_VOICE[raceKey(info.race)]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fem=info.gender==="female",rv={...rv0,gender:fem?"female":"male",pitch:Math.min(2,rv0.pitch+(fem?.35:0))},fx=rv.fx||(t=>t),title=fill(S.t,x);
   const said=[title+(/[.?!]$/.test(title)?"":"."),Math.random()<.5?pick(rv.hi):"",fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",Math.random()<.5?pick(rv.bye):""].filter(Boolean).join(" ");
   return{title,said,rv,who,info,comment:fill(S.c,x),scene,likes:LIKES(),comments:String(Math.floor(Math.random()*900)+40),liked:false}}
 function show(i,same){stopTalk();if(i<0)i=0;idx=i;let fresh=false;while(reels.length<=idx){reels.push(makeReel());fresh=true;seen++}
