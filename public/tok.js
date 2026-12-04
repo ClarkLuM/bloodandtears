@@ -66,7 +66,7 @@ const STORIES=[
  {t:"Rested XP is my love language",c:"{b}: logging out in the inn",s:"If you really love me, you'll log out in an inn. That little blue bar is all I need. {b} logged out in the middle of the Barrens last night. No inn. No rested XP. Just a level twenty five on a hill with the wind. When they logged in, a raptor was standing on them. They didn't even die. The raptor was just there for company."},
  {t:"Low key the best part of a dungeon is the loading screen",c:"{c}: it's art",s:"Hot take. The loading screen is the best part of any dungeon. It's beautiful. Nothing's attacking you. Nobody's arguing about loot. For three seconds, you're at peace. Then you load in, and {a} has already pulled the first group, and {c} is AFK, and the healer is sitting on the floor drinking. Take me back to the loading screen."},
  {t:"We wiped on the first boss. Here's what I learned.",c:"{d}: leadership",s:"We wiped on the first boss. Here's what I learned. One. Saying I've got this before a pull is a curse. Two. The tank should always go first. Three. Running away doesn't work when the door is closed. Four. {d} will always type lol, even while dead. Five. We'll be back in ten minutes. After everyone finds the graveyard. Again."},
- {v:"mine",t:"Gathering professions are just walking simulators",c:"{a}: I see a herb",s:"Herbalism is not a profession. It's a walk. A long walk. You see a little yellow dot on the map. You run to it. Someone on a wolf takes it right in front of you. You keep walking. {a} has walked the whole of Ashenvale for one Briarthorn. They say it was worth it. Their boots say otherwise."},
+ {v:"herb",t:"Gathering professions are just walking simulators",c:"{a}: I see a herb",s:"Herbalism is not a profession. It's a walk. A long walk. You see a little yellow dot on the map. You run to it. Someone on a wolf takes it right in front of you. You keep walking. {a} has walked the whole of Ashenvale for one Briarthorn. They say it was worth it. Their boots say otherwise."},
  {v:"fire",t:"Guild chat at 2 am is unhinged",c:"{gm}: go to bed",s:"Guild chat at two in the morning. {a} is asking if Tauren can swim. {b} is linking a grey item and calling it legendary. {c} is just typing hello every minute to see if anyone's alive. Then {gm} logs on, reads it all, types go to bed, and logs off. Nobody goes to bed. We never go to bed."},
  {t:"Running back to my body in Durotar, a thread",c:"{c}: the graveyard is so far",s:"Durotar corpse run, a thread. I died to a scorpid. A normal scorpid. I'm level thirty. I was reading quest text. The spirit healer looked disappointed. The run back took four minutes. On the way I saw {c} also running back as a ghost. We waved. Ghosts can wave. We'll never speak of this."},
  {v:"zep",t:"PSA: the Undercity elevator is not your friend",c:"{b}: I jumped too early",s:"Public service announcement. The Undercity elevator is not your friend. It will wait until you're one step away, and then leave. If you jump in after it, you will die. {b} did this twice today. The second time, a Forsaken guard watched the whole thing and didn't say a word. Just slowly shook his head. What's left of it."},
@@ -193,7 +193,7 @@ function show(i,same){stopTalk();const n=order.length;idx=((i%n)+n)%n;seen++;
     el("div",{class:"meta"},el("b",{},handle),info.cls?el("span",{class:"cls",style:"color:"+ccol}," · "+(info.level?"Level "+info.level+" ":"")+[info.race,info.cls].filter(Boolean).join(" ")):null,el("div",{},"#zugzug #horde #bloodandtears #fyp"),el("div",{class:"snd"},"♫",el("em",{},el("span",{},"original sound · "+who+" · "+(SONGS[scene]||SONGS.run).name)))),
     el("div",{class:"bar"},el("i",{})));
   if(old)old.remove();feed.append(slide);
-  const cm=root.querySelector(".cm");if(cm)cm.remove();
+  const cm=root.querySelector(".cm");if(cm)cm.remove();const fd=root.querySelector(".found");if(fd)fd.remove();
   if(seen===12&&!same)return found();
   const rv=RACE_VOICE[info.race]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fx=rv.fx||(t=>t);
   talk([title+(/[.?!]$/.test(title)?"":"."),pick(rv.hi),fx(text),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",pick(rv.bye)].filter(Boolean).join(" "),slide.querySelector(".cap"),slide.querySelector(".bar i"),rv)}
@@ -396,6 +396,124 @@ const SCENES={
   g.fillStyle="#f3e7c8";g.font="900 18px Figtree,system-ui";g.textAlign="center";g.fillText("ZUG ZUG AIR",0,7);
   g.restore();hud(g,W,H*.8,"Zeppelin to Undercity · arriving soon™")}
 };
+// ---------- one scene for every profession (primary and secondary) ----------
+// A grunt at work: feet at (x,y), arm turned by `arm`, holding whatever tool() draws. kneel squashes the legs.
+const grunt=(g,x,y,arm,tool,kneel)=>{g.save();g.translate(x,y);const lh=kneel?8:18;
+  g.fillStyle="#2b3d1a";g.fillRect(-12,-lh,8,lh);g.fillRect(4,-lh,8,lh);
+  g.fillStyle="#3f6a24";g.beginPath();g.ellipse(0,-lh-22,16,24,0,0,7);g.fill();g.fillStyle="#8a1420";g.fillRect(-16,-lh-28,32,5);
+  g.beginPath();g.arc(4,-lh-54,11,0,7);g.fill();g.fillStyle="#3f6a24";g.beginPath();g.arc(4,-lh-54,11,0,7);g.fill();
+  g.fillStyle="#f3e7c8";g.fillRect(9,-lh-50,3,6);g.fillStyle="#ff3b2a";g.fillRect(8,-lh-58,4,3);
+  g.save();g.translate(8,-lh-36);g.rotate(arm);g.strokeStyle="#3f6a24";g.lineWidth=8;g.lineCap="round";g.beginPath();g.moveTo(0,0);g.lineTo(26,0);g.stroke();g.translate(28,0);if(tool)tool(g);g.restore();
+  g.restore()};
+const parts=(g,st,dt,grav)=>{st.p=(st.p||[]).filter(p=>(p.t-=dt)>0);for(const p of st.p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(grav||0)*dt;g.globalAlpha=Math.min(1,p.t/(p.l||1));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s||2,0,7);g.fill()}g.globalAlpha=1};
+const burst=(st,x,y,n,c,sp,life)=>{st.p=st.p||[];for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*(sp||120);st.p.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:life||.8,l:life||.8,c,s:1.5+Math.random()*2})}};
+const room=(g,W,H,wall,floor,fy)=>{g.fillStyle=wall;g.fillRect(0,0,W,fy);g.fillStyle="rgb(0 0 0/.18)";for(let y=20;y<fy;y+=34)g.fillRect(0,y,W,2);
+  g.fillStyle=floor;g.fillRect(0,fy,W,H-fy);g.fillStyle="rgb(0 0 0/.2)";for(let x=0;x<W;x+=46)g.fillRect(x,fy,2,H-fy)};
+const tick=(st,dt,every,fn)=>{st.k=(st.k||0)+dt;if(st.k>=every){st.k-=every;fn()}};
+const skillUp=(st,name,x,y,items,c)=>{st.sk=Math.min(300,(st.sk||0)+1);st.pops.push({s:"+1 "+pick(items),x,y,t:1.6,c:c||"rgb(255 230 160/A)"})};
+const PROF_SCENES={
+ alch(g,W,H,dt,now){const st=SST.alch||(SST.alch={pops:[],sk:120+Math.floor(Math.random()*90),hue:0});
+  room(g,W,H,"#2a2238","#3a2a22",H*.7);const fy=H*.7;
+  g.fillStyle="#4a3020";g.fillRect(W*.3,fy-60,W*.6,10);g.fillRect(W*.33,fy-50,8,50);g.fillRect(W*.85,fy-50,8,50);
+  for(let i=0;i<4;i++){g.fillStyle=["#3fa88a","#a83a6a","#d9a83a","#5a6ad9"][i];g.fillRect(W*.62+i*20,fy-80,12,20);g.fillStyle="#cfc6b8";g.fillRect(W*.62+i*20+3,fy-86,6,6)}
+  st.hue=(st.hue+dt*60)%360;const fx=W*.5,fyy=fy-60;
+  g.fillStyle=`rgb(255 ${120+Math.random()*60|0} 40)`;g.beginPath();g.moveTo(fx-8,fyy);g.quadraticCurveTo(fx,fyy-16-Math.random()*6,fx+8,fyy);g.fill();
+  g.fillStyle=`hsl(${st.hue} 70% 50%)`;g.beginPath();g.arc(fx,fyy-36,20,0,7);g.fill();g.fillStyle="rgb(255 255 255/.25)";g.fillRect(fx-4,fyy-76,8,22);g.strokeStyle="#cfc6b8";g.lineWidth=2;g.strokeRect(fx-4,fyy-76,8,22);
+  if(Math.random()<dt*14)(st.p=st.p||[]).push({x:fx+(Math.random()-.5)*10,y:fyy-58,vx:(Math.random()-.5)*10,vy:-40-Math.random()*30,t:1.2,l:1.2,c:`hsl(${st.hue} 80% 70%)`,s:2+Math.random()*3});
+  parts(g,st,dt);grunt(g,W*.2,fy,-.4+Math.sin(now/300)*.25,g=>{g.fillStyle="#a83a6a";g.fillRect(-4,-12,8,12)});
+  tick(st,dt,3.2,()=>{burst(st,fx,fyy-40,20,`hsl(${st.hue} 80% 65%)`,140);skillUp(st,"",fx,fyy-80,["Healing Potion","Mana Potion","Swiftness Potion","Elixir of Questionable Choices","Potion of Mild Regret"])});
+  popups(g,st,dt);hud(g,W,H*.76,`Alchemy ${st.sk}/300`)},
+ smith(g,W,H,dt,now){const st=SST.smith||(SST.smith={pops:[],sk:100+Math.floor(Math.random()*100),heat:1,ph:0});
+  room(g,W,H,"#24120e","#2a1a14",H*.72);const fy=H*.72;
+  const fg=g.createRadialGradient(W*.85,fy-40,4,W*.85,fy-40,W*.5);fg.addColorStop(0,`rgb(255 120 30/${.55+.1*Math.sin(now/120)})`);fg.addColorStop(1,"rgb(0 0 0/0)");g.fillStyle=fg;g.fillRect(0,0,W,H);
+  g.fillStyle="#3a3a40";g.fillRect(W*.78,fy-90,W*.22,90);g.fillStyle="#ff8a2a";g.fillRect(W*.8,fy-60,W*.18,24);
+  const ax=W*.55;g.fillStyle="#4a4a52";g.beginPath();g.moveTo(ax-46,fy-40);g.lineTo(ax+46,fy-40);g.lineTo(ax+30,fy-26);g.lineTo(ax-30,fy-26);g.fill();g.fillRect(ax-14,fy-26,28,26);
+  st.heat=Math.max(.2,st.heat-dt*.08);g.fillStyle=`rgb(255 ${80+st.heat*150|0} ${st.heat*60|0})`;g.fillRect(ax-26,fy-46,52,6);
+  st.ph+=dt*1.8;const p=st.ph%1,arm=p<.75?-1.9+p/.75*.3:-1.6+((p-.75)/.25)*1.7;
+  if(p>.97&&!st.hit){st.hit=true;burst(st,ax,fy-46,16,"#ffc04a",200,.5);st.heat=Math.min(1,st.heat+.1)}if(p<.5)st.hit=false;
+  parts(g,st,dt,500);grunt(g,W*.28,fy,arm,g=>{g.fillStyle="#5b3d22";g.fillRect(-2,-4,22,5);g.fillStyle="#9aa3a8";g.fillRect(16,-10,10,16)});
+  tick(st,dt,5,()=>{st.heat=1;skillUp(st,"",ax,fy-90,["Copper Bracers","Rough Sharpening Stone","Copper Mace","Slightly Bent Sword","Iron Buckle"])});
+  popups(g,st,dt);hud(g,W,H*.8,`Blacksmithing ${st.sk}/300`)},
+ ench(g,W,H,dt,now){const st=SST.ench||(SST.ench={pops:[],sk:90+Math.floor(Math.random()*120)});
+  sky(g,W,H,["#0e0a1e","#22163a","#160e24"]);const fy=H*.72;g.fillStyle="#1a1226";g.fillRect(0,fy,W,H-fy);
+  const cx=W*.55,cy=fy+8;g.save();g.translate(cx,cy);g.scale(1,.35);g.rotate(now/2000);g.strokeStyle="rgb(190 120 255/.8)";g.lineWidth=3;
+  g.beginPath();g.arc(0,0,70,0,7);g.stroke();g.beginPath();g.arc(0,0,52,0,7);g.stroke();for(let i=0;i<6;i++){const a=i*1.047;g.beginPath();g.moveTo(Math.cos(a)*70,Math.sin(a)*70);g.lineTo(Math.cos(a+2.09)*70,Math.sin(a+2.09)*70);g.stroke()}g.restore();
+  const iy=fy-70+Math.sin(now/500)*8;g.save();g.translate(cx,iy);g.rotate(Math.sin(now/800)*.2);g.shadowColor="#c06bff";g.shadowBlur=20;g.fillStyle="#9aa3a8";g.fillRect(-4,-40,8,60);g.fillStyle="#5b3d22";g.fillRect(-14,18,28,6);g.restore();g.shadowBlur=0;
+  if(Math.random()<dt*30){const a=Math.random()*6.28;(st.p=st.p||[]).push({x:cx+Math.cos(a)*70,y:cy+Math.sin(a)*24,vx:-Math.cos(a)*30,vy:-60-Math.random()*40,t:1.4,l:1.4,c:Math.random()<.5?"#c06bff":"#7fd6ff",s:2})}
+  parts(g,st,dt);grunt(g,W*.22,fy,-.6+Math.sin(now/250)*.3,g=>{g.strokeStyle="#c9932d";g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(18,-8);g.stroke();g.fillStyle="#c06bff";g.beginPath();g.arc(19,-9,4,0,7);g.fill()});
+  tick(st,dt,3.6,()=>{burst(st,cx,iy,24,"#e0b0ff",160);skillUp(st,"",cx,iy-50,["Enchant: +1 Stamina","Enchant: Minor Sparkle","Strange Dust","Enchant: Lesser Vibes"],"rgb(220 180 255/A)")});
+  popups(g,st,dt);hud(g,W,H*.8,`Enchanting ${st.sk}/300`)},
+ eng(g,W,H,dt,now){const st=SST.eng||(SST.eng={pops:[],sk:80+Math.floor(Math.random()*140),fuse:3,boom:0});
+  room(g,W,H,"#2a2420","#3a2e22",H*.7);const fy=H*.7;g.fillStyle="#5b3d22";g.fillRect(W*.34,fy-50,W*.6,10);
+  const gear=(x,y,r,a,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;for(let i=0;i<8;i++){g.rotate(.785);g.fillRect(-4,-r-6,8,8)}g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle="#2a2420";g.beginPath();g.arc(0,0,r*.35,0,7);g.fill();g.restore()};
+  gear(W*.7,fy-120,26,now/500,"#9a8a6a");gear(W*.7+38,fy-96,16,-now/320,"#c9a66b");gear(W*.86,fy-140,18,now/400,"#7a7a80");
+  const bx=W*.56,by=fy-64;st.fuse-=dt;
+  if(st.boom>0){st.boom-=dt;g.fillStyle=`rgb(255 200 80/${st.boom})`;g.beginPath();g.arc(bx,by,60*(1.2-st.boom),0,7);g.fill();g.fillStyle=`rgb(80 70 60/${st.boom})`;g.beginPath();g.arc(bx-20,by-20,40*(1.3-st.boom),0,7);g.fill()}
+  else{g.fillStyle="#3a3a40";g.beginPath();g.arc(bx,by,14,0,7);g.fill();g.strokeStyle="#c9a66b";g.lineWidth=2;g.beginPath();g.moveTo(bx,by-14);g.quadraticCurveTo(bx+6,by-24,bx+12,by-26);g.stroke();
+    if(Math.random()<dt*30)(st.p=st.p||[]).push({x:bx+12,y:by-26,vx:(Math.random()-.5)*60,vy:-Math.random()*60,t:.3,l:.3,c:"#ffd25a",s:1.5})}
+  if(st.fuse<=0){st.fuse=4+Math.random()*2;st.boom=1;burst(st,bx,by,30,"#ffb35c",220,.7);st.pops.push({s:pick(["Oops.","It works!*","+1 Rough Dynamite","+1 Copper Tube","Eyebrows: gone"]),x:bx,y:by-60,t:1.6,c:"rgb(255 230 160/A)"});st.sk=Math.min(300,st.sk+1)}
+  parts(g,st,dt,200);grunt(g,W*.2,fy,-.2+Math.sin(now/120)*.2,g=>{g.fillStyle="#9aa3a8";g.fillRect(0,-3,16,6);g.fillRect(14,-7,4,14)});
+  popups(g,st,dt);hud(g,W,H*.76,`Engineering ${st.sk}/300`)},
+ herb(g,W,H,dt,now){const st=SST.herb||(SST.herb={pops:[],sk:110+Math.floor(Math.random()*100),grow:0,d:0});
+  sky(g,W,H,["#5a9ad0","#b8d8e0","#e8e0c0"]);const fy=H*.72;
+  g.fillStyle="#7a9a5a";g.beginPath();g.moveTo(0,fy-40);for(let x=0;x<=W;x+=30)g.lineTo(x,fy-40-14*Math.sin(x/70));g.lineTo(W,fy);g.lineTo(0,fy);g.fill();
+  g.fillStyle="#5e8a3a";g.fillRect(0,fy,W,H-fy);
+  for(let i=0;i<18;i++){const x=(i*53)%W,sw=Math.sin(now/600+i)*3;g.strokeStyle="#3f6a24";g.lineWidth=2;g.beginPath();g.moveTo(x,fy+20+(i%3)*14);g.lineTo(x+sw,fy+6+(i%3)*14);g.stroke()}
+  const px=W*.52;st.grow=Math.min(1,st.grow+dt*.5);const s=st.grow;g.strokeStyle="#3f8a2a";g.lineWidth=3;g.beginPath();g.moveTo(px,fy+4);g.lineTo(px+Math.sin(now/400)*3,fy-30*s);g.stroke();
+  g.fillStyle="#4f9a3a";g.beginPath();g.ellipse(px-8,fy-12*s,8*s,4*s,-.5,0,7);g.ellipse(px+8,fy-16*s,8*s,4*s,.5,0,7);g.fill();
+  if(s>.6){g.fillStyle=["#ffd25a","#f06a8a","#a8d0ff"][Math.floor(now/4000)%3];for(let i=0;i<5;i++){const a=i*1.256+now/1000;g.beginPath();g.arc(px+Math.cos(a)*6*s,fy-32*s+Math.sin(a)*6*s,4*s,0,7);g.fill()}}
+  parts(g,st,dt,100);grunt(g,W*.34,fy+6,.5+Math.sin(now/300)*.2,null,true);
+  tick(st,dt,3,()=>{st.grow=0;burst(st,px,fy-30,12,"#ffe27a",90);skillUp(st,"",px,fy-70,["Sunpetal","Dustleaf","Bitterroot","Mystery Weed","Barrens Thistle"],"rgb(220 255 180/A)")});
+  popups(g,st,dt);hud(g,W,H*.8,`Herbalism ${st.sk}/300`)},
+ leather(g,W,H,dt,now){const st=SST.leather||(SST.leather={pops:[],sk:90+Math.floor(Math.random()*120)});
+  sky(g,W,H,["#d98a4a","#e8b070","#f0d0a0"]);const fy=H*.72;g.fillStyle="#9a6a3a";g.fillRect(0,fy,W,H-fy);
+  g.fillStyle="#7a4a2a";g.beginPath();g.moveTo(W*.02,fy);g.lineTo(W*.12,fy-90);g.lineTo(W*.22,fy);g.fill();
+  const rx=W*.5,ry=fy-110;g.strokeStyle="#5b3d22";g.lineWidth=6;g.strokeRect(rx,ry,W*.36,100);g.beginPath();g.moveTo(rx+10,fy);g.lineTo(rx+10,ry);g.moveTo(rx+W*.36-10,fy);g.lineTo(rx+W*.36-10,ry);g.stroke();
+  g.fillStyle="#b07a4a";g.beginPath();g.moveTo(rx+16,ry+10);g.quadraticCurveTo(rx+W*.18,ry-4,rx+W*.36-16,ry+10);g.quadraticCurveTo(rx+W*.36+4,ry+50,rx+W*.36-16,ry+90);g.quadraticCurveTo(rx+W*.18,ry+104,rx+16,ry+90);g.quadraticCurveTo(rx-4,ry+50,rx+16,ry+10);g.fill();
+  g.strokeStyle="#8a5a32";g.lineWidth=1;for(let i=0;i<6;i++){g.beginPath();g.moveTo(rx+24,ry+18+i*14);g.lineTo(rx+W*.36-24,ry+18+i*14);g.stroke()}
+  const sx=rx+W*.18+Math.sin(now/220)*W*.12;g.fillStyle="#d9c9a0";g.fillRect(sx-12,ry+40,24,5);
+  if(Math.random()<dt*10)(st.p=st.p||[]).push({x:sx,y:ry+46,vx:(Math.random()-.5)*30,vy:20,t:.8,l:.8,c:"#8a5a32",s:1.5});
+  parts(g,st,dt,200);grunt(g,W*.3,fy,-.3+Math.sin(now/220)*.35,g=>{g.fillStyle="#d9c9a0";g.fillRect(0,-3,14,5)});
+  tick(st,dt,3.8,()=>skillUp(st,"",rx+W*.18,ry-10,["Leather Belt","Light Leather Pants","Handstitched Gloves","Cured Hide","Suspiciously Fancy Boots"]));
+  popups(g,st,dt);hud(g,W,H*.8,`Leatherworking ${st.sk}/300`)},
+ skin(g,W,H,dt,now){const st=SST.skin||(SST.skin={pops:[],sk:100+Math.floor(Math.random()*110),n:0});
+  sky(g,W,H,["#c84a2a","#e08a4a","#f0b870"]);const fy=H*.72;g.fillStyle="#8a3a20";g.fillRect(0,fy,W,H-fy);
+  g.fillStyle="#6a2a18";for(let i=0;i<4;i++){g.beginPath();g.moveTo(i*W*.3,fy);g.lineTo(i*W*.3+30,fy-50-i*8);g.lineTo(i*W*.3+80,fy);g.fill()}
+  const bx=W*.58,by=fy-14;g.save();g.translate(bx,by);g.rotate(.08);g.fillStyle="#6a4a3a";g.beginPath();g.ellipse(0,0,46,20,0,0,7);g.fill();g.beginPath();g.ellipse(44,-4,16,13,0,0,7);g.fill();
+  g.fillStyle="#f3e7c8";g.beginPath();g.moveTo(54,2);g.lineTo(60,-8);g.lineTo(58,4);g.fill();g.strokeStyle="#1a1110";g.lineWidth=2;g.beginPath();g.moveTo(44,-10);g.lineTo(50,-4);g.moveTo(50,-10);g.lineTo(44,-4);g.stroke();
+  g.fillStyle="#3a2a20";for(let i=0;i<4;i++)g.fillRect(-30+i*18,14,6,10);g.restore();
+  parts(g,st,dt,300);grunt(g,W*.34,fy+6,.2+Math.sin(now/160)*.4,g=>{g.fillStyle="#9aa3a8";g.beginPath();g.moveTo(0,-3);g.lineTo(16,0);g.lineTo(0,3);g.fill()},true);
+  tick(st,dt,.6,()=>{(st.p=st.p||[]).push({x:bx-10,y:by-10,vx:(Math.random()-.3)*100,vy:-120,t:.8,l:.8,c:"#b07a4a",s:3});st.n++;
+    if(st.n%5===0)skillUp(st,"",bx,by-50,["Light Leather","Ruined Leather Scraps","Light Hide","Boar Hide (very sad)"])});
+  popups(g,st,dt);hud(g,W,H*.8,`Skinning ${st.sk}/300`)},
+ tailor(g,W,H,dt,now){const st=SST.tailor||(SST.tailor={pops:[],sk:100+Math.floor(Math.random()*110),roll:0});
+  room(g,W,H,"#3a2230","#3a2a22",H*.72);const fy=H*.72;
+  const wx=W*.72,wy=fy-70;g.save();g.translate(wx,wy);g.rotate(now/300);g.strokeStyle="#8a6a48";g.lineWidth=3;g.beginPath();g.arc(0,0,40,0,7);g.stroke();for(let i=0;i<8;i++){g.rotate(.785);g.beginPath();g.moveTo(0,0);g.lineTo(0,40);g.stroke()}g.restore();
+  g.fillStyle="#5b3d22";g.fillRect(wx-4,wy,8,70);g.fillRect(wx-30,fy-6,60,6);
+  st.roll+=dt*30;const cx=W*.32,cw=W*.34;g.save();g.beginPath();g.rect(cx,fy-58,cw,30);g.clip();
+  for(let i=-1;i<12;i++){g.fillStyle=i%2?"#a83a4a":"#e8dcc0";g.fillRect(cx+wrap(i*14+st.roll,cw+28)-14,fy-58,14,30)}g.restore();
+  g.fillStyle="#5b3d22";g.fillRect(cx-6,fy-62,8,38);
+  const ny=fy-62+Math.abs(Math.sin(now/90))*14;g.fillStyle="#cfc6b8";g.fillRect(cx+cw*.5,ny-20,2,20);
+  parts(g,st,dt);grunt(g,W*.2,fy,-.2+Math.sin(now/90)*.15,null);
+  tick(st,dt,3.4,()=>{burst(st,cx+cw*.5,fy-60,10,"#f0c8d8",80);skillUp(st,"",cx+cw*.5,fy-90,["Linen Shirt","Brown Linen Robe","Wool Bag","Fancy Hat (questionable)","Red Woolen Boots"])});
+  popups(g,st,dt);hud(g,W,H*.78,`Tailoring ${st.sk}/300`)},
+ aid(g,W,H,dt,now){const st=SST.aid||(SST.aid={pops:[],sk:80+Math.floor(Math.random()*140),wrap:0});
+  sky(g,W,H,["#6a2a2a","#a84a3a","#d88a5a"]);const fy=H*.72;g.fillStyle="#6a3a22";g.fillRect(0,fy,W,H-fy);
+  g.fillStyle="#e8dcc0";g.beginPath();g.moveTo(W*.62,fy);g.lineTo(W*.8,fy-90);g.lineTo(W*.98,fy);g.fill();g.fillStyle="#c82a2a";g.fillRect(W*.78,fy-60,8,24);g.fillRect(W*.76-2,fy-52,28,8);
+  // a grunt lying down, being patched up
+  const lx=W*.48,ly=fy-10;g.fillStyle="#3f6a24";g.beginPath();g.ellipse(lx,ly,40,12,0,0,7);g.fill();g.beginPath();g.arc(lx+46,ly-4,10,0,7);g.fill();g.fillStyle="#2b3d1a";g.fillRect(lx-70,ly-4,32,8);
+  st.wrap=Math.min(1,st.wrap+dt*.35);g.fillStyle="#f3efe6";for(let i=0;i<Math.floor(st.wrap*6);i++)g.fillRect(lx-30+i*10,ly-12,7,24);
+  if(Math.random()<dt*3)(st.p=st.p||[]).push({x:lx+(Math.random()-.5)*60,y:ly-20,vx:0,vy:-30,t:1.4,l:1.4,c:"#ff6a7a",s:4});
+  parts(g,st,dt);grunt(g,W*.22,fy+6,.6+Math.sin(now/180)*.25,g=>{g.fillStyle="#f3efe6";g.fillRect(-2,-5,12,10)},true);
+  tick(st,dt,3.2,()=>{st.wrap=0;skillUp(st,"",lx,ly-50,["Linen Bandage","Wool Bandage","+50 HP","Anti-Venom","Moral Support"],"rgb(255 200 200/A)")});
+  popups(g,st,dt);hud(g,W,H*.8,`First Aid ${st.sk}/300`)}
+};
+Object.assign(SCENES,PROF_SCENES);SC_LIST.push(...Object.keys(PROF_SCENES));
+Object.assign(SONGS,{
+ alch:{...SONGS.fish,name:"Bubble Trap (Potion Remix)",root:146.8},smith:{...SONGS.mine,name:"Anvil Drill",root:87.3},
+ ench:{...SONGS.fly,name:"Arcane Ambient (Sleep Edition)",root:164.8},eng:{...SONGS.run,name:"Boom Boom Bass (Goblin Approved)",root:123.5},
+ herb:{...SONGS.fly,name:"Peaceful Plains Lo-fi",root:130.8},leather:{...SONGS.fire,name:"Tanning Rack Folk",root:130.8},
+ skin:{...SONGS.mine,name:"Skinning Phonk",root:103.8},tailor:{...SONGS.zep,name:"Spinning Wheel Waltz",root:146.8},aid:{...SONGS.fish,name:"Bandage Beats to Heal To",root:116.5}});
 
 // ---------- the "videos": a grunt running through a red canyon, and a few other scenes ----------
 function startCanvas(){const c=canvas,g=c.getContext("2d");let W=0,H=0,dpr=1;
