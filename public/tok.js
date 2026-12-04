@@ -79,7 +79,7 @@ const CSS=`
 @keyframes btt-pop{50%{transform:scale(1.35)}}
 .bt-tok .meta{position:absolute;left:14px;right:76px;bottom:44px;z-index:4;text-shadow:0 1px 3px #000;font-size:14px;line-height:1.35}
 .bt-tok .meta b{font-size:15px}.bt-tok .meta .snd{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden}
-.bt-tok .meta .snd span{display:inline-block;animation:btt-mq 9s linear infinite}
+.bt-tok .meta .snd em{flex:1;overflow:hidden;font-style:normal}.bt-tok .meta .snd span{display:inline-block;animation:btt-mq 9s linear infinite}
 @keyframes btt-mq{from{transform:translateX(30%)}to{transform:translateX(-100%)}}
 .bt-tok .bar{position:absolute;left:0;right:0;bottom:30px;height:3px;background:rgb(255 255 255/.25);z-index:4}.bt-tok .bar i{display:block;height:100%;width:0;background:#fff}
 .bt-tok .nav{position:absolute;left:0;right:0;bottom:0;height:30px;background:#000;display:flex;justify-content:space-around;align-items:center;font-size:10px;color:#bbb;z-index:4}
@@ -119,7 +119,7 @@ function start(){if(open)return;open=true;lastFocus=document.activeElement;
   try{history.pushState({btTok:1},"",location.href);pushed=true}catch(e){}
   addEventListener("popstate",onPop);addEventListener("keydown",onKey,true);
   bindSwipe(sc);startCanvas();show(0);
-  if(store("bt-tok-found")!=="1"){store("bt-tok-found","1");sc.append(el("div",{class:"hint"},"Swipe up for more ↑"))}
+  if(store("bt-tok-found")!=="1"){store("bt-tok-found","1");const hn=el("div",{class:"hint"},"Swipe up for more ↑");sc.append(hn);setTimeout(()=>hn.remove(),7500)}
   root.querySelector(".x").focus({preventScroll:true})}
 
 function close(){if(!open)return;open=false;stopTalk();cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
@@ -149,13 +149,13 @@ function show(i,same){stopTalk();const n=order.length;idx=((i%n)+n)%n;seen++;
       el("button",{class:"lk","aria-label":"Like",onclick:()=>like()},el("span",{class:"ic"},"♥"),el("span",{},likes)),
       el("button",{"aria-label":"Comments",onclick:()=>showComment(comment)},el("span",{class:"ic"},"💬"),el("span",{},String(Math.floor(Math.random()*900)+40))),
       el("button",{"aria-label":"Share",onclick:()=>share(title)},el("span",{class:"ic"},"↪"),el("span",{},"Share"))),
-    el("div",{class:"meta"},el("b",{},handle),el("div",{},"#zugzug #horde #bloodandtears #fyp"),el("div",{class:"snd"},"♫ ",el("span",{},"original sound · "+who+" · Lok'tar Lo-fi Beats to Grind To"))),
+    el("div",{class:"meta"},el("b",{},handle),el("div",{},"#zugzug #horde #bloodandtears #fyp"),el("div",{class:"snd"},"♫",el("em",{},el("span",{},"original sound · "+who+" · Lok'tar Lo-fi Beats to Grind To")))),
     el("div",{class:"bar"},el("i",{})));
   if(old)old.remove();feed.append(slide);
   const cm=root.querySelector(".cm");if(cm)cm.remove();
   if(seen===12&&!same)return found();
-  talk(title+". "+text,slide.querySelector(".cap"),slide.querySelector(".bar i"))}
-function next(d){const f=root.querySelector(".feed");if(reduce){show(idx+d);return}
+  talk(title+(/[.?!]$/.test(title)?" ":". ")+text,slide.querySelector(".cap"),slide.querySelector(".bar i"))}
+function next(d){const f=root.querySelector(".feed");const hn=root.querySelector(".hint");if(hn)hn.remove();if(reduce){show(idx+d);return}
   f.style.transform=`translateY(${d>0?-30:30}%)`;f.style.opacity=".2";
   setTimeout(()=>{if(!root)return;f.style.transition="none";f.style.transform=`translateY(${d>0?30:-30}%)`;show(idx+d);
     requestAnimationFrame(()=>{f.style.transition="";f.style.transform="";f.style.opacity=""})},180)}
