@@ -215,6 +215,7 @@ let reels=[],deck=[],lastStory=-1;
 function makeReel(){if(!deck.length){deck=shuffle(STORIES.map((_,i)=>i));if(deck[deck.length-1]===lastStory&&deck.length>1)deck.unshift(deck.pop())}
   const si=deck.pop();lastStory=si;const x=ctx(),S=STORIES[si],n=reels.length;pickScene(S.v);
   const who=(S.by&&x[S.by])||x[["a","b","c","d"][n%4]]||"a guildie",info=x._info(who)||{};
+  const home={Orc:"org",Tauren:"tb",Undead:"uc"}[raceKey(info.race)];if(!S.v&&home&&Math.random()<.4)pickScene(home);
   const rv0=RACE_VOICE[raceKey(info.race)]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fem=info.gender==="female",rv={...rv0,gender:fem?"female":"male",pitch:Math.min(2,rv0.pitch+(fem?.35:0))},fx=rv.fx||(t=>t),title=fill(S.t,x);
   const said=[title+(/[.?!]$/.test(title)?"":"."),Math.random()<.8?pick(rv.hi):"",fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",Math.random()<.8?pick(rv.bye):""].filter(Boolean).join(" ");
   return{title,said,rv,who,info,comment:fill(S.c,x),scene,likes:LIKES(),comments:String(Math.floor(Math.random()*900)+40),liked:false}}
@@ -253,11 +254,12 @@ function found(){const sc=root.querySelector(".sc");stopTalk();
     el("button",{onclick:e=>{e.currentTarget.parentNode.remove();show(idx+1,true)}},"One more"),el("p",{style:"margin:10px 0 0;font-size:12px;opacity:.7"},"Zug zug.")))}
 
 // ---------- word-by-word captions, read aloud by the browser's own voice ----------
+const TALK_FAST=1.25;
 function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);const CH=4;let w=-1,timer=0,done=false,gotB=false,gen=0,sents=[],k=0;
   const chunk=i=>{const s=Math.floor(i/CH)*CH;cap.textContent="";words.slice(s,s+CH).forEach((t,j)=>cap.append(el("span",{class:s+j===i?"on":""},t)))};
   const setW=i=>{if(i===w||i>=words.length)return;w=i;chunk(i);bar.style.width=((i+1)/words.length*100)+"%"};
-  const finish=()=>{if(done)return;done=true;gen++;clearTimeout(timer);run=null;setTimeout(()=>{if(open&&run===null&&root&&root.contains(cap))next(1)},1400)};
-  const tick=()=>{if(done)return;if(w+1>=words.length)return finish();setW(w+1);const t=words[w];timer=setTimeout(tick,180+t.length*38+(/[.,?!]$/.test(t)?260:0))};
+  const finish=()=>{if(done)return;done=true;gen++;clearTimeout(timer);run=null;setTimeout(()=>{if(open&&run===null&&root&&root.contains(cap))next(1)},800)};
+  const tick=()=>{if(done)return;if(w+1>=words.length)return finish();setW(w+1);const t=words[w];timer=setTimeout(tick,(180+t.length*38+(/[.,?!]$/.test(t)?260:0))/TALK_FAST)};
   // Silent: the captions carry on by themselves from wherever they are.
   const silent=d=>{gen++;clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){}if(!done)timer=setTimeout(tick,d)};
   // Voiced: speak from word `from` onwards, sentence by sentence (long single utterances get cut off in some browsers).
@@ -266,13 +268,13 @@ function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);con
     try{speechSynthesis.cancel();speechSynthesis.resume();sayNext()}catch(e){silent(500)}};
   const voice=pickVoice(rv.gender);
   const sayNext=()=>{if(done||!open)return;if(k>=sents.length)return finish();const g=gen,{s,start}=sents[k++];
-    const u=new SpeechSynthesisUtterance(s);if(voice)u.voice=voice;u.rate=rv.rate;u.pitch=rv.pitch;u.volume=1;
+    const u=new SpeechSynthesisUtterance(s);if(voice)u.voice=voice;u.rate=Math.min(2,rv.rate*TALK_FAST);u.pitch=rv.pitch;u.volume=1;
     const pre=s.split(/\s+/);u.onstart=()=>{if(!open){try{speechSynthesis.cancel()}catch(e){}return}if(g===gen&&!gotB)setW(start)};
     u.onboundary=e=>{if(g!==gen||(e.name&&e.name!=="word"))return;gotB=true;clearTimeout(timer);let n=0,c=0;for(const p of pre){if(!p)continue;const at=s.indexOf(p,c);if(at>e.charIndex)break;c=at+p.length;n++}setW(start+Math.max(0,n-1))};
     u.onend=()=>{if(done||g!==gen)return;if(!gotB)setW(Math.min(words.length-1,start+pre.filter(Boolean).length-1));sayNext()};
     // No voice on this device (or it was blocked): carry on as silent captions from where we got to.
     u.onerror=e=>{if(done||g!==gen||(e&&/interrupted|canceled/.test(e.error)))return;silent(400)};
-    if(!gotB){clearTimeout(timer);const n=pre.filter(Boolean).length;let j=0;const est=()=>{if(done||gotB||g!==gen||j>=n-1)return;j++;setW(start+j);timer=setTimeout(est,260)};timer=setTimeout(est,300)}
+    if(!gotB){clearTimeout(timer);const n=pre.filter(Boolean).length;let j=0;const est=()=>{if(done||gotB||g!==gen||j>=n-1)return;j++;setW(start+j);timer=setTimeout(est,210)};timer=setTimeout(est,240)}
     speechSynthesis.speak(u)};
   // The mute button only switches the voice off or on; the story keeps its place.
   run={stop:()=>{done=true;gen++;clearTimeout(timer);try{speechSynthesis.pause();speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}},mute:m=>{if(done)return;m?silent(300):voiced(w+1)}};
@@ -572,6 +574,72 @@ Object.assign(SONGS,{
  ench:{...SONGS.fly,name:"Arcane Ambient (Sleep Edition)",root:164.8},eng:{...SONGS.run,name:"Boom Boom Bass (Goblin Approved)",root:123.5},
  herb:{...SONGS.fly,name:"Peaceful Plains Lo-fi",root:130.8},leather:{...SONGS.fire,name:"Tanning Rack Folk",root:130.8},
  skin:{...SONGS.mine,name:"Skinning Phonk",root:103.8},tailor:{...SONGS.zep,name:"Spinning Wheel Waltz",root:146.8},aid:{...SONGS.fish,name:"Bandage Beats to Heal To",root:116.5}});
+// ---------- the three Horde capitals, each with its own scene and its own track (all drawn and played here) ----------
+const CITY_SCENES={
+ // Orgrimmar: red canyon at dusk, spiked huts, braziers, a grunt on patrol.
+ org(g,W,H,dt,now){const st=SST.org||(SST.org={x:-40,dir:1,em:[]});
+  sky(g,W,H,["#3a0e0a","#a8341c","#e8823a"]);const fy=H*.66;
+  g.fillStyle="#5a1a12";g.beginPath();g.moveTo(0,0);g.lineTo(W*.22,0);g.lineTo(W*.14,fy*.4);g.lineTo(W*.2,fy);g.lineTo(0,fy);g.fill();
+  g.beginPath();g.moveTo(W,0);g.lineTo(W*.8,0);g.lineTo(W*.88,fy*.5);g.lineTo(W*.78,fy);g.lineTo(W,fy);g.fill();
+  g.fillStyle="#7a2a18";g.fillRect(0,fy,W,H-fy);g.fillStyle="#6a2414";for(let i=0;i<8;i++)g.fillRect((i*67)%W,fy+12+i%3*22,40,4);
+  const hut=(x,sz)=>{g.fillStyle="#8a5a2a";g.beginPath();g.ellipse(x,fy,34*sz,30*sz,0,Math.PI,0);g.fill();g.fillStyle="#5a3a1a";g.fillRect(x-8*sz,fy-18*sz,16*sz,18*sz);
+   g.fillStyle="#efe2c4";for(let k=-2;k<=2;k++){g.save();g.translate(x+k*13*sz,fy-26*sz+Math.abs(k)*6*sz);g.rotate(k*.35);g.beginPath();g.moveTo(-3*sz,0);g.lineTo(0,-22*sz);g.lineTo(3*sz,0);g.fill();g.restore()}};
+  hut(W*.3,1.7);hut(W*.75,1.3);
+  const flag=(x)=>{g.fillStyle="#3a2a1a";g.fillRect(x,fy-110,4,110);const w=Math.sin(now/260+x)*6;g.fillStyle="#b01818";g.beginPath();g.moveTo(x+4,fy-108);g.lineTo(x+36+w,fy-100);g.lineTo(x+30+w,fy-80);g.lineTo(x+4,fy-74);g.fill();g.fillStyle="#1a0a08";g.fillRect(x+12,fy-98,10,12)};
+  flag(W*.5);flag(W*.12);
+  for(const bx of [W*.42,W*.62]){g.fillStyle="#2a2a2a";g.fillRect(bx-8,fy-26,16,26);const fl=8+Math.random()*6;g.fillStyle="#ffb03a";g.beginPath();g.moveTo(bx-9,fy-26);g.quadraticCurveTo(bx,fy-26-fl*2,bx+9,fy-26);g.fill();
+   if(Math.random()<dt*8)st.em.push({x:bx,y:fy-40,vx:(Math.random()-.5)*20,vy:-30-Math.random()*30,t:2})}
+  st.em=st.em.filter(e=>(e.t-=dt)>0);for(const e of st.em){e.x+=e.vx*dt;e.y+=e.vy*dt;g.fillStyle=`rgb(255 170 60/${Math.min(1,e.t)})`;g.fillRect(e.x,e.y,2,2)}
+  st.x+=st.dir*dt*50;if(st.x>W+40)st.dir=-1;if(st.x<-40)st.dir=1;
+  g.save();g.translate(st.x,0);if(st.dir<0){g.scale(-1,1)}grunt(g,0,fy+30,-.2+Math.sin(now/200)*.15,g=>{g.fillStyle="#5b3d22";g.fillRect(0,-2,34,4);g.fillStyle="#9aa3a8";g.beginPath();g.moveTo(30,-10);g.lineTo(42,0);g.lineTo(30,10);g.fill()});g.restore();
+  hud(g,W,H*.78,"Orgrimmar · Valley of Strength")},
+ // Thunder Bluff: mesas above the clouds at sunset, tents, totems, rope bridges, a lift going up and down.
+ tb(g,W,H,dt,now){const st=SST.tb||(SST.tb={cl:Array.from({length:8},()=>({x:Math.random()*W*2,y:.62+Math.random()*.2,s:.6+Math.random()}))});
+  sky(g,W,H,["#2a3a7a","#c86a5a","#f3b86a"]);g.fillStyle="rgb(255 240 200/.9)";g.beginPath();g.arc(W*.7,H*.42,26,0,7);g.fill();
+  const mesa=(x,w,top)=>{g.fillStyle="#8a4a2a";g.beginPath();g.moveTo(x-w*.4,H);g.lineTo(x-w*.5,top+12);g.lineTo(x-w*.45,top);g.lineTo(x+w*.45,top);g.lineTo(x+w*.5,top+12);g.lineTo(x+w*.4,H);g.fill();
+   g.fillStyle="#6a3a20";for(let y=top+30;y<H;y+=26)g.fillRect(x-w*.42,y,w*.84,3);g.fillStyle="#7a8a3a";g.fillRect(x-w*.45,top-3,w*.9,4)};
+  const tent=(x,y,sz,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x-16*sz,y);g.lineTo(x,y-34*sz);g.lineTo(x+16*sz,y);g.fill();g.strokeStyle="#4a2a14";g.lineWidth=2;g.beginPath();g.moveTo(x-4*sz,y-40*sz);g.lineTo(x+4*sz,y-28*sz);g.moveTo(x+4*sz,y-40*sz);g.lineTo(x-4*sz,y-28*sz);g.stroke()};
+  const totem=(x,y)=>{["#c84a2a","#3a7a8a","#d9a83a"].forEach((c,i)=>{g.fillStyle=c;g.fillRect(x-6,y-14*(i+1),12,14)});g.fillStyle="#efe2c4";g.fillRect(x-14,y-40,28,4)};
+  const A=[W*.18,W*.3,H*.5],B=[W*.62,W*.36,H*.4],C=[W*1.02,W*.3,H*.56];
+  g.strokeStyle="#4a2a14";g.lineWidth=2;g.beginPath();g.moveTo(A[0]+A[1]*.45,A[2]+2);g.quadraticCurveTo((A[0]+B[0])/2,A[2]+30,B[0]-B[1]*.45,B[2]+2);g.moveTo(B[0]+B[1]*.45,B[2]+2);g.quadraticCurveTo((B[0]+C[0])/2,B[2]+40,C[0]-C[1]*.45,C[2]+2);g.stroke();
+  for(const m of [A,B,C])mesa(...m);
+  tent(A[0]-10,A[2],1,"#e8d8b0");tent(B[0]-30,B[2],1.2,"#d8b880");tent(B[0]+26,B[2],.9,"#e8d8b0");totem(A[0]+30,A[2]);totem(B[0]+4,B[2]);
+  const ly=B[2]+60+(Math.sin(now/1600)*.5+.5)*(H*.32);g.strokeStyle="#4a2a14";g.lineWidth=1.5;g.beginPath();g.moveTo(B[0]-B[1]*.5+6,B[2]);g.lineTo(B[0]-B[1]*.5+6,ly);g.stroke();g.fillStyle="#6a4020";g.fillRect(B[0]-B[1]*.5-4,ly,20,12);
+  for(const c of st.cl){c.x-=dt*12*c.s;if(c.x<-160)c.x+=W+320;g.fillStyle="rgb(255 236 220/.8)";g.beginPath();g.ellipse(c.x,H*c.y+40,70*c.s,16*c.s,0,0,7);g.ellipse(c.x+40*c.s,H*c.y+30,40*c.s,16*c.s,0,0,7);g.fill()}
+  const ex=wrap(now/30,W+200)-100,ey=H*.22+Math.sin(now/700)*10;g.fillStyle="#2a1a10";g.beginPath();g.moveTo(ex-16,ey);g.lineTo(ex,ey-8+Math.sin(now/120)*8);g.lineTo(ex+16,ey);g.lineTo(ex,ey+3);g.fill();
+  hud(g,W,H*.78,"Thunder Bluff · Elder Rise")},
+ // Undercity: down in the canals, green sludge, stone arches, hanging chains, floating motes and a bat.
+ uc(g,W,H,dt,now){const st=SST.uc||(SST.uc={m:Array.from({length:26},()=>({x:Math.random()*W,y:Math.random()*H,v:6+Math.random()*14,p:Math.random()*6}))});
+  sky(g,W,H,["#0a0e0c","#18221c","#0e1410"]);
+  g.fillStyle="#202a24";for(let i=-1;i<4;i++){const x=i*W*.36+W*.06;g.fillRect(x,0,22,H*.72);g.beginPath();g.arc(x+W*.18+11,H*.3,W*.18,Math.PI,0);g.lineTo(x+W*.36+11,H*.3);g.lineTo(x+W*.36+11,0);g.lineTo(x,0);g.fill()}
+  g.fillStyle="rgb(0 0 0/.25)";for(let y=12;y<H*.72;y+=26)for(let x=(y/26%2)*20;x<W;x+=40)g.fillRect(x,y,38,2);
+  g.strokeStyle="#3a3a36";g.lineWidth=2;for(const cx of [W*.24,W*.6,W*.84]){const sw=Math.sin(now/900+cx)*6;g.beginPath();g.moveTo(cx,0);g.lineTo(cx+sw,H*.26);g.stroke();g.fillStyle="#3a3a36";g.fillRect(cx+sw-5,H*.26,10,8)}
+  const fy=H*.72;g.fillStyle="#2a2e28";g.fillRect(0,fy-10,W,10);
+  const gr=g.createLinearGradient(0,fy,0,H);gr.addColorStop(0,"#5ad04a");gr.addColorStop(1,"#1a4a18");g.fillStyle=gr;g.fillRect(0,fy,W,H-fy);
+  g.fillStyle="rgb(200 255 150/.35)";for(let i=0;i<12;i++){const x=wrap(i*70+now/40,W+60)-30;g.fillRect(x,fy+10+(i%4)*18,30,2)}
+  for(let i=0;i<3;i++){const t=(now/1000+i*1.3)%4,x=W*(.2+i*.3);if(t<1){g.strokeStyle=`rgb(180 255 140/${1-t})`;g.lineWidth=1.5;g.beginPath();g.ellipse(x,fy+30,6+t*16,2+t*4,0,0,7);g.stroke()}}
+  const glow=g.createLinearGradient(0,fy-120,0,fy);glow.addColorStop(0,"rgb(90 208 74/0)");glow.addColorStop(1,"rgb(90 208 74/.18)");g.fillStyle=glow;g.fillRect(0,fy-120,W,120);
+  for(const m of st.m){m.y-=m.v*dt;if(m.y<-5){m.y=H;m.x=Math.random()*W}g.fillStyle=`rgb(150 255 120/${.3+.3*Math.sin(now/400+m.p)})`;g.fillRect(m.x+Math.sin(now/600+m.p)*6,m.y,2,2)}
+  const bx=wrap(now/12,W+120)-60,by=H*.2+Math.sin(now/200)*16,f=Math.sin(now/60)*8;g.fillStyle="#0a0a0a";g.beginPath();g.moveTo(bx-14,by-f);g.lineTo(bx-4,by);g.lineTo(bx,by-3);g.lineTo(bx+4,by);g.lineTo(bx+14,by-f);g.lineTo(bx,by+5);g.fill();
+  hud(g,W,H*.78,"Undercity · The Canals")}};
+Object.assign(SCENES,CITY_SCENES);SC_LIST.push(...Object.keys(CITY_SCENES));
+Object.assign(SONGS,{
+ org:{name:"Orgrimmar War Drill (Valley of Strength mix)",bpm:118,len:16,root:98,sc:[0,3,5,7,10],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if([0,3,6,8,11,14].includes(i))kick(t,i%8===0?1:.6);if(i===4||i===12)snare(t,.55);if(i%2===1)hat(t,.07);
+   if(i%8===0)[0,2,4].forEach(d=>mTone(t,n(d+(b%4===3?1:0),-1),.5,"sawtooth",.05,.02));if(i%2===0)mTone(t,n([0,0,1,0,2,1,0,-1][(i/2)%8],-1),.12,"square",.04);
+   if(i===0&&b%2)mTone(t,n(4,0),1.2,"sawtooth",.04,.15)}},
+ tb:{name:"Thunder Bluff Sunset Flute (1 hour loop)",bpm:84,len:12,root:146.8,sc:[0,2,4,7,9],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===6)kick(t,i?.35:.55);if(i%3===0)mNoiseHit(t,.05,.06,4000);
+   if(i===0){mTone(t,n(0,-1),3.4,"triangle",.05,.6);mTone(t,n(3,-1),3.4,"triangle",.03,.6)}
+   const mel=[[4,null,5,4,2,null],[3,null,2,1,0,null],[2,4,5,null,7,5],[4,null,2,null,0,null]][b%4];
+   if(i%2===0){const d=mel[i/2];if(d!=null){const o=mTone(t,n(d,1),.6,"sine",.07,.06);const v=AC.createOscillator(),vg=AC.createGain();v.frequency.value=5.5;vg.gain.value=5;v.connect(vg).connect(o.frequency);v.start(t);v.stop(t+.65);mNoiseHit(t,.08,.02,3000)}}}},
+ uc:{name:"Undercity Organ Core (slowed + sewer reverb)",bpm:60,len:16,root:110,sc:[0,1,3,5,7,8,10],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);const ch=[[0,2,4],[-2,0,3],[1,3,5],[-1,1,4]][b%4];
+   if(i===0){ch.forEach(d=>{mTone(t,n(d),3.8,"square",.018,.4);mTone(t,n(d,-1),3.8,"sawtooth",.018,.4)});mTone(t,n(0,-2),3.8,"triangle",.07,.3)}
+   if(i===8&&b%2===1){mTone(t,n(4,1),2.6,"sine",.06);mTone(t,n(4,1)*2.76,1.4,"sine",.02)}
+   if(i%4===2)mTone(t,n([4,3,2,1,4,5,3,2][(b*4+(i-2)/4)%8],1),.9,"triangle",.03,.05);
+   if(Math.random()<.12)mNoiseHit(t,.03,.05,3000)}}});
+
 
 // ---------- the "videos": a grunt running through a red canyon, and a few other scenes ----------
 function startCanvas(){const c=canvas,g=c.getContext("2d");let W=0,H=0,dpr=1;
