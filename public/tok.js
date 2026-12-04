@@ -191,7 +191,7 @@ function start(){if(open)return;open=true;lastFocus=document.activeElement;
   if(store("bt-tok-found")!=="1"){store("bt-tok-found","1");const hn=el("div",{class:"hint"},"Swipe up for more ↑");sc.append(hn);setTimeout(()=>hn.remove(),7500)}
   root.querySelector(".x").focus({preventScroll:true})}
 
-function close(){if(!open)return;open=false;stopTalk();music(null);cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
+function close(){if(!open)return;open=false;stopTalk();music(null,true);hush();cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
   root.remove();root=null;document.documentElement.style.overflow="";if(pushed){pushed=false;try{history.back()}catch(e){}}
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
 const onPop=()=>{if(open){pushed=false;close()}};
@@ -274,6 +274,9 @@ function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);con
     speechSynthesis.speak(u)};
   try{speechSynthesis.cancel();sayNext()}catch(e){muted=true;timer=setTimeout(tick,500)}}
 function stopTalk(){if(run){const r=run;run=null;r.stop()}}
+// Stop the voice dead, including anything still queued (some browsers need a second nudge).
+function hush(){try{speechSynthesis.cancel();setTimeout(()=>{if(!open)speechSynthesis.cancel()},60)}catch(e){}}
+addEventListener("pagehide",()=>{if(open)close()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&open)close()});
 // ---------- a little loop of music for each scene, made on the spot by the browser (no audio files) ----------
 let AC=null,MG=null,mTimer=0,mStep=0,mNext=0,mSong=null,mNoise=null;
 const mHz=(root,scale,deg,oct)=>{const n=scale.length,o=Math.floor(deg/n)+(oct||0),d=((deg%n)+n)%n;return root*Math.pow(2,o+scale[d]/12)};
@@ -307,10 +310,13 @@ const SONGS={
   step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);const r=[0,3,4,0][b%4];if(i===0)mTone(t,n(r,-1),.3,"triangle",.12);
    if(i===4||i===8)[r+2,r+4,r+7].forEach(d=>mTone(t,n(d),.18,"sawtooth",.02));if(i%4===0)mTone(t,n([4,5,4,2,4,7,5,4,2,1,2,0][(b*3+i/4)%12],1),.32,"square",.03)}}
 };
-function music(name){
-  if(!name){if(mTimer){clearInterval(mTimer);mTimer=0}if(MG&&AC)try{MG.gain.setTargetAtTime(0,AC.currentTime,.08)}catch(e){}mSong=null;return}
-  try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
-      const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;MG=AC.createGain();MG.connect(lp).connect(AC.destination)}
+function music(name,hard){
+  if(!name){if(mTimer){clearInterval(mTimer);mTimer=0}mSong=null;if(!MG||!AC)return;
+    // Closing: cut everything at once (notes already queued go with the old output, which is thrown away).
+    if(hard){try{MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setValueAtTime(0,AC.currentTime);MG.disconnect()}catch(e){}MG=null;return}
+    try{MG.gain.setTargetAtTime(0,AC.currentTime,.08)}catch(e){}return}
+  try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
+    if(!MG){const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;MG=AC.createGain();MG.gain.value=0;MG.connect(lp).connect(AC.destination)}
     if(AC.state==="suspended")AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(.55,AC.currentTime,.1)}catch(e){return}
   mSong=SONGS[name]||SONGS.run;mStep=0;mNext=AC.currentTime+.08;
   if(!mTimer)mTimer=setInterval(()=>{if(!mSong||!AC)return;const sp=60/mSong.bpm/4;
