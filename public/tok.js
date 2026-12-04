@@ -148,7 +148,7 @@ const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localSto
 function start(){if(open)return;open=true;lastFocus=document.activeElement;
   if(!document.getElementById("bt-tok-css"))document.head.append(el("style",{id:"bt-tok-css"},CSS));
   muted=store("bt-tok-mute")==="1"||!("speechSynthesis" in window);
-  order=shuffle(STORIES.map((_,i)=>i));idx=0;
+  reels=[];deck=[];idx=0;seen=0;
   root=el("div",{class:"bt-tok",role:"dialog","aria-modal":"true","aria-label":"BloodTok"});
   const sc=el("div",{class:"sc"});root.append(el("div",{class:"ph"},el("div",{class:"notch"}),sc));
   canvas=el("canvas",{});sc.append(canvas,el("div",{class:"feed"}),
@@ -178,30 +178,39 @@ function toggleMute(){muted=!muted;store("bt-tok-mute",muted?"1":"0");const b=ro
 
 // ---------- one story on screen ----------
 let curLiked=false;
-function show(i,same){stopTalk();const n=order.length;idx=((i%n)+n)%n;seen++;
-  const x=ctx(),S=STORIES[order[idx]],title=fill(S.t,x),text=fill(S.s,x),comment=fill(S.c,x);
-  pickScene(S.v);music(muted?null:scene);const who=(S.by&&x[S.by])||x[["a","b","c","d"][idx%4]]||"a guildie";const info=x._info(who)||{};const ccol=CLS_COL[info.cls]||"#fff";const pic=/^https:\/\/render\.worldofwarcraft\.com\/[\w\/.?=-]+$/.test(info.pic||"")?info.pic:"";const face=pic?`background-image:url("${pic}");background-size:cover`:"";const handle="@"+String(who).toLowerCase().replace(/[^a-z0-9']+/g,"");
+// The feed remembers every video it has shown: scrolling back up replays the same one (same story, poster,
+// scene and tune); only scrolling past the newest makes a fresh one.
+let reels=[],deck=[],lastStory=-1;
+function makeReel(){if(!deck.length){deck=shuffle(STORIES.map((_,i)=>i));if(deck[deck.length-1]===lastStory&&deck.length>1)deck.unshift(deck.pop())}
+  const si=deck.pop();lastStory=si;const x=ctx(),S=STORIES[si],n=reels.length;pickScene(S.v);
+  const who=(S.by&&x[S.by])||x[["a","b","c","d"][n%4]]||"a guildie",info=x._info(who)||{};
+  const rv=RACE_VOICE[info.race]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fx=rv.fx||(t=>t),title=fill(S.t,x);
+  const said=[title+(/[.?!]$/.test(title)?"":"."),pick(rv.hi),fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",pick(rv.bye)].filter(Boolean).join(" ");
+  return{title,said,rv,who,info,comment:fill(S.c,x),scene,likes:LIKES(),comments:String(Math.floor(Math.random()*900)+40),liked:false}}
+function show(i,same){stopTalk();if(i<0)i=0;idx=i;let fresh=false;while(reels.length<=idx){reels.push(makeReel());fresh=true;seen++}
+  const r=reels[idx],who=r.who,info=r.info,title=r.title,comment=r.comment;scene=lastScene=r.scene;SST[scene]=null;music(muted?null:scene);
+  const ccol=CLS_COL[info.cls]||"#fff";const pic=/^https:\/\/render\.worldofwarcraft\.com\/[\w\/.?=-]+$/.test(info.pic||"")?info.pic:"";const face=pic?`background-image:url("${pic}");background-size:cover`:"";const handle="@"+String(who).toLowerCase().replace(/[^a-z0-9']+/g,"");
   const feed=root.querySelector(".feed");const old=feed.querySelector(".slide");
-  const likes=LIKES();curLiked=false;
+  curLiked=false;
   const slide=el("div",{class:"slide"},
     el("div",{class:"title"},el("small",{},el("i",{style:face}),"r/BloodAndTears · ",handle),title),
     el("div",{class:"cap","aria-live":"off"}),
     el("div",{class:"rail"},el("button",{class:"av",style:"border-color:"+ccol+";"+face,"aria-label":"Follow "+who,onclick:e=>{e.currentTarget.style.opacity=.6}}),
-      el("button",{class:"lk","aria-label":"Like",onclick:()=>like()},el("span",{class:"ic"},"♥"),el("span",{},likes)),
-      el("button",{"aria-label":"Comments",onclick:()=>showComment(comment)},el("span",{class:"ic"},"💬"),el("span",{},String(Math.floor(Math.random()*900)+40))),
+      el("button",{class:"lk","aria-label":"Like",onclick:()=>like()},el("span",{class:"ic"},"♥"),el("span",{},r.likes)),
+      el("button",{"aria-label":"Comments",onclick:()=>showComment(comment)},el("span",{class:"ic"},"💬"),el("span",{},r.comments)),
       el("button",{"aria-label":"Share",onclick:()=>share(title)},el("span",{class:"ic"},"↪"),el("span",{},"Share"))),
     el("div",{class:"meta"},el("b",{},handle),info.cls?el("span",{class:"cls",style:"color:"+ccol}," · "+(info.level?"Level "+info.level+" ":"")+[info.race,info.cls].filter(Boolean).join(" ")):null,el("div",{},"#zugzug #horde #bloodandtears #fyp"),el("div",{class:"snd"},"♫",el("em",{},el("span",{},"original sound · "+who+" · "+(SONGS[scene]||SONGS.run).name)))),
     el("div",{class:"bar"},el("i",{})));
-  if(old)old.remove();feed.append(slide);
+  if(old)old.remove();feed.append(slide);if(r.liked){curLiked=true;slide.querySelector(".rail .lk").classList.add("liked")}
   const cm=root.querySelector(".cm");if(cm)cm.remove();const fd=root.querySelector(".found");if(fd)fd.remove();
-  if(seen===12&&!same)return found();
-  const rv=RACE_VOICE[info.race]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fx=rv.fx||(t=>t);
-  talk([title+(/[.?!]$/.test(title)?"":"."),pick(rv.hi),fx(text),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",pick(rv.bye)].filter(Boolean).join(" "),slide.querySelector(".cap"),slide.querySelector(".bar i"),rv)}
-function next(d){const f=root.querySelector(".feed");const hn=root.querySelector(".hint");if(hn)hn.remove();if(reduce){show(idx+d);return}
+  if(fresh&&seen===12&&!same)return found();
+  talk(r.said,slide.querySelector(".cap"),slide.querySelector(".bar i"),r.rv)}
+function next(d){const f=root.querySelector(".feed");const hn=root.querySelector(".hint");if(hn)hn.remove();
+  if(idx+d<0){if(!reduce){f.style.transform="translateY(24px)";setTimeout(()=>{f.style.transform=""},160)}return}if(reduce){show(idx+d);return}
   f.style.transform=`translateY(${d>0?-30:30}%)`;f.style.opacity=".2";
   setTimeout(()=>{if(!root)return;f.style.transition="none";f.style.transform=`translateY(${d>0?30:-30}%)`;show(idx+d);
     requestAnimationFrame(()=>{f.style.transition="";f.style.transform="";f.style.opacity=""})},180)}
-function like(){const b=root&&root.querySelector(".rail .lk");if(!b)return;curLiked=!curLiked;b.classList.toggle("liked",curLiked)}
+function like(){const b=root&&root.querySelector(".rail .lk");if(!b)return;curLiked=!curLiked;if(reels[idx])reels[idx].liked=curLiked;b.classList.toggle("liked",curLiked)}
 function heartAt(x,y){const sc=root.querySelector(".sc"),r=sc.getBoundingClientRect();const h=el("div",{class:"heart"},"♥");
   h.style.left=(x-r.left)+"px";h.style.top=(y-r.top)+"px";sc.append(h);setTimeout(()=>h.remove(),800);if(!curLiked)like()}
 function showComment(c){const sc=root.querySelector(".sc");const o=sc.querySelector(".cm");if(o){o.remove();return}
