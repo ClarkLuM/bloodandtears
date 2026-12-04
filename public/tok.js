@@ -263,11 +263,11 @@ function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);con
   // Voiced: speak from word `from` onwards, sentence by sentence (long single utterances get cut off in some browsers).
   const voiced=from=>{gen++;clearTimeout(timer);if(from>=words.length)return finish();sents=[];k=0;let acc=from;
     words.slice(from).join(" ").replace(/[^.?!]+[.?!]*\s*/g,s=>{sents.push({s,start:acc});acc+=s.split(/\s+/).filter(Boolean).length;return s});
-    try{speechSynthesis.cancel();sayNext()}catch(e){silent(500)}};
+    try{speechSynthesis.cancel();speechSynthesis.resume();sayNext()}catch(e){silent(500)}};
   const voice=pickVoice(rv.gender);
-  const sayNext=()=>{if(done)return;if(k>=sents.length)return finish();const g=gen,{s,start}=sents[k++];
+  const sayNext=()=>{if(done||!open)return;if(k>=sents.length)return finish();const g=gen,{s,start}=sents[k++];
     const u=new SpeechSynthesisUtterance(s);if(voice)u.voice=voice;u.rate=rv.rate;u.pitch=rv.pitch;u.volume=1;
-    const pre=s.split(/\s+/);u.onstart=()=>{if(g===gen&&!gotB)setW(start)};
+    const pre=s.split(/\s+/);u.onstart=()=>{if(!open){try{speechSynthesis.cancel()}catch(e){}return}if(g===gen&&!gotB)setW(start)};
     u.onboundary=e=>{if(g!==gen||(e.name&&e.name!=="word"))return;gotB=true;clearTimeout(timer);let n=0,c=0;for(const p of pre){if(!p)continue;const at=s.indexOf(p,c);if(at>e.charIndex)break;c=at+p.length;n++}setW(start+Math.max(0,n-1))};
     u.onend=()=>{if(done||g!==gen)return;if(!gotB)setW(Math.min(words.length-1,start+pre.filter(Boolean).length-1));sayNext()};
     // No voice on this device (or it was blocked): carry on as silent captions from where we got to.
@@ -275,12 +275,14 @@ function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);con
     if(!gotB){clearTimeout(timer);const n=pre.filter(Boolean).length;let j=0;const est=()=>{if(done||gotB||g!==gen||j>=n-1)return;j++;setW(start+j);timer=setTimeout(est,260)};timer=setTimeout(est,300)}
     speechSynthesis.speak(u)};
   // The mute button only switches the voice off or on; the story keeps its place.
-  run={stop:()=>{done=true;gen++;clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){}},mute:m=>{if(done)return;m?silent(300):voiced(w+1)}};
+  run={stop:()=>{done=true;gen++;clearTimeout(timer);try{speechSynthesis.pause();speechSynthesis.cancel();speechSynthesis.resume()}catch(e){}},mute:m=>{if(done)return;m?silent(300):voiced(w+1)}};
   setW(0);
   if(muted||!("speechSynthesis" in window))timer=setTimeout(tick,500);else voiced(0)}
 function stopTalk(){if(run){const r=run;run=null;r.stop()}}
-// Stop the voice dead, including anything still queued (some browsers need a second nudge).
-function hush(){try{speechSynthesis.cancel();setTimeout(()=>{if(!open)speechSynthesis.cancel()},60)}catch(e){}}
+// Stop the voice dead, including anything still queued. Some voices (the online ones on Windows especially)
+// ignore a single cancel, so pause first and keep nudging for a moment after closing.
+function hush(){const ss=window.speechSynthesis;if(!ss)return;try{ss.pause();ss.cancel()}catch(e){}
+  [40,150,400,900,1600].forEach(t=>setTimeout(()=>{if(open)return;try{ss.cancel();if(!ss.speaking&&!ss.pending)ss.resume()}catch(e){}},t))}
 // It keeps playing when you switch tabs or alt-tab away, and stays open until the ×, Escape, Back or a click outside the phone.
 const unsel=()=>{try{getSelection().removeAllRanges()}catch(e){}};
 document.addEventListener("selectstart",e=>{if(open)e.preventDefault()});
