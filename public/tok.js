@@ -206,7 +206,7 @@ let reels=[],deck=[],lastStory=-1;
 function makeReel(){if(!deck.length){deck=shuffle(STORIES.map((_,i)=>i));if(deck[deck.length-1]===lastStory&&deck.length>1)deck.unshift(deck.pop())}
   const si=deck.pop();lastStory=si;const x=ctx(),S=STORIES[si],n=reels.length;pickScene(S.v);
   const who=(S.by&&x[S.by])||x[["a","b","c","d"][n%4]]||"a guildie",info=x._info(who)||{};
-  const rv=RACE_VOICE[info.race]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fx=rv.fx||(t=>t),title=fill(S.t,x);
+  const rv0=RACE_VOICE[info.race]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fem=info.gender==="female",rv={...rv0,gender:fem?"female":"male",pitch:Math.min(2,rv0.pitch+(fem?.35:0))},fx=rv.fx||(t=>t),title=fill(S.t,x);
   const said=[title+(/[.?!]$/.test(title)?"":"."),pick(rv.hi),fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",pick(rv.bye)].filter(Boolean).join(" ");
   return{title,said,rv,who,info,comment:fill(S.c,x),scene,likes:LIKES(),comments:String(Math.floor(Math.random()*900)+40),liked:false}}
 function show(i,same){stopTalk();if(i<0)i=0;idx=i;let fresh=false;while(reels.length<=idx){reels.push(makeReel());fresh=true;seen++}
@@ -254,7 +254,7 @@ function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);con
   if(muted){timer=setTimeout(tick,500);return}
   // Say it sentence by sentence (long single utterances get cut off in some browsers).
   const sents=[];let acc=0;text.replace(/[^.?!]+[.?!]*\s*/g,s=>{sents.push({s,start:acc});acc+=s.split(/\s+/).filter(Boolean).length;return s});
-  const voice=pickVoice();let k=0;
+  const voice=pickVoice(rv.gender);let k=0;
   const sayNext=()=>{if(done)return;if(k>=sents.length)return finish();const {s,start}=sents[k++];
     const u=new SpeechSynthesisUtterance(s);if(voice)u.voice=voice;u.rate=rv.rate;u.pitch=rv.pitch;u.volume=1;
     const pre=s.split(/\s+/);u.onstart=()=>{if(!gotB)setW(start)};
@@ -308,9 +308,13 @@ function music(name){
   if(!mTimer)mTimer=setInterval(()=>{if(!mSong||!AC)return;const sp=60/mSong.bpm/4;
     while(mNext<AC.currentTime+.25){const i=mStep%mSong.len,b=Math.floor(mStep/mSong.len);try{mSong.step(i,mNext,b)}catch(e){}mStep++;mNext+=sp}},60)}
 
-let vCache=null;function pickVoice(){if(vCache)return vCache;const v=speechSynthesis.getVoices()||[];const en=v.filter(x=>/^en/i.test(x.lang));
-  vCache=en.find(x=>/daniel|george|male|fred|ralph|guy/i.test(x.name))||en.find(x=>/en-GB/i.test(x.lang))||en[0]||null;return vCache}
-if("speechSynthesis" in window)try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>{vCache=null})}catch(e){}
+// A man's or woman's voice to match the poster's character, where the device has both.
+const FEM=/female|woman|samantha|victoria|karen|zira|susan|moira|tessa|fiona|serena|kate|hazel|libby|sonia|natasha|catherine|allison|ava|nicky|google uk english female/i,
+  MASC=/(^|[^e])male|daniel|george|fred|ralph|alex|david|mark|james|guy|ryan|thomas|oliver|arthur|aaron|gordon|lee|google uk english male/i;
+let vCache={};function pickVoice(gender){const k=gender||"male";if(vCache[k])return vCache[k];const v=speechSynthesis.getVoices()||[];const en=v.filter(x=>/^en/i.test(x.lang));
+  const want=k==="female"?FEM:MASC,not=k==="female"?MASC:FEM;
+  vCache[k]=en.find(x=>want.test(x.name)&&!not.test(x.name)&&/en-GB/i.test(x.lang))||en.find(x=>want.test(x.name)&&!not.test(x.name))||en.find(x=>/en-GB/i.test(x.lang))||en[0]||null;return vCache[k]}
+if("speechSynthesis" in window)try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>{vCache={}})}catch(e){}
 
 // ---------- swipe, wheel and double-tap ----------
 function bindSwipe(sc){let y0=null,t0=0,x0=0,lastTap=0,moved=false;
