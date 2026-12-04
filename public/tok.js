@@ -17,51 +17,76 @@ const guild=()=>{let g=null;try{g=typeof window.btTok==="function"?window.btTok(
   const chars=(g&&Array.isArray(g.chars)?g.chars:[]).filter(c=>c&&c.name&&c.name!=="Unnamed");return{chars,me:g&&g.me||null}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CLS_COL={Warrior:"#C69B6D",Paladin:"#F48CBA",Hunter:"#AAD372",Rogue:"#FFF468",Priest:"#FFFFFF",Shaman:"#0070DD",Mage:"#3FC7EB",Warlock:"#8788EE",Druid:"#FF7C0A"};
+// Each race reads its story in its own way: deeper, faster, slower, and with a line of its own at each end.
+const RACE_VOICE={
+ Orc:{pitch:.45,rate:1.02,hi:["Zug zug.","Listen up, grunts.","Lok'tar, friends."],bye:["Back to work.","Strength and honour.","For the Horde."]},
+ Troll:{pitch:1.1,rate:1.2,hi:["Ey, mon.","Hey dere, mon.","Ya, ya, listen up."],bye:["Later, mon.","Ya feel me, mon?","Stay cool, mon."],fx:t=>t.replace(/\bthe\b/g,"da").replace(/\bThe\b/g,"Da").replace(/\bthis\b/g,"dis").replace(/\bthat\b/g,"dat").replace(/\bthey\b/g,"dey").replace(/\bthere\b/g,"dere")},
+ Undead:{pitch:.2,rate:.9,hi:["Hmm. The living.","Ah. Another day of not being alive.","Gather round, mortals."],bye:["Back to the crypt.","I'll be in the Undercity. Brooding.","Death is only the beginning. Of this video."]},
+ Tauren:{pitch:.05,rate:.8,hi:["Peace, little one.","Greetings, friend.","Sit. Listen."],bye:["Walk with the Earth Mother.","Moo. I mean, farewell.","The plains are patient. So am I."]},
+ Skyborne:{pitch:1.35,rate:1.12,hi:["Hello from up here!"],bye:["Mind your head on the way down."]}
+};
 const NPC=["Grukk","Mogra","Zul'jin's cousin","Throk","Ugla","a random Tauren","Bonechewer","Snorri"];
-const ctx=()=>{const {chars,me}=guild(),pool=chars.length?chars:NPC.map(n=>({name:n,level:20+Math.floor(Math.random()*30),cls:"Warrior"}));
+const ctx=()=>{const {chars,me}=guild(),pool=chars.length?chars:NPC.map((n,i)=>({name:n,level:20+Math.floor(Math.random()*30),cls:["Warrior","Shaman","Hunter","Rogue","Priest","Mage","Warlock","Druid"][i],race:["Orc","Troll","Undead","Tauren"][i%4]}));
   const by=(f)=>pool.filter(f);const top=pool.slice().sort((a,b)=>b.level-a.level)[0];
   const sh=shuffle(pool);const any=i=>(sh[i%sh.length]||{}).name;
   const ofCls=c=>{const x=by(m=>m.cls===c);return x.length?pick(x).name:any(7)};
   const gm=(pool.find(m=>m.gm)||top).name;
   return{a:any(0),b:any(1),c:any(2),d:any(3),top:top.name,topLvl:top.level||1,gm,
     hunter:ofCls("Hunter"),warrior:ofCls("Warrior"),druid:ofCls("Druid"),paladin:ofCls("Paladin"),priest:ofCls("Priest"),rogue:ofCls("Rogue"),mage:ofCls("Mage"),warlock:ofCls("Warlock"),shaman:ofCls("Shaman"),
-    me:me&&me.name||"you",count:chars.length||"all"}};
+    me:me&&me.name||"you",count:chars.length||"all",_info:n=>pool.find(m=>m.name===n)||null}};
 
 // ---------- the stories (all original; {x} gets a real guildie's name) ----------
 const STORIES=[
- {t:"AITA for rolling Need on a two-handed axe as a Priest?",c:"{b}: the axe looked lonely",s:"So {a} and I are in Wailing Caverns. Big green axe drops. I'm a Priest. I clicked Need. Everyone went quiet. {b} typed three question marks. In my defence, I have never once been asked how I feel about axes. I vendored it for four silver and bought a fish. I would do it again. Am I the problem?"},
+ {by:"priest",t:"AITA for rolling Need on a two-handed axe as a Priest?",c:"{b}: the axe looked lonely",s:"So {a} and I are in Wailing Caverns. Big green axe drops. I'm a Priest. I clicked Need. Everyone went quiet. {b} typed three question marks. In my defence, I have never once been asked how I feel about axes. I vendored it for four silver and bought a fish. I would do it again. Am I the problem?"},
  {t:"TIFU by pulling half of Ragefire Chasm",c:"{a}: I was getting a sandwich",s:"Today I messed up. {a} said, give me two minutes, I'm getting a sandwich. I said, no worries. Then I saw one small trogg. Just one. It had friends. The friends had friends. We wiped so hard the spirit healer asked if we were okay. {a} came back with the sandwich and just said, why is everyone grey."},
  {t:"Day 47 of asking {gm} for a guild bank tab",c:"{gm}: no",s:"Day forty seven. I have asked {gm} for a guild bank tab every day this week. Monday the answer was no. Tuesday the answer was no, but nicer. Wednesday they pretended to be a Tauren statue in Thunder Bluff. Thursday I offered six linen cloth as a bribe. They took the linen. They did not give me the tab. I will be back tomorrow."},
- {t:"My guildie's pet keeps eating my bread",c:"{hunter}: he's a growing boy",s:"Okay so {hunter} is a Hunter. Lovely person. Their pet, however, is a criminal. Every time I put my conjured bread down, the boar eats it. I said, can you train him not to do that. {hunter} said, he's a growing boy. He is level forty. He is fully grown. The boar looked me dead in the eye while chewing. I have never felt so disrespected by pork."},
+ {by:"mage",t:"My guildie's pet keeps eating my bread",c:"{hunter}: he's a growing boy",s:"Okay so {hunter} is a Hunter. Lovely person. Their pet, however, is a criminal. Every time I put my conjured bread down, the boar eats it. I said, can you train him not to do that. {hunter} said, he's a growing boy. He is level forty. He is fully grown. The boar looked me dead in the eye while chewing. I have never felt so disrespected by pork."},
  {t:"Life hack: the corpse run is free cardio",c:"{c}: running to Wailing Caverns for the fourth time",s:"Life hack nobody talks about. Every time you die, you get a free run. No gym fees. No membership. Just you, a ghost, and the long road back from the graveyard. {c} has done the run to Wailing Caverns four times today and honestly they've never looked more toned. Spirit healers hate this one trick."},
- {t:"POV: you get on a flight path from Crossroads to Orgrimmar",c:"{d}: the wyvern knows the way",s:"Point of view. You just got on a wyvern at the Crossroads. You have three minutes and forty seconds with nothing to do. You look at the Barrens. It looks back. You check your bags. Still full. You think about your life choices. The wyvern says nothing. The wyvern never says anything. This is your sign to finally sort your bank."},
+ {v:"fly",t:"POV: you get on a flight path from Crossroads to Orgrimmar",c:"{d}: the wyvern knows the way",s:"Point of view. You just got on a wyvern at the Crossroads. You have three minutes and forty seconds with nothing to do. You look at the Barrens. It looks back. You check your bags. Still full. You think about your life choices. The wyvern says nothing. The wyvern never says anything. This is your sign to finally sort your bank."},
  {t:"Unpopular opinion: Barrens chat was the real raid",c:"{b}: where is Mankrik's wife though",s:"Unpopular opinion, but I don't care. The hardest content in this game is not a raid boss. It's general chat in the Barrens. Forty people arguing about whether a Tauren can fit in a boat. Someone asking where a quest giver's wife is, for the ninth time today. Real ones survived it. If you made it to level twenty five with your sanity, that's your first epic."},
- {t:"{top} hit level {topLvl}. Meanwhile, you're watching this.",c:"{top}: grind never stops",s:"Breaking news from Blood and Tears. {top} is now level {topLvl}, the highest in the guild. While you were scrolling, they were killing boars. While you were reading this caption, they finished a quest. They are probably levelling right now. Close the app. Go outside. Well, go to Durotar. It's basically outside."},
- {t:"Storytime: I lost four gold to a murloc",c:"{a}: the murloc is doing fine",s:"Storytime. I was fishing. Minding my own business. A murloc walks out of the water and goes, mrgl mrgl. I said, hello. Next thing I know, I'm dead, and my four gold is gone. I don't know how a murloc spends gold. I have questions. The murloc has my money. The murloc is doing fine. I am not."},
+ {by:"top",t:"{top} hit level {topLvl}. Meanwhile, you're watching this.",c:"{top}: grind never stops",s:"Breaking news from Blood and Tears. {top} is now level {topLvl}, the highest in the guild. While you were scrolling, they were killing boars. While you were reading this caption, they finished a quest. They are probably levelling right now. Close the app. Go outside. Well, go to Durotar. It's basically outside."},
+ {v:"fish",t:"Storytime: I lost four gold to a murloc",c:"{a}: the murloc is doing fine",s:"Storytime. I was fishing. Minding my own business. A murloc walks out of the water and goes, mrgl mrgl. I said, hello. Next thing I know, I'm dead, and my four gold is gone. I don't know how a murloc spends gold. I have questions. The murloc has my money. The murloc is doing fine. I am not."},
  {t:"Rate my outfit (be nice)",c:"{c}: the clown of Orgrimmar has arrived",s:"Rate my outfit, be honest but be nice. Green boots with a bear on them. Blue helmet that's slightly too big. Grey trousers I found on a kobold. And a pink shirt because it gives plus one stamina. Walked into Orgrimmar and a guard saluted me. Pretty sure it was a mistake. {c} says I look like a festival. I say I look like a survivor."},
  {t:"How do I tell {rogue} they're always invisible?",c:"{rogue}: you can't see me",s:"Genuine question. How do I tell {rogue} that we never know where they are. They're a Rogue, so they're always stealthed. We'll be in a dungeon, and I'll say, where's {rogue}. Nobody knows. Then a mob just falls over. Then another. Then they reappear holding something shiny and say, what. I love them. I'm just a bit scared of them."},
- {t:"Warlock problems nobody talks about",c:"{warlock}: soul shards are a lifestyle",s:"Warlock problems nobody talks about. Your bags are just soul shards. Every slot. Shards. Your Voidwalker has more personality than most guildies. People run away when you summon something. {warlock} tried to explain to a new player that the demon is friendly. The demon was not friendly. Anyway, need a summon to the dungeon? That'll be one shard and your dignity."},
- {t:"Me: I'll log off after one more quest",c:"{d}: it's 3 am",s:"Me at ten pm. One more quest, then bed. Me at eleven. Okay, but this one's on the way. Me at midnight. I'm so close to the next level. Me at one. I need to hand in these quests or it doesn't count. Me at three in the morning, standing in Thunder Bluff, wondering how I got here. {d} is still online. They always are."},
- {t:"Shaman tip: totems are just tiny friends",c:"{shaman}: they don't talk back",s:"Shaman tip from {shaman}. Totems are not tools. They're tiny friends. You put them down, they help you, they never ask for anything. Not like party members. Party members want buffs. Party members stand in fire. A totem just stands there and believes in you. Then you walk away and leave them behind. Sorry, little guys."},
- {t:"The mage left the group to make water and never came back",c:"{mage}: brb",s:"We were three pulls from the end. Our Mage, {mage}, said, brb, making water. That was forty minutes ago. We have no water. We have no Mage. We think they portalled to Orgrimmar and forgot. Someone saw them at the auction house. The tank is now drinking from a puddle. Send help. Or water. Water would be great."},
+ {by:"warlock",t:"Warlock problems nobody talks about",c:"{warlock}: soul shards are a lifestyle",s:"Warlock problems nobody talks about. Your bags are just soul shards. Every slot. Shards. Your Voidwalker has more personality than most guildies. People run away when you summon something. {warlock} tried to explain to a new player that the demon is friendly. The demon was not friendly. Anyway, need a summon to the dungeon? That'll be one shard and your dignity."},
+ {v:"fire",t:"Me: I'll log off after one more quest",c:"{d}: it's 3 am",s:"Me at ten pm. One more quest, then bed. Me at eleven. Okay, but this one's on the way. Me at midnight. I'm so close to the next level. Me at one. I need to hand in these quests or it doesn't count. Me at three in the morning, standing in Thunder Bluff, wondering how I got here. {d} is still online. They always are."},
+ {by:"shaman",t:"Shaman tip: totems are just tiny friends",c:"{shaman}: they don't talk back",s:"Shaman tip from {shaman}. Totems are not tools. They're tiny friends. You put them down, they help you, they never ask for anything. Not like party members. Party members want buffs. Party members stand in fire. A totem just stands there and believes in you. Then you walk away and leave them behind. Sorry, little guys."},
+ {v:"zep",t:"The mage left the group to make water and never came back",c:"{mage}: brb",s:"We were three pulls from the end. Our Mage, {mage}, said, brb, making water. That was forty minutes ago. We have no water. We have no Mage. We think they portalled to Orgrimmar and forgot. Someone saw them at the auction house. The tank is now drinking from a puddle. Send help. Or water. Water would be great."},
  {t:"Things only Horde players understand",c:"{a}: lok'tar",s:"Things only Horde players will understand. Saying zug zug out loud in real life by accident. Thinking the Undercity elevator is a personal attack. Running past the Crossroads and getting a warm feeling. Seeing a guard dog in Orgrimmar and wanting to pet it, but it's a wolf, and it's working. For the Horde. Blood and Tears forever."},
- {t:"Priest confession: I let you die on purpose once",c:"{priest}: you stood in the fire",s:"Priest confession time. Once, just once, I let someone die on purpose. They had stood in the fire three times. I asked nicely. I asked less nicely. The fourth time, I just ate a sandwich. I'm not saying who it was. But {priest} was there, and they nodded at me like they understood. Sometimes the healing has to stop."},
- {t:"Tank here. Please stop pulling for me.",c:"{warrior}: I have one job",s:"Hi, it's me, {warrior}, your Warrior. I have one job in this dungeon. It's to grab the monsters before they grab you. So when {a} runs ahead and pulls three packs while I'm still drinking, that's not a pull. That's a cry for help. I will not save you. I will watch. Then I will finish my drink. Then I'll save you. Probably."},
- {t:"Druid identity crisis, part 47",c:"{druid}: I am a bear today",s:"Being a Druid is great until someone asks what you do. Tank? Sure, I'm a bear. Heal? Sure, I'm a tree with feelings. Damage? Sure, I'm a cat. Travel? I'm a cheetah now. {druid} has changed form so many times today they forgot what their own face looks like. They checked the mirror in Thunder Bluff. It was a moose."},
- {t:"POV: the auction house at peak hour",c:"{b}: undercut by one copper again",s:"Point of view. You list your copper ore for one gold. You turn around to talk to the banker. You turn back. Twelve people have listed copper ore for ninety nine silver and ninety nine copper. {b} says it's the free market. You say it's a war. Somewhere a Goblin is laughing, counting your money, wearing your boots."},
+ {by:"priest",t:"Priest confession: I let you die on purpose once",c:"{a}: you stood in the fire",s:"Priest confession time. Once, just once, I let someone die on purpose. They had stood in the fire three times. I asked nicely. I asked less nicely. The fourth time, I just ate a sandwich. I'm not saying who it was. But {a} was there, and they nodded at me like they understood. Sometimes the healing has to stop."},
+ {by:"warrior",t:"Tank here. Please stop pulling for me.",c:"{warrior}: I have one job",s:"Hi, it's me, {warrior}, your Warrior. I have one job in this dungeon. It's to grab the monsters before they grab you. So when {a} runs ahead and pulls three packs while I'm still drinking, that's not a pull. That's a cry for help. I will not save you. I will watch. Then I will finish my drink. Then I'll save you. Probably."},
+ {by:"druid",t:"Druid identity crisis, part 47",c:"{druid}: I am a bear today",s:"Being a Druid is great until someone asks what you do. Tank? Sure, I'm a bear. Heal? Sure, I'm a tree with feelings. Damage? Sure, I'm a cat. Travel? I'm a cheetah now. {druid} has changed form so many times today they forgot what their own face looks like. They checked the mirror in Thunder Bluff. It was a moose."},
+ {v:"mine",t:"POV: the auction house at peak hour",c:"{b}: undercut by one copper again",s:"Point of view. You list your copper ore for one gold. You turn around to talk to the banker. You turn back. Twelve people have listed copper ore for ninety nine silver and ninety nine copper. {b} says it's the free market. You say it's a war. Somewhere a Goblin is laughing, counting your money, wearing your boots."},
  {t:"I followed a guide to Mankrik's wife. AMA.",c:"{c}: was she worth it",s:"Ask me anything. I found her. After four days, two maps, and a lot of shouting in general chat, I found Mankrik's wife. I won't spoil it. I'll just say I need a minute. {c} asked if it was worth it. I said, the quest was worth it. The experience points were worth it. My heart? Not worth it. Not worth it at all."},
- {t:"Fishing is not a hobby, it's a lifestyle",c:"{d}: I caught a boot",s:"People ask me why I fish. Because the fish don't ask questions. Because the water doesn't need a tank. Because sometimes you catch a boot, and the boot is soulbound, and you put it on, and it has plus two agility. {d} has been fishing at the Crossroads pond for three hours. They have caught one fish, two boots, and a deep sense of peace."},
+ {v:"fish",t:"Fishing is not a hobby, it's a lifestyle",c:"{d}: I caught a boot",s:"People ask me why I fish. Because the fish don't ask questions. Because the water doesn't need a tank. Because sometimes you catch a boot, and the boot is soulbound, and you put it on, and it has plus two agility. {d} has been fishing at the Crossroads pond for three hours. They have caught one fish, two boots, and a deep sense of peace."},
  {t:"My hearthstone is on cooldown and I have learned nothing",c:"{a}: it's always 58 minutes",s:"Story time. I hearthed to Orgrimmar to train. Trained. Forgot my quest item in the bank. Went back. Realised my quest turn in is back in the Barrens. Tried to hearth. Fifty eight minutes. It is always fifty eight minutes. {a} offered me a lift on their wolf. Wolves can't carry passengers. We both just stood there. Sad. Together."},
- {t:"Paladin here. Yes, I'm Horde. Yes, it's allowed.",c:"{paladin}: the Light doesn't check your tusks",s:"Every day someone in Orgrimmar stops me and asks, you're a Paladin? And I say yes. And they say, Horde Paladin? And I say yes. Then they ask if I'm lost. I'm not lost. I'm blessed. {paladin} put a blessing on a peon yesterday. The peon worked twice as fast and asked for a raise. Zug zug, in the name of the Light."},
+ {by:"paladin",t:"Paladin here. Yes, I'm Horde. Yes, it's allowed.",c:"{paladin}: the Light doesn't check your tusks",s:"Every day someone in Orgrimmar stops me and asks, you're a Paladin? And I say yes. And they say, Horde Paladin? And I say yes. Then they ask if I'm lost. I'm not lost. I'm blessed. {paladin} put a blessing on a peon yesterday. The peon worked twice as fast and asked for a raise. Zug zug, in the name of the Light."},
  {t:"Rogue tried to pick my pocket. I'm in the guild.",c:"{rogue}: force of habit",s:"I'm standing in the bank in Orgrimmar. I feel a little tug. I turn around. Nobody. I check my bags. I have one less copper. A minute later {rogue} appears next to me and says, hey, how's it going. I said, did you just pickpocket me. They said, what? No. Force of habit. Then they handed me back my copper. And a lockpicked box. With my own lunch in it."},
  {t:"Rested XP is my love language",c:"{b}: logging out in the inn",s:"If you really love me, you'll log out in an inn. That little blue bar is all I need. {b} logged out in the middle of the Barrens last night. No inn. No rested XP. Just a level twenty five on a hill with the wind. When they logged in, a raptor was standing on them. They didn't even die. The raptor was just there for company."},
  {t:"Low key the best part of a dungeon is the loading screen",c:"{c}: it's art",s:"Hot take. The loading screen is the best part of any dungeon. It's beautiful. Nothing's attacking you. Nobody's arguing about loot. For three seconds, you're at peace. Then you load in, and {a} has already pulled the first group, and {c} is AFK, and the healer is sitting on the floor drinking. Take me back to the loading screen."},
  {t:"We wiped on the first boss. Here's what I learned.",c:"{d}: leadership",s:"We wiped on the first boss. Here's what I learned. One. Saying I've got this before a pull is a curse. Two. The tank should always go first. Three. Running away doesn't work when the door is closed. Four. {d} will always type lol, even while dead. Five. We'll be back in ten minutes. After everyone finds the graveyard. Again."},
- {t:"Gathering professions are just walking simulators",c:"{a}: I see a herb",s:"Herbalism is not a profession. It's a walk. A long walk. You see a little yellow dot on the map. You run to it. Someone on a wolf takes it right in front of you. You keep walking. {a} has walked the whole of Ashenvale for one Briarthorn. They say it was worth it. Their boots say otherwise."},
- {t:"Guild chat at 2 am is unhinged",c:"{gm}: go to bed",s:"Guild chat at two in the morning. {a} is asking if Tauren can swim. {b} is linking a grey item and calling it legendary. {c} is just typing hello every minute to see if anyone's alive. Then {gm} logs on, reads it all, types go to bed, and logs off. Nobody goes to bed. We never go to bed."},
+ {v:"herb",t:"Gathering professions are just walking simulators",c:"{a}: I see a herb",s:"Herbalism is not a profession. It's a walk. A long walk. You see a little yellow dot on the map. You run to it. Someone on a wolf takes it right in front of you. You keep walking. {a} has walked the whole of Ashenvale for one Briarthorn. They say it was worth it. Their boots say otherwise."},
+ {v:"fire",t:"Guild chat at 2 am is unhinged",c:"{gm}: go to bed",s:"Guild chat at two in the morning. {a} is asking if Tauren can swim. {b} is linking a grey item and calling it legendary. {c} is just typing hello every minute to see if anyone's alive. Then {gm} logs on, reads it all, types go to bed, and logs off. Nobody goes to bed. We never go to bed."},
  {t:"Running back to my body in Durotar, a thread",c:"{c}: the graveyard is so far",s:"Durotar corpse run, a thread. I died to a scorpid. A normal scorpid. I'm level thirty. I was reading quest text. The spirit healer looked disappointed. The run back took four minutes. On the way I saw {c} also running back as a ghost. We waved. Ghosts can wave. We'll never speak of this."},
- {t:"PSA: the Undercity elevator is not your friend",c:"{b}: I jumped too early",s:"Public service announcement. The Undercity elevator is not your friend. It will wait until you're one step away, and then leave. If you jump in after it, you will die. {b} did this twice today. The second time, a Forsaken guard watched the whole thing and didn't say a word. Just slowly shook his head. What's left of it."},
+ {v:"zep",t:"PSA: the Undercity elevator is not your friend",c:"{b}: I jumped too early",s:"Public service announcement. The Undercity elevator is not your friend. It will wait until you're one step away, and then leave. If you jump in after it, you will die. {b} did this twice today. The second time, a Forsaken guard watched the whole thing and didn't say a word. Just slowly shook his head. What's left of it."},
  {t:"I told my guild I'd be on for five minutes",c:"{d}: famous last words",s:"I logged in for five minutes. Just to check the mail. Then {a} asked if I wanted to do one dungeon. One dungeon became two. Then someone needed a hand with an elite quest. Then we stood around in Orgrimmar comparing gear for an hour. My five minutes is now four hours. {d} says that's normal. {d} is never wrong about this."},
+ {t:"POV: you're the NPC who says the same line every day",c:"{a}: real",s:"Point of view. You're a quest giver in the Crossroads. Every single day, forty grunts walk up and click you. You say the same line. They don't read it. They just hit accept and run. No eye contact. No small talk. Not even a thank you. You've been standing here since launch day. This is not a job. This is a lifestyle, and it's giving unpaid internship."},
+ {by:"warrior",t:"My aura points after tanking Wailing Caverns with no deaths",c:"{b}: plus one million aura",s:"Okay so I just tanked Wailing Caverns. Zero deaths. Zero wipes. The healer didn't even break a sweat. Plus ten thousand aura. Then on the way out I fell off a ledge, landed in the water, and drowned in front of everyone. Minus fifty thousand aura. {b} saw the whole thing. I'm in my flop era now."},
+ {t:"It's giving main character energy (I'm level 12)",c:"{c}: delulu is the solulu",s:"Level twelve and I'm already in my main character era. Walked into Orgrimmar like I owned the place. Struck a pose at the bank. Asked a guard for directions just so he'd look at me. {c} says I'm delulu. I say delulu is the solulu. Anyway I got one shot by a level fifteen boar on the way out. Still ate though."},
+ {t:"Rating every Horde race on rizz, no cap",c:"{a}: Tauren mogging fr",s:"Rating every Horde race on rizz. No cap. Orcs. Strong jawline, literal tusks, solid eight. Trolls. Tall, laid back, that hair is a whole personality. Nine. Undead. Mysterious, kinda falling apart, but the confidence is crazy. Seven. Tauren. Massive. Gentle. Smells like the plains. Eleven out of ten, they're mogging everyone, it's not even close."},
+ {by:"rogue",t:"Caught in 4K stealing from the guild bank (it was a sandwich)",c:"{gm}: caught in 4K",s:"Okay context. I was hungry. The guild bank had a sandwich. Nobody was online. Or so I thought. {gm} was just standing there, behind the banker, watching. Caught in 4K. Ultra HD. No filter. They didn't even say anything. They just typed, bro. That's it. Bro. I've never felt more cooked in my life."},
+ {t:"Respectfully, Ragefire Chasm is mid",c:"{b}: ratio",s:"I'm gonna say it and you can ratio me. Ragefire Chasm is mid. It's a cave. It's hot. There's a lot of troggs and they all look like they skipped leg day. The loot? Mid. The boss? Mid. The vibes? Honestly bussin, I'll give it that. Final rating, it's mid but it's our mid. Ratio me, {b}, I don't care."},
+ {by:"hunter",t:"My pet is lowkey more popular than me",c:"{a}: the boar is goated",s:"Lowkey my pet is more popular than me. People whisper me just to ask the boar's name. Someone traded me five silver just to pet it. Guild chat has a fan account for it now. {a} said the boar is goated. The boar has more aura than me. The boar has more friends than me. The boar is living rent free in everyone's head. I'm just the boar's assistant now."},
+ {t:"Things that give me the ick in a dungeon group",c:"{c}: the last one is so real",s:"Things that give me the ick in a dungeon group. Rolling Need on everything. Saying ready check and then going AFK. Jumping off the ledge to skip trash and dying. Typing brb, coming back an hour later, and saying, what did I miss. Standing in the fire and blaming the healer. Honestly, if you do two of these, it's a red flag, bestie."},
+ {t:"Raptors in the Barrens are not real, they're a skill issue",c:"{d}: skill issue fr",s:"Getting killed by raptors in the Barrens? Skill issue. Simple as. I've walked past them a thousand times. Clean. Easy. Respectfully, get good. Anyway I'm typing this from the graveyard because a raptor came out of nowhere and deleted me. {d} typed skill issue in guild chat. Fair. Valid. Hurts."},
+ {t:"Touch grass? I live in the Barrens. There is no grass.",c:"{a}: the grass is yellow, it counts",s:"Someone in guild chat told me to touch grass. Okay but bestie, I live in the Barrens. There is no grass. It's dirt. It's dry. There's like one tree and it has a raptor in it. {a} said the yellow stuff counts as grass. I touched it. It was a zhevra. It did not like that. I'm in the spirit healer queue now. Thanks."},
+ {by:"priest",t:"Healers are so underrated it's actually crazy",c:"{b}: heal me bestie",s:"Healers are so underrated it's actually crazy. I spent the whole dungeon keeping {b} alive. They stood in fire. They pulled extra. They fought a wall. Did I get a thank you? No. Did they say, slay, healer, you ate that? No. They said, lol, close one. Close one? That was me. I was the close one. I am the close one."},
+ {v:"zep",t:"Undercity elevator saga, part two",c:"{c}: not the elevator again",s:"Update on the Undercity elevator. I took it six times today. Fell off twice. Jumped in too early once. One time it just left without me while I was mid sentence. {c} said, it's not the elevator, it's you. Bro. That's literally so rude. The elevator has a personal vendetta against me. Part three coming soon if I survive."},
+ {t:"Not me spending all my gold on a mount I can't ride yet",c:"{d}: financially cooked",s:"Not me saving gold for weeks. Not me walking into the stables with my whole life savings. Not me buying the wolf. Not me realising I'm two levels too low to ride it. So now I just have a very expensive wolf in my bags. {d} said I'm financially cooked. I said I'm investing. In what? Vibes. I'm investing in vibes."},
+ {v:"fish",t:"Gatekeeping the best fishing spot in Durotar",c:"{b}: tell me or I unfollow",s:"I'm gatekeeping this one. The best fishing spot in Durotar. Quiet. Nobody around. Fish basically jump into your bag. I'm not telling you where it is. {b} begged. {b} bribed me with bread. {b} threatened to unfollow. Still not telling. Okay fine, it's just past the. Actually no. Gatekeeping. Periodt."},
+ {v:"fire",t:"POV: you said one more dungeon at midnight",c:"{a}: the sun is literally up",s:"Point of view. It's midnight. Someone says, one more dungeon? And you say, yeah sure, one more. Cut to five in the morning. You've done four dungeons. Birds are singing. Your real life cat is staring at you like you're the NPC. {a} is still online. {a} is always online. We are so cooked. Same time tomorrow?"},
+ {t:"This guild is the moment and I'm not taking questions",c:"{gm}: love you all, go to bed",s:"Not to be soft for a second, but this guild is the moment. You carry me through dungeons. You laugh when I die to fall damage. You never judge my outfit, even though you should. Blood and Tears really understood the assignment. Okay that's enough feelings. Back to being unhinged. Love you. Zug zug. Periodt."},
 ];
 const fill=(s,x)=>s.replace(/\{(\w+)\}/g,(_,k)=>x[k]!=null?String(x[k]):"someone");
 const LIKES=()=>{const n=Math.floor(Math.random()*90000)+800;return n>9999?(n/1000).toFixed(1).replace(/\.0$/,"")+"K":String(n)};
@@ -94,7 +119,7 @@ const CSS=`
 .bt-tok .rail .liked .ic{color:#ff3b5c;animation:btt-pop .35s}
 @keyframes btt-pop{50%{transform:scale(1.35)}}
 .bt-tok .meta{position:absolute;left:14px;right:76px;bottom:44px;z-index:4;text-shadow:0 1px 3px #000;font-size:14px;line-height:1.35}
-.bt-tok .meta b{font-size:15px}.bt-tok .meta .snd{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden}
+.bt-tok .meta b{font-size:15px}.bt-tok .meta .cls{font-weight:700;font-size:13px}.bt-tok .meta .snd{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;white-space:nowrap;overflow:hidden}
 .bt-tok .meta .snd em{flex:1;overflow:hidden;font-style:normal}.bt-tok .meta .snd span{display:inline-block;animation:btt-mq 9s linear infinite}
 @keyframes btt-mq{from{transform:translateX(30%)}to{transform:translateX(-100%)}}
 .bt-tok .bar{position:absolute;left:0;right:0;bottom:30px;height:3px;background:rgb(255 255 255/.25);z-index:4}.bt-tok .bar i{display:block;height:100%;width:0;background:#fff}
@@ -138,7 +163,7 @@ function start(){if(open)return;open=true;lastFocus=document.activeElement;
   if(store("bt-tok-found")!=="1"){store("bt-tok-found","1");const hn=el("div",{class:"hint"},"Swipe up for more ↑");sc.append(hn);setTimeout(()=>hn.remove(),7500)}
   root.querySelector(".x").focus({preventScroll:true})}
 
-function close(){if(!open)return;open=false;stopTalk();cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
+function close(){if(!open)return;open=false;stopTalk();music(null);cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
   root.remove();root=null;document.documentElement.style.overflow="";if(pushed){pushed=false;try{history.back()}catch(e){}}
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
 const onPop=()=>{if(open){pushed=false;close()}};
@@ -155,22 +180,23 @@ function toggleMute(){muted=!muted;store("bt-tok-mute",muted?"1":"0");const b=ro
 let curLiked=false;
 function show(i,same){stopTalk();const n=order.length;idx=((i%n)+n)%n;seen++;
   const x=ctx(),S=STORIES[order[idx]],title=fill(S.t,x),text=fill(S.s,x),comment=fill(S.c,x);
-  const who=x[["a","b","c","d"][idx%4]]||"a guildie";const handle="@"+String(who).toLowerCase().replace(/[^a-z0-9']+/g,"");
+  pickScene(S.v);music(muted?null:scene);const who=(S.by&&x[S.by])||x[["a","b","c","d"][idx%4]]||"a guildie";const info=x._info(who)||{};const ccol=CLS_COL[info.cls]||"#fff";const pic=/^https:\/\/render\.worldofwarcraft\.com\/[\w\/.?=-]+$/.test(info.pic||"")?info.pic:"";const face=pic?`background-image:url("${pic}");background-size:cover`:"";const handle="@"+String(who).toLowerCase().replace(/[^a-z0-9']+/g,"");
   const feed=root.querySelector(".feed");const old=feed.querySelector(".slide");
   const likes=LIKES();curLiked=false;
   const slide=el("div",{class:"slide"},
-    el("div",{class:"title"},el("small",{},el("i",{}),"r/BloodAndTears · ",handle),title),
+    el("div",{class:"title"},el("small",{},el("i",{style:face}),"r/BloodAndTears · ",handle),title),
     el("div",{class:"cap","aria-live":"off"}),
-    el("div",{class:"rail"},el("button",{class:"av","aria-label":"Follow "+who,onclick:e=>{e.currentTarget.style.opacity=.6}}),
+    el("div",{class:"rail"},el("button",{class:"av",style:"border-color:"+ccol+";"+face,"aria-label":"Follow "+who,onclick:e=>{e.currentTarget.style.opacity=.6}}),
       el("button",{class:"lk","aria-label":"Like",onclick:()=>like()},el("span",{class:"ic"},"♥"),el("span",{},likes)),
       el("button",{"aria-label":"Comments",onclick:()=>showComment(comment)},el("span",{class:"ic"},"💬"),el("span",{},String(Math.floor(Math.random()*900)+40))),
       el("button",{"aria-label":"Share",onclick:()=>share(title)},el("span",{class:"ic"},"↪"),el("span",{},"Share"))),
-    el("div",{class:"meta"},el("b",{},handle),el("div",{},"#zugzug #horde #bloodandtears #fyp"),el("div",{class:"snd"},"♫",el("em",{},el("span",{},"original sound · "+who+" · Lok'tar Lo-fi Beats to Grind To")))),
+    el("div",{class:"meta"},el("b",{},handle),info.cls?el("span",{class:"cls",style:"color:"+ccol}," · "+(info.level?"Level "+info.level+" ":"")+[info.race,info.cls].filter(Boolean).join(" ")):null,el("div",{},"#zugzug #horde #bloodandtears #fyp"),el("div",{class:"snd"},"♫",el("em",{},el("span",{},"original sound · "+who+" · "+(SONGS[scene]||SONGS.run).name)))),
     el("div",{class:"bar"},el("i",{})));
   if(old)old.remove();feed.append(slide);
-  const cm=root.querySelector(".cm");if(cm)cm.remove();
+  const cm=root.querySelector(".cm");if(cm)cm.remove();const fd=root.querySelector(".found");if(fd)fd.remove();
   if(seen===12&&!same)return found();
-  talk(title+(/[.?!]$/.test(title)?" ":". ")+text,slide.querySelector(".cap"),slide.querySelector(".bar i"))}
+  const rv=RACE_VOICE[info.race]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fx=rv.fx||(t=>t);
+  talk([title+(/[.?!]$/.test(title)?"":"."),pick(rv.hi),fx(text),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",pick(rv.bye)].filter(Boolean).join(" "),slide.querySelector(".cap"),slide.querySelector(".bar i"),rv)}
 function next(d){const f=root.querySelector(".feed");const hn=root.querySelector(".hint");if(hn)hn.remove();if(reduce){show(idx+d);return}
   f.style.transform=`translateY(${d>0?-30:30}%)`;f.style.opacity=".2";
   setTimeout(()=>{if(!root)return;f.style.transition="none";f.style.transform=`translateY(${d>0?30:-30}%)`;show(idx+d);
@@ -187,7 +213,7 @@ function found(){const sc=root.querySelector(".sc");stopTalk();
     el("button",{onclick:e=>{e.currentTarget.parentNode.remove();show(idx+1,true)}},"One more"),el("p",{style:"margin:10px 0 0;font-size:12px;opacity:.7"},"Zug zug.")))}
 
 // ---------- word-by-word captions, read aloud by the browser's own voice ----------
-function talk(text,cap,bar){const words=text.split(/\s+/).filter(Boolean);const CH=4;let w=-1,timer=0,done=false,gotB=false;
+function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);const CH=4;let w=-1,timer=0,done=false,gotB=false;
   const chunk=i=>{const s=Math.floor(i/CH)*CH;cap.textContent="";words.slice(s,s+CH).forEach((t,j)=>cap.append(el("span",{class:s+j===i?"on":""},t)))};
   const setW=i=>{if(i===w||i>=words.length)return;w=i;chunk(i);bar.style.width=((i+1)/words.length*100)+"%"};
   const finish=()=>{if(done)return;done=true;clearTimeout(timer);run=null;setTimeout(()=>{if(open&&run===null&&root&&root.contains(cap))next(1)},1400)};
@@ -199,7 +225,7 @@ function talk(text,cap,bar){const words=text.split(/\s+/).filter(Boolean);const 
   const sents=[];let acc=0;text.replace(/[^.?!]+[.?!]*\s*/g,s=>{sents.push({s,start:acc});acc+=s.split(/\s+/).filter(Boolean).length;return s});
   const voice=pickVoice();let k=0;
   const sayNext=()=>{if(done)return;if(k>=sents.length)return finish();const {s,start}=sents[k++];
-    const u=new SpeechSynthesisUtterance(s);if(voice)u.voice=voice;u.rate=1.12;u.pitch=.55;u.volume=1;
+    const u=new SpeechSynthesisUtterance(s);if(voice)u.voice=voice;u.rate=rv.rate;u.pitch=rv.pitch;u.volume=1;
     const pre=s.split(/\s+/);u.onstart=()=>{if(!gotB)setW(start)};
     u.onboundary=e=>{if(e.name&&e.name!=="word")return;gotB=true;clearTimeout(timer);let n=0,c=0;for(const p of pre){if(!p)continue;const at=s.indexOf(p,c);if(at>e.charIndex)break;c=at+p.length;n++}setW(start+Math.max(0,n-1))};
     u.onend=()=>{if(done)return;if(!gotB)setW(Math.min(words.length-1,start+pre.filter(Boolean).length-1));sayNext()};
@@ -209,6 +235,48 @@ function talk(text,cap,bar){const words=text.split(/\s+/).filter(Boolean);const 
     speechSynthesis.speak(u)};
   try{speechSynthesis.cancel();sayNext()}catch(e){muted=true;timer=setTimeout(tick,500)}}
 function stopTalk(){if(run){const r=run;run=null;r.stop()}}
+// ---------- a little loop of music for each scene, made on the spot by the browser (no audio files) ----------
+let AC=null,MG=null,mTimer=0,mStep=0,mNext=0,mSong=null,mNoise=null;
+const mHz=(root,scale,deg,oct)=>{const n=scale.length,o=Math.floor(deg/n)+(oct||0),d=((deg%n)+n)%n;return root*Math.pow(2,o+scale[d]/12)};
+function mTone(t,f,dur,type,vol,att){const o=AC.createOscillator(),gn=AC.createGain();o.type=type||"triangle";o.frequency.setValueAtTime(f,t);
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol,t+(att||.005));gn.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(gn).connect(MG);o.start(t);o.stop(t+dur+.05);return o}
+function mNoiseHit(t,dur,vol,hp){if(!mNoise){mNoise=AC.createBuffer(1,AC.sampleRate*.5,AC.sampleRate);const d=mNoise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),gn=AC.createGain();s.buffer=mNoise;f.type="highpass";f.frequency.value=hp||1000;
+  gn.gain.setValueAtTime(vol,t);gn.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(f).connect(gn).connect(MG);s.start(t);s.stop(t+dur+.02)}
+const kick=(t,v)=>{const o=AC.createOscillator(),gn=AC.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.18);
+  gn.gain.setValueAtTime(v||.9,t);gn.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(gn).connect(MG);o.start(t);o.stop(t+.3)};
+const snare=(t,v)=>{mNoiseHit(t,.16,(v||.5),1200);mTone(t,190,.08,"triangle",(v||.5)*.5)};
+const hat=(t,v)=>mNoiseHit(t,.035,v||.18,7000);
+const SONGS={
+ run:{name:"War Drums of Durotar (sped up)",bpm:140,len:16,root:110,sc:[0,3,5,7,10],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i%8===0||i===10)kick(t);if(i%8===4)snare(t,.45);if(i%2===0)hat(t,.12);
+   mTone(t,n([0,0,3,0,4,0,3,2][i%8],-1),.14,"sawtooth",.07);if(i%4===0)mTone(t,n([4,3,2,0,4,5,3,2][(b*4+i/4)%8],1),.22,"square",.035)}},
+ fly:{name:"Wyvern Lo-fi Beats to Fly To",bpm:88,len:16,root:146.8,sc:[0,2,4,7,9],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0)[0,2,4].forEach(d=>mTone(t,n(d,1),2.6,"triangle",.045,.4));if(i%4===2)hat(t,.06);if(i===0||i===10)kick(t,.4);
+   const mel=[4,5,6,5,4,2,3,1];if(i%4===0){const o=mTone(t,n(mel[(b*4+i/4)%8],2),.5,"sine",.06,.03);const v=AC.createOscillator(),vg=AC.createGain();v.frequency.value=5;vg.gain.value=6;v.connect(vg).connect(o.frequency);v.start(t);v.stop(t+.55)}}},
+ fish:{name:"Lo-fi Bobber Beats",bpm:74,len:16,root:130.8,sc:[0,2,4,7,9],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===7||i===10)kick(t,.5);if(i===4||i===12)snare(t,.2);if(i%2===1)hat(t,.05);
+   if(i===0||i===8)[0,2,4,6].forEach(d=>mTone(t,n(d+(b%2?1:0),1),1.4,"sine",.03,.02));if(i%3===0&&((i*7+b*3)%5)>1)mTone(t,n((i*3+b)%7,2),.35,"triangle",.045)}},
+ mine:{name:"Pickaxe Phonk",bpm:100,len:16,root:98,sc:[0,1,5,7,8],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===8||i===11)kick(t);if(i===4||i===12)snare(t,.4);
+   if([0,6,8,14].includes(i)){mTone(t,1320,.12,"square",.035);mTone(t,3560,.08,"sine",.025)}if(i%2===0)mTone(t,[560,840][(i/2)%2],.06,"square",.03);
+   if(i%4===0)mTone(t,n([0,0,1,3][(b+i/4)%4],-1),.3,"sawtooth",.07)}},
+ fire:{name:"Campfire Lute ASMR",bpm:70,len:12,root:146.8,sc:[0,2,3,7,8],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);const ch=[[0,2,4,7,4,2],[-1,1,3,6,3,1]][b%2];if(i%2===0)mTone(t,n(ch[i/2],1),.9,"triangle",.06,.003);
+   if(Math.random()<.35)mNoiseHit(t+Math.random()*.1,.02,.08*Math.random(),2500)}},
+ zep:{name:"Zeppelin Polka (slowed + reverb)",bpm:132,len:12,root:130.8,sc:[0,2,4,5,7,9,11],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);const r=[0,3,4,0][b%4];if(i===0)mTone(t,n(r,-1),.3,"triangle",.12);
+   if(i===4||i===8)[r+2,r+4,r+7].forEach(d=>mTone(t,n(d),.18,"sawtooth",.02));if(i%4===0)mTone(t,n([4,5,4,2,4,7,5,4,2,1,2,0][(b*3+i/4)%12],1),.32,"square",.03)}}
+};
+function music(name){
+  if(!name){if(mTimer){clearInterval(mTimer);mTimer=0}if(MG&&AC)try{MG.gain.setTargetAtTime(0,AC.currentTime,.08)}catch(e){}mSong=null;return}
+  try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C();
+      const lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;MG=AC.createGain();MG.connect(lp).connect(AC.destination)}
+    if(AC.state==="suspended")AC.resume();MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(.55,AC.currentTime,.1)}catch(e){return}
+  mSong=SONGS[name]||SONGS.run;mStep=0;mNext=AC.currentTime+.08;
+  if(!mTimer)mTimer=setInterval(()=>{if(!mSong||!AC)return;const sp=60/mSong.bpm/4;
+    while(mNext<AC.currentTime+.25){const i=mStep%mSong.len,b=Math.floor(mStep/mSong.len);try{mSong.step(i,mNext,b)}catch(e){}mStep++;mNext+=sp}},60)}
+
 let vCache=null;function pickVoice(){if(vCache)return vCache;const v=speechSynthesis.getVoices()||[];const en=v.filter(x=>/^en/i.test(x.lang));
   vCache=en.find(x=>/daniel|george|male|fred|ralph|guy/i.test(x.name))||en.find(x=>/en-GB/i.test(x.lang))||en[0]||null;return vCache}
 if("speechSynthesis" in window)try{speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener("voiceschanged",()=>{vCache=null})}catch(e){}
@@ -224,7 +292,230 @@ function bindSwipe(sc){let y0=null,t0=0,x0=0,lastTap=0,moved=false;
   sc.addEventListener("pointerup",up);sc.addEventListener("pointercancel",()=>{y0=null;const f=root&&root.querySelector(".feed");if(f){f.style.transition="";f.style.transform=""}});
   let wl=0;sc.addEventListener("wheel",e=>{e.preventDefault();const n=Date.now();if(n-wl<700||Math.abs(e.deltaY)<20)return;wl=n;next(e.deltaY>0?1:-1)},{passive:false})}
 
-// ---------- the "video": a grunt running through a red canyon, forever ----------
+// ---------- other background scenes (all drawn here, nothing borrowed) ----------
+let scene="run",lastScene="";const SC_LIST=["run","fly","fish","mine","fire","zep"];const SST={};
+function pickScene(v){const opts=SC_LIST.filter(x=>x!==lastScene);scene=v&&SC_LIST.includes(v)?v:pick(opts);lastScene=scene;SST[scene]=null}
+const hud=(g,W,y,tx)=>{g.font="800 14px Figtree,system-ui";const tw=g.measureText(tx).width;g.fillStyle="rgb(0 0 0/.45)";g.beginPath();
+  g.roundRect?g.roundRect(W/2-tw/2-10,y,tw+20,22,11):g.rect(W/2-tw/2-10,y,tw+20,22);g.fill();g.fillStyle="rgb(255 255 255/.88)";g.textAlign="center";g.fillText(tx,W/2,y+16)};
+const sky=(g,W,H,stops)=>{const gr=g.createLinearGradient(0,0,0,H);stops.forEach((c,i)=>gr.addColorStop(i/(stops.length-1),c));g.fillStyle=gr;g.fillRect(0,0,W,H)};
+const wrap=(x,span)=>((x%span)+span)%span;
+const popups=(g,st,dt)=>{st.pops=st.pops.filter(p=>(p.t-=dt)>0);g.font="800 16px Figtree,system-ui";g.textAlign="center";
+  for(const p of st.pops){const a=Math.min(1,p.t);g.fillStyle=`rgb(0 0 0/${.5*a})`;g.fillText(p.s,p.x+1,p.y-(1.6-p.t)*40+1);g.fillStyle=p.c.replace("A",a);g.fillText(p.s,p.x,p.y-(1.6-p.t)*40)}};
+const SCENES={
+ // On a flight path over the Barrens, on the back of a wyvern.
+ fly(g,W,H,dt,now){const st=SST.fly||(SST.fly={d:0,left:167+Math.random()*60,clouds:Array.from({length:7},(_,i)=>({x:Math.random()*W*2,y:.12+Math.random()*.4,s:.6+Math.random()*.9})),trees:Array.from({length:9},(_,i)=>({x:i*90+Math.random()*50,s:.6+Math.random()*.6}))});
+  st.d+=dt*120;st.left=Math.max(0,st.left-dt);
+  sky(g,W,H,["#3b6ea8","#e9a868","#f3c98a"]);
+  const hy=H*.7;g.fillStyle="#b88a4a";g.fillRect(0,hy,W,H-hy);g.fillStyle="#a07a40";for(let i=0;i<10;i++){const x=wrap(i*80-st.d*.6,800)-40;g.fillRect(x,hy+20+i%3*30,50,6)}
+  g.fillStyle="#8a6a38";g.beginPath();g.moveTo(0,hy);for(let x=0;x<=W;x+=20)g.lineTo(x,hy-8-6*Math.sin((x+st.d*.3)/40));g.lineTo(W,hy);g.fill();
+  for(const t of st.trees){const x=wrap(t.x-st.d*.6,810)-30,y=hy+14;g.fillStyle="#5a3a1c";g.fillRect(x+10*t.s,y-22*t.s,3*t.s,22*t.s);g.fillStyle="#5e7a2c";g.beginPath();g.ellipse(x+11*t.s,y-24*t.s,20*t.s,6*t.s,0,0,7);g.fill()}
+  for(const c of st.clouds){const x=wrap(c.x-st.d*c.s,W*2)-120,y=H*c.y;g.fillStyle="rgb(255 245 230/.75)";g.beginPath();g.ellipse(x,y,50*c.s,14*c.s,0,0,7);g.ellipse(x+30*c.s,y-8*c.s,30*c.s,14*c.s,0,0,7);g.fill()}
+  // the wyvern: tawny body, leathery wings, a little rider
+  const bx=W*.42,by=H*.56+Math.sin(now/500)*10,fl=Math.sin(now/170);
+  g.save();g.translate(bx,by);g.rotate(Math.sin(now/900)*.05);
+  g.fillStyle="#7a3a1a";g.beginPath();g.moveTo(-6,-4);g.lineTo(-70,-40-fl*40);g.lineTo(-40,-6-fl*10);g.lineTo(-56,6);g.closePath();g.fill();
+  g.strokeStyle="#c98a4a";g.lineWidth=5;g.lineCap="round";g.beginPath();g.moveTo(-40,4);g.quadraticCurveTo(-70,10,-84,-4+Math.sin(now/200)*6);g.stroke();
+  g.fillStyle="#c98a4a";g.beginPath();g.ellipse(0,4,42,15,0,0,7);g.fill();
+  g.beginPath();g.ellipse(44,-6,14,11,-.3,0,7);g.fill();g.fillStyle="#7a3a1a";g.beginPath();g.moveTo(40,-14);g.lineTo(30,-28);g.lineTo(48,-16);g.fill();
+  g.fillStyle="#1a1110";g.fillRect(48,-10,3,3);
+  g.fillStyle="#4f7a2c";g.beginPath();g.ellipse(-2,-14,9,11,0,0,7);g.fill();g.beginPath();g.arc(2,-30,7,0,7);g.fill();g.fillStyle="#8a1420";g.fillRect(-9,-14,18,4);
+  g.fillStyle="#9a4a22";g.beginPath();g.moveTo(-4,-2);g.lineTo(-40,-60+fl*45);g.lineTo(-8,-20+fl*10);g.lineTo(14,-2);g.closePath();g.fill();
+  g.restore();
+  const m=Math.floor(st.left/60),sec=String(Math.floor(st.left%60)).padStart(2,"0");hud(g,W,H*.72+30,`Crossroads → Orgrimmar · ${m}:${sec}`)},
+ // Fishing at dusk. Something always bites eventually.
+ fish(g,W,H,dt,now){const st=SST.fish||(SST.fish={t:2.5,bite:0,skill:140+Math.floor(Math.random()*60),pops:[],ripples:[]});
+  sky(g,W,H,["#1e2a4a","#8a4a5a","#e09a6a"]);
+  const wy=H*.6;g.fillStyle="rgb(255 220 170/.85)";g.beginPath();g.arc(W*.3,wy-10,W*.12,Math.PI,0);g.fill();
+  g.fillStyle="#2a3a2a";g.beginPath();g.moveTo(0,wy);for(let x=0;x<=W;x+=W/8)g.lineTo(x,wy-20-((x*7)%30));g.lineTo(W,wy);g.fill();
+  const wg=g.createLinearGradient(0,wy,0,H);wg.addColorStop(0,"#3a4a6a");wg.addColorStop(1,"#121a2a");g.fillStyle=wg;g.fillRect(0,wy,W,H-wy);
+  g.strokeStyle="rgb(255 220 170/.25)";g.lineWidth=2;for(let i=0;i<8;i++){const y=wy+12+i*18,x=wrap(i*67+now/40*(i%2?1:-1),W+80)-40;g.beginPath();g.moveTo(x,y);g.lineTo(x+40+i*4,y);g.stroke()}
+  g.fillStyle="#1a2a18";for(let i=0;i<9;i++){const x=W*.68+i*9,h=40+(i*13)%30,sw=Math.sin(now/700+i)*4;g.beginPath();g.moveTo(x,wy+6);g.quadraticCurveTo(x+sw,wy-h/2,x+sw*1.5,wy-h);g.lineTo(x+3,wy+6);g.fill()}
+  // dock and the fisher
+  g.fillStyle="#4a2e18";g.fillRect(0,wy-6,W*.22,10);for(let i=0;i<3;i++)g.fillRect(i*W*.08+4,wy,5,40);
+  g.fillStyle="#3f6a24";g.beginPath();g.ellipse(W*.12,wy-26,10,16,0,0,7);g.fill();g.beginPath();g.arc(W*.13,wy-48,8,0,7);g.fill();g.fillStyle="#8a1420";g.fillRect(W*.12-10,wy-28,20,4);
+  const bx=W*.58;st.t-=dt;let bob=Math.sin(now/300)*2;
+  if(st.t<=0&&!st.bite){st.bite=.9;st.ripples.push({r:2,a:1})}
+  if(st.bite){st.bite-=dt;bob=6+Math.sin(now/40)*4;if(st.bite<=0){st.bite=0;st.t=3+Math.random()*3;st.skill++;
+    st.pops.push({s:"+1 "+pick(["Spotted Fish","Old Boot","Soggy Letter","Murky Clam","Tiny Crab","Spotted Fish","Spotted Fish","Lost Ring?"]),x:bx,y:wy-40,t:1.6,c:"rgb(255 230 160/A)"})}}
+  st.ripples=st.ripples.filter(r=>(r.a-=dt*.7)>0);for(const r of st.ripples){r.r+=dt*50;g.strokeStyle=`rgb(255 255 255/${r.a*.6})`;g.beginPath();g.ellipse(bx,wy+20,r.r,r.r*.35,0,0,7);g.stroke()}
+  g.strokeStyle="#5b3d22";g.lineWidth=3;g.beginPath();g.moveTo(W*.14,wy-30);g.lineTo(W*.36,wy-120);g.stroke();
+  g.strokeStyle="rgb(255 255 255/.5)";g.lineWidth=1;g.beginPath();g.moveTo(W*.36,wy-120);g.quadraticCurveTo(W*.5,wy-60,bx,wy+14+bob);g.stroke();
+  g.fillStyle="#e83a3a";g.beginPath();g.arc(bx,wy+16+bob,5,Math.PI,0);g.fill();g.fillStyle="#f3e7c8";g.beginPath();g.arc(bx,wy+16+bob,5,0,Math.PI);g.fill();
+  popups(g,st,dt);hud(g,W,H*.74,`Fishing ${Math.min(300,st.skill)}/300`)},
+ // Mining copper. Very satisfying. Very loud.
+ mine(g,W,H,dt,now){const st=SST.mine||(SST.mine={sw:0,hits:0,ore:Math.floor(Math.random()*20),sparks:[],pops:[],shake:0});
+  sky(g,W,H,["#1a1210","#2a1a14","#1a1210"]);
+  const sh=st.shake?(Math.random()-.5)*st.shake:0;st.shake=Math.max(0,st.shake-dt*40);g.save();g.translate(sh,sh*.5);
+  g.fillStyle="#3a2a22";for(let i=0;i<14;i++){const x=(i*97)%W,y=(i*53)%(H*.6);g.beginPath();g.ellipse(x,y,40,24,i,0,7);g.fill()}
+  const lg=g.createRadialGradient(W*.5,H*.55,10,W*.5,H*.55,W*.8);lg.addColorStop(0,"rgb(255 160 60/.25)");lg.addColorStop(1,"rgb(0 0 0/0)");g.fillStyle=lg;g.fillRect(0,0,W,H);
+  const gy=H*.76;g.fillStyle="#2a1a12";g.fillRect(0,gy,W,H-gy);
+  // the copper vein
+  const vx=W*.62,vy=gy-40,crack=st.hits/5;g.fillStyle="#5a4236";g.beginPath();g.ellipse(vx,vy,70,48,0,0,7);g.fill();
+  const nodes=[[-30,-14],[6,-24],[28,4],[-8,12],[-36,18],[20,-6]];nodes.forEach(([a,b],i)=>{if(i<6-st.hits){g.fillStyle=i%2?"#d9733a":"#3fa88a";g.beginPath();g.ellipse(vx+a,vy+b,10,7,i,0,7);g.fill();g.fillStyle="rgb(255 255 255/.35)";g.fillRect(vx+a-3,vy+b-4,4,2)}});
+  if(crack>0){g.strokeStyle="#1a1210";g.lineWidth=2;g.beginPath();g.moveTo(vx-10,vy-30);g.lineTo(vx,vy-8);g.lineTo(vx-14,vy+10*crack);g.stroke()}
+  // the miner swings
+  st.sw+=dt*2.2;const ph=st.sw%1,ang=ph<.7?-1.6+ph/.7*.4:-1.2+((ph-.7)/.3)*2.0;
+  if(ph>=.95&&!st.hitNow){st.hitNow=true;st.shake=6;st.hits++;for(let i=0;i<14;i++)st.sparks.push({x:vx-50,y:vy,vx:(Math.random()-.2)*240,vy:-Math.random()*240,t:.6});
+    if(st.hits>=5){st.hits=0;st.ore+=1+Math.floor(Math.random()*2);st.pops.push({s:"+"+(1+Math.floor(Math.random()*2))+" Copper Ore",x:vx,y:vy-50,t:1.6,c:"rgb(255 190 120/A)"})}}
+  if(ph<.5)st.hitNow=false;
+  const mx=W*.3;g.fillStyle="#3f6a24";g.beginPath();g.ellipse(mx,gy-40,16,24,0,0,7);g.fill();g.beginPath();g.arc(mx+4,gy-74,11,0,7);g.fill();
+  g.fillStyle="#f3e7c8";g.fillRect(mx+9,gy-70,3,6);g.fillStyle="#8a1420";g.fillRect(mx-16,gy-46,32,5);g.fillStyle="#2b3d1a";g.fillRect(mx-12,gy-18,8,18);g.fillRect(mx+4,gy-18,8,18);
+  g.save();g.translate(mx+8,gy-56);g.rotate(ang+1.6);g.strokeStyle="#5b3d22";g.lineWidth=5;g.beginPath();g.moveTo(0,0);g.lineTo(0,-56);g.stroke();
+  g.strokeStyle="#9aa3a8";g.lineWidth=6;g.beginPath();g.moveTo(-22,-50);g.quadraticCurveTo(0,-66,22,-50);g.stroke();g.restore();
+  g.restore();
+  st.sparks=st.sparks.filter(p=>(p.t-=dt)>0);for(const p of st.sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;g.fillStyle=`rgb(255 ${180+Math.random()*60|0} 80/${p.t/.6})`;g.fillRect(p.x,p.y,3,3)}
+  popups(g,st,dt);hud(g,W,H*.8,`Copper Ore ×${st.ore}`)},
+ // A campfire at night with something roasting. Pure ASMR.
+ fire(g,W,H,dt,now){const st=SST.fire||(SST.fire={emb:[],stars:Array.from({length:40},()=>[Math.random(),Math.random()*.5,Math.random()]),cook:60+Math.floor(Math.random()*60),t:4,pops:[]});
+  sky(g,W,H,["#070812","#141428","#24182a"]);
+  for(const[x,y,b]of st.stars){g.fillStyle=`rgb(255 255 255/${.3+.5*Math.abs(Math.sin(now/900+b*9))})`;g.fillRect(x*W,y*H,2,2)}
+  const gy=H*.72;g.fillStyle="#120c10";g.beginPath();g.moveTo(0,gy);g.lineTo(W*.2,gy-60);g.lineTo(W*.42,gy);g.fill();g.fillStyle="#1a1216";g.fillRect(0,gy,W,H-gy);
+  g.fillStyle="#2a1418";g.beginPath();g.moveTo(W*.68,gy);g.lineTo(W*.82,gy-70);g.lineTo(W,gy);g.fill();g.strokeStyle="#3a1c20";g.lineWidth=3;g.beginPath();g.moveTo(W*.82,gy-70);g.lineTo(W*.82,gy-84);g.stroke();
+  const fx=W*.48,fy=gy+10,glow=g.createRadialGradient(fx,fy-20,5,fx,fy-20,W*.6);glow.addColorStop(0,`rgb(255 140 40/${.35+.05*Math.sin(now/90)})`);glow.addColorStop(1,"rgb(0 0 0/0)");g.fillStyle=glow;g.fillRect(0,0,W,H);
+  g.fillStyle="#4a2a18";g.save();g.translate(fx,fy);g.rotate(.4);g.fillRect(-40,-4,80,9);g.rotate(-.8);g.fillRect(-40,-4,80,9);g.restore();
+  for(let i=0;i<3;i++){const f=Math.sin(now/(70+i*30)+i)*6,h=60-i*14;g.fillStyle=["#e2462a","#ff9d4d","#ffe27a"][i];g.beginPath();g.moveTo(fx-24+i*8,fy);g.quadraticCurveTo(fx-20+i*6+f,fy-h*.6,fx+f*.6,fy-h);g.quadraticCurveTo(fx+20-i*6+f,fy-h*.6,fx+24-i*8,fy);g.fill()}
+  if(Math.random()<dt*20)st.emb.push({x:fx+(Math.random()-.5)*30,y:fy-30,vy:-40-Math.random()*60,vx:(Math.random()-.5)*20,t:1.5});
+  st.emb=st.emb.filter(e=>(e.t-=dt)>0);for(const e of st.emb){e.x+=e.vx*dt+Math.sin(now/200+e.y)*.3;e.y+=e.vy*dt;g.fillStyle=`rgb(255 180 80/${e.t/1.5})`;g.fillRect(e.x,e.y,2,2)}
+  g.strokeStyle="#3a2418";g.lineWidth=4;g.beginPath();g.moveTo(fx-50,fy-70);g.lineTo(fx-44,fy);g.moveTo(fx+50,fy-70);g.lineTo(fx+44,fy);g.moveTo(fx-56,fy-66);g.lineTo(fx+56,fy-66);g.stroke();
+  g.save();g.translate(fx,fy-66);g.rotate(Math.sin(now/600)*.25);g.fillStyle="#8a4a24";g.beginPath();g.ellipse(0,8,22,12,0,0,7);g.fill();g.fillStyle="#f3e7c8";g.fillRect(16,4,16,5);g.restore();
+  st.t-=dt;if(st.t<=0){st.t=4+Math.random()*3;st.cook++;st.pops.push({s:pick(["sizzle","*crackle*","+1 Cooking","smells good","crunchy"]),x:fx+30,y:fy-100,t:1.6,c:"rgb(255 210 150/A)"})}
+  popups(g,st,dt);hud(g,W,H*.76,`Cooking ${st.cook}/300 · ASMR`)},
+ // A zeppelin over the sea. It's late. It's always late.
+ zep(g,W,H,dt,now){const st=SST.zep||(SST.zep={d:0,gulls:Array.from({length:4},()=>({x:Math.random(),y:.15+Math.random()*.25,p:Math.random()*6}))});st.d+=dt*40;
+  sky(g,W,H,["#4a7ab0","#a8c8d8","#f0d8b0"]);
+  const sy=H*.66;g.fillStyle="#6a8aa0";g.beginPath();g.moveTo(0,sy);g.lineTo(W*.15,sy-30);g.lineTo(W*.3,sy);g.fill();
+  for(let l=0;l<4;l++){const y=sy+l*(H-sy)/4;g.fillStyle=["#2a5a7a","#245070","#1d4563","#163a55"][l];g.beginPath();g.moveTo(0,H);for(let x=0;x<=W+10;x+=10)g.lineTo(x,y+Math.sin((x+st.d*(l+1)*1.5)/30+l)*4);g.lineTo(W,H);g.fill()}
+  for(const b of st.gulls){const x=wrap(b.x*W+st.d*.8,W+40)-20,y=H*b.y+Math.sin(now/700+b.p)*6,f=Math.sin(now/150+b.p)*5;g.strokeStyle="#2a2a2a";g.lineWidth=2;g.beginPath();g.moveTo(x-8,y-f);g.quadraticCurveTo(x-4,y-3,x,y);g.quadraticCurveTo(x+4,y-3,x+8,y-f);g.stroke()}
+  const zx=W*.5,zy=H*.53+Math.sin(now/800)*8;g.save();g.translate(zx,zy);g.rotate(Math.sin(now/1100)*.03);
+  g.fillStyle="#7a1420";g.beginPath();g.ellipse(0,0,W*.34,44,0,0,7);g.fill();
+  g.strokeStyle="#4a0a14";g.lineWidth=2;for(let i=-3;i<=3;i++){g.beginPath();g.ellipse(0,0,Math.abs(i)*W*.05+1,44,0,0,7);g.stroke()}
+  g.fillStyle="#a83a2a";g.beginPath();g.moveTo(-W*.3,-8);g.lineTo(-W*.42,-36);g.lineTo(-W*.42,20);g.lineTo(-W*.3,10);g.fill();
+  g.strokeStyle="#3a2418";g.lineWidth=2;g.beginPath();g.moveTo(-30,40);g.lineTo(-24,58);g.moveTo(30,40);g.lineTo(24,58);g.stroke();
+  g.fillStyle="#5b3d22";g.fillRect(-40,56,80,16);g.fillStyle="#ffd25a";for(let i=0;i<4;i++)g.fillRect(-32+i*18,60,8,6);
+  const pr=Math.sin(now/30)*12;g.fillStyle="#9aa3a8";g.fillRect(-W*.36-3,-pr,4,pr*2||1);
+  g.fillStyle="#f3e7c8";g.font="900 18px Figtree,system-ui";g.textAlign="center";g.fillText("ZUG ZUG AIR",0,7);
+  g.restore();hud(g,W,H*.8,"Zeppelin to Undercity · arriving soon™")}
+};
+// ---------- one scene for every profession (primary and secondary) ----------
+// A grunt at work: feet at (x,y), arm turned by `arm`, holding whatever tool() draws. kneel squashes the legs.
+const grunt=(g,x,y,arm,tool,kneel)=>{g.save();g.translate(x,y);const lh=kneel?8:18;
+  g.fillStyle="#2b3d1a";g.fillRect(-12,-lh,8,lh);g.fillRect(4,-lh,8,lh);
+  g.fillStyle="#3f6a24";g.beginPath();g.ellipse(0,-lh-22,16,24,0,0,7);g.fill();g.fillStyle="#8a1420";g.fillRect(-16,-lh-28,32,5);
+  g.beginPath();g.arc(4,-lh-54,11,0,7);g.fill();g.fillStyle="#3f6a24";g.beginPath();g.arc(4,-lh-54,11,0,7);g.fill();
+  g.fillStyle="#f3e7c8";g.fillRect(9,-lh-50,3,6);g.fillStyle="#ff3b2a";g.fillRect(8,-lh-58,4,3);
+  g.save();g.translate(8,-lh-36);g.rotate(arm);g.strokeStyle="#3f6a24";g.lineWidth=8;g.lineCap="round";g.beginPath();g.moveTo(0,0);g.lineTo(26,0);g.stroke();g.translate(28,0);if(tool)tool(g);g.restore();
+  g.restore()};
+const parts=(g,st,dt,grav)=>{st.p=(st.p||[]).filter(p=>(p.t-=dt)>0);for(const p of st.p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(grav||0)*dt;g.globalAlpha=Math.min(1,p.t/(p.l||1));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,p.s||2,0,7);g.fill()}g.globalAlpha=1};
+const burst=(st,x,y,n,c,sp,life)=>{st.p=st.p||[];for(let i=0;i<n;i++){const a=Math.random()*6.28,v=Math.random()*(sp||120);st.p.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:life||.8,l:life||.8,c,s:1.5+Math.random()*2})}};
+const room=(g,W,H,wall,floor,fy)=>{g.fillStyle=wall;g.fillRect(0,0,W,fy);g.fillStyle="rgb(0 0 0/.18)";for(let y=20;y<fy;y+=34)g.fillRect(0,y,W,2);
+  g.fillStyle=floor;g.fillRect(0,fy,W,H-fy);g.fillStyle="rgb(0 0 0/.2)";for(let x=0;x<W;x+=46)g.fillRect(x,fy,2,H-fy)};
+const tick=(st,dt,every,fn)=>{st.k=(st.k||0)+dt;if(st.k>=every){st.k-=every;fn()}};
+const skillUp=(st,name,x,y,items,c)=>{st.sk=Math.min(300,(st.sk||0)+1);st.pops.push({s:"+1 "+pick(items),x,y,t:1.6,c:c||"rgb(255 230 160/A)"})};
+const PROF_SCENES={
+ alch(g,W,H,dt,now){const st=SST.alch||(SST.alch={pops:[],sk:120+Math.floor(Math.random()*90),hue:0});
+  room(g,W,H,"#2a2238","#3a2a22",H*.7);const fy=H*.7;
+  g.fillStyle="#4a3020";g.fillRect(W*.3,fy-60,W*.6,10);g.fillRect(W*.33,fy-50,8,50);g.fillRect(W*.85,fy-50,8,50);
+  for(let i=0;i<4;i++){g.fillStyle=["#3fa88a","#a83a6a","#d9a83a","#5a6ad9"][i];g.fillRect(W*.62+i*20,fy-80,12,20);g.fillStyle="#cfc6b8";g.fillRect(W*.62+i*20+3,fy-86,6,6)}
+  st.hue=(st.hue+dt*60)%360;const fx=W*.5,fyy=fy-60;
+  g.fillStyle=`rgb(255 ${120+Math.random()*60|0} 40)`;g.beginPath();g.moveTo(fx-8,fyy);g.quadraticCurveTo(fx,fyy-16-Math.random()*6,fx+8,fyy);g.fill();
+  g.fillStyle=`hsl(${st.hue} 70% 50%)`;g.beginPath();g.arc(fx,fyy-36,20,0,7);g.fill();g.fillStyle="rgb(255 255 255/.25)";g.fillRect(fx-4,fyy-76,8,22);g.strokeStyle="#cfc6b8";g.lineWidth=2;g.strokeRect(fx-4,fyy-76,8,22);
+  if(Math.random()<dt*14)(st.p=st.p||[]).push({x:fx+(Math.random()-.5)*10,y:fyy-58,vx:(Math.random()-.5)*10,vy:-40-Math.random()*30,t:1.2,l:1.2,c:`hsl(${st.hue} 80% 70%)`,s:2+Math.random()*3});
+  parts(g,st,dt);grunt(g,W*.2,fy,-.4+Math.sin(now/300)*.25,g=>{g.fillStyle="#a83a6a";g.fillRect(-4,-12,8,12)});
+  tick(st,dt,3.2,()=>{burst(st,fx,fyy-40,20,`hsl(${st.hue} 80% 65%)`,140);skillUp(st,"",fx,fyy-80,["Healing Potion","Mana Potion","Swiftness Potion","Elixir of Questionable Choices","Potion of Mild Regret"])});
+  popups(g,st,dt);hud(g,W,H*.76,`Alchemy ${st.sk}/300`)},
+ smith(g,W,H,dt,now){const st=SST.smith||(SST.smith={pops:[],sk:100+Math.floor(Math.random()*100),heat:1,ph:0});
+  room(g,W,H,"#24120e","#2a1a14",H*.72);const fy=H*.72;
+  const fg=g.createRadialGradient(W*.85,fy-40,4,W*.85,fy-40,W*.5);fg.addColorStop(0,`rgb(255 120 30/${.55+.1*Math.sin(now/120)})`);fg.addColorStop(1,"rgb(0 0 0/0)");g.fillStyle=fg;g.fillRect(0,0,W,H);
+  g.fillStyle="#3a3a40";g.fillRect(W*.78,fy-90,W*.22,90);g.fillStyle="#ff8a2a";g.fillRect(W*.8,fy-60,W*.18,24);
+  const ax=W*.55;g.fillStyle="#4a4a52";g.beginPath();g.moveTo(ax-46,fy-40);g.lineTo(ax+46,fy-40);g.lineTo(ax+30,fy-26);g.lineTo(ax-30,fy-26);g.fill();g.fillRect(ax-14,fy-26,28,26);
+  st.heat=Math.max(.2,st.heat-dt*.08);g.fillStyle=`rgb(255 ${80+st.heat*150|0} ${st.heat*60|0})`;g.fillRect(ax-26,fy-46,52,6);
+  st.ph+=dt*1.8;const p=st.ph%1,arm=p<.75?-1.9+p/.75*.3:-1.6+((p-.75)/.25)*1.7;
+  if(p>.97&&!st.hit){st.hit=true;burst(st,ax,fy-46,16,"#ffc04a",200,.5);st.heat=Math.min(1,st.heat+.1)}if(p<.5)st.hit=false;
+  parts(g,st,dt,500);grunt(g,W*.28,fy,arm,g=>{g.fillStyle="#5b3d22";g.fillRect(-2,-4,22,5);g.fillStyle="#9aa3a8";g.fillRect(16,-10,10,16)});
+  tick(st,dt,5,()=>{st.heat=1;skillUp(st,"",ax,fy-90,["Copper Bracers","Rough Sharpening Stone","Copper Mace","Slightly Bent Sword","Iron Buckle"])});
+  popups(g,st,dt);hud(g,W,H*.8,`Blacksmithing ${st.sk}/300`)},
+ ench(g,W,H,dt,now){const st=SST.ench||(SST.ench={pops:[],sk:90+Math.floor(Math.random()*120)});
+  sky(g,W,H,["#0e0a1e","#22163a","#160e24"]);const fy=H*.72;g.fillStyle="#1a1226";g.fillRect(0,fy,W,H-fy);
+  const cx=W*.55,cy=fy+8;g.save();g.translate(cx,cy);g.scale(1,.35);g.rotate(now/2000);g.strokeStyle="rgb(190 120 255/.8)";g.lineWidth=3;
+  g.beginPath();g.arc(0,0,70,0,7);g.stroke();g.beginPath();g.arc(0,0,52,0,7);g.stroke();for(let i=0;i<6;i++){const a=i*1.047;g.beginPath();g.moveTo(Math.cos(a)*70,Math.sin(a)*70);g.lineTo(Math.cos(a+2.09)*70,Math.sin(a+2.09)*70);g.stroke()}g.restore();
+  const iy=fy-70+Math.sin(now/500)*8;g.save();g.translate(cx,iy);g.rotate(Math.sin(now/800)*.2);g.shadowColor="#c06bff";g.shadowBlur=20;g.fillStyle="#9aa3a8";g.fillRect(-4,-40,8,60);g.fillStyle="#5b3d22";g.fillRect(-14,18,28,6);g.restore();g.shadowBlur=0;
+  if(Math.random()<dt*30){const a=Math.random()*6.28;(st.p=st.p||[]).push({x:cx+Math.cos(a)*70,y:cy+Math.sin(a)*24,vx:-Math.cos(a)*30,vy:-60-Math.random()*40,t:1.4,l:1.4,c:Math.random()<.5?"#c06bff":"#7fd6ff",s:2})}
+  parts(g,st,dt);grunt(g,W*.22,fy,-.6+Math.sin(now/250)*.3,g=>{g.strokeStyle="#c9932d";g.lineWidth=3;g.beginPath();g.moveTo(0,0);g.lineTo(18,-8);g.stroke();g.fillStyle="#c06bff";g.beginPath();g.arc(19,-9,4,0,7);g.fill()});
+  tick(st,dt,3.6,()=>{burst(st,cx,iy,24,"#e0b0ff",160);skillUp(st,"",cx,iy-50,["Enchant: +1 Stamina","Enchant: Minor Sparkle","Strange Dust","Enchant: Lesser Vibes"],"rgb(220 180 255/A)")});
+  popups(g,st,dt);hud(g,W,H*.8,`Enchanting ${st.sk}/300`)},
+ eng(g,W,H,dt,now){const st=SST.eng||(SST.eng={pops:[],sk:80+Math.floor(Math.random()*140),fuse:3,boom:0});
+  room(g,W,H,"#2a2420","#3a2e22",H*.7);const fy=H*.7;g.fillStyle="#5b3d22";g.fillRect(W*.34,fy-50,W*.6,10);
+  const gear=(x,y,r,a,c)=>{g.save();g.translate(x,y);g.rotate(a);g.fillStyle=c;for(let i=0;i<8;i++){g.rotate(.785);g.fillRect(-4,-r-6,8,8)}g.beginPath();g.arc(0,0,r,0,7);g.fill();g.fillStyle="#2a2420";g.beginPath();g.arc(0,0,r*.35,0,7);g.fill();g.restore()};
+  gear(W*.7,fy-120,26,now/500,"#9a8a6a");gear(W*.7+38,fy-96,16,-now/320,"#c9a66b");gear(W*.86,fy-140,18,now/400,"#7a7a80");
+  const bx=W*.56,by=fy-64;st.fuse-=dt;
+  if(st.boom>0){st.boom-=dt;g.fillStyle=`rgb(255 200 80/${st.boom})`;g.beginPath();g.arc(bx,by,60*(1.2-st.boom),0,7);g.fill();g.fillStyle=`rgb(80 70 60/${st.boom})`;g.beginPath();g.arc(bx-20,by-20,40*(1.3-st.boom),0,7);g.fill()}
+  else{g.fillStyle="#3a3a40";g.beginPath();g.arc(bx,by,14,0,7);g.fill();g.strokeStyle="#c9a66b";g.lineWidth=2;g.beginPath();g.moveTo(bx,by-14);g.quadraticCurveTo(bx+6,by-24,bx+12,by-26);g.stroke();
+    if(Math.random()<dt*30)(st.p=st.p||[]).push({x:bx+12,y:by-26,vx:(Math.random()-.5)*60,vy:-Math.random()*60,t:.3,l:.3,c:"#ffd25a",s:1.5})}
+  if(st.fuse<=0){st.fuse=4+Math.random()*2;st.boom=1;burst(st,bx,by,30,"#ffb35c",220,.7);st.pops.push({s:pick(["Oops.","It works!*","+1 Rough Dynamite","+1 Copper Tube","Eyebrows: gone"]),x:bx,y:by-60,t:1.6,c:"rgb(255 230 160/A)"});st.sk=Math.min(300,st.sk+1)}
+  parts(g,st,dt,200);grunt(g,W*.2,fy,-.2+Math.sin(now/120)*.2,g=>{g.fillStyle="#9aa3a8";g.fillRect(0,-3,16,6);g.fillRect(14,-7,4,14)});
+  popups(g,st,dt);hud(g,W,H*.76,`Engineering ${st.sk}/300`)},
+ herb(g,W,H,dt,now){const st=SST.herb||(SST.herb={pops:[],sk:110+Math.floor(Math.random()*100),grow:0,d:0});
+  sky(g,W,H,["#5a9ad0","#b8d8e0","#e8e0c0"]);const fy=H*.72;
+  g.fillStyle="#7a9a5a";g.beginPath();g.moveTo(0,fy-40);for(let x=0;x<=W;x+=30)g.lineTo(x,fy-40-14*Math.sin(x/70));g.lineTo(W,fy);g.lineTo(0,fy);g.fill();
+  g.fillStyle="#5e8a3a";g.fillRect(0,fy,W,H-fy);
+  for(let i=0;i<18;i++){const x=(i*53)%W,sw=Math.sin(now/600+i)*3;g.strokeStyle="#3f6a24";g.lineWidth=2;g.beginPath();g.moveTo(x,fy+20+(i%3)*14);g.lineTo(x+sw,fy+6+(i%3)*14);g.stroke()}
+  const px=W*.52;st.grow=Math.min(1,st.grow+dt*.5);const s=st.grow;g.strokeStyle="#3f8a2a";g.lineWidth=3;g.beginPath();g.moveTo(px,fy+4);g.lineTo(px+Math.sin(now/400)*3,fy-30*s);g.stroke();
+  g.fillStyle="#4f9a3a";g.beginPath();g.ellipse(px-8,fy-12*s,8*s,4*s,-.5,0,7);g.ellipse(px+8,fy-16*s,8*s,4*s,.5,0,7);g.fill();
+  if(s>.6){g.fillStyle=["#ffd25a","#f06a8a","#a8d0ff"][Math.floor(now/4000)%3];for(let i=0;i<5;i++){const a=i*1.256+now/1000;g.beginPath();g.arc(px+Math.cos(a)*6*s,fy-32*s+Math.sin(a)*6*s,4*s,0,7);g.fill()}}
+  parts(g,st,dt,100);grunt(g,W*.34,fy+6,.5+Math.sin(now/300)*.2,null,true);
+  tick(st,dt,3,()=>{st.grow=0;burst(st,px,fy-30,12,"#ffe27a",90);skillUp(st,"",px,fy-70,["Sunpetal","Dustleaf","Bitterroot","Mystery Weed","Barrens Thistle"],"rgb(220 255 180/A)")});
+  popups(g,st,dt);hud(g,W,H*.8,`Herbalism ${st.sk}/300`)},
+ leather(g,W,H,dt,now){const st=SST.leather||(SST.leather={pops:[],sk:90+Math.floor(Math.random()*120)});
+  sky(g,W,H,["#d98a4a","#e8b070","#f0d0a0"]);const fy=H*.72;g.fillStyle="#9a6a3a";g.fillRect(0,fy,W,H-fy);
+  g.fillStyle="#7a4a2a";g.beginPath();g.moveTo(W*.02,fy);g.lineTo(W*.12,fy-90);g.lineTo(W*.22,fy);g.fill();
+  const rx=W*.5,ry=fy-110;g.strokeStyle="#5b3d22";g.lineWidth=6;g.strokeRect(rx,ry,W*.36,100);g.beginPath();g.moveTo(rx+10,fy);g.lineTo(rx+10,ry);g.moveTo(rx+W*.36-10,fy);g.lineTo(rx+W*.36-10,ry);g.stroke();
+  g.fillStyle="#b07a4a";g.beginPath();g.moveTo(rx+16,ry+10);g.quadraticCurveTo(rx+W*.18,ry-4,rx+W*.36-16,ry+10);g.quadraticCurveTo(rx+W*.36+4,ry+50,rx+W*.36-16,ry+90);g.quadraticCurveTo(rx+W*.18,ry+104,rx+16,ry+90);g.quadraticCurveTo(rx-4,ry+50,rx+16,ry+10);g.fill();
+  g.strokeStyle="#8a5a32";g.lineWidth=1;for(let i=0;i<6;i++){g.beginPath();g.moveTo(rx+24,ry+18+i*14);g.lineTo(rx+W*.36-24,ry+18+i*14);g.stroke()}
+  const sx=rx+W*.18+Math.sin(now/220)*W*.12;g.fillStyle="#d9c9a0";g.fillRect(sx-12,ry+40,24,5);
+  if(Math.random()<dt*10)(st.p=st.p||[]).push({x:sx,y:ry+46,vx:(Math.random()-.5)*30,vy:20,t:.8,l:.8,c:"#8a5a32",s:1.5});
+  parts(g,st,dt,200);grunt(g,W*.3,fy,-.3+Math.sin(now/220)*.35,g=>{g.fillStyle="#d9c9a0";g.fillRect(0,-3,14,5)});
+  tick(st,dt,3.8,()=>skillUp(st,"",rx+W*.18,ry-10,["Leather Belt","Light Leather Pants","Handstitched Gloves","Cured Hide","Suspiciously Fancy Boots"]));
+  popups(g,st,dt);hud(g,W,H*.8,`Leatherworking ${st.sk}/300`)},
+ skin(g,W,H,dt,now){const st=SST.skin||(SST.skin={pops:[],sk:100+Math.floor(Math.random()*110),n:0});
+  sky(g,W,H,["#c84a2a","#e08a4a","#f0b870"]);const fy=H*.72;g.fillStyle="#8a3a20";g.fillRect(0,fy,W,H-fy);
+  g.fillStyle="#6a2a18";for(let i=0;i<4;i++){g.beginPath();g.moveTo(i*W*.3,fy);g.lineTo(i*W*.3+30,fy-50-i*8);g.lineTo(i*W*.3+80,fy);g.fill()}
+  const bx=W*.58,by=fy-14;g.save();g.translate(bx,by);g.rotate(.08);g.fillStyle="#6a4a3a";g.beginPath();g.ellipse(0,0,46,20,0,0,7);g.fill();g.beginPath();g.ellipse(44,-4,16,13,0,0,7);g.fill();
+  g.fillStyle="#f3e7c8";g.beginPath();g.moveTo(54,2);g.lineTo(60,-8);g.lineTo(58,4);g.fill();g.strokeStyle="#1a1110";g.lineWidth=2;g.beginPath();g.moveTo(44,-10);g.lineTo(50,-4);g.moveTo(50,-10);g.lineTo(44,-4);g.stroke();
+  g.fillStyle="#3a2a20";for(let i=0;i<4;i++)g.fillRect(-30+i*18,14,6,10);g.restore();
+  parts(g,st,dt,300);grunt(g,W*.34,fy+6,.2+Math.sin(now/160)*.4,g=>{g.fillStyle="#9aa3a8";g.beginPath();g.moveTo(0,-3);g.lineTo(16,0);g.lineTo(0,3);g.fill()},true);
+  tick(st,dt,.6,()=>{(st.p=st.p||[]).push({x:bx-10,y:by-10,vx:(Math.random()-.3)*100,vy:-120,t:.8,l:.8,c:"#b07a4a",s:3});st.n++;
+    if(st.n%5===0)skillUp(st,"",bx,by-50,["Light Leather","Ruined Leather Scraps","Light Hide","Boar Hide (very sad)"])});
+  popups(g,st,dt);hud(g,W,H*.8,`Skinning ${st.sk}/300`)},
+ tailor(g,W,H,dt,now){const st=SST.tailor||(SST.tailor={pops:[],sk:100+Math.floor(Math.random()*110),roll:0});
+  room(g,W,H,"#3a2230","#3a2a22",H*.72);const fy=H*.72;
+  const wx=W*.72,wy=fy-70;g.save();g.translate(wx,wy);g.rotate(now/300);g.strokeStyle="#8a6a48";g.lineWidth=3;g.beginPath();g.arc(0,0,40,0,7);g.stroke();for(let i=0;i<8;i++){g.rotate(.785);g.beginPath();g.moveTo(0,0);g.lineTo(0,40);g.stroke()}g.restore();
+  g.fillStyle="#5b3d22";g.fillRect(wx-4,wy,8,70);g.fillRect(wx-30,fy-6,60,6);
+  st.roll+=dt*30;const cx=W*.32,cw=W*.34;g.save();g.beginPath();g.rect(cx,fy-58,cw,30);g.clip();
+  for(let i=-1;i<12;i++){g.fillStyle=i%2?"#a83a4a":"#e8dcc0";g.fillRect(cx+wrap(i*14+st.roll,cw+28)-14,fy-58,14,30)}g.restore();
+  g.fillStyle="#5b3d22";g.fillRect(cx-6,fy-62,8,38);
+  const ny=fy-62+Math.abs(Math.sin(now/90))*14;g.fillStyle="#cfc6b8";g.fillRect(cx+cw*.5,ny-20,2,20);
+  parts(g,st,dt);grunt(g,W*.2,fy,-.2+Math.sin(now/90)*.15,null);
+  tick(st,dt,3.4,()=>{burst(st,cx+cw*.5,fy-60,10,"#f0c8d8",80);skillUp(st,"",cx+cw*.5,fy-90,["Linen Shirt","Brown Linen Robe","Wool Bag","Fancy Hat (questionable)","Red Woolen Boots"])});
+  popups(g,st,dt);hud(g,W,H*.78,`Tailoring ${st.sk}/300`)},
+ aid(g,W,H,dt,now){const st=SST.aid||(SST.aid={pops:[],sk:80+Math.floor(Math.random()*140),wrap:0});
+  sky(g,W,H,["#6a2a2a","#a84a3a","#d88a5a"]);const fy=H*.72;g.fillStyle="#6a3a22";g.fillRect(0,fy,W,H-fy);
+  g.fillStyle="#e8dcc0";g.beginPath();g.moveTo(W*.62,fy);g.lineTo(W*.8,fy-90);g.lineTo(W*.98,fy);g.fill();g.fillStyle="#c82a2a";g.fillRect(W*.78,fy-60,8,24);g.fillRect(W*.76-2,fy-52,28,8);
+  // a grunt lying down, being patched up
+  const lx=W*.48,ly=fy-10;g.fillStyle="#3f6a24";g.beginPath();g.ellipse(lx,ly,40,12,0,0,7);g.fill();g.beginPath();g.arc(lx+46,ly-4,10,0,7);g.fill();g.fillStyle="#2b3d1a";g.fillRect(lx-70,ly-4,32,8);
+  st.wrap=Math.min(1,st.wrap+dt*.35);g.fillStyle="#f3efe6";for(let i=0;i<Math.floor(st.wrap*6);i++)g.fillRect(lx-30+i*10,ly-12,7,24);
+  if(Math.random()<dt*3)(st.p=st.p||[]).push({x:lx+(Math.random()-.5)*60,y:ly-20,vx:0,vy:-30,t:1.4,l:1.4,c:"#ff6a7a",s:4});
+  parts(g,st,dt);grunt(g,W*.22,fy+6,.6+Math.sin(now/180)*.25,g=>{g.fillStyle="#f3efe6";g.fillRect(-2,-5,12,10)},true);
+  tick(st,dt,3.2,()=>{st.wrap=0;skillUp(st,"",lx,ly-50,["Linen Bandage","Wool Bandage","+50 HP","Anti-Venom","Moral Support"],"rgb(255 200 200/A)")});
+  popups(g,st,dt);hud(g,W,H*.8,`First Aid ${st.sk}/300`)}
+};
+Object.assign(SCENES,PROF_SCENES);SC_LIST.push(...Object.keys(PROF_SCENES));
+Object.assign(SONGS,{
+ alch:{...SONGS.fish,name:"Bubble Trap (Potion Remix)",root:146.8},smith:{...SONGS.mine,name:"Anvil Drill",root:87.3},
+ ench:{...SONGS.fly,name:"Arcane Ambient (Sleep Edition)",root:164.8},eng:{...SONGS.run,name:"Boom Boom Bass (Goblin Approved)",root:123.5},
+ herb:{...SONGS.fly,name:"Peaceful Plains Lo-fi",root:130.8},leather:{...SONGS.fire,name:"Tanning Rack Folk",root:130.8},
+ skin:{...SONGS.mine,name:"Skinning Phonk",root:103.8},tailor:{...SONGS.zep,name:"Spinning Wheel Waltz",root:146.8},aid:{...SONGS.fish,name:"Bandage Beats to Heal To",root:116.5}});
+
+// ---------- the "videos": a grunt running through a red canyon, and a few other scenes ----------
 function startCanvas(){const c=canvas,g=c.getContext("2d");let W=0,H=0,dpr=1;
   const size=()=>{const r=c.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)};size();
   const ro=new ResizeObserver(size);ro.observe(c);
@@ -232,6 +523,7 @@ function startCanvas(){const c=canvas,g=c.getContext("2d");let W=0,H=0,dpr=1;
   const mesas=Array.from({length:8},(_,i)=>({x:i*140,w:110+Math.random()*90,h:.18+Math.random()*.16}));
   const spikes=Array.from({length:10},(_,i)=>({x:i*90+Math.random()*40,h:20+Math.random()*26}));
   const frame=now=>{if(!open){ro.disconnect();return}const dt=Math.min(.05,(now-t0)/1000);t0=now;const sp=reduce?40:230;dist+=sp*dt;
+    if(scene!=="run"){SCENES[scene](g,W,H,dt*(reduce?.25:1),now*(reduce?.25:1));raf=requestAnimationFrame(frame);return}
     const gy=H*.78;
     // sky
     let gr=g.createLinearGradient(0,0,0,gy);gr.addColorStop(0,"#2a0a12");gr.addColorStop(.55,"#7a1a1c");gr.addColorStop(1,"#d9653a");g.fillStyle=gr;g.fillRect(0,0,W,H);
