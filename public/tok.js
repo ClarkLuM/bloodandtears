@@ -212,10 +212,12 @@ let curLiked=false;
 // The feed remembers every video it has shown: scrolling back up replays the same one (same story, poster,
 // scene and tune); only scrolling past the newest makes a fresh one.
 let reels=[],deck=[],lastStory=-1;
+const DUNGEON_HINTS=[[/ragefire/i,"rfc"],[/shadowfang/i,"sfk"],[/blackfathom/i,"bfd"],[/deadmines/i,"dm"],[/wailing caverns/i,"wc"],[/razorfen kraul/i,"rfk"],[/scarlet/i,"sm"]];
 function makeReel(){if(!deck.length){deck=shuffle(STORIES.map((_,i)=>i));if(deck[deck.length-1]===lastStory&&deck.length>1)deck.unshift(deck.pop())}
   const si=deck.pop();lastStory=si;const x=ctx(),S=STORIES[si],n=reels.length;pickScene(S.v);
   const who=(S.by&&x[S.by])||x[["a","b","c","d"][n%4]]||"a guildie",info=x._info(who)||{};
   const home={Orc:"org",Tauren:"tb",Undead:"uc"}[raceKey(info.race)];if(!S.v&&home&&Math.random()<.4)pickScene(home);
+  const dng=!S.v&&DUNGEON_HINTS.find(([re])=>re.test(S.t+" "+S.s));if(dng&&Math.random()<.7)pickScene(dng[1]);
   const rv0=RACE_VOICE[raceKey(info.race)]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fem=info.gender==="female",rv={...rv0,gender:fem?"female":"male",pitch:Math.min(2,rv0.pitch+(fem?.35:0))},fx=rv.fx||(t=>t),title=fill(S.t,x);
   const said=[title+(/[.?!]$/.test(title)?"":"."),Math.random()<.8?pick(rv.hi):"",fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",Math.random()<.8?pick(rv.bye):""].filter(Boolean).join(" ");
   return{title,said,rv,who,info,comment:fill(S.c,x),scene,likes:LIKES(),comments:String(Math.floor(Math.random()*900)+40),liked:false}}
@@ -639,6 +641,101 @@ Object.assign(SONGS,{
    if(i===8&&b%2===1){mTone(t,n(4,1),2.6,"sine",.06);mTone(t,n(4,1)*2.76,1.4,"sine",.02)}
    if(i%4===2)mTone(t,n([4,3,2,1,4,5,3,2][(b*4+(i-2)/4)%8],1),.9,"triangle",.03,.05);
    if(Math.random()<.12)mNoiseHit(t,.03,.05,3000)}}});
+// ---------- dungeons: a scene and a track each (all drawn and played here) ----------
+// rough cave walls: a jagged ceiling and floor in the given colours
+const cave=(g,W,H,rock,seed,top,bot)=>{g.fillStyle=rock;g.beginPath();g.moveTo(0,0);for(let x=0;x<=W;x+=24)g.lineTo(x,H*top+Math.sin(x*.05+seed)*14+Math.sin(x*.13+seed*2)*8);g.lineTo(W,0);g.fill();
+  g.beginPath();g.moveTo(0,H);for(let x=0;x<=W;x+=24)g.lineTo(x,H*bot+Math.sin(x*.04+seed*3)*10);g.lineTo(W,H);g.fill()};
+const flick=(g,x,y,sz,c)=>{g.fillStyle=c||"#ffb03a";g.beginPath();g.moveTo(x-sz,y);g.quadraticCurveTo(x,y-sz*(2.4+Math.random()),x+sz,y);g.fill()};
+const motes=(g,st,dt,W,H,n,col,vy)=>{st.m=st.m||Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,p:Math.random()*6}));
+  for(const m of st.m){m.y+=vy*dt*(.6+m.p/10);if(m.y<-4)m.y=H;if(m.y>H+4)m.y=0;g.fillStyle=col(m);g.fillRect(m.x+Math.sin(m.y/30+m.p)*5,m.y,2,2)}};
+const DUNGEON_SCENES={
+ // Ragefire Chasm: a lava river under Orgrimmar.
+ rfc(g,W,H,dt,now){const st=SST.rfc||(SST.rfc={});sky(g,W,H,["#1a0604","#3a0e08","#200806"]);
+  const ly=H*.68;const lg=g.createLinearGradient(0,ly,0,H);lg.addColorStop(0,"#ffcf4a");lg.addColorStop(.3,"#ff6a1a");lg.addColorStop(1,"#8a1a08");g.fillStyle=lg;g.fillRect(0,ly,W,H-ly);
+  g.fillStyle="rgb(255 240 160/.6)";for(let i=0;i<14;i++){const x=wrap(i*53+now/25,W+60)-30;g.fillRect(x,ly+8+(i%5)*16,22,2)}
+  for(let i=0;i<4;i++){const t=(now/700+i*.9)%3;if(t<.6){g.fillStyle="#ffd86a";g.beginPath();g.arc(W*(.15+i*.22),ly+20,4+t*10,Math.PI,0);g.fill()}}
+  const glow=g.createLinearGradient(0,ly-160,0,ly);glow.addColorStop(0,"rgb(255 90 20/0)");glow.addColorStop(1,"rgb(255 90 20/.35)");g.fillStyle=glow;g.fillRect(0,ly-160,W,160);
+  cave(g,W,H,"#2a0e08",1,.12,.98);g.fillStyle="#3a1408";g.beginPath();g.moveTo(0,ly);g.lineTo(W*.28,ly);g.lineTo(W*.2,ly-30);g.lineTo(0,ly-50);g.fill();
+  grunt(g,W*.14,ly-36,-.3+Math.sin(now/250)*.2,g=>{g.fillStyle="#9aa3a8";g.fillRect(0,-3,30,6)});
+  motes(g,st,dt,W,H,30,m=>`rgb(255 ${150+m.p*15|0} 60/.8)`,-40);hud(g,W,H*.78,"Ragefire Chasm")},
+ // Shadowfang Keep: a castle on a hill under a full moon, in the rain.
+ sfk(g,W,H,dt,now){const st=SST.sfk||(SST.sfk={rain:Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H}))});
+  sky(g,W,H,["#0a0c18","#1c2236","#2a2a3a"]);g.fillStyle="#e8ecd8";g.beginPath();g.arc(W*.7,H*.22,34,0,7);g.fill();g.fillStyle="rgb(232 236 216/.12)";g.beginPath();g.arc(W*.7,H*.22,60,0,7);g.fill();
+  const fy=H*.7;g.fillStyle="#1a1e14";g.beginPath();g.moveTo(0,fy+30);g.quadraticCurveTo(W*.5,fy-40,W,fy+10);g.lineTo(W,H);g.lineTo(0,H);g.fill();
+  g.fillStyle="#262a30";const tw=(x,w,h)=>{g.fillRect(x,fy-h,w,h);for(let k=0;k<w;k+=10)g.fillRect(x+k,fy-h-8,6,8);g.fillStyle="#ffcf6a";g.fillRect(x+w/2-3,fy-h+20,6,10);g.fillStyle="#262a30"};
+  tw(W*.2,40,160);tw(W*.62,34,130);g.fillRect(W*.2,fy-90,W*.48,90);for(let k=0;k<W*.48;k+=14)g.fillRect(W*.2+k,fy-100,8,10);
+  g.fillStyle="#262a30";g.beginPath();g.moveTo(W*.2-4,fy-168);g.lineTo(W*.2+20,fy-200);g.lineTo(W*.2+44,fy-168);g.fill();
+  const howl=(now/1000)%7;if(howl<2){g.fillStyle="#0e1010";const wx=W*.82,wy=fy-18;g.beginPath();g.ellipse(wx,wy,16,9,0,0,7);g.fill();g.save();g.translate(wx+10,wy-8);g.rotate(-.9);g.fillRect(0,-4,18,8);g.beginPath();g.moveTo(14,-4);g.lineTo(18,-12);g.lineTo(20,-4);g.fill();g.restore();g.fillRect(wx-12,wy,4,14);g.fillRect(wx+8,wy,4,14)}
+  g.strokeStyle="rgb(180 190 220/.35)";g.lineWidth=1;g.beginPath();for(const d of st.rain){d.y+=dt*520;d.x-=dt*80;if(d.y>H){d.y=-10;d.x=Math.random()*W*1.2}g.moveTo(d.x,d.y);g.lineTo(d.x-3,d.y+12)}g.stroke();
+  if((now/1000)%9<.08){g.fillStyle="rgb(255 255 255/.25)";g.fillRect(0,0,W,H)}hud(g,W,H*.78,"Shadowfang Keep")},
+ // Blackfathom Deeps: drowned temple ruins, light from above, bubbles and weed.
+ bfd(g,W,H,dt,now){const st=SST.bfd||(SST.bfd={});sky(g,W,H,["#0e3a5a","#0a2440","#06121e"]);
+  for(let i=0;i<5;i++){g.fillStyle="rgb(160 220 255/.06)";g.beginPath();const x=W*(.1+i*.2)+Math.sin(now/2000+i)*20;g.moveTo(x-10,0);g.lineTo(x+14,0);g.lineTo(x+60,H*.8);g.lineTo(x+20,H*.8);g.fill()}
+  const fy=H*.74;g.fillStyle="#122a2a";g.fillRect(0,fy,W,H-fy);
+  g.fillStyle="#2a4a4e";for(const [x,h,broken] of [[.14,.4,0],[.4,.28,1],[.7,.36,0],[.9,.2,1]]){const px=W*x;g.fillRect(px-12,fy-H*h,24,H*h);g.fillRect(px-18,fy-H*h-8,36,8);if(broken){g.fillStyle="#122a2a";g.beginPath();g.moveTo(px-18,fy-H*h-8);g.lineTo(px+4,fy-H*h+10);g.lineTo(px+18,fy-H*h-8);g.fill();g.fillStyle="#2a4a4e"}}
+  g.fillRect(W*.1,fy-H*.4-14,W*.36,8);
+  for(let i=0;i<9;i++){const x=W*(.05+i*.11);g.strokeStyle="#2a7a4a";g.lineWidth=3;g.beginPath();g.moveTo(x,fy+4);for(let k=1;k<=5;k++)g.lineTo(x+Math.sin(now/600+i+k*.6)*8*k/5,fy-k*12);g.stroke()}
+  const fx=wrap(now/18,W+80)-40,fyy=H*.36+Math.sin(now/500)*12;g.fillStyle="#c8a04a";g.beginPath();g.ellipse(fx,fyy,12,5,0,0,7);g.fill();g.beginPath();g.moveTo(fx-10,fyy);g.lineTo(fx-18,fyy-6);g.lineTo(fx-18,fyy+6);g.fill();
+  motes(g,st,dt,W,H,26,m=>"rgb(200 240 255/.5)",-50);hud(g,W,H*.8,"Blackfathom Deeps")},
+ // The Deadmines: a pirate ship hidden in a cave cove, cannons going off, a mine cart on rails.
+ dm(g,W,H,dt,now){const st=SST.dm||(SST.dm={cart:-60,smoke:[]});sky(g,W,H,["#14100c","#2a2016","#1a1410"]);
+  const wy=H*.6;g.fillStyle="#1a3a4a";g.fillRect(0,wy,W,H*.14);g.fillStyle="rgb(200 230 255/.25)";for(let i=0;i<10;i++)g.fillRect(wrap(i*60+now/40,W+40)-20,wy+6+(i%3)*10,24,2);
+  const sx=W*.55,sy=wy+4+Math.sin(now/900)*3;g.fillStyle="#4a2a16";g.beginPath();g.moveTo(sx-110,sy-30);g.lineTo(sx+120,sy-34);g.lineTo(sx+90,sy+8);g.lineTo(sx-90,sy+8);g.fill();
+  g.fillStyle="#2a1a0e";for(let k=-2;k<=2;k++)g.fillRect(sx+k*36-5,sy-22,10,8);g.fillStyle="#3a2414";g.fillRect(sx-30,sy-150,6,120);g.fillRect(sx+40,sy-130,6,100);
+  g.fillStyle="#d8ccb0";g.beginPath();g.moveTo(sx-24,sy-140);g.quadraticCurveTo(sx+10,sy-110,sx-24,sy-60);g.fill();g.beginPath();g.moveTo(sx+46,sy-120);g.quadraticCurveTo(sx+76,sy-96,sx+46,sy-50);g.fill();
+  g.fillStyle="#b01818";g.fillRect(sx-24,sy-158,22,12);
+  if(Math.random()<dt*.8){const k=Math.floor(Math.random()*5)-2;st.smoke.push({x:sx+k*36,y:sy-18,t:1.2,f:1})}
+  st.smoke=st.smoke.filter(q=>(q.t-=dt)>0);for(const q of st.smoke){if(q.f){g.fillStyle="#ffd86a";g.beginPath();g.arc(q.x,q.y+12,10,0,7);g.fill();q.f=0}q.y+=dt*10;g.fillStyle=`rgb(200 200 200/${q.t/2})`;g.beginPath();g.arc(q.x,q.y+14,8+(1.2-q.t)*20,0,7);g.fill()}
+  cave(g,W,H,"#2a2016",2,.2,1.1);const ry=H*.76;g.fillStyle="#3a2a1a";g.fillRect(0,ry,W,H-ry);g.fillStyle="#6a6a6a";g.fillRect(0,ry+4,W,3);g.fillStyle="#5a3a20";for(let x=0;x<W;x+=26)g.fillRect(x,ry+2,8,10);
+  st.cart+=dt*70;if(st.cart>W+60)st.cart=-60;g.fillStyle="#4a4a52";g.fillRect(st.cart-24,ry-24,48,22);g.fillStyle="#c8a04a";g.beginPath();g.arc(st.cart-8,ry-24,8,Math.PI,0);g.arc(st.cart+8,ry-24,7,Math.PI,0);g.fill();g.fillStyle="#1a1a1a";g.beginPath();g.arc(st.cart-14,ry,5,0,7);g.arc(st.cart+14,ry,5,0,7);g.fill();
+  for(const lx of [W*.12,W*.88]){g.fillStyle="#2a2a2a";g.fillRect(lx-1,H*.2,2,30);g.fillStyle="#ffcf6a";g.fillRect(lx-5,H*.2+30,10,12)}hud(g,W,H*.83,"The Deadmines")},
+ // Wailing Caverns: green cave, ferns, misty pools, the wind howling through.
+ wc(g,W,H,dt,now){const st=SST.wc||(SST.wc={});sky(g,W,H,["#14261c","#1e3a26","#10201a"]);
+  const py=H*.7;g.fillStyle="#2a6a6a";g.fillRect(0,py,W,H-py);g.fillStyle="rgb(200 255 230/.2)";for(let i=0;i<8;i++)g.fillRect(wrap(i*70-now/60,W+40)-20,py+8+(i%3)*14,30,2);
+  cave(g,W,H,"#22301e",3,.18,.98);
+  for(let i=0;i<7;i++){const x=W*(.06+i*.15),y=py-4;g.strokeStyle="#4a8a3a";g.lineWidth=2;for(let k=-3;k<=3;k++){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+k*8,y-30,x+k*14+Math.sin(now/700+i)*4,y-22-Math.abs(k)*-3);g.stroke()}}
+  for(let i=0;i<3;i++){const x=wrap(now/(30+i*8)+i*200,W+300)-150;g.fillStyle="rgb(220 255 230/.07)";g.beginPath();g.ellipse(x,H*(.4+i*.1),140,24,0,0,7);g.fill()}
+  motes(g,st,dt,W,H,22,m=>`rgb(180 255 160/${.3+.3*Math.sin(now/300+m.p)})`,-12);hud(g,W,H*.8,"Wailing Caverns")},
+ // Razorfen Kraul: a maze of giant thorny brambles in the dust.
+ rfk(g,W,H,dt,now){const st=SST.rfk||(SST.rfk={});sky(g,W,H,["#c88a4a","#a8683a","#6a4224"]);
+  const fy=H*.72;g.fillStyle="#8a6a3a";g.fillRect(0,fy,W,H-fy);
+  const vine=(x0,y0,x1,y1,c,w,ph)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);const mx=(x0+x1)/2,my=Math.min(y0,y1)-60+Math.sin(now/1200+ph)*6;g.quadraticCurveTo(mx,my,x1,y1);g.stroke();
+   g.fillStyle="#e8d8b0";for(let t=.1;t<1;t+=.12){const x=(1-t)*(1-t)*x0+2*(1-t)*t*mx+t*t*x1,y=(1-t)*(1-t)*y0+2*(1-t)*t*my+t*t*y1;g.beginPath();g.moveTo(x-3,y);g.lineTo(x,y-w-6);g.lineTo(x+3,y);g.fill()}};
+  vine(-20,fy,W*.5,fy-H*.32,"#4a3a1a",16,0);vine(W*.4,fy-H*.3,W+20,fy-40,"#5a4a22",14,1);vine(-10,fy-H*.45,W*.7,fy+10,"#3a2e14",10,2);vine(W*.2,fy+20,W*.9,fy-H*.2,"#4a3a1a",12,3);
+  g.fillStyle="#6a4a2a";g.beginPath();g.ellipse(W*.7,fy,46,30,0,Math.PI,0);g.fill();g.fillStyle="#3a2a14";g.fillRect(W*.7-10,fy-20,20,20);
+  motes(g,st,dt,W,H,20,m=>"rgb(240 210 160/.45)",10);hud(g,W,H*.8,"Razorfen Kraul")},
+ // Scarlet Monastery: a cathedral with red banners, a stained-glass window and candles.
+ sm(g,W,H,dt,now){const st=SST.sm||(SST.sm={});sky(g,W,H,["#1a1010","#2a1a18","#1a1010"]);
+  const wx=W*.5,wy=H*.28;g.fillStyle="#3a2a24";g.beginPath();g.moveTo(wx-60,wy+90);g.lineTo(wx-60,wy);g.quadraticCurveTo(wx,wy-80,wx+60,wy);g.lineTo(wx+60,wy+90);g.fill();
+  const cols=["#c81818","#e8b83a","#3a6ac8","#c81818","#e8b83a","#3a6ac8"];for(let i=0;i<6;i++){g.fillStyle=cols[(i+Math.floor(now/2000))%6];g.globalAlpha=.75;g.fillRect(wx-52+i*17.5,wy-10+(i===2||i===3?-20:0),15,96-(i===2||i===3?-20:0))}g.globalAlpha=1;
+  const beam=g.createLinearGradient(0,wy,0,H);beam.addColorStop(0,"rgb(255 200 160/.18)");beam.addColorStop(1,"rgb(255 200 160/0)");g.fillStyle=beam;g.beginPath();g.moveTo(wx-50,wy+80);g.lineTo(wx+50,wy+80);g.lineTo(wx+120,H);g.lineTo(wx-120,H);g.fill();
+  for(const bx of [W*.12,W*.82]){const w=Math.sin(now/900+bx)*3;g.fillStyle="#a81414";g.beginPath();g.moveTo(bx,H*.12);g.lineTo(bx+34,H*.12);g.lineTo(bx+34+w,H*.5);g.lineTo(bx+17,H*.44);g.lineTo(bx+w,H*.5);g.fill();g.fillStyle="#e8b83a";g.beginPath();g.arc(bx+17,H*.24,8,0,7);g.fill()}
+  const fy=H*.72;g.fillStyle="#2a1e1a";g.fillRect(0,fy,W,H-fy);g.fillStyle="#3a2418";for(let k=0;k<3;k++){g.fillRect(W*.04,fy+10+k*26,W*.34,8);g.fillRect(W*.62,fy+10+k*26,W*.34,8)}
+  for(const cx of [W*.3,W*.36,W*.64,W*.7]){g.fillStyle="#efe2c4";g.fillRect(cx-3,fy-26,6,26);flick(g,cx,fy-26,4)}hud(g,W,H*.8,"Scarlet Monastery")}};
+Object.assign(SCENES,DUNGEON_SCENES);SC_LIST.push(...Object.keys(DUNGEON_SCENES));
+Object.assign(SONGS,{
+ rfc:{name:"Ragefire Rumble (bass boosted)",bpm:76,len:16,root:65.4,sc:[0,1,3,5,6,8,10],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===6||i===10)kick(t,1);if(i===8)snare(t,.6);if(i%4===2)mNoiseHit(t,.2,.05,300);
+   if(i%4===0)mTone(t,n([0,0,1,0][(b+i/4)%4]),.7,"sawtooth",.09,.02);if(i===0&&b%2)mTone(t,n(4,1),1.6,"sawtooth",.035,.3)}},
+ sfk:{name:"Shadowfang Moonlight Waltz (werewolf edit)",bpm:150,len:12,root:110,sc:[0,2,3,5,7,8,11],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);const r=[0,3,4,0][b%4];if(i%6===0)mTone(t,n(r,-1),.5,"triangle",.1);if(i%6===2||i%6===4)[r+2,r+4].forEach(d=>mTone(t,n(d),.15,"square",.02));
+   if(i%2===0)mTone(t,n([4,6,7,6,4,2][i/2]+r,1),.18,"square",.03);if(i===0&&b%4===3)mNoiseHit(t,1.5,.04,200)}},
+ bfd:{name:"Blackfathom Bubble Ambient (underwater remix)",bpm:66,len:16,root:123.5,sc:[0,2,3,7,9],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0)[0,2,4].forEach(d=>mTone(t,n(d+(b%2),0),3.6,"sine",.04,.8));if(i%2===0)mTone(t,n([0,2,4,5,4,2,1,3][(i/2+b)%8],2),.8,"sine",.035,.01);
+   if(Math.random()<.2){const o=mTone(t,600+Math.random()*500,.08,"sine",.02);o.frequency.exponentialRampToValueAtTime(1800,t+.08)}}},
+ dm:{name:"Deadmines Pirate Shanty (cannon edit)",bpm:168,len:12,root:146.8,sc:[0,2,4,5,7,9,11],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);const r=[0,4,3,4][b%4];if(i%6===0)mTone(t,n(r,-1),.3,"triangle",.12);if(i%6===3)[r+2,r+4].forEach(d=>mTone(t,n(d),.2,"sawtooth",.025));
+   if(i%3===0)mTone(t,n([4,4,5,7,5,4,2,0][(b*4+i/3)%8],1),.24,"sawtooth",.03);if(i===0&&b%4===2)kick(t,1.2)}},
+ wc:{name:"Wailing Caverns Wind Lo-fi",bpm:70,len:16,root:116.5,sc:[0,2,3,7,8],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===10)kick(t,.4);if(i===8)snare(t,.15);if(i===0){mNoiseHit(t,2.4,.05,500);mTone(t,n(0,-1),3.6,"triangle",.05,.5)}
+   if(i%4===0&&((b+i)%3)){const o=mTone(t,n([4,3,2,4,5,3][(b+i/4)%6],1),.9,"sine",.05,.08);o.frequency.linearRampToValueAtTime(o.frequency.value*.97,t+.9)}}},
+ rfk:{name:"Razorfen Thorn Stomp",bpm:128,len:16,root:98,sc:[0,3,5,7,10],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i%4===0)kick(t,.9);if([2,7,10,15].includes(i))mTone(t,180,.12,"triangle",.12);if(i%2)mNoiseHit(t,.04,.08,5000);
+   if(i%2===0)mTone(t,n([0,2,0,1,0,2,3,1][(i/2)%8],0),.1,"square",.035)}},
+ sm:{name:"Scarlet Monastery Choir Core",bpm:72,len:16,root:130.8,sc:[0,2,4,5,7,9,11],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);const ch=[[0,2,4],[3,5,7],[4,6,8],[0,2,4]][b%4];if(i===0)ch.forEach(d=>{mTone(t,n(d),3.4,"triangle",.04,.6);mTone(t,n(d,1),3.4,"sine",.02,.8)});
+   if(i===0||i===8)mTone(t,n(ch[0],2),2,"sine",.05);if(i===12&&b%2)mTone(t,n(ch[2],2)*2.4,1,"sine",.015)}}});
+
 
 
 // ---------- the "videos": a grunt running through a red canyon, and a few other scenes ----------
