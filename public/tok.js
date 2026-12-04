@@ -579,11 +579,41 @@ const PROF_SCENES={
   popups(g,st,dt);hud(g,W,H*.8,`First Aid ${st.sk}/300`)}
 };
 Object.assign(SCENES,PROF_SCENES);SC_LIST.push(...Object.keys(PROF_SCENES));
+// Every profession has its own little track.
+const glide=(t,f0,f1,dur,type,vol)=>{const o=mTone(t,f0,dur,type,vol);o.frequency.exponentialRampToValueAtTime(f1,t+dur*.8);return o};
+const clang=(t,v)=>{mTone(t,880,.5,"square",.025*v);mTone(t,880*2.76,.35,"sine",.04*v);mTone(t,880*5.4,.2,"sine",.02*v);mNoiseHit(t,.05,.12*v,3000)};
 Object.assign(SONGS,{
- alch:{...SONGS.fish,name:"Bubble Trap (Potion Remix)",root:146.8},smith:{...SONGS.mine,name:"Anvil Drill",root:87.3},
- ench:{...SONGS.fly,name:"Arcane Ambient (Sleep Edition)",root:164.8},eng:{...SONGS.run,name:"Boom Boom Bass (Goblin Approved)",root:123.5},
- herb:{...SONGS.fly,name:"Peaceful Plains Lo-fi",root:130.8},leather:{...SONGS.fire,name:"Tanning Rack Folk",root:130.8},
- skin:{...SONGS.mine,name:"Skinning Phonk",root:103.8},tailor:{...SONGS.zep,name:"Spinning Wheel Waltz",root:146.8},aid:{...SONGS.fish,name:"Bandage Beats to Heal To",root:116.5}});
+ alch:{name:"Bubble Trap (Potion Remix)",bpm:96,len:16,root:146.8,sc:[0,2,3,5,7,9,10],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===10)kick(t,.6);if(i===4||i===12)snare(t,.25);if(i%2)hat(t,.05);
+   if(i%4===0)mTone(t,n([0,2,4,3][(b+i/4)%4],-1),.35,"triangle",.08);if((i*5+b)%3===0){const f=n((i+b*2)%7,1);glide(t,f,f*1.6,.12,"sine",.05)}}},
+ smith:{name:"Anvil Drill",bpm:92,len:16,root:87.3,sc:[0,1,3,5,7,8],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===7||i===10)kick(t,1);if(i===4||i===12)snare(t,.5);
+   if([0,3,6,12].includes(i))clang(t,i===0?1:.7);if(i%4===0)mTone(t,n([0,0,1,-1][(b+i/4)%4],-1),.4,"sawtooth",.08)}},
+ ench:{name:"Arcane Ambient (Sleep Edition)",bpm:80,len:16,root:164.8,sc:[0,2,4,6,8,10],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0)[0,2,4].forEach(d=>mTone(t,n(d+(b%2),0),3.2,"sine",.035,1));
+   const up=[0,1,2,3,4,5,6,7,8,7,6,5,4,3,2,1][i];mTone(t,n(up+(b%3),1),.4,"sine",.03,.01);if(i===8&&b%2)mNoiseHit(t,1.2,.03,6000)}},
+ eng:{name:"Boom Boom Bass (Goblin Approved)",bpm:150,len:16,root:123.5,sc:[0,2,4,7,9],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i%4===0)kick(t,.8);if(i%8===4)snare(t,.35);if(i%2)mTone(t,2400,.02,"square",.02);
+   mTone(t,n([4,4,6,4,7,6,4,2][(i+b)%8],1),.08,"square",.03);if(i%4===2)mTone(t,n(0,-1),.12,"square",.05);if(i===15&&b%4===3){kick(t,1.4);mNoiseHit(t,.6,.25,200)}}},
+ herb:{name:"Peaceful Plains Lo-fi",bpm:92,len:16,root:130.8,sc:[0,2,4,7,9],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===8)kick(t,.4);if(i===4||i===12)snare(t,.12);
+   mTone(t,n([0,2,4,2,5,4,2,4][(i+b*2)%8],i%4===0?0:1),.45,"triangle",.035,.004);
+   if(Math.random()<.08){const f=2200+Math.random()*900;glide(t,f,f*1.3,.08,"sine",.02);glide(t+.1,f,f*1.25,.07,"sine",.018)}}},
+ leather:{name:"Tanning Rack Folk",bpm:120,len:12,root:130.8,sc:[0,2,3,5,7,8,10],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i%6===0)kick(t,.7);if(i%6===3)mTone(t,200,.1,"triangle",.1);if(i%3===1)mNoiseHit(t,.03,.05,4000);
+   if(i%2===0){const o=mTone(t,n([4,3,2,3,4,0][i/2]+(b%2?1:0),1),.28,"sawtooth",.03,.03);o.frequency.linearRampToValueAtTime(o.frequency.value*1.006,t+.25)}
+   if(i===0)mTone(t,n(0,-1),1.4,"sawtooth",.04,.1)}},
+ skin:{name:"Skinning Phonk",bpm:130,len:16,root:103.8,sc:[0,1,3,5,7,8],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===10)kick(t,1);if(i===4||i===12)snare(t,.5);if(i%2===0)hat(t,.08);
+   if([0,3,6,8,11,14].includes(i)){mTone(t,540,.12,"square",.03);mTone(t,800,.12,"square",.02)}
+   if(i===0||i===8){const f=n([0,0,3,1][b%4],-1);glide(t,f*1.5,f,.5,"sine",.16)}}},
+ tailor:{name:"Spinning Wheel Waltz",bpm:144,len:12,root:146.8,sc:[0,2,4,5,7,9,11],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);const r=[0,3,4,0][b%4];if(i%6===0)mTone(t,n(r,-1),.5,"triangle",.08);if(i%6===2||i%6===4)[r+2,r+4].forEach(d=>mTone(t,n(d),.2,"triangle",.025));
+   if(i%2===0)mTone(t,n([4,7,9,7,4,2][i/2]+r,2),.6,"sine",.04,.002);if(i%2)mNoiseHit(t,.02,.02,6000)}},
+ aid:{name:"Bandage Beats to Heal To",bpm:78,len:16,root:116.5,sc:[0,2,4,5,7,9,11],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i===0||i===2)kick(t,i?.35:.5);if(i===8)snare(t,.15);if(i%2)hat(t,.04);
+   const ch=[[0,2,4,6],[3,5,7,9],[1,3,5,7],[4,6,8,10]][b%4];if(i===0||i===10)ch.forEach(d=>mTone(t,n(d),1.2,"triangle",.025,.01));
+   if(i%4===2&&b%2)mTone(t,n(ch[3],1),.5,"sine",.04)}}});
 // ---------- the three Horde capitals, each with its own scene and its own track (all drawn and played here) ----------
 const CITY_SCENES={
  // Orgrimmar: red canyon at dusk, spiked huts, braziers, a grunt on patrol.
