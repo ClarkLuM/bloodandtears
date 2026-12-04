@@ -24,13 +24,13 @@ const guild=()=>{let g=null;try{g=typeof window.btTok==="function"?window.btTok(
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const CLS_COL={Warrior:"#C69B6D",Paladin:"#F48CBA",Hunter:"#AAD372",Rogue:"#FFF468",Priest:"#FFFFFF",Shaman:"#0070DD",Mage:"#3FC7EB",Warlock:"#8788EE",Druid:"#FF7C0A"};
-// Each race reads its story in its own way: deeper, faster, slower, and with a line of its own at each end.
+// Each race reads its story in its own way (deeper, faster, slower) and sometimes opens or closes with one of its own in-game greetings or farewells.
 const RACE_VOICE={
- Orc:{pitch:.45,rate:1.02,hi:["Zug zug.","Listen up, grunts.","Lok'tar, friends."],bye:["Back to work.","Strength and honour.","For the Horde."]},
- Troll:{pitch:1.1,rate:1.2,hi:["Ay, mon.","Hey dere, mon.","Ya, ya, listen up."],bye:["Later, mon.","Ya feel me, mon?","Stay cool, mon."],fx:t=>t.replace(/\bthe\b/g,"da").replace(/\bThe\b/g,"Da").replace(/\bthis\b/g,"dis").replace(/\bthat\b/g,"dat").replace(/\bthey\b/g,"dey").replace(/\bthere\b/g,"dere")},
- Undead:{pitch:.2,rate:.9,hi:["Hmm. The living.","Ah. Another day of not being alive.","Gather round, mortals."],bye:["Back to the crypt.","I'll be in the Undercity. Brooding.","Death is only the beginning. Of this video."]},
- Tauren:{pitch:.05,rate:.8,hi:["Peace, little one.","Greetings, friend.","Sit. Listen."],bye:["Walk with the Earth Mother.","Moo. I mean, farewell.","The plains are patient. So am I."]},
- Skyborne:{pitch:1.35,rate:1.12,hi:["Hello from up here!"],bye:["Mind your head on the way down."]}
+ Orc:{pitch:.45,rate:1.02,hi:["Zug zug.","Speak.","Mok'ra.","Lok'tar.","Dabu.","For the Horde."],bye:["Strength and honour.","Go with honour.","Fight well, friend.","Farewell.","Blood and thunder."]},
+ Troll:{pitch:1.1,rate:1.2,hi:["Ello, mon.","Don't be shy.","Talk to me.","You come get da voodoo.","You seek me help?"],bye:["You be careful, mon.","Bye-bye now.","Spirits be with you, mon.","Stay away from da voodoo.","Be seein' you."],fx:t=>t.replace(/\bthe\b/g,"da").replace(/\bThe\b/g,"Da").replace(/\bthis\b/g,"dis").replace(/\bthat\b/g,"dat").replace(/\bthey\b/g,"dey").replace(/\bthere\b/g,"dere")},
+ Undead:{pitch:.2,rate:.9,hi:["We press on!","Speak your piece!","I will listen... for now.","Get on with it.","Our master's will be done.","You need something?","What?!","Hmm?","Yes?"],bye:["Dark Lady watch over you.","Victory for Sylvanas.","Watch your back.","Trust no one.","Do not seek death.","Goodbye.","Our time will come.","Beware, our enemies abound.","Beware the living.","Remember, patience... discipline.","Embrace the shadow."]},
+ Tauren:{pitch:.05,rate:.8,hi:["Greetings, traveller.","Hail.","Peace, friend.","Well met.","What brings you here?","Ah, I've been expecting you.","How may I aid you?"],bye:["Walk with the Earth Mother.","Go in peace.","Ancestors watch over you.","May the eternal sun shine upon thee.","Winds be at your back.","We shall meet again."]},
+ Skyborne:{pitch:1.35,rate:1.12,hi:["Welcome, friend.","Winds welcome you.","Anu'dora.","Hello.","Land with grace."],bye:["Until we meet again.","May the winds guide you.","Goodbye.","For the shen'dorei."]}
 };
 const NPC=["Grukk","Mogra","Zul'jin's cousin","Throk","Ugla","a random Tauren","Bonechewer","Snorri"];
 const ctx=()=>{const {chars,me}=guild(),pool=chars.length?chars:NPC.map((n,i)=>({name:n,level:20+Math.floor(Math.random()*30),cls:["Warrior","Shaman","Hunter","Rogue","Priest","Mage","Warlock","Druid"][i],race:["Orc","Troll","Undead","Tauren"][i%4]}));
@@ -213,7 +213,7 @@ function makeReel(){if(!deck.length){deck=shuffle(STORIES.map((_,i)=>i));if(deck
   const si=deck.pop();lastStory=si;const x=ctx(),S=STORIES[si],n=reels.length;pickScene(S.v);
   const who=(S.by&&x[S.by])||x[["a","b","c","d"][n%4]]||"a guildie",info=x._info(who)||{};
   const rv0=RACE_VOICE[info.race]||{pitch:.55,rate:1.12,hi:[""],bye:[""]},fem=info.gender==="female",rv={...rv0,gender:fem?"female":"male",pitch:Math.min(2,rv0.pitch+(fem?.35:0))},fx=rv.fx||(t=>t),title=fill(S.t,x);
-  const said=[title+(/[.?!]$/.test(title)?"":"."),pick(rv.hi),fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",pick(rv.bye)].filter(Boolean).join(" ");
+  const said=[title+(/[.?!]$/.test(title)?"":"."),Math.random()<.5?pick(rv.hi):"",fx(fill(S.s,x)),Math.random()<.35?pick(["No cap.","Fr fr.","Like and follow for part two.","It's giving Horde.","Absolutely cooked.","Comment zug if you agree."]):"",Math.random()<.5?pick(rv.bye):""].filter(Boolean).join(" ");
   return{title,said,rv,who,info,comment:fill(S.c,x),scene,likes:LIKES(),comments:String(Math.floor(Math.random()*900)+40),liked:false}}
 function show(i,same){stopTalk();if(i<0)i=0;idx=i;let fresh=false;while(reels.length<=idx){reels.push(makeReel());fresh=true;seen++}
   const r=reels[idx],who=r.who,info=r.info,title=r.title,comment=r.comment;scene=lastScene=r.scene;SST[scene]=null;music(muted?null:scene);
