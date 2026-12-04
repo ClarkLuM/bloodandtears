@@ -265,8 +265,8 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
   td>*{text-align:right}
   td:first-child>*{text-align:left}
   /* The roster: two or three tight lines per person instead of a label for every value */
-  .roster-t tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto 2rem;grid-template-areas:"name lv x" "prof prof x";gap:.25rem .75rem;padding:.625rem .5rem .625rem .875rem;align-items:center}
-  .roster-t td:nth-child(4),.roster-t td:nth-child(5){display:none!important}
+  .roster-t tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto 2rem;grid-template-areas:"name lv x" "prof seen x";gap:.25rem .75rem;padding:.625rem .5rem .625rem .875rem;align-items:center}
+  .roster-t td:nth-child(4){display:none!important}
   .roster-t .l2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .roster-t .r-profs{flex-direction:row!important;flex-wrap:wrap}
   .roster-t td:nth-child(6){grid-area:x;align-self:center}
@@ -279,9 +279,10 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
   .roster-t td:nth-child(2){grid-area:lv;justify-self:end}
   .roster-t td:nth-child(3){grid-area:prof}
   .roster-t td:nth-child(4){grid-area:loot}
-  .roster-t td:nth-child(5){grid-area:seen;color:var(--ter);white-space:nowrap}
+  .roster-t td:nth-child(5){grid-area:seen;justify-self:end;align-self:start;color:var(--ter);white-space:nowrap;font-size:var(--fs-caption)}
+  .roster-t tbody td[data-label="Last seen"] .sync{display:inline-flex;padding-left:0}.roster-t tbody td[data-label="Last seen"] .sync i{position:static}
   .roster-t td:nth-child(5) .ter{color:inherit}
-  .roster-t .seen-l{display:none}
+  .roster-t .seen-l,.roster-t .seen-lg{display:none}.roster-t .seen-sm{display:inline}
   .roster-t td.none{display:none}
   .roster-t tr.alt{padding-left:1.75rem}
 }
@@ -305,7 +306,7 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
 
 /* Profile */
 .profile{display:grid;grid-template-columns:minmax(0,1fr) 22.5rem;gap:1rem;align-items:start}
-.profile>section,.profile>[data-sec],.profile .col>*{min-width:0}
+.profile>section,.profile .col>*{min-width:0}
 @media (max-width:1000px){.profile{grid-template-columns:minmax(0,1fr) 20rem}}
 .profile .col{display:flex;flex-direction:column;gap:1rem;min-width:0}
 @media (max-width:900px){.profile{grid-template-columns:minmax(0,1fr)}.profile .col{display:contents}.profile .col>*{order:var(--o,50)}}
@@ -678,7 +679,6 @@ nav.bottom{display:none}
 /* With What's new in the header too, the theme button is icon-only (its name is in its label and tooltip) */
 .theme-l{display:none}.theme-btn{min-width:2.5rem;padding-inline:.625rem}
 @media (max-width:700px){.theme-l{display:none}.theme-btn{min-width:2.5rem;padding-inline:.625rem}header.top .wrap{flex-wrap:nowrap}.hdr-tools{flex:none}}
-.char-tabs{display:none}
 .claim-banner{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;border-color:var(--accent-b)}
 @media (max-width:700px){
   nav.main{display:none!important}
@@ -687,12 +687,6 @@ nav.bottom{display:none}
   nav.bottom a[aria-current="page"]{color:var(--accent-text);border-top-color:var(--accent)}
   body{padding-bottom:calc(4rem + env(safe-area-inset-bottom,0px))}
   .toast,.netbar{bottom:calc(4.5rem + env(safe-area-inset-bottom,0px))!important}
-}
-@media (max-width:900px){
-  .char-tabs{display:block;position:sticky;top:0;z-index:5;background:var(--base);padding:.5rem 0}
-  .profile[data-tab="overview"] [data-sec]:not([data-sec="overview"]),.profile[data-tab="gear"] [data-sec]:not([data-sec="gear"]),
-  .profile[data-tab="profs"] [data-sec]:not([data-sec="profs"]){display:none}
-  .profile .tab-empty{display:flex}
 }
 /* Since you were last here */
 .since{border-color:var(--accent-b);background:linear-gradient(100deg,var(--accent-subtle),var(--raised) 70%);gap:.75rem}
@@ -917,7 +911,7 @@ html[data-swipe="next"] #app main{animation:swNext var(--dur-3) ease-out}html[da
 @media (max-width:360px){nav.bottom a{font-size:var(--fs-micro);letter-spacing:-.02em;padding-inline:0}.brand b{font-size:var(--fs-h4);line-height:1.5rem}.brand-logo{width:2rem;height:2rem}}
 @media (max-width:480px){.brand{gap:.5rem;min-width:0}.brand b{font-size:var(--fs-body);line-height:1.5rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.hdr-tools{gap:.25rem}.hdr-tools .btn{padding:0 .5rem}header.top .wrap{column-gap:.5rem}.brand-logo{width:2.25rem;height:2.25rem}}
 @media (max-width:360px){.brand{gap:.375rem}.brand b{font-size:var(--fs-body-sm)}.brand-logo{width:1.875rem;height:1.875rem}}
-.tab-empty{display:none}
+
 .rr{gap:.75rem}
 @media (max-width:640px){.seg.dg-band{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
   .seg.dg-band button{height:auto;min-height:2.75rem;padding:.25rem;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--fs-small);line-height:1.125rem}
@@ -992,7 +986,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 @media (max-width:700px){.r-search{flex-basis:100%}.r-ctrls{width:100%}.r-sort{flex:1;min-width:0}.r-sort select{flex:1;min-width:0}.r-filters{grid-template-columns:1fr 1fr}}
 /* Last seen: let the armory state wrap instead of running past the edge of the table */
 /* The column is already called Last seen, so the "In game" prefix only costs width */
-.roster-t .seen-l{display:none}
+.roster-t .seen-l{display:none}.seen-sm{display:none}
 .roster-t td[data-label="Last seen"] .sync{display:block;position:relative;white-space:normal;padding-left:.875rem}
 .roster-t td[data-label="Last seen"] .sync i{position:absolute;left:0;top:.45em}
 .roster-t tr.r-row{cursor:pointer}
@@ -2254,8 +2248,6 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .ch-jump{position:sticky;top:0;z-index:30;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding:.5rem 1rem;padding-top:calc(.5rem + env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--base) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--sep)}
 .ch-jump::-webkit-scrollbar{display:none}
 .ch-jump button[aria-current]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 28%,var(--raised))}
-@media (max-width:720px){
-  .ch-jump+.char-tabs{display:none}}
 .gslot.new{position:relative;overflow:visible}
 .gslot.new::after{content:"";position:absolute;top:-3px;right:-3px;width:.625rem;height:.625rem;border-radius:50%;background:var(--gilt);box-shadow:0 0 0 2px var(--frame-sunken),0 0 8px color-mix(in srgb,var(--gilt) 70%,transparent)}
 
@@ -2556,6 +2548,10 @@ const isAway=m=>{const t=Date.parse(seenOf(m));return!!t&&Date.now()-t>14*864e5}
 function ago(iso){const t=Date.parse(iso||"");if(!t)return"";const mins=Math.max(0,(Date.now()-t)/6e4);
   if(mins<2)return"just now";if(mins<60)return Math.round(mins)+" min ago";const hrs=Math.round(mins/60);if(hrs<24)return hrs+(hrs===1?" hour ago":" hours ago");
   const days=Math.round(mins/1440);return days===1?"yesterday":days<14?days+" days ago":shortDate(iso)}
+// The same, as short as it goes ("7h", "2d"), for the narrow last-seen spot on a phone's roster row.
+function agoShort(iso){const t=Date.parse(iso||"");if(!t)return"";const mins=Math.max(0,(Date.now()-t)/6e4);
+  if(mins<2)return"now";if(mins<60)return Math.round(mins)+"m";const hrs=Math.round(mins/60);if(hrs<24)return hrs+"h";
+  const days=Math.round(mins/1440);return days<14?days+"d":shortDate(iso)}
 // Monday of this week in Perth, matching the server's "honourable kills this week".
 const weekKey=()=>{const d=new Date(Date.now()+8*36e5);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10)};
 const PVP_RANKS=["","Scout","Grunt","Sergeant","Senior Sergeant","First Sergeant","Stone Guard","Blood Guard","Legionnaire","Centurion","Champion","Lieutenant General","General","Warlord","High Warlord"];
@@ -2944,6 +2940,9 @@ function rosterDetail(m){
       a.hk!=null?h("p",{class:"small",style:"margin-top:.25rem"},(+a.hk||0).toLocaleString("en-AU")+" kills · "+pvpRank(+a.rank||0)):null,
       st.k==="fresh"||st.k==="quiet"?null:[h("p",{class:"small",style:"margin-top:.5rem"},syncChip(m)),h("p",{class:"small ter",style:"margin-top:.25rem"},st.d)]),
     h("div",{class:"r-acts"},h("a",{class:"btn sm",href:`#char/members/${m.id}`},"Open their page"),
+      // Straight to the part people usually open the page for.
+      [Object.values(m.gear||{}).some(g=>g&&g.id)?["gear","Gear"]:null,trees.length?["tal","Talents"]:null,prof.length?["profs","Professions"]:null].filter(Boolean)
+        .map(([k,l])=>h("a",{class:"btn sm ghost",href:`#char/members/${m.id}`,onclick:()=>{viewChar.jumpTo=k}},l)),
       isMine(m)?null:h("button",{class:"btn sm ghost",type:"button",onclick:e=>{e.stopPropagation();togglePin(m)}},isPinned(m)?"Unpin":"Pin to the top"),
       free&&!isMine(m)?h("button",{class:"btn sm primary",type:"button",onclick:e=>{e.stopPropagation();claim(m);location.hash="#char/members/"+m.id}},"This is me"):null,
       )))}
@@ -2987,7 +2986,7 @@ function viewRoster(){
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof"},p,h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       h("td",{"data-label":"Best loot",class:"r-loot"+(loot?"":" none")},loot?qLink(loot):h("span",{class:"ter"},"—")),
       // Not on the armory yet is left blank here; the reason is in the details and on their page.
-      h("td",{"data-label":"Last seen",class:(st.k==="wait"||st.k==="none")&&!sk?"none":""},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),ago(seenOf(m)))
+      h("td",{"data-label":"Last seen",class:(st.k==="wait"||st.k==="none")&&!sk?"none":""},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
         :st.k==="wait"||st.k==="none"?h("span",{class:"visually-hidden"},st.t):syncChip(m),
         // The streak sits beside when they were last on, since that's what it counts.
         sk?flameEl(sk):null)),
@@ -3011,7 +3010,7 @@ function viewRoster(){
   // On phones both columns merge into one, in this order: what people come for first, then what they can act on.
   // Phones stack both columns into one, ordered by --o. Cards view hands back two pieces (Card of the Week and the binder), so each gets the number.
   const at=(el,n)=>{if(Array.isArray(el))return el.map(x=>at(x,n));if(el&&el.style)el.style.setProperty("--o",n);return el};
-  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),8)),
+  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),4)),
     h("div",{class:"rl-col"},at(guildToday(),6),at(siteUse(),12),at(discordBox(),13)))]}
 
 // Their best equipped item: highest quality first (green and up).
@@ -5427,26 +5426,21 @@ function viewChar(coll,id){
   out.push(h("section",{class:"totals ch-nums t"+Math.min(4,nums.length),"aria-label":"At a glance"},nums.map(([l,v])=>h("div",{class:"total"},h("b",{},v),h("span",{},l)))));
   if(!m.isAlt)out.push(charWeek(m));
   out.push(armoryLine(m,can||!!S.user));
-  // On phones the page is split into sections (one at a time); on wider screens everything shows.
-  const sec=(el,t)=>{if(el)el.dataset.sec=t;return el};
-  // In rows of two, so nothing hangs in the middle of one long column: the character pane and talents (how they're
-  // built), then the card and journey, then the passport and professions. On phones the tabs show one kind at a time.
   // Two columns that stack on their own, so a short card never leaves a hole beside a tall one: the wide one holds
   // the character pane, the passport and professions; the narrow one holds the card, talents and journey.
-  // On phones the columns dissolve and --o puts each tab's sections back in reading order.
+  // On phones (and narrow tablets) the columns dissolve into one long page, and --o sets its order: what people come to
+  // look up first (gear, talents, professions), then the story (levelling, trophies, passport), then the fun extras.
   const o=(el,n)=>{if(el)el.style.setProperty("--o",n);return el};
   const C={gear:gearCard(m),level:levelCard(m),pass:m.isAlt?null:passportCard(m),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),card:cardSection(m),
     tro:trophyCard(m),tal:talentsCard(m),bud:buddiesCard(m),jour:journeyCard};
-  const cells=[h("div",{class:"col col-main"},o(sec(C.gear,"gear"),4),o(sec(C.level,"overview"),2),o(sec(C.pass,"overview"),3),o(sec(C.profs,"profs"),6),o(sec(C.spells,"gear"),5)),
-    h("div",{class:"col col-side"},o(sec(C.mine,"overview"),1),o(sec(C.card,"overview"),1),o(sec(C.tro,"overview"),2),o(sec(C.tal,"gear"),5),o(sec(C.bud,"overview"),3),o(sec(C.jour,"overview"),2))];
-  // Shortcuts to each section, in reading order. On phones they replace the Overview/Gear/Professions tabs: tapping one
-  // opens its tab and scrolls to it.
-  const jumps=[["level","Levelling"],["tro","Trophies"],["pass","Passport"],["bud","Buddies"],["jour","Journey"],["gear","Gear"],["tal","Talents"],["spells","Spellbook"],["profs","Professions"]]
-    .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l,C[k].dataset.sec]});
-  const tab=["overview","gear","profs"].includes(S.ui.charTab)?S.ui.charTab:"overview";
+  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.level,5),o(C.pass,7),o(C.profs,4),o(C.spells,11)),
+    h("div",{class:"col col-side"},o(C.mine,1),o(C.card,9),o(C.tro,6),o(C.tal,3),o(C.bud,8),o(C.jour,10))];
+  // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
+  const jumps=[["gear","Gear"],["tal","Talents"],["profs","Professions"],["level","Levelling"],["tro","Trophies"],["pass","Passport"],["bud","Buddies"],["card","Card"],["jour","Journey"],["spells","Spellbook"]]
+    .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l]});
   // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
   // The pills follow the page as it's laid out on this screen: top to bottom (two columns on a computer, one on a
-  // phone), so the bar reads in the same order you scroll. Sections on a hidden phone tab go last, in reading order.
+  // phone), so the bar reads in the same order you scroll.
   const order=nav=>{const pos=b=>{const el=C[b.dataset.k],r=el&&el.getBoundingClientRect();return r&&r.height?r.top+scrollY:Infinity};
     const btns=[...nav.querySelectorAll("button")],p=new Map(btns.map((b,i)=>[b,[pos(b),i]]));
     btns.sort((a,b)=>p.get(a)[0]-p.get(b)[0]||p.get(a)[1]-p.get(b)[1]);nav.append(...btns)};
@@ -5454,14 +5448,14 @@ function viewChar(coll,id){
     const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=e.target.id.slice(4);
       for(const b of btns){const on=b.dataset.k===k;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}}},{rootMargin:"-25% 0px -65% 0px"});
     for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
-  if(jumps.length>2){const nav=h("nav",{class:"ch-jump","aria-label":"Jump to"},jumps.map(([k,l,t])=>h("button",{type:"button","data-k":k,"data-on":t===tab?"":null,onclick:()=>{
-    const go=()=>{const el=document.getElementById("sec-"+k);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})};
-    if(t!==tab&&matchMedia("(max-width:720px)").matches){S.ui.charTab=t;render();requestAnimationFrame(go)}else go()}},l)));
+  const goTo=(k,smooth)=>{const el=document.getElementById("sec-"+k);if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
+  if(jumps.length>2){const nav=h("nav",{class:"ch-jump","aria-label":"Jump to"},jumps.map(([k,l])=>h("button",{type:"button","data-k":k,onclick:()=>goTo(k,true)},l)));
     out.push(nav);requestAnimationFrame(()=>spy(nav))}
-  out.push(h("div",{class:"char-tabs"},seg("Section",[["overview","Overview"],["gear","Gear"],["profs","Professions"]],tab,k=>{S.ui.charTab=k;render()})));
-  const anyIn=[...cells].some(c=>c.querySelector(`[data-sec="${tab}"]`));
-  if(!anyIn)cells[0].append(h("section",{class:"card tab-empty","data-sec":tab},emptyArt("chest","Nothing here yet. Gear and talents fill in once the armory finds this character.")));
-  out.push(h("div",{class:"profile","data-tab":tab},cells));
+  // Nothing from the armory yet: say so once, where the gear would be.
+  if(!C.gear&&!C.tal&&!m.isAlt)cells[0].prepend(o(h("section",{class:"card"},h("h2",{},"Gear"),emptyArt("chest","Nothing here yet. Gear and talents fill in once the armory finds this character.")),2));
+  out.push(h("div",{class:"profile"},cells));
+  // Arriving from a roster shortcut (Gear, Talents, Professions): go straight to that section once the page is drawn.
+  if(viewChar.jumpTo){const k=viewChar.jumpTo;viewChar.jumpTo=null;setTimeout(()=>goTo(k,false),350)}
   return out}
 /* ---------- Character pages: this week, dungeon buddies, the trophy shelf ---------- */
 // The week starts Monday, Perth time: the same week as the kills count and Records' arrows.
@@ -5589,7 +5583,12 @@ function gearCard(m){
       // Weapons sit side by side under the character, touching, as in game; their names go underneath.
       h("div",{class:"doll-weps"},h("div",{class:"doll-row"},GEAR_BOTTOM.map(n=>gearSlot(m,n))),
         weps.length?h("div",{class:"gs-wnames"},weps.flatMap((n,i)=>[i?h("span",{class:"ter"}," · "):null,h("a",{class:"gs-name",href:whItemUrl(gear[n].id),target:"_blank",rel:"noopener",tabindex:"-1",style:`color:var(--q${Math.max(0,Math.min(6,+gear[n].q||1))})`},gear[n].name)])):null)),
-    statsBox(m)))}
+    statsFold(m)))}
+// On a phone the stats list is long (twenty-odd lines under the gear), so it folds away until asked for.
+function statsFold(m){const box=statsBox(m);if(!box||!matchMedia("(max-width:900px)").matches)return box;
+  const n=box.querySelectorAll(".sr").length;
+  return h("details",{class:"hist-day stats-fold",open:S.ui.statsOpen||null,ontoggle:e=>{S.ui.statsOpen=e.target.open}},
+    h("summary",{},h("h2",{},"Stats"),h("span",{class:"small ter"},n+" from the armory")),box)}
 
 /* ---------- Stats and talents (from the armory) ---------- */
 const STAT_GROUPS=[["Base",[["health","Health"],["mana","Mana"],["energy","Energy"],["rage","Rage"],["focus","Focus"],["strength","Strength"],["agility","Agility"],["stamina","Stamina"],["intellect","Intellect"],["spirit","Spirit"]]],
