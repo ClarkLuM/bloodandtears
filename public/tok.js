@@ -177,7 +177,7 @@ function start(){if(open)return;open=true;lastFocus=document.activeElement;
   if(!document.getElementById("bt-tok-css"))document.head.append(el("style",{id:"bt-tok-css"},CSS));
   muted=store("bt-tok-mute")==="1"||!("speechSynthesis" in window);
   reels=[];deck=[];idx=0;seen=0;
-  root=el("div",{class:"bt-tok",role:"dialog","aria-modal":"true","aria-label":"BloodTok"});
+  root=el("div",{class:"bt-tok",role:"dialog","aria-modal":"true","aria-label":"OrcTok"});
   const sc=el("div",{class:"sc"});root.append(el("div",{class:"ph"},el("div",{class:"notch"}),sc));
   canvas=el("canvas",{});sc.append(canvas,el("div",{class:"feed"}),
     el("div",{class:"top"},el("span",{},"Guild"),el("b",{},"For You")),
@@ -245,8 +245,8 @@ function heartAt(x,y){const sc=root.querySelector(".sc"),r=sc.getBoundingClientR
   h.style.left=(x-r.left)+"px";h.style.top=(y-r.top)+"px";sc.append(h);setTimeout(()=>h.remove(),800);if(!curLiked)like()}
 function showComment(c){const sc=root.querySelector(".sc");const o=sc.querySelector(".cm");if(o){o.remove();return}
   const i=c.indexOf(": ");sc.append(el("div",{class:"cm",onclick:e=>e.currentTarget.remove()},el("b",{},i>0?c.slice(0,i):"guildie"),i>0?c.slice(i+2):c))}
-function share(t){const u=location.origin+"/";const s=`${t}\n(seen on BloodTok, if you know you know) ${u}`;
-  if(navigator.clipboard)navigator.clipboard.writeText(s).catch(()=>{});showComment("BloodTok: Copied. Now go find the egg yourself.")}
+function share(t){const u=location.origin+"/";const s=`${t}\n(seen on OrcTok, if you know you know) ${u}`;
+  if(navigator.clipboard)navigator.clipboard.writeText(s).catch(()=>{});showComment("OrcTok: Copied. Now go find the egg yourself.")}
 function found(){const sc=root.querySelector(".sc");stopTalk();
   sc.append(el("div",{class:"found"},el("h2",{},"Still scrolling?"),el("p",{},"You've watched 12 in a row. Somewhere, a quest giver is waiting."),
     el("button",{onclick:e=>{e.currentTarget.parentNode.remove();show(idx+1,true)}},"One more"),el("p",{style:"margin:10px 0 0;font-size:12px;opacity:.7"},"Zug zug.")))}
