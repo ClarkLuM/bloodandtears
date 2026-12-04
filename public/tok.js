@@ -121,7 +121,7 @@ const LIKES=()=>{const n=Math.floor(Math.random()*90000)+800;return n>9999?(n/10
 
 // ---------- the overlay ----------
 const CSS=`
-.bt-tok{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgb(10 4 4/.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:btt-in .25s ease-out;overscroll-behavior:contain;touch-action:none;font-family:Figtree,system-ui,sans-serif}
+.bt-tok{position:fixed;inset:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;z-index:2147483000;display:grid;place-items:center;background:rgb(10 4 4/.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:btt-in .25s ease-out;overscroll-behavior:contain;touch-action:none;font-family:Figtree,system-ui,sans-serif}
 @keyframes btt-in{from{opacity:0}to{opacity:1}}
 .bt-tok .ph{position:relative;width:min(390px,94vw);height:min(800px,92dvh);aspect-ratio:9/19.5;max-height:92dvh;border-radius:44px;background:#050303;padding:10px;box-shadow:0 0 0 2px #3a1a14,0 0 0 4px #120807,0 30px 80px rgb(0 0 0/.7),0 0 60px rgb(165 13 44/.25);animation:btt-up .35s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes btt-up{from{transform:translateY(40px) scale(.96)}to{transform:none}}
@@ -184,7 +184,7 @@ function start(){if(open)return;open=true;lastFocus=document.activeElement;
     el("button",{class:"x","aria-label":"Close",onclick:close},"×"),
     el("button",{class:"mute","aria-label":"Sound on or off",onclick:toggleMute},muted?"🔇":"🔊"),
     el("div",{class:"nav","aria-hidden":"true"},el("b",{},"Home"),el("span",{},"Raids"),el("span",{},"＋"),el("span",{},"Whispers"),el("span",{},"Me")));
-  document.body.append(root);document.documentElement.style.overflow="hidden";
+  document.body.append(root);unsel();root.addEventListener("click",e=>{if(e.target===root)close()});document.documentElement.style.overflow="hidden";
   try{history.pushState({btTok:1},"",location.href);pushed=true}catch(e){}
   addEventListener("popstate",onPop);addEventListener("keydown",onKey,true);
   bindSwipe(sc);startCanvas();show(0);
@@ -192,7 +192,7 @@ function start(){if(open)return;open=true;lastFocus=document.activeElement;
   root.querySelector(".x").focus({preventScroll:true})}
 
 function close(){if(!open)return;open=false;stopTalk();music(null,true);hush();cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
-  root.remove();root=null;document.documentElement.style.overflow="";if(pushed){pushed=false;try{history.back()}catch(e){}}
+  root.remove();root=null;unsel();document.documentElement.style.overflow="";if(pushed){pushed=false;try{history.back()}catch(e){}}
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
 const onPop=()=>{if(open){pushed=false;close()}};
 const onKey=e=>{if(!open)return;const k=e.key;
@@ -276,7 +276,10 @@ function talk(text,cap,bar,rv){const words=text.split(/\s+/).filter(Boolean);con
 function stopTalk(){if(run){const r=run;run=null;r.stop()}}
 // Stop the voice dead, including anything still queued (some browsers need a second nudge).
 function hush(){try{speechSynthesis.cancel();setTimeout(()=>{if(!open)speechSynthesis.cancel()},60)}catch(e){}}
-addEventListener("pagehide",()=>{if(open)close()});document.addEventListener("visibilitychange",()=>{if(document.hidden&&open)close()});
+// Switching tabs only pauses it (sound stops at once); coming back replays the reel. It stays open until the × or a click outside the phone.
+const unsel=()=>{try{getSelection().removeAllRanges()}catch(e){}};
+document.addEventListener("visibilitychange",()=>{if(!open)return;if(document.hidden){stopTalk();music(null,true);hush()}else show(idx,true)});
+document.addEventListener("selectstart",e=>{if(open)e.preventDefault()});
 // ---------- a little loop of music for each scene, made on the spot by the browser (no audio files) ----------
 let AC=null,MG=null,mTimer=0,mStep=0,mNext=0,mSong=null,mNoise=null;
 const mHz=(root,scale,deg,oct)=>{const n=scale.length,o=Math.floor(deg/n)+(oct||0),d=((deg%n)+n)%n;return root*Math.pow(2,o+scale[d]/12)};
@@ -332,11 +335,11 @@ if("speechSynthesis" in window)try{speechSynthesis.getVoices();speechSynthesis.a
 
 // ---------- swipe, wheel and double-tap ----------
 function bindSwipe(sc){let y0=null,t0=0,x0=0,lastTap=0,moved=false;
-  sc.addEventListener("pointerdown",e=>{if(e.target.closest("button,.cm"))return;y0=e.clientY;x0=e.clientX;t0=Date.now();moved=false});
+  sc.addEventListener("pointerdown",e=>{if(e.target.closest("button,.cm,a,.go"))return;e.preventDefault();y0=e.clientY;x0=e.clientX;t0=Date.now();moved=false});
   sc.addEventListener("pointermove",e=>{if(y0==null)return;const dy=e.clientY-y0;if(Math.abs(dy)>8)moved=true;const f=root.querySelector(".feed");f.style.transition="none";f.style.transform=`translateY(${dy*.5}px)`});
   const up=e=>{if(y0==null)return;const dy=e.clientY-y0,f=root.querySelector(".feed");f.style.transition="";f.style.transform="";
     if(Math.abs(dy)>50&&Date.now()-t0<900)next(dy<0?1:-1);
-    else if(!moved){const n=Date.now();if(n-lastTap<320){heartAt(e.clientX,e.clientY);lastTap=0}else lastTap=n}
+    else if(!moved){const n=Date.now();if(n-lastTap<320){heartAt(e.clientX,e.clientY);lastTap=0;unsel()}else lastTap=n}
     y0=null};
   sc.addEventListener("pointerup",up);sc.addEventListener("pointercancel",()=>{y0=null;const f=root&&root.querySelector(".feed");if(f){f.style.transition="";f.style.transform=""}});
   let wl=0;sc.addEventListener("wheel",e=>{e.preventDefault();const n=Date.now();if(n-wl<700||Math.abs(e.deltaY)<20)return;wl=n;next(e.deltaY>0?1:-1)},{passive:false})}
