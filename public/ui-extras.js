@@ -278,7 +278,7 @@ function crack(){if(!root||cracked)return;cracked=true;stopTalk();music(null,tru
   for(const rr of [18,40]){d+=`M${cx+rr} ${cy}`;for(let k=1;k<=10;k++){const a=k/10*6.283,j=rr*(.8+Math.random()*.4);d+=`L${(cx+Math.cos(a)*j)|0} ${(cy+Math.sin(a)*j)|0}`}}
   const svg=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="rgb(255 255 255/.75)" stroke-width="1.4"/><path d="${d}" fill="none" stroke="rgb(0 0 0/.6)" stroke-width="3" transform="translate(1 1)" opacity=".5"/></svg>`;
   const g=el("div",{class:"glass"});g.innerHTML=svg;
-  sc.append(g,el("div",{class:"crk"},el("b",{},"Screen cracked."),el("span",{},"Someone was poking around in the inspector 👀"),el("span",{},"Close it, refresh, and find the egg the honest way.")));
+  sc.append(g,el("div",{class:"crk"},el("b",{},"Screen cracked."),el("span",{},"Someone was poking around in the inspector 👀")));
   root.querySelector(".x").focus({preventScroll:true})}
 
 function close(){if(!open)return;open=false;clearInterval(snoopT);cracked=false;stopTalk();music(null,true);hush();cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
