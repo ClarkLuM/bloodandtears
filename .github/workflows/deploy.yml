@@ -32,7 +32,7 @@ jobs:
           GOOGLE_APPLICATION_CREDENTIALS="$KEY" timeout 600 node make.mjs ../../public/thumbs || rm -rf ../../public/thumbs
           rm -f "$KEY"
       - name: Shrink the page (the repo keeps the readable copy)
-        run: cd tools/minify && npm ci --no-audit --no-fund && node minify.mjs ../../public/index.html ../../public/index.html
+        run: cd tools/minify && npm ci --no-audit --no-fund && node minify.mjs ../../public/index.html ../../public/index.html && node pack.mjs ../../public/ui-extras.js
       - name: Safety check (opens every page with test data; stops the deploy if anything's broken)
         run: |
           cd tools/check && npm ci --no-audit --no-fund

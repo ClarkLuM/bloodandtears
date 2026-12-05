@@ -1,16 +1,19 @@
 // Nothing to see here. Move along, peon.
 (()=>{"use strict";
 const TAPS=5,TAP_MS=2600,WORD="zugzug";
-let taps=[],keys="",open=false;
+let taps=[],keys="",open=false,fakeHit=false,cracked=false,snoopT=0;
+// Snoop check: an inspector docked to the side or bottom eats into the page on one side only
+// (zooming shrinks both sides, so that doesn't count). A popped-out inspector can't be seen.
+const snooping=()=>{if(matchMedia("(pointer:coarse)").matches)return false;const dw=outerWidth-innerWidth,dh=outerHeight-innerHeight;return (dw>200)!==(dh>240)};
 // Trigger 1: tap the crest beside a page title five times quickly.
-document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest||!t.closest(".ph-mark"))return;
+document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest||!t.closest(".ph-mark"))return;if(!e.isTrusted)fakeHit=true;
   const n=Date.now();taps=taps.filter(x=>n-x<TAP_MS);taps.push(n);
   const m=t.closest(".ph-mark");m.style.transition="transform .12s";m.style.transform=`rotate(${(taps.length%2?-1:1)*taps.length*2}deg)`;setTimeout(()=>{m.style.transform=""},140);
   if(taps.length>=TAPS){taps=[];start()}},true);
 // Trigger 2: type "zugzug" anywhere that isn't a text box.
 document.addEventListener("keydown",e=>{if(open||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;
   if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;
-  if(e.key.length!==1){return}keys=(keys+e.key.toLowerCase()).slice(-WORD.length);if(keys===WORD){keys="";start()}});
+  if(e.key.length!==1){return}keys=(keys+e.key.toLowerCase()).slice(-WORD.length);if(keys===WORD){keys="";if(!e.isTrusted)fakeHit=true;start()}});
 
 // Trigger 3: type "zugzug" into any search box on the site (the header Search, roster search and so on).
 document.addEventListener("input",e=>{const t=e.target;if(open||!t||t.tagName!=="INPUT"||t.type!=="search")return;
@@ -19,7 +22,7 @@ document.addEventListener("input",e=>{const t=e.target;if(open||!t||t.tagName!==
   setTimeout(start,50)},true);
 
 // ---------- guild data (from the page, when it's there) ----------
-const guild=()=>{let g=null;try{g=typeof window.btTok==="function"?window.btTok():null}catch(e){}
+const guild=()=>{let g=null;try{g=typeof window.btPeople==="function"?window.btPeople():null}catch(e){}
   const chars=(g&&Array.isArray(g.chars)?g.chars:[]).filter(c=>c&&c.name&&c.name!=="Unnamed");return{chars,me:g&&g.me||null}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -195,6 +198,11 @@ const CSS=`
 @keyframes btt-in{from{opacity:0}to{opacity:1}}
 .bt-tok .ph{position:relative;width:min(390px,94vw);height:min(800px,92dvh);aspect-ratio:9/19.5;max-height:92dvh;border-radius:44px;background:#050303;padding:10px;box-shadow:0 0 0 2px #3a1a14,0 0 0 4px #120807,0 30px 80px rgb(0 0 0/.7),0 0 60px rgb(165 13 44/.25);animation:btt-up .35s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes btt-up{from{transform:translateY(40px) scale(.96)}to{transform:none}}
+.bt-tok .sc.cracked{background:radial-gradient(circle at 50% 40%,#1a1a1e,#050506);animation:btt-flk 3s steps(1) infinite}
+.bt-tok .glass{position:absolute;inset:0;pointer-events:none}.bt-tok .glass svg{width:100%;height:100%;display:block}
+.bt-tok .crk{position:absolute;left:24px;right:24px;bottom:22%;display:flex;flex-direction:column;gap:8px;text-align:center;color:rgb(255 255 255/.8);font:600 15px/1.35 Figtree,system-ui,sans-serif;text-shadow:0 1px 3px #000}
+.bt-tok .crk b{font-size:22px;color:#fff}
+@keyframes btt-flk{0%,100%{filter:none}47%{filter:brightness(1.8) hue-rotate(40deg)}48%{filter:none}83%{filter:brightness(.4)}84%{filter:none}}
 .bt-tok .sc{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:#000;color:#fff;user-select:none;-webkit-user-select:none}
 .bt-tok .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:96px;height:26px;border-radius:20px;background:#000;z-index:5}
 .bt-tok canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -245,7 +253,7 @@ const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localSto
 
 function start(){if(open)return;open=true;lastFocus=document.activeElement;
   if(!document.getElementById("bt-tok-css"))document.head.append(el("style",{id:"bt-tok-css"},CSS));
-  muted=store("bt-tok-mute")==="1";
+  muted=store("bt-fx-m")==="1";
   reels=[];deck=[];idx=0;seen=0;
   root=el("div",{class:"bt-tok",role:"dialog","aria-modal":"true","aria-label":"OrcTok"});
   const sc=el("div",{class:"sc"});root.append(el("div",{class:"ph"},el("div",{class:"notch"}),sc));
@@ -255,13 +263,25 @@ function start(){if(open)return;open=true;lastFocus=document.activeElement;
     el("button",{class:"mute","aria-label":"Sound on or off",onclick:toggleMute},muted?"🔇":"🔊"),
     el("div",{class:"nav","aria-hidden":"true"},el("b",{},"Home"),el("span",{},"Raids"),el("span",{},"＋"),el("span",{},"Whispers"),el("span",{},"Me")));
   document.body.append(root);unsel();root.addEventListener("click",e=>{if(e.target===root)close()});document.documentElement.style.overflow="hidden";
-  try{history.pushState({btTok:1},"",location.href);pushed=true}catch(e){}
+  try{history.pushState({o:1},"",location.href);pushed=true}catch(e){}
   addEventListener("popstate",onPop);addEventListener("keydown",onKey,true);
   bindSwipe(sc);startCanvas();show(0);
-  if(store("bt-tok-found")!=="1"){store("bt-tok-found","1");const hn=el("div",{class:"hint"},"Swipe up for more ↑");sc.append(hn);setTimeout(()=>hn.remove(),7500)}
+  if(store("bt-fx-f")!=="1"){store("bt-fx-f","1");const hn=el("div",{class:"hint"},"Swipe up for more ↑");sc.append(hn);setTimeout(()=>hn.remove(),7500)}
+  root.querySelector(".x").focus({preventScroll:true});
+  if(fakeHit||snooping())crack();fakeHit=false;snoopT=setInterval(()=>{if(open&&snooping())crack()},700)}
+
+// Caught snooping: the phone's screen is cracked and nothing plays.
+function crack(){if(!root||cracked)return;cracked=true;stopTalk();music(null,true);hush();cancelAnimationFrame(raf);clearInterval(snoopT);
+  const sc=root.querySelector(".sc");[...sc.children].forEach(c=>{if(!c.classList.contains("x"))c.remove()});sc.classList.add("cracked");
+  const W=300,H=600,cx=W*(.35+Math.random()*.3),cy=H*(.3+Math.random()*.3);let d="";
+  for(let i=0;i<14;i++){let a=i/14*6.283+Math.random()*.3,x=cx,y=cy;d+=`M${cx} ${cy}`;for(let k=0;k<5;k++){a+=(Math.random()-.5)*.6;const l=30+Math.random()*70;x+=Math.cos(a)*l;y+=Math.sin(a)*l;d+=`L${x|0} ${y|0}`}}
+  for(const rr of [18,40]){d+=`M${cx+rr} ${cy}`;for(let k=1;k<=10;k++){const a=k/10*6.283,j=rr*(.8+Math.random()*.4);d+=`L${(cx+Math.cos(a)*j)|0} ${(cy+Math.sin(a)*j)|0}`}}
+  const svg=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="rgb(255 255 255/.75)" stroke-width="1.4"/><path d="${d}" fill="none" stroke="rgb(0 0 0/.6)" stroke-width="3" transform="translate(1 1)" opacity=".5"/></svg>`;
+  const g=el("div",{class:"glass"});g.innerHTML=svg;
+  sc.append(g,el("div",{class:"crk"},el("b",{},"Screen cracked."),el("span",{},"Someone was poking around in the inspector 👀"),el("span",{},"Close it, refresh, and find the egg the honest way.")));
   root.querySelector(".x").focus({preventScroll:true})}
 
-function close(){if(!open)return;open=false;stopTalk();music(null,true);hush();cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
+function close(){if(!open)return;open=false;clearInterval(snoopT);cracked=false;stopTalk();music(null,true);hush();cancelAnimationFrame(raf);removeEventListener("popstate",onPop);removeEventListener("keydown",onKey,true);
   root.remove();root=null;unsel();document.documentElement.style.overflow="";if(pushed){pushed=false;try{history.back()}catch(e){}}
   if(lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true})}catch(e){}}
 const onPop=()=>{if(open){pushed=false;close()}};
@@ -272,7 +292,7 @@ const onKey=e=>{if(!open)return;const k=e.key;
   else if(k==="m"){e.stopPropagation();toggleMute()}
   else if(k==="l"){e.stopPropagation();like()}
   else if(k==="/")e.stopPropagation()};
-function toggleMute(){muted=!muted;store("bt-tok-mute",muted?"1":"0");const b=root&&root.querySelector(".mute");if(b)b.textContent=muted?"🔇":"🔊";
+function toggleMute(){muted=!muted;store("bt-fx-m",muted?"1":"0");const b=root&&root.querySelector(".mute");if(b)b.textContent=muted?"🔇":"🔊";
   if(MG&&AC)try{MG.gain.cancelScheduledValues(AC.currentTime);MG.gain.setTargetAtTime(muted?0:.55,AC.currentTime,.03)}catch(e){}if(run&&run.mute)run.mute(muted)}
 
 // Tapping a poster opens their character page (BloodTok closes first).

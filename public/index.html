@@ -6480,7 +6480,7 @@ if("scrollRestoration" in history)history.scrollRestoration="manual";
     document.documentElement.dataset.swipe=dx<0?"next":"prev";setTimeout(()=>{delete document.documentElement.dataset.swipe},400);
     location.hash="#"+PAGES[j][0]},{passive:true})})();
 // A read-only peek at names, classes and levels for a little something in tok.js.
-window.btTok=()=>({chars:S.members.filter(m=>memberState(m)==="current").map(m=>{const e=rosterEntry(m);return{name:nameOf(m),cls:m.cls||"",race:m.race||"",gender:genderOf(m),pic:charPic(m,"avatar"),href:"#char/members/"+encodeURIComponent(m.id),level:+m.level||0,gm:!!(e&&e.rank===0)}}),me:(m=>m?{name:nameOf(m)}:null)(me())});
+window.btPeople=()=>({chars:S.members.filter(m=>memberState(m)==="current").map(m=>{const e=rosterEntry(m);return{name:nameOf(m),cls:m.cls||"",race:m.race||"",gender:genderOf(m),pic:charPic(m,"avatar"),href:"#char/members/"+encodeURIComponent(m.id),level:+m.level||0,gm:!!(e&&e.rank===0)}}),me:(m=>m?{name:nameOf(m)}:null)(me())});
 // No sign-in screen: each browser quietly gets its own anonymous ID, and characters remember which IDs can edit them.
 if(configured){onAuthStateChanged(auth,u=>{S.user=u;
   if(u){subscribe();render()}
@@ -6491,6 +6491,6 @@ else render();
 // The site used to register an empty service worker (sw.js). It did nothing, so it's gone; this lets go of old copies.
 if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 </script>
-<script src="tok.js" defer></script>
+<script src="ui-extras.js" defer></script>
 </body>
 </html>
