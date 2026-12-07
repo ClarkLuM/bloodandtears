@@ -1,3 +1,8 @@
 # Blood and Tears is a guild site, not for search engines.
+# Claude chats (Claude-User, which only fetches a page when someone asks it to) may read the plain guild summary at /guild.
+User-agent: Claude-User
+Allow: /guild
+Disallow: /
+
 User-agent: *
 Disallow: /

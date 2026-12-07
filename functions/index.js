@@ -1336,3 +1336,74 @@ exports.armorySync = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 3
 
 // While Discord is off, these aren't deployed at all, so deploys don't need the Discord secrets.
 if (!DISCORD_ON) for (const k of ["newMember", "memberChanged", "altChanged", "dailyDigest"]) delete exports[k];
+
+// Guild summary (bloodandtears.web.app/guild): a plain page with no JavaScript, so AI chats and other simple readers
+// can see the guild. The main site builds itself with JavaScript and reads the database after a silent sign-in,
+// which a plain fetch can't do. Only the public basics go here: names, levels, classes, races, roles, specs, guild
+// ranks, professions, title holders, Hall of Firsts and fastest clears. Nothing about devices, owners, feedback,
+// site use, Discord, recipes, gear or notes. Opted-out characters are already deleted, so they never show.
+// Cached for 10 minutes at the edge, so readers rarely start the function.
+exports.guildSummary = onRequest({ region: REGION, maxInstances: 1, timeoutSeconds: 30, memory: "256MiB" }, async (req, res) => {
+  if (req.method !== "GET" && req.method !== "HEAD") { res.status(405).send("Use GET."); return; }
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const day = s => (s ? String(s).slice(0, 10) : "");
+  const [mSnap, aSnap, rosterD, firstsD, titlesD, scribeD] = await Promise.all([
+    db().collection("members").get(), db().collection("alts").get(),
+    db().doc("guild/roster").get(), db().doc("guild/firsts").get(), db().doc("guild/titles").get(), db().doc("guild/scribe").get()]);
+  const roster = (rosterD.data() || {}).members, inGuild = Array.isArray(roster) && roster.length ? new Map(roster.map(x => [keyOf(x && x.name), x])) : null;
+  const mains = mSnap.docs.map(d => ({ id: d.id, ...d.data() })), byId = new Map(mains.map(m => [m.id, m]));
+  const alts = aSnap.docs.map(d => ({ id: d.id, ...d.data(), isAlt: true }));
+  const all = [...mains, ...alts], nameById = new Map(all.map(m => [m.id, plainName(m)]));
+  const rows = all.filter(m => !inGuild || inGuild.has(keyOf(plainName(m))))
+    .sort((a, b) => (+b.level || 0) - (+a.level || 0) || plainName(a).localeCompare(plainName(b)));
+  const profsOf = m => Object.entries(m.profs || {}).filter(([p, v]) => !SITE_CLASS_SKILLS.has(p) && +v > 0)
+    .sort((x, y) => +y[1] - +x[1]).map(([p, v]) => `${p} ${+v | 0}`).join(", ");
+  const html = [];
+  html.push(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
+    `<meta name="robots" content="noindex"><title>Blood and Tears guild summary</title>`,
+    `<style>body{font:15px/1.45 system-ui,sans-serif;max-width:1000px;margin:1rem auto;padding:0 1rem;background:#140608;color:#eee}a{color:#e8b86b}table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}th,td{text-align:left;padding:.25rem .5rem;border-bottom:1px solid #4a1a1f;vertical-align:top}th{color:#e8b86b}</style></head><body>`,
+    `<h1>Blood and Tears</h1>`,
+    `<p>A Horde guild on WoW Forever. This is a plain summary of the guild website <a href="${SITE}">${SITE.replace("https://", "")}</a>, updated from the armory every hour. Generated ${esc(new Date().toISOString().slice(0, 16).replace("T", " "))} UTC.</p>`);
+  const sixty = rows.filter(m => +m.level >= 60).length;
+  html.push(`<h2>Roster (${rows.length} characters, ${mains.filter(m => rows.includes(m)).length} mains, ${sixty} at level 60)</h2>`,
+    `<table><thead><tr><th>Name</th><th>Level</th><th>Class</th><th>Race</th><th>Role</th><th>Guild rank</th><th>Professions</th><th>Alt of</th></tr></thead><tbody>`);
+  for (const m of rows) {
+    const g = inGuild && inGuild.get(keyOf(plainName(m))), main = m.isAlt ? byId.get(m.owner) : null;
+    const role = [m.spec, m.role, m.role2].filter(Boolean).join(" / ");
+    html.push(`<tr><td>${esc(plainName(m))}</td><td>${+m.level || 1}</td><td>${esc(m.cls)}</td><td>${esc(m.race)}</td><td>${esc(role)}</td><td>${esc(g && g.rank)}</td><td>${esc(profsOf(m))}</td><td>${esc(main ? plainName(main) : "")}</td></tr>`);
+  }
+  html.push(`</tbody></table>`);
+  const TITLE_NAME = { hk: "Most honourable kills", gear: "Best gear" };
+  const holders = Object.entries((titlesD.data() || {}).holders || {});
+  if (holders.length) {
+    html.push(`<h2>Title holders</h2><table><thead><tr><th>Title</th><th>Holder</th><th>Since</th></tr></thead><tbody>`);
+    for (const [k, v] of holders) html.push(`<tr><td>${esc(TITLE_NAME[k] || (k.startsWith("p:") ? "Top " + k.slice(2) : k))}</td><td>${esc(v.name)} (${esc(v.cls)})</td><td>${day(v.since)}</td></tr>`);
+    html.push(`</tbody></table>`);
+  }
+  const FIRST_NAME = { lv10: "First to level 10", lv20: "First to 20", lv30: "First to 30", lv40: "First to 40", lv50: "First to 50", lv60: "First to 60",
+    blue: "First blue item", epic: "First epic item", pvp: "First PvP rank", hk100: "First to 100 honourable kills", prof300: "First profession at 300" };
+  const firsts = Object.entries((firstsD.data() || {}).list || {}).filter(([, v]) => v && v.name);
+  if (firsts.length) {
+    html.push(`<h2>Hall of Firsts</h2><table><thead><tr><th>First</th><th>Who</th><th>When</th><th>Detail</th></tr></thead><tbody>`);
+    for (const [k, v] of firsts.sort((a, b) => String(a[1].at).localeCompare(String(b[1].at))))
+      html.push(`<tr><td>${esc(FIRST_NAME[k] || k)}</td><td>${esc(v.name)}${v.cls ? " (" + esc(v.cls) + ")" : ""}</td><td>${v.by ? "by " : ""}${day(v.at)}</td><td>${esc((v.item && v.item.name) || v.note || "")}</td></tr>`);
+    html.push(`</tbody></table>`);
+  }
+  const best = new Map();
+  for (const c of Array.isArray((scribeD.data() || {}).clears) ? scribeD.data().clears : []) {
+    if (!c || !(+c.secs > 0) || !(+c.n > 0) || !c.zone) continue;
+    const who = (c.ids || []).map(i => nameById.get(i)).filter(Boolean); if (!who.length) continue;
+    const o = best.get(c.zone); if (!o || c.n > o.n || (c.n === o.n && c.secs < o.secs)) best.set(c.zone, { zone: c.zone, n: +c.n, secs: +c.secs, at: c.at, who });
+  }
+  if (best.size) {
+    html.push(`<h2>Fastest dungeon clears</h2><table><thead><tr><th>Dungeon</th><th>Time</th><th>Bosses</th><th>Group</th><th>When</th></tr></thead><tbody>`);
+    for (const b of [...best.values()].sort((a, b) => a.zone.localeCompare(b.zone)))
+      html.push(`<tr><td>${esc(b.zone)}</td><td>${Math.floor(b.secs / 60)}m ${String(b.secs % 60 | 0).padStart(2, "0")}s</td><td>${b.n}</td><td>${esc(b.who.join(", "))}</td><td>${day(b.at)}</td></tr>`);
+    html.push(`</tbody></table>`);
+  }
+  html.push(`</body></html>`);
+  res.set("Cache-Control", "public, max-age=300, s-maxage=600");
+  res.set("Content-Type", "text/html; charset=utf-8");
+  res.set("X-Robots-Tag", "noindex");
+  res.send(html.join("\n"));
+});

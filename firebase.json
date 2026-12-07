@@ -63,6 +63,15 @@
           ]
         }
       ],
+      "rewrites": [
+        {
+          "source": "/guild",
+          "function": {
+            "functionId": "guildSummary",
+            "region": "australia-southeast1"
+          }
+        }
+      ],
       "site": "bloodandtears"
     }
   ],
