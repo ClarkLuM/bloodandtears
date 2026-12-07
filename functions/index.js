@@ -1356,6 +1356,17 @@ exports.guildSummary = onRequest({ region: REGION, maxInstances: 1, timeoutSecon
   const all = [...mains, ...alts], nameById = new Map(all.map(m => [m.id, plainName(m)]));
   const rows = all.filter(m => !inGuild || inGuild.has(keyOf(plainName(m))))
     .sort((a, b) => (+b.level || 0) - (+a.level || 0) || plainName(a).localeCompare(plainName(b)));
+  // One character's page: ?c=<name>, e.g. ?c=clark-clark.
+  const slug = s => keyOf(s).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const want = String((req.query && req.query.c) || "").slice(0, 60);
+  if (want) {
+    const m = rows.find(x => slug(plainName(x)) === slug(want));
+    res.set("Cache-Control", "public, max-age=300, s-maxage=600"); res.set("X-Robots-Tag", "noindex");
+    if (!m) { res.status(404).set("Content-Type", "text/html; charset=utf-8").send(`<!DOCTYPE html><p>No guildie called ${esc(want)}. <a href="?">Back to the guild</a></p>`); return; }
+    res.set("Content-Type", "text/html; charset=utf-8");
+    res.send(characterPage(m, { esc, day, byId, alts: m.isAlt ? [] : alts.filter(a => a.owner === m.id), slug, rank: inGuild && (inGuild.get(keyOf(plainName(m))) || {}).rank }));
+    return;
+  }
   const profsOf = m => Object.entries(m.profs || {}).filter(([p, v]) => !SITE_CLASS_SKILLS.has(p) && +v > 0)
     .sort((x, y) => +y[1] - +x[1]).map(([p, v]) => `${p} ${+v | 0}`).join(", ");
   const html = [];
@@ -1363,14 +1374,14 @@ exports.guildSummary = onRequest({ region: REGION, maxInstances: 1, timeoutSecon
     `<meta name="robots" content="noindex"><title>Blood and Tears guild summary</title>`,
     `<style>body{font:15px/1.45 system-ui,sans-serif;max-width:1000px;margin:1rem auto;padding:0 1rem;background:#140608;color:#eee}a{color:#e8b86b}table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}th,td{text-align:left;padding:.25rem .5rem;border-bottom:1px solid #4a1a1f;vertical-align:top}th{color:#e8b86b}</style></head><body>`,
     `<h1>Blood and Tears</h1>`,
-    `<p>A Horde guild on WoW Forever. This is a plain summary of the guild website <a href="${SITE}">${SITE.replace("https://", "")}</a>, updated from the armory every hour. Generated ${esc(new Date().toISOString().slice(0, 16).replace("T", " "))} UTC.</p>`);
+    `<p>A Horde guild on WoW Forever. This is a plain summary of the guild website <a href="${SITE}">${SITE.replace("https://", "")}</a>, updated from the armory every hour. Generated ${esc(new Date().toISOString().slice(0, 16).replace("T", " "))} UTC. Click a name for that character's gear, talents, stats and professions.</p>`);
   const sixty = rows.filter(m => +m.level >= 60).length;
   html.push(`<h2>Roster (${rows.length} characters, ${mains.filter(m => rows.includes(m)).length} mains, ${sixty} at level 60)</h2>`,
     `<table><thead><tr><th>Name</th><th>Level</th><th>Class</th><th>Race</th><th>Role</th><th>Guild rank</th><th>Professions</th><th>Alt of</th></tr></thead><tbody>`);
   for (const m of rows) {
     const g = inGuild && inGuild.get(keyOf(plainName(m))), main = m.isAlt ? byId.get(m.owner) : null;
     const role = [m.spec, m.role, m.role2].filter(Boolean).join(" / ");
-    html.push(`<tr><td>${esc(plainName(m))}</td><td>${+m.level || 1}</td><td>${esc(m.cls)}</td><td>${esc(m.race)}</td><td>${esc(role)}</td><td>${esc(g && g.rank)}</td><td>${esc(profsOf(m))}</td><td>${esc(main ? plainName(main) : "")}</td></tr>`);
+    html.push(`<tr><td><a href="?c=${slug(plainName(m))}">${esc(plainName(m))}</a></td><td>${+m.level || 1}</td><td>${esc(m.cls)}</td><td>${esc(m.race)}</td><td>${esc(role)}</td><td>${esc(g && g.rank)}</td><td>${esc(profsOf(m))}</td><td>${esc(main ? plainName(main) : "")}</td></tr>`);
   }
   html.push(`</tbody></table>`);
   const TITLE_NAME = { hk: "Most honourable kills", gear: "Best gear" };
@@ -1407,3 +1418,60 @@ exports.guildSummary = onRequest({ region: REGION, maxInstances: 1, timeoutSecon
   res.set("X-Robots-Tag", "noindex");
   res.send(html.join("\n"));
 });
+
+// A character's page for the guild summary: gear, talents, stats, professions, PvP and level pace, all from the armory.
+const GEAR_ORDER = ["Head", "Neck", "Shoulder", "Back", "Chest", "Shirt", "Tabard", "Wrist", "Hands", "Waist", "Legs", "Feet", "Finger 1", "Finger 2",
+  "Trinket 1", "Trinket 2", "Main hand", "Off hand", "Ranged"];
+const Q_NAME = ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom"];
+function characterPage(m, { esc, day, byId, alts, slug, rank }) {
+  const a = m.armory || {}, name = plainName(m), main = m.isAlt ? byId.get(m.owner) : null, h = [];
+  const hms = t => { t = +t || 0; const d = Math.floor(t / 86400), hr = Math.floor(t % 86400 / 3600), mi = Math.floor(t % 3600 / 60); return (d ? d + "d " : "") + hr + "h " + mi + "m"; };
+  h.push(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`,
+    `<meta name="robots" content="noindex"><title>${esc(name)}: Blood and Tears</title>`,
+    `<style>body{font:15px/1.45 system-ui,sans-serif;max-width:1000px;margin:1rem auto;padding:0 1rem;background:#140608;color:#eee}a{color:#e8b86b}table{border-collapse:collapse;width:100%;margin:.5rem 0 1.5rem}th,td{text-align:left;padding:.25rem .5rem;border-bottom:1px solid #4a1a1f;vertical-align:top}th{color:#e8b86b}</style></head><body>`,
+    `<p><a href="?">← Blood and Tears guild summary</a></p>`,
+    `<h1>${esc(name)}</h1>`,
+    `<p>Level ${+m.level || 1} ${esc(m.race || "")} ${esc(m.cls || "")}${m.spec ? ", " + esc(m.spec) + " spec" : ""}. Role: ${esc([m.role, m.role2].filter(Boolean).join(" / "))}.`,
+    `${rank ? " Guild rank: " + esc(rank) + "." : ""}${a.ilvl ? " Average item level " + (+a.ilvl) + "." : ""}${a.gender ? " " + esc(a.gender) + "." : ""}`,
+    `${main ? ` Alt of <a href="?c=${slug(plainName(main))}">${esc(plainName(main))}</a>.` : ""}`,
+    `${alts.length ? " Alts: " + alts.map(x => `<a href="?c=${slug(plainName(x))}">${esc(plainName(x))}</a> (${+x.level || 1} ${esc(x.cls || "")})`).join(", ") + "." : ""}</p>`,
+    `<p>Armory data checked ${esc(day(a.at))}${a.updated ? ", last logged out " + esc(day(a.updated)) : ""}.${a.url && /^https:\/\//.test(a.url) ? ` <a href="${esc(a.url)}">Armory page</a>.` : ""}</p>`);
+  const gear = m.gear || {}, slots = [...GEAR_ORDER.filter(k => gear[k]), ...Object.keys(gear).filter(k => !GEAR_ORDER.includes(k))];
+  if (slots.length) {
+    h.push(`<h2>Gear</h2><table><thead><tr><th>Slot</th><th>Item</th><th>Quality</th><th>Item level</th></tr></thead><tbody>`);
+    for (const k of slots) { const g = gear[k] || {};
+      h.push(`<tr><td>${esc(k)}</td><td>${/^\d+$/.test(String(g.id || "")) ? `<a href="https://www.wowhead.com/forever/item=${g.id}">${esc(g.name || "Item " + g.id)}</a>` : esc(g.name)}</td><td>${esc(Q_NAME[+g.q] || "")}</td><td>${+g.il || ""}</td></tr>`); }
+    h.push(`</tbody></table>`);
+  } else h.push(`<h2>Gear</h2><p>The armory hasn't shown this character's gear yet.</p>`);
+  const trees = Array.isArray(a.talents) ? a.talents : [];
+  if (trees.length) {
+    h.push(`<h2>Talents (${trees.map(t => `${esc(t.name)} ${+t.points || 0}`).join(" / ")})</h2>`);
+    for (const t of trees) {
+      h.push(`<h3>${esc(t.name)}: ${+t.points || 0} points${t.active ? " (active)" : ""}</h3><table><thead><tr><th>Talent</th><th>Rank</th><th>What it does</th></tr></thead><tbody>`);
+      for (const x of t.talents || []) h.push(`<tr><td>${esc(x.name)}</td><td>${+x.rank || 1}</td><td>${esc(x.desc)}</td></tr>`);
+      h.push(`</tbody></table>`);
+    }
+  }
+  const st = a.stats && typeof a.stats === "object" ? Object.entries(a.stats) : [];
+  if (st.length) {
+    h.push(`<h2>Stats</h2><table><tbody>`);
+    for (const [k, v] of st) h.push(`<tr><td>${esc(k.replace(/-/g, " "))}</td><td>${esc(Array.isArray(v) ? v.join(" – ") : v)}</td></tr>`);
+    h.push(`</tbody></table>`);
+  }
+  const profs = Object.entries(m.profs || {}).filter(([p, v]) => !SITE_CLASS_SKILLS.has(p) && +v > 0);
+  if (profs.length) {
+    h.push(`<h2>Professions</h2><table><thead><tr><th>Profession</th><th>Skill</th><th>Trained to</th></tr></thead><tbody>`);
+    for (const [p, v] of profs.sort((x, y) => +y[1] - +x[1])) { const mx = +((a.profMax || {})[p]) || 0;
+      h.push(`<tr><td>${esc(p)}</td><td>${+v | 0}</td><td>${mx ? mx + " (" + (RANK_BY_MAX[mx] || "") + ")" : ""}</td></tr>`); }
+    h.push(`</tbody></table>`);
+  }
+  if (a.hk !== undefined) h.push(`<h2>PvP</h2><p>${+a.hk || 0} lifetime honourable kills.${+a.rank ? " " + esc(pvpRankName(+a.rank)) + "." : ""}</p>`);
+  const played = m.played && typeof m.played === "object" ? Object.entries(m.played).map(([l, t]) => [+l, +t]).filter(x => x[0] > 0).sort((x, y) => x[0] - y[0]) : [];
+  if (played.length) {
+    h.push(`<h2>Time played on reaching each level</h2><table><thead><tr><th>Level</th><th>/played</th></tr></thead><tbody>`);
+    for (const [l, t] of played) h.push(`<tr><td>${l}</td><td>${hms(t)}</td></tr>`);
+    h.push(`</tbody></table>`);
+  }
+  h.push(`</body></html>`);
+  return h.join("\n");
+}

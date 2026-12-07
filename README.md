@@ -71,7 +71,7 @@ Other things worth knowing about:
 
 - The site keeps armory data only: character names, never real names or emails.
 - It asks search engines not to list it (`robots.txt`, a `noindex` tag and header).
-- **Guild summary** at `/guild` (`guildSummary` in `functions/index.js`): a plain page with no JavaScript so Claude chats can read the guild when given the link. Only Claude-User may fetch it (`robots.txt`); search engines still can't. It shows names, levels, classes, races, roles, guild ranks, professions, title holders, Hall of Firsts and fastest clears, and nothing about devices, owners, feedback, site use or Discord.
+- **Guild summary** at `/guild` (`guildSummary` in `functions/index.js`): a plain page with no JavaScript so Claude chats can read the guild when given the link. Only Claude-User may fetch it (`robots.txt`); search engines still can't. It shows names, levels, classes, races, roles, guild ranks, professions, title holders, Hall of Firsts and fastest clears, and each character (`?c=clark-clark`) gets gear, talents, stats, professions, PvP and level pace from the armory. Nothing about devices, owners, feedback, site use or Discord.
 - **Opting out:** More → Take off the site on a character page (the owner or an officer). The character is deleted and never added back. Officers can let them back in from the roster's "N opted out" button.
 - **Privacy and opting out** in the footer explains all this to guildies. Officers also get **Check for old data** there, which finds and removes leftovers from features that were cut.
 - **App Check** switches on when a reCAPTCHA Enterprise key is put in `APP_CHECK_SITE_KEY` in `public/firebase-config.js`. Turn on enforcement in the Firebase console only after the key is live.
