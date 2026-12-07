@@ -111,6 +111,8 @@ nav.main a[aria-current="page"]{color:var(--text);background:var(--accent-subtle
 @media (max-width:1320px){.brand span{display:none}}
 /* Wide: the "Horde · WoW Forever" line sits under the name, so brand, menu and tools stay on one row */
 @media (min-width:1321px){.brand{display:grid;grid-template-columns:auto auto;column-gap:.75rem;row-gap:0;align-items:center}.brand-logo{grid-row:1/3}.brand b{line-height:1.625rem}.brand span{line-height:1rem}}
+/* Laptops: a little tighter, so the name, menu and buttons fit on one row */
+@media (min-width:1200px) and (max-width:1400px){.srch-k{display:none}nav.main{gap:0}nav.main a{padding-inline:.625rem}header.top .wrap{column-gap:1rem}}
 /* The tools always stay on the right of the first row */
 .hdr-tools{margin-left:auto}
 @media (max-width:1199px){
@@ -882,6 +884,8 @@ nav.bottom .nb-ic{display:flex}nav.bottom .nb-s{display:none}
   .srch-ph{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
   .dc-l{display:none}.dc-btn{gap:.3125rem}
   .wn-btn,.theme-btn{min-width:2.5rem}
+  /* Feedback lives in the footer on phones, so Search gets the room. */
+  .fb-btn{display:none}
   /* Nothing on a phone page may push it sideways. */
   html,body{overflow-x:clip}
 }
@@ -2736,6 +2740,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-07","A tidier front page","The header fits on one line, the Guild Feed sits beside the roster on computers, every row says when they were last on, and Character of the Day shows a class crest when there's no picture.","#roster"],
   ["2026-12-07","A tidier roster","On phones each character is two lines, so full names fit, and search, filters, sort and view share one row. Tap anywhere on a row to open it: their card now sits beside their talents and status.","#roster"],
   ["2026-12-06","Tell us what to improve","Something missing, broken or annoying? Tap the envelope at the top of any page (or Send feedback at the bottom) and send a note. Only the site's officers read it.",null],
   ["2026-12-03","Speed records and level pace","Records has Speed Records: the fastest timed clear of each dungeon and the quickest to 60. Character pages show time played on each level. Both come from the guild scribe (version 0.22.0 and up).","#records"],
@@ -3096,7 +3101,7 @@ function viewRoster(){
   const count=h("div",{class:"r-count"+(filtered?" filtered":""),role:"status"},h("span",{class:"r-cnt"},filtered?`Showing ${list.length} of ${usual} characters`:`${usual} characters`),h("span",{class:"r-sortnow"},sortL),
     h("span",{class:"row",style:"gap:.75rem"},(u.rMem||"current")==="current"&&hidden?h("button",{class:"linkish small",type:"button",onclick:()=>setUi({rMem:"all"},true)},`${hidden} not in the guild hidden · Show`):null,
       filtered?h("button",{class:"linkish small",type:"button",onclick:clear},"Clear filters"):null));
-  const PROF_SHORT={Leatherworking:"LW",Blacksmithing:"BS",Engineering:"Eng",Enchanting:"Ench",Alchemy:"Alch",Herbalism:"Herb",Tailoring:"Tailor",Skinning:"Skin"};
+  const PROF_SHORT={Mining:"Mine",Leatherworking:"LW",Blacksmithing:"Smith",Jewelcrafting:"JC",Engineering:"Eng",Enchanting:"Ench",Alchemy:"Alch",Herbalism:"Herb",Tailoring:"Tailor",Skinning:"Skin"};
   // One tidy line each: face, name in class colour with their top title, level, professions with skill, best loot, last seen.
   const row=m=>{const loot=bestLoot(m),open=u.rOpen===m.id,st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),stt=statusOf(m),sk=streakOf(m);
     const toggle=()=>{if(!open)openAnim("r:"+m.id);setUi({rOpen:open?null:m.id})};
@@ -3111,15 +3116,15 @@ function viewRoster(){
           h("span",{class:"l2 l2-wide"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,[classLine(m)||"—",roleText(m)].filter(Boolean).join(" · ")),
           // Phones: one line for everything under the name (title, class, role, top two professions), so the name gets the room.
           h("span",{class:"l2 l2-ph","aria-hidden":"true"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,
-            [m.cls||"",roleText(m),...pr.slice(0,2).map(([p,v])=>(PROF_SHORT[p]||p)+" "+(+v||0))].filter(Boolean).join(" · ")||"—")))),
+            [m.cls||"",roleText(m),...pr.slice(0,tt?1:2).map(([p,v])=>(PROF_SHORT[p]||p)+" "+(+v||0))].filter(Boolean).join(" · ")||"—")))),
       h("td",{"data-label":"Level"},h("span",{class:"r-lv"},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} since you were last here`},"+"+gain):null,
         stt?h("span",{class:"r-st st-"+stt[2],title:stt[1]},stt[0]):null),
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof"},p,h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       h("td",{"data-label":"Best loot",class:"r-loot"+(loot?"":" none")},loot?qLink(loot):h("span",{class:"ter"},"—")),
       // Not on the armory yet is left blank here; the reason is in the details and on their page.
-      h("td",{"data-label":"Last seen",class:(st.k==="wait"||st.k==="none")&&!sk?"none":""},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
-        :st.k==="wait"||st.k==="none"?h("span",{class:"visually-hidden"},st.t):syncChip(m),
+      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
+        :st.k==="wait"||st.k==="none"?h("span",{class:"ter seen-none",title:st.t},h("span",{class:"seen-lg"},"Not seen yet"),h("span",{class:"seen-sm"},"—")):syncChip(m),
         // The streak sits beside when they were last on, since that's what it counts.
         sk?flameEl(sk):null)),
       h("td",{},h("button",{class:"r-x",type:"button","aria-expanded":String(open),"aria-label":(open?"Hide details for ":"More about ")+nameOf(m),onclick:toggle})));
@@ -3142,8 +3147,9 @@ function viewRoster(){
   // On phones both columns merge into one, in this order: what people come for first, then what they can act on.
   // Phones stack both columns into one, ordered by --o. Cards view hands back two pieces (Card of the Week and the binder), so each gets the number.
   const at=(el,n)=>{if(Array.isArray(el))return el.map(x=>at(x,n));if(el&&el.style)el.style.setProperty("--o",n);return el};
-  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4),at(guildFeed(),4)),
-    h("div",{class:"rl-col"},at(guildToday(),6),at(siteUse(),12),at(discordBox(),13)))]}
+  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4)),
+    // The feed sits in the side column on computers, filling the space beside the list; phones keep it after the list.
+    h("div",{class:"rl-col"},at(guildToday(),6),at(guildFeed(),4),at(siteUse(),12),at(discordBox(),13)))]}
 
 // Their best equipped item: highest quality first (green and up).
 // Best loot: the rarest quality first (epic, then rare, then uncommon), then the highest item level, then the best stats.
@@ -3477,7 +3483,7 @@ function weekHeadline(){
   return["This week: ",...bits.flatMap((b,i)=>[i?(i===bits.length-1?" and ":", "):"",...b]),"."]}
 
 /* ---------- In game today ---------- */
-function weekLine(){const wk=weekMoves(),l=wk?wk.list:[];
+function weekLine(){const wk=weekMoves(),l=wk?wk.list:[];if(!l.length)return null;
   const n=k=>l.filter(e=>e.kind===k).length,crowns=n("crown"),ups=n("up"),gains=l.filter(e=>e.kind==="gain");
   const bits=[crowns?crowns+(crowns===1?" new top spot":" new top spots"):"",ups?ups+(ups===1?" big climb":" big climbs"):""].filter(Boolean);
   const txt=bits.length?bits.join(" and ")+".":gains.length?"":wk?"No big moves yet.":"This fills in after the first day.";
@@ -3487,7 +3493,7 @@ function weekLine(){const wk=weekMoves(),l=wk?wk.list:[];
 // The side column as one flowing block: recent dings, the week's line, Character of the Day and Guild Makeup
 // (with About the Guild), split by thin lines instead of being separate cards.
 function guildToday(){
-  const wk=h("section",{class:"gt-sec gt-wk"},weekLine());const secs=[/* Latest Levels left out: the news strip already shows every ding */wk,guildMakeup()].filter(Boolean).filter(Boolean).map(el=>{
+  const wl=weekLine(),wk=wl?h("section",{class:"gt-sec gt-wk"},wl):null;const secs=[/* Latest Levels left out: the news strip already shows every ding */wk,guildMakeup()].filter(Boolean).filter(Boolean).map(el=>{
     const sec=document.createElement("section");for(const a of el.attributes)sec.setAttribute(a.name,a.value);
     sec.classList.remove("card");sec.classList.add("gt-sec");sec.removeAttribute("style");sec.append(...el.childNodes);return sec});
   return secs.length?h("aside",{class:"card gt","aria-label":"The guild today"},secs):null}
@@ -3620,6 +3626,10 @@ function sinceLast(){
 /* ---------- Spotlight ---------- */
 // A different character each day (the same one for everyone), with a button to see someone else.
 const hashStr=s=>{let x=2166136261;for(const c of String(s))x=Math.imul(x^c.charCodeAt(0),16777619);return x>>>0};
+// No picture for Character of the Day: their face if the armory has one, else their class crest in a ring of its colour.
+function spotFace(m,avatar,cc){const ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+  const cls=CLASSES[m.cls]?h("img",{src:`https://wow.zamimg.com/images/wow/icons/large/classicon_${String(m.cls).toLowerCase()}.jpg`,alt:"",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(ini)}):ini;
+  return h("span",{class:"face",style:`border-color:${cc};color:${cc};box-shadow:0 0 0 6px color-mix(in srgb,${cc} 18%,transparent),0 0 40px ${cc}55`},avatar?h("img",{src:avatar,alt:"",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(cls)}):cls)}
 function spotlight(big){
   // Only level 10+ characters with a real armory picture (not the dark stand-in), seen in game in the last 3 days
   // (widened to 2 weeks, then to anyone with a picture, if nobody fits). Recent level-ups and new gear make a pick likelier.
@@ -3638,8 +3648,8 @@ function spotlight(big){
   const best=rankGear(m).slice(0,3);
   const glow=`radial-gradient(80% 90% at 50% 60%,${mix(cc,"#000000",.35)},#0f0a09)`;
   const art=h("a",{class:"spot-art",href:link,"aria-label":"Open "+nameOf(m),style:bg?`background-image:linear-gradient(180deg,rgb(15 10 9 / .1),rgb(15 10 9 / .55)),url(${bg}),${glow}`:`background:${glow}`},
-    render?fadeImg({class:"r",src:render,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))})
-      :h("span",{class:"face",style:`border-color:${cc};color:${cc}`},avatar?h("img",{src:avatar,alt:"",referrerpolicy:"no-referrer"}):nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase()));
+    render?fadeImg({class:"r",src:render,alt:"",referrerpolicy:"no-referrer",onerror:e=>{const im=e.target,alt=genericFg(m);if(alt&&im.src!==alt&&!im.dataset.fb){im.dataset.fb="1";im.src=alt}else im.replaceWith(spotFace(m,avatar,cc))}})
+      :spotFace(m,avatar,cc));
   const lvP=Math.round(Math.min(60,+m.level||1)/60*100);
   return h("section",{class:"card spot"+(big?" spot-big":"")+anim("spot"),style:`--cc:${cc}`,"aria-labelledby":"spot-h"},art,
     h("div",{class:"spot-body"},
