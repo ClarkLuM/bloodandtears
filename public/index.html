@@ -2308,6 +2308,52 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
   font:600 var(--fs-caption)/1.125rem var(--body);letter-spacing:0;text-transform:none;white-space:nowrap;vertical-align:middle;box-sizing:border-box}
 :is(.tag,.chip,.gh-chip,.wk-b,.pt-cnt):not(.gold):not(.info){background:color-mix(in srgb,var(--raised) 75%,transparent)}
 .wk-list .wk-b{min-height:1.5rem}
+
+/* Roster tidy-up (7 Dec): no arrow button (the whole row opens), phones get two lines per person and one row of controls */
+.l2-ph,.r-vsel,.r-ib-ic,.r-sortnow{display:none}
+.roster-t .l2.l2-ph{display:none}
+.roster-t td:last-child:has(>.r-x){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0!important}
+.roster-t tr.r-row:has(.r-x:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
+@media (min-width:701px){.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 8rem 7.5rem}}
+@media (max-width:700px){
+  /* Controls: search, then Filters, Sort and View as small square buttons on the same row */
+  .r-top{display:flex;flex-wrap:nowrap;gap:.5rem;align-items:center}
+  .r-top .r-search{flex:1 1 auto!important;min-width:0}
+  .r-top .r-search input{height:2.75rem}
+  .r-top .r-ctrls{width:auto;flex:none;flex-wrap:nowrap;gap:.375rem}
+  .r-ctrls>.seg{display:none}
+  .r-ftxt,.r-sort-l{display:none}
+  .r-ctrls>.r-ftoggle,.r-sort,.r-vsel{position:relative;flex:none;width:2.75rem;height:2.75rem;padding:0;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--b-def) 70%,transparent);border-radius:var(--r-xl);background:var(--sunken);color:var(--sec)}
+  .r-ctrls>.r-ftoggle .r-ficon{margin:0}
+  .r-ctrls>.r-ftoggle .r-badge{position:absolute;top:-.375rem;right:-.375rem}
+  .r-ib-ic{display:grid;place-items:center;pointer-events:none}.r-ib-ic svg,.r-ficon svg{width:1.125rem;height:1.125rem}
+  .r-sort select,.r-vsel select{position:absolute;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer;font-size:16px}
+  .r-sort:focus-within,.r-vsel:focus-within{outline:2px solid var(--focus);outline-offset:1px}
+  .r-sortnow{display:inline}.r-sortnow{margin-left:-.5rem}.r-sortnow::before{content:"· "}
+  .r-count{justify-content:flex-start}.r-count>.row{margin-left:auto}
+  .r-tools-wrap{gap:.5rem}
+  /* Rows: name (full width) and one line under it; level with one small thing under it */
+  .roster-t tbody tr.r-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name lv" "name seen";gap:0 .75rem;padding:.75rem .875rem .75rem 1rem}
+  .roster-t tr.r-row>td:first-child{grid-area:name}
+  .roster-t tr.r-row>td[data-label="Level"]{grid-area:lv;justify-self:end;text-align:right}
+  .roster-t tr.r-row>td[data-label="Last seen"]{grid-area:seen;justify-self:end;text-align:right;color:var(--ter);font-size:var(--fs-caption)}
+  .roster-t tr.r-row:has(.r-st)>td[data-label="Level"]{grid-row:1/3}
+  .roster-t tr.r-row:has(.r-st)>td[data-label="Last seen"]{display:none!important}
+  .roster-t tr.r-row>td[data-label="Professions"]{display:none!important}
+  .roster-t td[data-label="Last seen"] .sync{padding-left:0}.roster-t td[data-label="Last seen"] .sync>i{display:none}
+  .l2-wide{display:none!important}.roster-t .l2.l2-ph{display:block}
+  .roster-t .r-pin{display:none}
+  .r-st{margin-top:.125rem}
+  /* Opened row: the card (smaller) beside talents and status, professions under both, buttons last */
+  .r-open{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"card tal" "card stat" "prof prof" "acts acts";grid-template-rows:auto 1fr;gap:.75rem 1rem;align-items:start}
+  .r-open .r-detail{display:contents}
+  .r-card{grid-area:card;align-self:start}.r-card .lg-flip{zoom:.56}
+  .rd-tal{grid-area:tal}.rd-stat{grid-area:stat}.rd-prof{grid-area:prof}.r-acts{grid-area:acts}
+  .r-detail .pbar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.25em;gap:.5rem;margin-bottom:.25rem}
+  .r-detail .pbar .lbl .r{display:none}
+  .r-acts .btn{flex:1 1 auto}
+  .roster-t tr.r-more>td{padding:.875rem .875rem 1rem 1rem}
+}
 </style>
 </head>
 <body>
@@ -2690,6 +2736,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-07","A tidier roster","On phones each character is two lines, so full names fit, and search, filters, sort and view share one row. Tap anywhere on a row to open it: their card now sits beside their talents and status.","#roster"],
   ["2026-12-06","Tell us what to improve","Something missing, broken or annoying? Tap the envelope at the top of any page (or Send feedback at the bottom) and send a note. Only the site's officers read it.",null],
   ["2026-12-03","Speed records and level pace","Records has Speed Records: the fastest timed clear of each dungeon and the quickest to 60. Character pages show time played on each level. Both come from the guild scribe (version 0.22.0 and up).","#records"],
   ["2026-12-02","A fresh coat of paint","The site opens straight onto the last page you saw while it catches up. Character pages have a jump bar that follows you down the page, Leaderboards are ranked lists with class-coloured bars, every dungeon row shows its loading screen, cards wear a gilt clasp, and badges all share one look.","#roster"],
@@ -2950,11 +2997,15 @@ function rosterFilters(){
   const search=h("div",{class:"r-search"},glass,
     h("input",{id:"r-q",type:"search",placeholder:"Search the roster","aria-label":"Search the roster by name, class, race, spec or profession",value:u.rq||"",autocomplete:"off",
       oninput:e=>{S.ui.rq=e.target.value;S.ui.rOpen=null;schedule()}}));
-  const view=seg("View",[["list","List"],["class","By class"],["cards","Cards"]],u.rView||"list",k=>set({rView:k}));
+  const VIEWS=[["list","List"],["class","By class"],["cards","Cards"]];
+  const view=seg("View",VIEWS,u.rView||"list",k=>set({rView:k}));
+  // Phones: the same three views as one small button (the switch above takes a whole row there).
+  const viewPh=h("label",{class:"r-vsel"},icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>',"r-ib-ic"),
+    h("select",{"aria-label":"View",onchange:e=>set({rView:e.target.value})},VIEWS.map(([v,l])=>h("option",{value:v,selected:(u.rView||"list")===v},l))));
   const toggle=h("button",{class:"btn r-ftoggle",type:"button","aria-expanded":String(!!u.rFiltersOpen),"aria-controls":"r-filters",onclick:()=>{if(!u.rFiltersOpen)openAnim("filters");setUi({rFiltersOpen:!u.rFiltersOpen})}},
-    icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>',"r-ficon"),"Filters",
+    icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>',"r-ficon"),h("span",{class:"r-ftxt"},"Filters"),
     chips.length?h("span",{class:"r-badge","aria-label":chips.length+" on"},String(chips.length)):null);
-  const sort=h("label",{class:"r-sort"},h("span",{class:"ter"},"Sort"),h("select",{id:"r-sort",onchange:e=>set({rSort:e.target.value})},R_SORTS.map(([v,l])=>h("option",{value:v,selected:(u.rSort||"level-desc")===v},l))));
+  const sort=h("label",{class:"r-sort"},h("span",{class:"ter r-sort-l"},"Sort"),icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5v11M2.5 11 5 13.5 7.5 11M11 13.5v-11M8.5 5 11 2.5 13.5 5"/></svg>',"r-ib-ic"),h("select",{id:"r-sort",onchange:e=>set({rSort:e.target.value})},R_SORTS.map(([v,l])=>h("option",{value:v,selected:(u.rSort||"level-desc")===v},l))));
   // One-tap shortcuts for the common questions, at the top of the Filters panel (folded away by default). They set the
   // same filters as the menus below them, so the two stay in step.
   const cur=S.members.filter(m=>isMine(m)||memberState(m)==="current"),noQuick=(!u.role||u.role==="All")&&u.rLv!=="60"&&!u.rSeen&&!u.rMine;
@@ -2967,7 +3018,7 @@ function rosterFilters(){
     S.members.some(isMine)?qc("Mine",null,u.rMine,{rMine:!u.rMine}):null);
   const shown=chips;
   return h("div",{class:"r-tools"},
-    h("div",{class:"r-top"},search,h("div",{class:"r-ctrls"},toggle,sort,view)),
+    h("div",{class:"r-top"},search,h("div",{class:"r-ctrls"},toggle,sort,view,viewPh)),
     h("div",{class:"r-filters"+anim("filters"),id:"r-filters","data-shut":u.rFiltersOpen?null:""},quick,
       sel("r-role","Role",[["All","Any role"],...ROLES.map(r=>[r,r])],u.role||"All",v=>set({role:v})),
       sel("r-cls","Class",[["All","Any class"],...classes.map(c=>[c,c])],u.rCls||"All",v=>set({rCls:v})),
@@ -3005,12 +3056,12 @@ function rosterDetail(m){
   const free=!Array.isArray(m.owners);
   // Their trading card sits beside the details, so the roster and the cards feel like one thing.
   return h("div",{class:"r-open"},h("div",{class:"r-card"},flipCard(m)),h("div",{class:"r-detail"},
-    h("div",{},h("h4",{},"Professions"),prof.length?prof.map(([p,v])=>profBar(p,v)):h("p",{class:"small ter"},st.k==="none"||st.k==="wait"?"Not on the armory yet.":"None trained.")),
-    h("div",{},h("h4",{},"Talents"),
+    h("div",{class:"rd-prof"},h("h4",{},"Professions"),prof.length?prof.map(([p,v])=>profBar(p,v)):h("p",{class:"small ter"},st.k==="none"||st.k==="wait"?"Not on the armory yet.":"None trained.")),
+    h("div",{class:"rd-tal"},h("h4",{},"Talents"),
       h("p",{class:"small"},trees.length?trees.map(t=>t.name+" "+t.points).join(" · "):h("span",{class:"ter"},"Not on the armory yet.")),
       items.length?[h("h4",{style:"margin-top:.625rem"},"Best gear"),h("div",{class:"r-items"},items.map(qLink))]:null),
     // Seen and kills first; the armory's state only when something's off (not found yet, or not checked lately).
-    h("div",{},h("h4",{},"Status"),
+    h("div",{class:"rd-stat"},h("h4",{},"Status"),
       (()=>{const sc=scribeOf(m),t=seenOf(m);return t?h("p",{class:"small"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,"Seen "+ago(t)+(sc&&sc.zone?" in "+sc.zone:"")):null})(),
       a.hk!=null?h("p",{class:"small",style:"margin-top:.25rem"},(+a.hk||0).toLocaleString("en-AU")+" kills · "+pvpRank(+a.rank||0)):null,
       st.k==="fresh"||st.k==="quiet"?null:[h("p",{class:"small",style:"margin-top:.5rem"},syncChip(m)),h("p",{class:"small ter",style:"margin-top:.25rem"},st.d)]),
@@ -3039,10 +3090,13 @@ function viewRoster(){
   const {list}=rosterList(),total=S.members.length,view=u.rView||"list";
   const hidden=S.members.filter(m=>!isMine(m)&&memberState(m)==="former").length;
   const clear=()=>setUi({rq:"",role:"All",rCls:"All",rProf:"All",rLv:"all",rClaim:"all",rMem:"current",rSeen:false,rMine:false,rOpen:null},true);
-  const filtered=list.length!==total;
-  const count=h("div",{class:"r-count",role:"status"},h("span",{},filtered?`Showing ${list.length} of ${total} characters`:`${total} characters`),
+  const usual=(u.rMem||"current")==="current"?total-hidden:total,filtered=list.length!==usual;
+  const sortL=(R_SORTS.find(x=>x[0]===(u.rSort||"level-desc"))||R_SORTS[0])[1];
+  // On phones the sort is shown here too, since the sort button there is just an icon.
+  const count=h("div",{class:"r-count"+(filtered?" filtered":""),role:"status"},h("span",{class:"r-cnt"},filtered?`Showing ${list.length} of ${usual} characters`:`${usual} characters`),h("span",{class:"r-sortnow"},sortL),
     h("span",{class:"row",style:"gap:.75rem"},(u.rMem||"current")==="current"&&hidden?h("button",{class:"linkish small",type:"button",onclick:()=>setUi({rMem:"all"},true)},`${hidden} not in the guild hidden · Show`):null,
       filtered?h("button",{class:"linkish small",type:"button",onclick:clear},"Clear filters"):null));
+  const PROF_SHORT={Leatherworking:"LW",Blacksmithing:"BS",Engineering:"Eng",Enchanting:"Ench",Alchemy:"Alch",Herbalism:"Herb",Tailoring:"Tailor",Skinning:"Skin"};
   // One tidy line each: face, name in class colour with their top title, level, professions with skill, best loot, last seen.
   const row=m=>{const loot=bestLoot(m),open=u.rOpen===m.id,st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),stt=statusOf(m),sk=streakOf(m);
     const toggle=()=>{if(!open)openAnim("r:"+m.id);setUi({rOpen:open?null:m.id})};
@@ -3054,7 +3108,10 @@ function viewRoster(){
         h("div",{style:"min-width:0"},
           // One tag at most beside the name (You, then Guild Master, Officer, Not in the guild), so the line under it has room.
           h("span",{class:"row r-l1",style:"gap:.375rem;flex-wrap:nowrap"},h("a",{class:"linkish r-name",style:`--cc:${cc}`,href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)),isMine(m)?null:pinBtn(m),annivBadge(m),null,isMine(m)?h("span",{class:"tag gold"},"You"):rosterTag(m)),
-          h("span",{class:"l2"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,[classLine(m)||"—",roleText(m)].filter(Boolean).join(" · "))))),
+          h("span",{class:"l2 l2-wide"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,[classLine(m)||"—",roleText(m)].filter(Boolean).join(" · ")),
+          // Phones: one line for everything under the name (title, class, role, top two professions), so the name gets the room.
+          h("span",{class:"l2 l2-ph","aria-hidden":"true"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,
+            [m.cls||"",roleText(m),...pr.slice(0,2).map(([p,v])=>(PROF_SHORT[p]||p)+" "+(+v||0))].filter(Boolean).join(" · ")||"—")))),
       h("td",{"data-label":"Level"},h("span",{class:"r-lv"},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} since you were last here`},"+"+gain):null,
         stt?h("span",{class:"r-st st-"+stt[2],title:stt[1]},stt[0]):null),
