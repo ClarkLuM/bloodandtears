@@ -5551,33 +5551,43 @@ function scribeBusy(){const hrs=(S.scribe&&S.scribe.hours)||{},sum={},cnt={};
   for(const k of Object.keys(hrs)){const t=Date.parse(k.slice(0,10)+"T00:00:00Z"),hr=+k.slice(11,13);if(isNaN(t)||isNaN(hr))continue;
     const key=(new Date(t).getUTCDay()+6)%7+"-"+hr;sum[key]=(sum[key]||0)+(+hrs[k]||0);cnt[key]=(cnt[key]||0)+1}
   const out={};for(const k in sum)out[k]=sum[k]/cnt[k];return out}
-const slotName=key=>{const[d,hr]=key.split("-").map(Number);return DOW[d].slice(0,3)+" "+hrName(hr)};
-// The next date (Perth) that falls on this weekday, as YYYY-MM-DD.
-function nextPerthDate(d,hr){const now=new Date(Date.now()+8*36e5),dow=(now.getUTCDay()+6)%7;let add=(d-dow+7)%7;if(!add&&now.getUTCHours()>=hr)add=7;
-  return new Date(now.getTime()+add*864e5).toISOString().slice(0,10)}
+// Slots are saved as Perth day and hour, but everyone sees them in their own time (Canada, the east coast...).
+const perthKeyAt=t=>{const p=new Date(t+8*36e5);return(p.getUTCDay()+6)%7+"-"+p.getUTCHours()};
+// The viewer's own day (0 Monday) and hour this week, as a time.
+const cellTime=(ld,lh)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+ld);d.setHours(lh);return d.getTime()};
+// The next time a Perth slot comes round.
+function slotTime(key){const[d,hr]=key.split("-").map(Number),now=Date.now(),p=new Date(now+8*36e5),dow=(p.getUTCDay()+6)%7;
+  let t=Date.UTC(p.getUTCFullYear(),p.getUTCMonth(),p.getUTCDate())-8*36e5+((d-dow+7)%7)*864e5+hr*36e5;if(t<now)t+=7*864e5;return t}
+const ownClock=t=>{const d=new Date(t);return d.toLocaleTimeString("en-AU",{hour:"numeric",minute:d.getMinutes()?"2-digit":undefined}).replace(/\s/g,"").toLowerCase()};
+const slotName=key=>{const t=slotTime(key);return new Date(t).toLocaleDateString("en-AU",{weekday:"short"})+" "+ownClock(t)};
+const myZone=()=>{try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||"";return z.split("/").pop().replace(/_/g," ")}catch(e){return""}};
 const roleOfRaider=r=>{const s=Object.values(r.raids||{})[0],m=s?charByPath(s.c):memberById(r.id);return(s&&s.role)||(m&&m.role)||"DPS"};
 function timesCard(){
   const ppl=(S.raiders||[]).filter(r=>Array.isArray(r.times)&&r.times.length),cnt={};for(const r of ppl)for(const t of r.times)cnt[t]=(cnt[t]||0)+1;
   const mine=myRaider(),my=new Set((mine&&mine.times)||[]),max=Math.max(1,...Object.values(cnt));
-  const busy=scribeBusy(),busyTop=Object.entries(busy).filter(([k,v])=>v>0&&TIME_HRS.includes(+k.split("-")[1])).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>k),bs=new Set(busyTop);
+  const busy=scribeBusy(),busyTop=Object.entries(busy).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>k),bs=new Set(busyTop);
   const toggle=key=>{if(S.raidOff){toast("Best times switch on once the server update is deployed.");return}if(!mine){toast("Pick your character in Raid Sign-ups first.");return}
     const t=new Set(my);t.has(key)?t.delete(key):t.add(key);saveRaider({times:[...t].sort()})};
   const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||(busy[b[0]]||0)-(busy[a[0]]||0)).slice(0,3);
   const off=isOfficer();
-  const plan=key=>{const[d,hr]=key.split("-").map(Number);setUi({planPre:{date:nextPerthDate(d,hr),time:String(hr).padStart(2,"0")+":00"}});
+  const pad=n=>String(n).padStart(2,"0");
+  const plan=key=>{const d=new Date(slotTime(key));setUi({planPre:{date:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),time:pad(d.getHours())+":"+pad(d.getMinutes())}});
     setTimeout(()=>{const el=document.getElementById("rp-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)};
-  const offH=-new Date().getTimezoneOffset()/60-8;
-  const yours=hr=>{const t=new Date(Date.UTC(2026,0,5,hr-8));return t.toLocaleTimeString("en-AU",{hour:"numeric",minute:t.getMinutes()?"2-digit":undefined}).replace(/\s/g,"").toLowerCase()};
+  const all=!!S.ui.btAll,hours=all?Array.from({length:24},(_,i)=>i):TIME_HRS,shown=new Set();
+  const grid=hours.map(lh=>DOW.map((_,ld)=>{const key=perthKeyAt(cellTime(ld,lh));shown.add(key);return key}));
+  const outside=ppl.filter(r=>r.times.some(t=>!shown.has(t))).length,zone=myZone();
   return h("section",{class:"card bt","aria-labelledby":"bt-h",style:"gap:.75rem"},
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"bt-h"},"Best Raid Times"),h("span",{class:"small ter"},ppl.length+(ppl.length===1?" person has":" people have")+" ticked times")),
-    h("p",{class:"small",style:"margin:0"},"Tap every box that suits you. The number is how many people are free then."+(offH?" Times are Perth time, so 7pm here is "+yours(19)+" for you.":" Times are Perth time.")),
+    h("p",{class:"small",style:"margin:0"},"Tap every box that suits you. The number is how many people are free then. Times are in your own time"+(zone?" ("+zone+")":"")+", so guildies in Canada, the east coast and Perth each see their own."),
     top.length?h("ol",{class:"bt-top"},top.map(([key,n])=>{const rs=ppl.filter(r=>r.times.includes(key)),roles=ROLES.map(r=>[r,rs.filter(x=>roleOfRaider(x)===r).length]).filter(x=>x[1]);
       return h("li",{},h("b",{},slotName(key)),h("span",{class:"small"}," · "+n+" free ("+roles.map(([r,c])=>roleCount(r,c)).join(", ")+")"),
         off?h("button",{type:"button",class:"btn ghost sm",onclick:()=>plan(key)},"Plan a raid then"):null)})):null,
-    h("div",{class:"bt-grid",role:"group","aria-label":"Raid times by day and hour, Perth time"},h("span",{}),DOW.map(d=>h("span",{class:"bt-d"},d.slice(0,3))),
-      ...TIME_HRS.flatMap(hr=>[h("span",{class:"bt-h"},hrName(hr)),...DOW.map((_,d)=>{const key=d+"-"+hr,n=cnt[key]||0,on=my.has(key);
+    h("div",{class:"bt-grid",role:"group","aria-label":"Raid times by day and hour, in your time"},h("span",{}),DOW.map(d=>h("span",{class:"bt-d"},d.slice(0,3))),
+      ...hours.flatMap((lh,ri)=>[h("span",{class:"bt-h"},hrName(lh)),...DOW.map((_,d)=>{const key=grid[ri][d],n=cnt[key]||0,on=my.has(key);
         return h("button",{type:"button",class:"bt-c"+(n?" q"+Math.max(1,Math.ceil(n/max*5)):"")+(on?" mine":"")+(bs.has(key)?" busy":""),"aria-pressed":String(on),
-          "aria-label":DOW[d]+" "+hrName(hr)+": "+n+" free"+(on?", you included":"")+(bs.has(key)?", the guild's often on then":""),onclick:()=>toggle(key)},n?String(n):"")})])),
+          "aria-label":DOW[d]+" "+hrName(lh)+": "+n+" free"+(on?", you included":"")+(bs.has(key)?", the guild's often on then":""),onclick:()=>toggle(key)},n?String(n):"")})])),
+    h("div",{class:"row",style:"gap:.5rem"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({btAll:!all})},all?"Just 3pm to midnight":"Show all 24 hours"),
+      !all&&outside?h("span",{class:"small ter"},outside+(outside===1?" person picked":" people picked")+" times outside these hours."):null),
     h("div",{class:"bt-key small ter"},h("span",{},h("i",{class:"bt-c q3 mine"}),"You're free"),h("span",{},h("i",{class:"bt-c busy"}),"Guild's often online")),
     busyTop.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"When the guild's usually on anyway: "),busyTop.slice(0,3).map(slotName).join(", "),h("span",{class:"ter"}," (from the guild scribe).")):null)}
 
@@ -5593,7 +5603,7 @@ function planText(p){const R=raidByKey(p.raid),u=Math.floor(Date.parse(p.at)/100
     "Going: "+g.going.length+(gr?" ("+gr+")":"")+" · Maybe: "+g.maybe.length+"\nGoing, maybe or can't? Tap here: "+SITE+"#raids/night/"+p.id}
 function addPlan(){const raid=$("#rp-raid").value,d=$("#rp-date").value,tm=$("#rp-time").value,note=$("#rp-note").value.trim().slice(0,200);
   if(!d||!tm){toast("Pick a day and a start time.");return}
-  const at=new Date(d+"T"+tm+":00+08:00");if(isNaN(at)){toast("That day or time doesn't look right.");return}
+  const at=new Date(d+"T"+tm+":00");if(isNaN(at)){toast("That day or time doesn't look right.");return}
   if(at.getTime()<Date.now()){toast("That time has already gone.");return}
   const by=me();$("#rp-note").value="";S.ui.planPre=null;
   write(addDoc(collection(db,"raidPlans"),{raid,at:at.toISOString(),note,by:by?nameOf(by).slice(0,60):"",made:nowIso()}),"Raid night added. Copy it for Discord to let everyone know.")}
@@ -5606,8 +5616,8 @@ function plansCard(){
   const one=p=>{const R=raidByKey(p.raid)||[p.raid,0],g=planAnswers(p),t=Date.parse(p.at),my=mine&&mine.rsvp&&mine.rsvp[p.id],gr=goingRoles(g);
     return h("li",{class:"rp"+(hl===p.id?" hi":""),id:"rp-"+p.id},
       h("div",{class:"spread",style:"align-items:baseline;gap:.25rem .75rem"},h("h3",{},R[0]),h("span",{class:"tag"+(t-Date.now()<864e5?" gold":"")},untilText(t))),
-      h("p",{style:"margin:0"},h("b",{},perthFmt(t,{weekday:"long",day:"numeric",month:"long"})),", "+perthFmt(t,{hour:"numeric",minute:"2-digit"}).replace(/\s/g,"").toLowerCase()+" Perth"+
-        (inPerth()?"":" · "+new Date(t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).replace(/\s/g,"").toLowerCase()+" your time")),
+      h("p",{style:"margin:0"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})),", "+ownClock(t)+" your time"+
+        (inPerth()?"":" · "+perthFmt(t,{weekday:"short",hour:"numeric",minute:"2-digit"}).replace(/\s?([AaPp][Mm])/,(_,x)=>x.toLowerCase())+" in Perth")),
       p.note?h("p",{class:"small",style:"margin:0"},p.note):null,
       h("p",{class:"small",style:"margin:0"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe · "+g.no.length+" can't"+(R[1]?" · "+R[1]+" players needed":"")),
       g.going.length||g.maybe.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),charLink(x.m))),
@@ -5621,8 +5631,8 @@ function plansCard(){
   const form=off?h("details",{class:"rp-new",open:!!S.ui.planPre||!plans.length},h("summary",{},"Plan a raid night"),
     h("div",{class:"rp-form"},
       h("label",{},h("span",{class:"small"},"Raid"),h("select",{id:"rp-raid"},RAIDS.map(([n])=>h("option",{value:raidKey(n),selected:(pre.raid||S.ui.suRaid)===raidKey(n)?"":null},n)))),
-      h("label",{},h("span",{class:"small"},"Day"),h("input",{type:"date",id:"rp-date",value:pre.date||perthDay()})),
-      h("label",{},h("span",{class:"small"},"Starts (Perth time)"),h("input",{type:"time",id:"rp-time",step:"900",value:pre.time||"19:30"})),
+      h("label",{},h("span",{class:"small"},"Day"),h("input",{type:"date",id:"rp-date",value:pre.date||new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)})),
+      h("label",{},h("span",{class:"small"},"Starts (your time)"),h("input",{type:"time",id:"rp-time",step:"900",value:pre.time||"19:30"})),
       h("label",{class:"rp-note"},h("span",{class:"small"},"Note (optional)"),h("input",{type:"text",id:"rp-note",maxlength:"200",placeholder:"Bring flasks. Meet at the summoning stone."})),
       h("button",{type:"button",class:"btn primary",onclick:addPlan},"Add raid night"))):null;
   return h("section",{class:"card rp-card","aria-labelledby":"rp-h",style:"gap:.75rem"},
