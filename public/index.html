@@ -1889,7 +1889,7 @@ html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 1
 .vw-row.zero{color:var(--ter)}.vw-row.zero .vw-bar i{display:none}.vw-hd{font-size:var(--fs-eyebrow);letter-spacing:.06em;text-transform:uppercase;color:var(--ter)}
 .vw-t{font-size:var(--fs-eyebrow);color:var(--ter);font-variant-numeric:tabular-nums;white-space:nowrap}
 .use-free{display:flex;flex-direction:column;align-items:flex-start;gap:.375rem}
-@media (max-width:640px){.use-tot .total b{font-size:var(--fs-h4)}}
+.use-tot .total{justify-content:flex-start}.use-tot .total b{order:2;margin-top:auto;font-size:var(--fs-h4);line-height:1.5rem;white-space:nowrap}.use-tot .total{padding:.625rem .75rem}
 .vw-bar{display:flex;align-items:center;gap:.375rem}.vw-bar i{display:block;height:.375rem;border-radius:var(--r-pill);background:var(--accent-text);min-width:2px}.vw-bar b{font-variant-numeric:tabular-nums}
 
 /* ===== Look B (Nov 2026): fewer boxes, Marcellus titles, a few in-world panels =====
@@ -3524,12 +3524,12 @@ function siteUse(){
   if(!isOfficer()||!S.members.length)return null;
   const mains=S.members,claimed=mains.filter(m=>Array.isArray(m.owners)&&m.owners.length),week=Date.now()-7*864e5;
   const visited=mains.filter(m=>Date.parse(m.visitedAt||"")>=week),free=mains.filter(m=>!(Array.isArray(m.owners)&&m.owners.length));
-  loadViews();const today=perthDay(),opens={w:0,t:0};for(const[d,,n]of S.views||[]){opens.w+=n;if(d===today)opens.t+=n}
+  const raiders=new Set();for(const[n]of RAIDS)for(const x of raidSignups(raidKey(n)))raiders.add(x.m.id);
   return h("aside",{class:"card","aria-labelledby":"use-h",style:"gap:.625rem"},h("div",{class:"spread"},h("h2",{id:"use-h"},"Site Use"),h("span",{class:"tag"},"Officers only")),
-    // Three boxes in one row. The third can become "Raid sign-ups" once those are on the site.
-    h("div",{class:"totals t3 use-tot"},h("div",{class:"total"},h("b",{},claimed.length+" of "+mains.length),h("span",{},"characters claimed")),
-      h("div",{class:"total"},h("b",{},String(visited.length)),h("span",{},"opened the site this week")),
-      h("div",{class:"total"},h("b",{},S.views?String(opens.w):"…"),h("span",{},"page opens this week"),S.views&&opens.t?h("small",{},"+"+opens.t+" today"):null)),
+    // Three boxes in one row: claimed, opened the site this week, and how many characters are signed up for a raid.
+    h("div",{class:"totals t3 use-tot"},h("div",{class:"total"},h("b",{},claimed.length+" of "+mains.length),h("span",{},"claimed")),
+      h("div",{class:"total"},h("b",{},String(visited.length)),h("span",{},"visited this week")),
+      h("a",{class:"total",href:"#raids/signup",style:"text-decoration:none"},h("b",{},String(raiders.size)),h("span",{},"raid sign-ups"))),
     free.length?h("div",{class:"use-free"},h("p",{class:"small ter",style:"margin:0"},"Not claimed yet: ",free.slice(0,8).map((m,i)=>[i?", ":"",charLink(m)]),free.length>8?" and "+(free.length-8)+" more":""),
       h("button",{type:"button",class:"btn sm",onclick:()=>copyClaimNudge(free)},"Copy for Discord")):null,
     h("h3",{class:"gt-eb",style:"margin:.25rem 0 0"},"Page opens"),viewsTable(),
