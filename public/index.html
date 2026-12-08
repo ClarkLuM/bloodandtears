@@ -1098,8 +1098,6 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .title-tag.past{color:var(--sec);background:none;border-style:dashed}
 .t-choose{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap}.t-choose select{font:inherit;font-size:var(--fs-body-sm);color:var(--text);background:var(--sunken);border:1px solid var(--sep);border-radius:var(--r-lg);padding:.25rem .5rem;min-height:2rem}@media (max-width:640px){.t-choose select{font-size:var(--fs-body)}}
 .r-lv{display:inline-flex;flex-direction:column;gap:.25rem;min-width:2.5rem}
-.on-now{display:inline-flex;align-items:center;gap:.375rem;padding:.125rem .5rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--c-gh-1) 16%,transparent);color:var(--c-gh-1);font-weight:600;font-size:var(--fs-caption);white-space:nowrap}
-.on-now i{width:.4375rem;height:.4375rem;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
 /* Tap a level for a quick look at their pace */
 button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:var(--r-md);cursor:pointer;text-align:left;max-width:100%}
 @media (hover:hover) and (pointer:fine){button.r-lv:hover{background:var(--subtle)}}
@@ -2808,7 +2806,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
   ["2026-12-08","Raid sign-ups","Tap I'm in for Barrow Deeps, Hyjal Summit or Onyxia's Lair and pick your role. Your class and spec fill in by themselves. Tick the times that suit you, and answer Going, Maybe or Can't for planned raid nights. Copy for Discord shares the list.","#raids/signup"],
-  ["2026-12-08","Character pages, tidied","The top of a character page is shorter on phones, the armory line is one quiet line, empty gear slots step back, and the spellbook shows six to a page on phones. On the roster, anyone on now has a green On now tag and sits at the top, and tapping a level shows their pace.","#roster"],
+  ["2026-12-08","Character pages, tidied","The top of a character page is shorter on phones, the armory line is one quiet line, empty gear slots step back, and the spellbook shows six to a page on phones. On the roster, tapping a level shows their pace.","#roster"],
   ["2026-12-07","A tidier front page","The header fits on one line, the Guild Feed sits beside the roster on computers, every row says when they were last on, and Character of the Day shows a class crest when there's no picture.","#roster"],
   ["2026-12-07","A tidier roster","On phones each character is two lines, so full names fit, and search, filters, sort and view share one row. Tap anywhere on a row to open it: their card now sits beside their talents and status.","#roster"],
   ["2026-12-06","Tell us what to improve","Something missing, broken or annoying? Tap the envelope at the top of any page (or Send feedback at the bottom) and send a note. Only the site's officers read it.",null],
@@ -3202,7 +3200,7 @@ function viewRoster(){
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof"},p,h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       h("td",{"data-label":"Best loot",class:"r-loot"+(loot?"":" none")},loot?qLink(loot):h("span",{class:"ter"},"—")),
       // Not on the armory yet is left blank here; the reason is in the details and on their page.
-      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},onLately(m)?h("span",{class:"on-now",title:"In game in the last hour"},h("i",{"aria-hidden":"true"}),"On now"):st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
+      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
         :st.k==="wait"||st.k==="none"?h("span",{class:"ter seen-none",title:st.t},h("span",{class:"seen-lg"},"Not seen yet"),h("span",{class:"seen-sm"},"—")):syncChip(m),
         // The streak sits beside when they were last on, since that's what it counts.
         sk?flameEl(sk):null)),
@@ -3213,9 +3211,7 @@ function viewRoster(){
     const groups=new Map();for(const m of list){const k=m.cls||"Unknown";(groups.get(k)||groups.set(k,[]).get(k)).push(m)}
     body=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([c,ms])=>[h("tr",{class:"r-group r-cls",style:`--cc:${CLASSES[c]||"#bfaea9"}`},h("td",{colspan:"6"},h("span",{class:"r-group-in"},classIcon(c),h("span",{class:"r-cls-n"},c+(c==="Unknown"?"":"s")),h("span",{class:"r-cls-c"},String(ms.length))))),...ms.flatMap(row)]);
   }else{const isOut=m=>!isMine(m)&&rosterEntry(m)===null,inG=list.filter(m=>!isOut(m)),out=list.filter(isOut);
-    // Anyone on in the last hour goes to the top of the guild list (otherwise in the chosen order).
-    inG.sort((a,b)=>onLately(b)-onLately(a));
-    body=[...inG.flatMap(row),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"6"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
+        body=[...inG.flatMap(row),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"6"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
   const empty=h("div",{class:"card"},h("h3",{},total?"Nobody matches":"No one's on the roster yet"),
     total?h("p",{class:"sub"},"Try fewer filters, or a different search."):emptyArt("banner",h("p",{class:"sub"},"The guild list from the armory fills this in within the hour.")),total?h("div",{},h("button",{class:"btn sm",type:"button",onclick:clear},"Clear filters")):null);
   const results=!list.length?empty:view==="cards"?[cardOfWeek(),h("div",{class:"binder"},list.map(binderIt))]
