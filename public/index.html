@@ -1182,6 +1182,43 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rl-raid{display:flex;flex-direction:column;gap:.5rem;padding-top:.75rem;border-top:1px solid var(--sep);scroll-margin-top:5rem}.rl-raid:first-of-type{border-top:0;padding-top:0}.rl-raid>h3{margin:0}
 /* Calmer sync lines and card back touches */
 .sync-all{display:flex;flex-direction:column;gap:.375rem;margin-top:.375rem}
+/* Raid sign-ups, best times and raid nights */
+.rsu-me{display:flex;flex-direction:column;gap:.625rem;padding:1rem;border-radius:var(--r-xl);background:var(--sunken);border:1px solid var(--b-sub)}
+.rsu-me.in{border-color:color-mix(in srgb,var(--gold-hi) 45%,var(--b-sub))}
+.rsu-pick{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem}.rsu-pick>.small{min-width:4.5rem}
+.rsu-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.rsu-g{display:flex;flex-direction:column;gap:.375rem;min-width:0}.rsu-g h3{margin:0;display:flex;align-items:center;gap:.375rem;flex-wrap:wrap}
+.rsu-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rsu-row{display:flex;align-items:center;gap:.5rem;padding:.375rem 0;border-top:1px solid var(--sep);min-width:0}.rsu-row:first-child{border-top:0}
+.rsu-row.me .rsu-n>a{color:var(--gold-hi)}
+.rsu-n{display:flex;flex-direction:column;min-width:0;flex:1}.rsu-n>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rsu-t{display:flex;align-items:center;gap:.375rem;flex-shrink:0}
+.rsu-x{all:unset;box-sizing:border-box;width:1.75rem;height:1.75rem;display:grid;place-items:center;border-radius:var(--r-md);color:var(--ter);cursor:pointer;font-size:1.125rem;line-height:1}
+.rsu-x:hover{background:var(--subtle);color:var(--text)}.rsu-x:focus-visible{outline:2px solid var(--gold-hi)}
+.rsu-cls{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .5rem}
+.rsu-chip{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem .5rem;border:1px solid var(--sep);border-radius:var(--r-md);font-size:var(--fs-small);white-space:nowrap}
+.rsu-chip.maybe{border-style:dashed}
+.bt-top{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem}.bt-top li{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
+.bt-grid{display:grid;grid-template-columns:2.75rem repeat(7,minmax(0,1fr));gap:.25rem;align-items:center;max-width:36rem}
+.bt-d,.bt-h{font-size:var(--fs-caption);color:var(--ter);text-align:center}.bt-h{text-align:right;padding-right:.25rem;white-space:nowrap}
+.bt-c{all:unset;box-sizing:border-box;position:relative;height:2.25rem;border-radius:var(--r-md);display:grid;place-items:center;font:600 var(--fs-small)/1 var(--body);color:#fff;
+  background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sep) 70%,transparent);cursor:pointer;font-variant-numeric:tabular-nums}
+.bt-c.q1{background:var(--zm-1)}.bt-c.q2{background:var(--zm-2)}.bt-c.q3{background:var(--zm-3)}.bt-c.q4{background:var(--zm-4)}.bt-c.q5{background:var(--zm-5)}
+.bt-c.mine{box-shadow:inset 0 0 0 2px var(--gold-hi)}
+.bt-c.busy::after{content:"";position:absolute;top:.25rem;right:.25rem;width:.3125rem;height:.3125rem;border-radius:50%;background:var(--text);opacity:.7}
+.bt-c:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+@media (hover:hover){.bt-c:hover{box-shadow:inset 0 0 0 2px var(--sec)}.bt-c.mine:hover{box-shadow:inset 0 0 0 2px var(--gold-hi)}}
+.bt-key{display:flex;flex-wrap:wrap;gap:.5rem 1rem}.bt-key span{display:inline-flex;align-items:center;gap:.375rem}.bt-key i{display:inline-block;width:1.25rem;height:1rem;cursor:default}
+.rp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.75rem}
+.rp{display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:var(--r-xl);background:var(--sunken);border:1px solid var(--b-sub);scroll-margin-top:5rem}.rp h3{margin:0}
+.rp.hi{border-color:var(--gold-hi)}
+.rp-new summary{cursor:pointer;font-weight:600}
+.rp-form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:.75rem}
+.rp-form label{display:flex;flex-direction:column;gap:.25rem}.rp-form .rp-note{flex:1 1 14rem}
+.rp-form select,.rp-form input{font:inherit;height:2.5rem;padding:0 .625rem;border-radius:var(--r-md);border:1px solid var(--sep);background:var(--raised);color:var(--text)}
+#su-h,#bt-h,#rp-h{scroll-margin-top:5rem}
+:root[data-theme="light"] .bt-c.q1,:root[data-theme="light"] .bt-c.q2{color:var(--text)}
+@media (max-width:700px){.rsu-groups{grid-template-columns:1fr}.bt-c{height:2rem}}
 /* Raid Firsts: one line per raid, a gold "1st" seal once the guild has been in, a dashed "?" while it's up for grabs. */
 .rf{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .rf-row{display:flex;gap:.875rem;align-items:flex-start;padding:.625rem 0;border-top:1px solid var(--sep)}.rf-row:first-child{border-top:0;padding-top:0}
@@ -2736,6 +2773,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-08","Raid sign-ups","Tap I'm in for Barrow Deeps, Hyjal Summit or Onyxia's Lair and pick your role. Your class and spec fill in by themselves. Tick the times that suit you, and answer Going, Maybe or Can't for planned raid nights. Copy for Discord shares the list.","#raids/signup"],
   ["2026-12-07","A tidier roster","On phones each character is two lines, so full names fit, and search, filters, sort and view share one row. Tap anywhere on a row to open it: their card now sits beside their talents and status.","#roster"],
   ["2026-12-06","Tell us what to improve","Something missing, broken or annoying? Tap the envelope at the top of any page (or Send feedback at the bottom) and send a note. Only the site's officers read it.",null],
   ["2026-12-03","Speed records and level pace","Records has Speed Records: the fastest timed clear of each dungeon and the quickest to 60. Character pages show time played on each level. Both come from the guild scribe (version 0.22.0 and up).","#records"],
@@ -5335,7 +5373,8 @@ function raidsCard(){
     return h("div",{class:"rr-raid"},h("div",{class:"spread",style:"align-items:baseline;gap:.25rem .75rem"},h("h3",{},name),h("span",{class:"small ter"},size+" players")),status,
       h("div",{class:"rr-roles"},ROLES.map(r=>{const n=Math.min(have[r],want[r]),pct=Math.round(n/want[r]*100);
         return h("div",{class:"rr-role"},h("span",{class:"small rr-rl"},ic(r),r==="DPS"?"DPS":r+"s"),h("span",{class:"track","aria-hidden":"true"},h("i",{class:n>=want[r]?"max":"",style:`width:${pct}%`})),h("span",{class:"small ter rr-n"},have[r]+" / "+want[r]))})),
-      note?h("p",{class:"small ter",style:"margin:0"},note):null,loot)};
+      note?h("p",{class:"small ter",style:"margin:0"},note):null,
+      (()=>{const n=raidSignups(raidKey(name)).length;return h("a",{class:"small linkish",href:"#raids/signup",onclick:()=>{S.rdJump=null;S.ui.suRaid=raidKey(name)}},n?n+" signed up · see who":"Sign up for "+name)})(),loot)};
   const when=new Date(RAIDS_OPEN).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",timeZone:"Australia/Perth"});
   return h("section",{class:"card rr","aria-labelledby":"raids-h"},h("div",{class:"rr-hero"},
     h("div",{class:"rr-count"},h("h2",{class:"rr-eyebrow",id:"raids-h"},open?"Raids are open":"Raids open in"),
@@ -5373,13 +5412,16 @@ function viewRaids(){
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
-  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Who's ready for each raid and what's missing. Raid nights are sorted out in game and on Discord."))),dgTabs("raids")),
+  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Sign up, pick the times that suit you, and see who's ready for each raid."))),dgTabs("raids")),
     raidsCard(),
+    plansCard(),
+    signupCard(),
+    timesCard(),
     raidFirsts(),
     h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),table,
       sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. The armory only shows worn items, so a blank amulet cell may just mean it's in their bags."):null),
     lootCard,
-    raidNights()]}
+    raidNights(),raidJump()]}
 
 // Raid Firsts: the guild's first night in each raid, from the guild scribe's raid notes (date and who was there).
 // Until someone's been in, the raid shows as up for grabs.
@@ -5402,6 +5444,195 @@ function raidNights(){const rs=Object.values((S.scribe&&S.scribe.raids)||{}).fil
       h("span",{class:"rn-who"},(r.ids||[]).map(memberById).filter(Boolean).map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m))))))),
     top.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most raids: "),top.map(([m,n],i)=>[i?", ":"",nameOf(m)+" ("+n+")"])):null,
     h("p",{class:"small ter",style:"margin:0"},"Noted by the guild scribe, so only raids it was in."))}
+/* ---------- Raid sign-ups, best times and raid nights ---------- */
+// One doc per player in raiders/, named after one of their claimed characters: which character they bring to each raid
+// and as what (raids: { <raid key>: {c:"members/<id>", role, role2, at} }), the Perth hours that suit them
+// (times: ["<0 Mon to 6 Sun>-<hour>"]) and their answer for each planned raid night (rsvp: { <plan id>: going|maybe|no }).
+// Officers plan raid nights in raidPlans/. Class, spec, level, and melee or ranged all come from the roster.
+const SITE="https://bloodandtears.web.app/";
+const raidKey=n=>String(n).toLowerCase().replace(/[^a-z]/g,"");
+const raidByKey=k=>RAIDS.find(r=>raidKey(r[0])===k);
+const charByPath=p=>{const[c,id]=String(p||"").split("/");return c==="alts"?altById(id):memberById(id)};
+const pathOf=m=>(m.isAlt?"alts/":"members/")+m.id;
+const roleCount=(r,n)=>n+" "+(r==="DPS"?"DPS":r.toLowerCase()+(n===1?"":"s"));
+// Melee or ranged for a DPS, from class and spec. Druids and Shamans go by spec; without one we don't guess.
+function reachOf(m){const c=m&&m.cls,s=specOf(m).toLowerCase();
+  if(["Warrior","Rogue","Paladin"].includes(c))return"Melee";if(["Mage","Warlock","Hunter","Priest"].includes(c))return"Ranged";
+  if(c==="Druid")return/feral|guardian|bear|cat/.test(s)?"Melee":/balance|moon/.test(s)?"Ranged":null;
+  if(c==="Shaman")return/enhance/.test(s)?"Melee":/element/.test(s)?"Ranged":null;return null}
+const myChars=()=>[...S.members,...S.alts].filter(isMine).sort((a,b)=>(+b.level||0)-(+a.level||0)||nameOf(a).localeCompare(nameOf(b)));
+// This device's raider doc: one already named after a character it owns, else a new one for its main character.
+function myRaider(){if(!S.user)return null;const own=S.members.filter(owns).map(m=>m.id);if(!own.length)return null;
+  const r=(S.raiders||[]).find(x=>own.includes(x.id));if(r)return r;const m=me();return m?{id:m.id}:null}
+function saveRaider(patch,msg,who){const r=who||myRaider();if(!r){toast("Tell the site which character is yours first.");return}
+  const live=new Set((S.raidPlans||[]).map(p=>p.id)),next={raids:r.raids||{},times:r.times||[],rsvp:r.rsvp||{},...patch,at:nowIso()};
+  next.rsvp=Object.fromEntries(Object.entries(next.rsvp).filter(([k,v])=>v&&live.has(k)));
+  write(setDoc(doc(db,"raiders",r.id),next),msg)}
+// Everyone signed up for one raid, first come first served.
+function raidSignups(k){const out=[];
+  for(const r of S.raiders||[]){const s=r.raids&&r.raids[k];if(!s)continue;const m=charByPath(s.c);if(!m)continue;
+    const role=ROLES.includes(s.role)?s.role:(m.role||"DPS");out.push({r,m,role,role2:ROLES.includes(s.role2)&&s.role2!==role?s.role2:null,at:String(s.at||"")})}
+  return out.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0)}
+function raidTally(k){const[name,size,want]=raidByKey(k),all=raidSignups(k),inn=all.slice(0,size),bench=all.slice(size),have=fillRoles(inn,want);
+  return{name,size,want,all,inn,bench,have,short:ROLES.filter(r=>have[r]<want[r]).map(r=>[r,want[r]-have[r]])}}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"Copied. Paste it into Discord.")}catch(e){toast("Couldn't copy on this device.")}}
+function signupText(k){const t=raidTally(k),nm=x=>nameOf(x.m)+" ("+(x.m.cls||"?")+")";
+  const lines=["**"+t.name+" sign-ups: "+t.inn.length+" of "+t.size+"**"];
+  for(const r of ROLES){const l=t.inn.filter(x=>x.role===r);let extra="";
+    if(r==="DPS"&&l.length){const me=l.filter(x=>reachOf(x.m)==="Melee").length,ra=l.filter(x=>reachOf(x.m)==="Ranged").length;extra=" ("+me+" melee, "+ra+" ranged)"}
+    lines.push((r==="DPS"?"DPS":r+"s")+" "+l.length+"/"+t.want[r]+extra+": "+(l.length?l.map(nm).join(", "):"nobody yet"))}
+  if(t.bench.length)lines.push("Standby: "+t.bench.map(nm).join(", "));
+  lines.push(t.short.length?"Still need: "+t.short.map(([r,n])=>roleCount(r,n)).join(", "):"The group's full!");
+  lines.push("Sign up here: "+SITE+"#raids/signup");return lines.join("\n")}
+// "Which one is you?": a device with no character yet claims one here, so it can sign up.
+function claimPanel(){const free=S.members.filter(m=>memberState(m)==="current"&&!Array.isArray(m.owners)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+  const m=S.ui.suClaim&&memberById(S.ui.suClaim);
+  return h("div",{class:"rsu-me"},h("b",{},"Which character is yours?"),
+    h("p",{class:"small ter",style:"margin:0"},"Pick it once and this phone or computer can sign up. Already picked it somewhere else? Open your character's page and tap This is me, on a new device."),
+    free.length?h("div",{class:"row",style:"gap:.5rem"},segSel("Your character",[["","Choose…"],...free.map(x=>[x.id,nameOf(x)+" · "+(x.level||"?")])],S.ui.suClaim||"",v=>setUi({suClaim:v})),
+      h("button",{type:"button",class:"btn primary",disabled:!m,onclick:()=>{if(m){claim(m);setUi({suClaim:""})}}},"This is me")):null)}
+function signupCard(){
+  const k=raidByKey(S.ui.suRaid)?S.ui.suRaid:raidKey(RAIDS[0][0]),t=raidTally(k);
+  const mine=myRaider(),my=mine&&mine.raids&&mine.raids[k],myPos=my?t.all.findIndex(x=>x.r.id===mine.id):-1;
+  let panel;
+  if(S.raidOff)panel=h("p",{class:"note"},"Sign-ups switch on once the server update is deployed.");
+  else if(!mine)panel=claimPanel();
+  else{const chars=myChars(),f=(S.ui.suForm||{})[k]||{};
+    const fc=f.c&&charByPath(f.c),pick=fc&&isMine(fc)?fc:(my&&charByPath(my.c))||chars.find(m=>(+m.level||0)>=60)||chars[0];
+    const role=f.role||(my&&!f.c?my.role:null)||pick.role||"DPS";
+    const role2=f.role2!=null?f.role2:my&&!f.c?(my.role2||""):(pick.role2&&pick.role2!==role?pick.role2:"");
+    const setF=p=>setUi({suForm:{...(S.ui.suForm||{}),[k]:{c:pathOf(pick),role,role2,...p}}});
+    const changed=!!my&&(my.c!==pathOf(pick)||my.role!==role||(my.role2||"")!==role2);
+    const clear=()=>{const x={...(S.ui.suForm||{})};delete x[k];S.ui.suForm=x};
+    const save=()=>{const raids={...(mine.raids||{}),[k]:{c:pathOf(pick),role,...(role2&&role2!==role?{role2}:{}),at:my&&my.at?my.at:nowIso()}};
+      clear();saveRaider({raids},my?"Saved":"You're in for "+t.name)};
+    const drop=()=>{const raids={...(mine.raids||{})};delete raids[k];clear();saveRaider({raids},"You've dropped out of "+t.name)};
+    panel=h("div",{class:"rsu-me"+(my?" in":"")},
+      h("b",{},my?(myPos>=t.size?"You're on standby (number "+(myPos-t.size+1)+")":"You're in"):"Coming to "+t.name+"?"),
+      chars.length>1?segSel("Character",chars.map(m=>[pathOf(m),nameOf(m)+" · "+(m.level||"?")+" "+(m.cls||"")]),pathOf(pick),v=>{const c=charByPath(v);setF({c:v,role:(c&&c.role)||"DPS",role2:c&&c.role2&&c.role2!==c.role?c.role2:""})})
+        :h("span",{class:"row",style:"gap:.5rem"},classIcon(pick.cls),h("span",{},nameOf(pick)),h("span",{class:"small ter"},[specOf(pick),pick.cls,"level "+(pick.level||"?")].filter(Boolean).join(" · "))),
+      h("div",{class:"rsu-pick"},h("span",{class:"small ter"},"Playing as"),seg("Role",ROLES.map(r=>[r,r]),role,v=>setF({role:v,role2:role2===v?"":role2}))),
+      h("div",{class:"rsu-pick"},h("span",{class:"small ter"},"Can also"),seg("Backup role",[["","No"],...ROLES.filter(r=>r!==role).map(r=>[r,r])],role2,v=>setF({role2:v}))),
+      h("div",{class:"row",style:"gap:.5rem"},!my?h("button",{type:"button",class:"btn primary",onclick:save},"I'm in"):changed?h("button",{type:"button",class:"btn primary",onclick:save},"Save changes"):null,
+        my?h("button",{type:"button",class:"btn ghost",onclick:drop},"Drop out"):null))}
+  const off=isOfficer();
+  const kick=x=>{const raids={...(x.r.raids||{})};delete raids[k];saveRaider({raids},nameOf(x.m)+" taken off "+t.name,x.r)};
+  const row=x=>{const m=x.m,reach=x.role==="DPS"?reachOf(m):null;
+    return h("li",{class:"rsu-row"+(isMine(m)?" me":"")},classIcon(m.cls),
+      h("span",{class:"rsu-n"},charLink(m),h("span",{class:"small ter"},[specOf(m),m.cls,"level "+(m.level||"?")].filter(Boolean).join(" · "))),
+      h("span",{class:"rsu-t"},reach?h("span",{class:"tag"},reach):null,x.role2?h("span",{class:"small ter"},"or "+x.role2):null,
+        off&&!isMine(m)?h("button",{type:"button",class:"rsu-x","aria-label":"Take "+nameOf(m)+" off "+t.name,title:"Take off the list",onclick:()=>kick(x)},"×"):null))};
+  const groups=ROLES.map(r=>{const l=t.inn.filter(x=>x.role===r);
+    const sub=r==="DPS"&&l.length?" · "+l.filter(x=>reachOf(x.m)==="Melee").length+" melee, "+l.filter(x=>reachOf(x.m)==="Ranged").length+" ranged":"";
+    return h("div",{class:"rsu-g"},h("h3",{},ic(r),r==="DPS"?"DPS":r+"s",h("span",{class:"small ter"}," "+l.length+" of "+t.want[r]+sub)),
+      l.length?h("ul",{class:"rsu-list"},l.map(row)):h("p",{class:"small ter",style:"margin:0"},"Nobody yet"))});
+  const cc={};for(const x of t.all)if(CLASSES[x.m.cls])cc[x.m.cls]=(cc[x.m.cls]||0)+1;
+  const guildCls=[...new Set([...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current").map(m=>m.cls).filter(c=>CLASSES[c]))];
+  const missing=guildCls.filter(c=>!cc[c]).sort();
+  const head=h("p",{class:"rsu-head",style:"margin:0"},h("b",{},t.inn.length+" of "+t.size),
+    " signed up"+(t.short.length?" · still need "+t.short.map(([r,n])=>roleCount(r,n)).join(", "):" · the group's full")+(t.bench.length?" · "+t.bench.length+" on standby":""));
+  return h("section",{class:"card rsu","aria-labelledby":"su-h",style:"gap:.75rem"},
+    h("div",{class:"spread",style:"align-items:baseline;gap:.5rem"},h("h2",{id:"su-h"},"Raid Sign-ups"),
+      h("div",{class:"row",style:"gap:.5rem"},h("button",{type:"button",class:"btn sm",onclick:()=>copyText(signupText(k))},"Copy for Discord"),
+        h("button",{type:"button",class:"btn ghost sm",onclick:()=>copyText(SITE+"#raids/signup","Link copied. Paste it into Discord.")},"Copy link"))),
+    seg("Raid",RAIDS.map(([n])=>[raidKey(n),n,raidSignups(raidKey(n)).length]),k,v=>setUi({suRaid:v})),
+    head,panel,
+    h("div",{class:"rsu-groups"},groups),
+    t.bench.length?h("div",{class:"rsu-g"},h("h3",{},"Standby",h("span",{class:"small ter"}," in sign-up order, first in if someone drops out")),h("ul",{class:"rsu-list"},t.bench.map(row))):null,
+    t.all.length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Classes:"),Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([c,n])=>h("span",{class:"rsu-chip"},classIcon(c),c+" "+n)),
+      missing.length?h("span",{class:"small ter"},"No "+missing.join(", ")+" yet"):null):null,
+    h("p",{class:"small ter",style:"margin:0"},"Class, spec and level come from the roster. Melee or ranged goes by class and spec. Past "+t.size+", sign-ups wait on standby."))}
+
+// Best times: everyone ticks the Perth hours that suit them; the busiest boxes win. The guild scribe's notes of when
+// people are on anyway get a dot, so there's a suggestion even before anyone ticks a box.
+const TIME_HRS=[15,16,17,18,19,20,21,22,23];
+const hrName=hr=>(hr%12||12)+(hr%24<12?"am":"pm");
+function scribeBusy(){const hrs=(S.scribe&&S.scribe.hours)||{},sum={},cnt={};
+  for(const k of Object.keys(hrs)){const t=Date.parse(k.slice(0,10)+"T00:00:00Z"),hr=+k.slice(11,13);if(isNaN(t)||isNaN(hr))continue;
+    const key=(new Date(t).getUTCDay()+6)%7+"-"+hr;sum[key]=(sum[key]||0)+(+hrs[k]||0);cnt[key]=(cnt[key]||0)+1}
+  const out={};for(const k in sum)out[k]=sum[k]/cnt[k];return out}
+const slotName=key=>{const[d,hr]=key.split("-").map(Number);return DOW[d].slice(0,3)+" "+hrName(hr)};
+// The next date (Perth) that falls on this weekday, as YYYY-MM-DD.
+function nextPerthDate(d,hr){const now=new Date(Date.now()+8*36e5),dow=(now.getUTCDay()+6)%7;let add=(d-dow+7)%7;if(!add&&now.getUTCHours()>=hr)add=7;
+  return new Date(now.getTime()+add*864e5).toISOString().slice(0,10)}
+const roleOfRaider=r=>{const s=Object.values(r.raids||{})[0],m=s?charByPath(s.c):memberById(r.id);return(s&&s.role)||(m&&m.role)||"DPS"};
+function timesCard(){
+  const ppl=(S.raiders||[]).filter(r=>Array.isArray(r.times)&&r.times.length),cnt={};for(const r of ppl)for(const t of r.times)cnt[t]=(cnt[t]||0)+1;
+  const mine=myRaider(),my=new Set((mine&&mine.times)||[]),max=Math.max(1,...Object.values(cnt));
+  const busy=scribeBusy(),busyTop=Object.entries(busy).filter(([k,v])=>v>0&&TIME_HRS.includes(+k.split("-")[1])).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k])=>k),bs=new Set(busyTop);
+  const toggle=key=>{if(S.raidOff){toast("Best times switch on once the server update is deployed.");return}if(!mine){toast("Pick your character in Raid Sign-ups first.");return}
+    const t=new Set(my);t.has(key)?t.delete(key):t.add(key);saveRaider({times:[...t].sort()})};
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||(busy[b[0]]||0)-(busy[a[0]]||0)).slice(0,3);
+  const off=isOfficer();
+  const plan=key=>{const[d,hr]=key.split("-").map(Number);setUi({planPre:{date:nextPerthDate(d,hr),time:String(hr).padStart(2,"0")+":00"}});
+    setTimeout(()=>{const el=document.getElementById("rp-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)};
+  const offH=-new Date().getTimezoneOffset()/60-8;
+  const yours=hr=>{const t=new Date(Date.UTC(2026,0,5,hr-8));return t.toLocaleTimeString("en-AU",{hour:"numeric",minute:t.getMinutes()?"2-digit":undefined}).replace(/\s/g,"").toLowerCase()};
+  return h("section",{class:"card bt","aria-labelledby":"bt-h",style:"gap:.75rem"},
+    h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"bt-h"},"Best Raid Times"),h("span",{class:"small ter"},ppl.length+(ppl.length===1?" person has":" people have")+" ticked times")),
+    h("p",{class:"small",style:"margin:0"},"Tap every box that suits you. The number is how many people are free then."+(offH?" Times are Perth time, so 7pm here is "+yours(19)+" for you.":" Times are Perth time.")),
+    top.length?h("ol",{class:"bt-top"},top.map(([key,n])=>{const rs=ppl.filter(r=>r.times.includes(key)),roles=ROLES.map(r=>[r,rs.filter(x=>roleOfRaider(x)===r).length]).filter(x=>x[1]);
+      return h("li",{},h("b",{},slotName(key)),h("span",{class:"small"}," · "+n+" free ("+roles.map(([r,c])=>roleCount(r,c)).join(", ")+")"),
+        off?h("button",{type:"button",class:"btn ghost sm",onclick:()=>plan(key)},"Plan a raid then"):null)})):null,
+    h("div",{class:"bt-grid",role:"group","aria-label":"Raid times by day and hour, Perth time"},h("span",{}),DOW.map(d=>h("span",{class:"bt-d"},d.slice(0,3))),
+      ...TIME_HRS.flatMap(hr=>[h("span",{class:"bt-h"},hrName(hr)),...DOW.map((_,d)=>{const key=d+"-"+hr,n=cnt[key]||0,on=my.has(key);
+        return h("button",{type:"button",class:"bt-c"+(n?" q"+Math.max(1,Math.ceil(n/max*5)):"")+(on?" mine":"")+(bs.has(key)?" busy":""),"aria-pressed":String(on),
+          "aria-label":DOW[d]+" "+hrName(hr)+": "+n+" free"+(on?", you included":"")+(bs.has(key)?", the guild's often on then":""),onclick:()=>toggle(key)},n?String(n):"")})])),
+    h("div",{class:"bt-key small ter"},h("span",{},h("i",{class:"bt-c q3 mine"}),"You're free"),h("span",{},h("i",{class:"bt-c busy"}),"Guild's often online")),
+    busyTop.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"When the guild's usually on anyway: "),busyTop.slice(0,3).map(slotName).join(", "),h("span",{class:"ter"}," (from the guild scribe).")):null)}
+
+// Raid nights an officer has planned: when, and who's going. Answers live on each player's raider doc.
+const perthFmt=(t,o)=>new Date(t).toLocaleString("en-AU",{timeZone:"Australia/Perth",...o});
+const untilText=t=>{const d=t-Date.now();if(d<0)return"Under way";if(d<36e5)return"Starting soon";if(d<864e5){const n=Math.round(d/36e5);return"In "+n+(n===1?" hour":" hours")}const n=Math.round(d/864e5);return n===1?"Tomorrow":"In "+n+" days"};
+function planAnswers(p){const g={going:[],maybe:[],no:[]};
+  for(const r of S.raiders||[]){const v=r.rsvp&&r.rsvp[p.id];if(!g[v])continue;const s=r.raids&&r.raids[p.raid],m=(s&&charByPath(s.c))||memberById(r.id);
+    if(m)g[v].push({m,role:(s&&s.role)||m.role||"DPS"})}return g}
+const goingRoles=g=>ROLES.map(r=>[r,g.going.filter(x=>x.role===r).length]).filter(x=>x[1]).map(([r,n])=>roleCount(r,n)).join(", ");
+function planText(p){const R=raidByKey(p.raid),u=Math.floor(Date.parse(p.at)/1000),g=planAnswers(p),gr=goingRoles(g);
+  return"**"+(R?R[0]:"Raid night")+"** · <t:"+u+":F> (<t:"+u+":R>)\n"+(p.note?p.note+"\n":"")+
+    "Going: "+g.going.length+(gr?" ("+gr+")":"")+" · Maybe: "+g.maybe.length+"\nGoing, maybe or can't? Tap here: "+SITE+"#raids/night/"+p.id}
+function addPlan(){const raid=$("#rp-raid").value,d=$("#rp-date").value,tm=$("#rp-time").value,note=$("#rp-note").value.trim().slice(0,200);
+  if(!d||!tm){toast("Pick a day and a start time.");return}
+  const at=new Date(d+"T"+tm+":00+08:00");if(isNaN(at)){toast("That day or time doesn't look right.");return}
+  if(at.getTime()<Date.now()){toast("That time has already gone.");return}
+  const by=me();$("#rp-note").value="";S.ui.planPre=null;
+  write(addDoc(collection(db,"raidPlans"),{raid,at:at.toISOString(),note,by:by?nameOf(by).slice(0,60):"",made:nowIso()}),"Raid night added. Copy it for Discord to let everyone know.")}
+function removePlan(p){const{id,...data}=p;write(deleteDoc(doc(db,"raidPlans",id)));
+  toast("Raid night removed",()=>write(setDoc(doc(db,"raidPlans",id),data),"Put back"),"Undo")}
+function plansCard(){
+  const plans=(S.raidPlans||[]).filter(p=>Date.parse(p.at)>Date.now()-6*36e5).sort((a,b)=>a.at<b.at?-1:1);
+  const off=isOfficer();if(!plans.length&&!off)return null;
+  const mine=myRaider(),hl=(location.hash.match(/^#raids\/night\/([\w-]+)/)||[])[1];
+  const one=p=>{const R=raidByKey(p.raid)||[p.raid,0],g=planAnswers(p),t=Date.parse(p.at),my=mine&&mine.rsvp&&mine.rsvp[p.id],gr=goingRoles(g);
+    return h("li",{class:"rp"+(hl===p.id?" hi":""),id:"rp-"+p.id},
+      h("div",{class:"spread",style:"align-items:baseline;gap:.25rem .75rem"},h("h3",{},R[0]),h("span",{class:"tag"+(t-Date.now()<864e5?" gold":"")},untilText(t))),
+      h("p",{style:"margin:0"},h("b",{},perthFmt(t,{weekday:"long",day:"numeric",month:"long"})),", "+perthFmt(t,{hour:"numeric",minute:"2-digit"}).replace(/\s/g,"").toLowerCase()+" Perth"+
+        (inPerth()?"":" · "+new Date(t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).replace(/\s/g,"").toLowerCase()+" your time")),
+      p.note?h("p",{class:"small",style:"margin:0"},p.note):null,
+      h("p",{class:"small",style:"margin:0"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe · "+g.no.length+" can't"+(R[1]?" · "+R[1]+" players needed":"")),
+      g.going.length||g.maybe.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),charLink(x.m))),
+        g.maybe.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),charLink(x.m),h("span",{class:"ter"}," maybe")))):null,
+      h("div",{class:"row",style:"gap:.5rem"},
+        S.raidOff?null:mine?seg("Your answer",[["going","Going"],["maybe","Maybe"],["no","Can't"]],my||"",v=>saveRaider({rsvp:{...(mine.rsvp||{}),[p.id]:v===my?null:v}},v===my?"Answer cleared":v==="going"?"See you there":v==="maybe"?"Marked as maybe":"Marked as can't make it"))
+          :h("span",{class:"small ter"},"Pick your character in Raid Sign-ups to answer."),
+        h("button",{type:"button",class:"btn sm",onclick:()=>copyText(planText(p))},"Copy for Discord"),
+        off?h("button",{type:"button",class:"btn ghost sm",onclick:()=>removePlan(p)},"Remove"):null))};
+  const pre=S.ui.planPre||{};
+  const form=off?h("details",{class:"rp-new",open:!!S.ui.planPre||!plans.length},h("summary",{},"Plan a raid night"),
+    h("div",{class:"rp-form"},
+      h("label",{},h("span",{class:"small"},"Raid"),h("select",{id:"rp-raid"},RAIDS.map(([n])=>h("option",{value:raidKey(n),selected:(pre.raid||S.ui.suRaid)===raidKey(n)?"":null},n)))),
+      h("label",{},h("span",{class:"small"},"Day"),h("input",{type:"date",id:"rp-date",value:pre.date||perthDay()})),
+      h("label",{},h("span",{class:"small"},"Starts (Perth time)"),h("input",{type:"time",id:"rp-time",step:"900",value:pre.time||"19:30"})),
+      h("label",{class:"rp-note"},h("span",{class:"small"},"Note (optional)"),h("input",{type:"text",id:"rp-note",maxlength:"200",placeholder:"Bring flasks. Meet at the summoning stone."})),
+      h("button",{type:"button",class:"btn primary",onclick:addPlan},"Add raid night"))):null;
+  return h("section",{class:"card rp-card","aria-labelledby":"rp-h",style:"gap:.75rem"},
+    h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rp-h"},"Raid Nights Coming Up"),h("span",{class:"small ter"},plans.length?plans.length+" planned":"")),
+    plans.length?h("ul",{class:"rp-list"},plans.map(one)):h("p",{class:"small ter",style:"margin:0"},"No raid nights planned yet. Add one below, then press Copy for Discord to share it. Everyone can answer Going, Maybe or Can't."),
+    form)}
+// Links from Discord (#raids/signup, #raids/times, #raids/night/<id>) scroll to their part of the page once it's there.
+function raidJump(){const m=location.hash.match(/^#raids\/(signup|times|night)(?:\/([\w-]+))?/);if(!m||S.rdJump===location.hash)return null;
+  setTimeout(()=>{if(S.rdJump===location.hash)return;const el=document.getElementById(m[1]==="night"?"rp-"+m[2]:m[1]==="times"?"bt-h":"su-h");
+    if(el){S.rdJump=location.hash;el.scrollIntoView({behavior:"smooth",block:"start"})}},250);return null}
 /* ---------- About the guild ---------- */
 // Guild basics (officers edit them), shown on the roster.
 function aboutCard(inner){
@@ -6539,6 +6770,9 @@ function subscribe(){
   S.unsub.push(onSnapshot(doc(db,"guild","info"),snap=>{S.guild=snap.exists()?snap.data():{};schedule()},()=>{}));
   // Only officers can read the opt-out list; for everyone else this quietly fails.
   S.unsub.push(onSnapshot(doc(db,"guild","optout"),snap=>{S.optout=snap.exists()?(snap.data().names||{}):{};schedule()},()=>{S.optout=null}));
+  // Raid sign-ups and planned raid nights. Until the server's rules allow them, the Raids page says they're coming.
+  S.unsub.push(onSnapshot(collection(db,"raiders"),snap=>{S.raiders=snap.docs.map(d=>({id:d.id,...d.data()}));S.raidOff=false;schedule()},()=>{S.raidOff=true;schedule()}));
+  S.unsub.push(onSnapshot(collection(db,"raidPlans"),snap=>{S.raidPlans=snap.docs.map(d=>({id:d.id,...d.data()}));schedule()},()=>{S.raidOff=true;schedule()}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","streaks"),snap=>{S.streaks=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","titles"),snap=>{S.titlesDoc=snap.exists()?snap.data():null;schedule()},()=>{}));

@@ -135,6 +135,32 @@ service cloud.firestore {
       allow read, delete: if isOfficer();
     }
 
+    // Raid sign-ups: one doc per player, named after one of their claimed main characters. It holds which character
+    // they bring to each raid and as what role (raids), the Perth hours that suit them (times, "dayIndex-hour") and
+    // their answer for each planned raid night (rsvp). Whoever can edit that character, or an officer, can change it.
+    function validRaider(d) {
+      return d.keys().hasOnly(['raids', 'times', 'rsvp', 'at']) &&
+        (!('raids' in d) || (d.raids is map && d.raids.size() <= 6)) &&
+        optList(d, 'times', 70) &&
+        (!('rsvp' in d) || (d.rsvp is map && d.rsvp.size() <= 60)) &&
+        optStr(d, 'at', 40);
+    }
+    match /raiders/{mainId} {
+      allow read: if signedIn();
+      allow create, update: if (ownsMember(mainId) || isOfficer()) && validRaider(request.resource.data);
+      allow delete: if ownsMember(mainId) || isOfficer();
+    }
+    // Planned raid nights: officers set them (raid, Perth time, a short note); everyone reads them.
+    match /raidPlans/{id} {
+      allow read: if signedIn();
+      allow create, update: if isOfficer() &&
+        request.resource.data.keys().hasOnly(['raid', 'at', 'note', 'by', 'made']) &&
+        request.resource.data.raid is string && request.resource.data.raid.size() <= 40 &&
+        request.resource.data.at is string && request.resource.data.at.size() <= 40 &&
+        optStr(request.resource.data, 'note', 200) && optStr(request.resource.data, 'by', 60) && optStr(request.resource.data, 'made', 40);
+      allow delete: if isOfficer();
+    }
+
     match /guild/{docId} {
       // optout (characters taken off the site) is only for officers to read.
       allow read: if signedIn() && (docId != 'optout' || isOfficer());

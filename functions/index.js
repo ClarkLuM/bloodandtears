@@ -666,7 +666,7 @@ exports.optOut = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 60 },
 // from removed features (notes, availability, time zone, wishlist, Discord link and so on), records in collections the
 // site no longer reads (old groups, trades, events), and device codes more than a day old. Check first, then run.
 const OLD_FIELDS = ["notes", "tz", "avail", "wishlist", "crafts", "shots", "showoff", "pic", "discordId", "link"];
-const KEEP_COLLECTIONS = ["members", "alts", "links", "guild"];
+const KEEP_COLLECTIONS = ["members", "alts", "links", "guild", "views", "feedback", "raiders", "raidPlans"];
 exports.privacyCleanup = onCall({ region: REGION, maxInstances: 1, timeoutSeconds: 300 }, async req => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Open the site first.");
   const off = (await db().doc("guild/officers").get()).data() || {};
