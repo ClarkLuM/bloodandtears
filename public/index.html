@@ -1529,8 +1529,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 @media (prefers-reduced-motion:reduce){.roster-t tr.r-row.lvup{animation:none}}
 .r-up{display:inline-block;margin-left:.375rem;padding:0 .375rem;border-radius:var(--r-pill);font-size:var(--fs-eyebrow);font-weight:600;line-height:1.125rem;color:var(--on-accent);background:color-mix(in srgb,var(--cc) 75%,#000)}
 .r-lv+.r-up{vertical-align:top}
-/* A new blue or epic lately: a small gem in its quality colour beside the level */
-.r-gem{display:inline-flex;align-items:center;justify-content:center;margin-left:.25rem;width:1.125rem;height:1.125rem;border-radius:var(--r-pill);font-size:.625rem;line-height:1;vertical-align:top;color:var(--qc);background:color-mix(in srgb,var(--qc) 18%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--qc) 55%,transparent),0 0 10px -2px var(--qc)}
 :root[data-theme="light"] .r-up{background:color-mix(in srgb,var(--cc) 60%,var(--c-r-3));color:#fff}
 /* The big Character of the Day */
 .spot-big{grid-template-columns:minmax(0,17rem) minmax(0,1fr);background:radial-gradient(90% 120% at 0% 50%,color-mix(in srgb,var(--cc) 16%,transparent),transparent 70%),var(--raised);border-color:color-mix(in srgb,var(--cc) 30%,var(--sep))}
@@ -3188,7 +3186,7 @@ function viewRoster(){
     const toggle=()=>{if(!open)openAnim("r:"+m.id);setUi({rOpen:open?null:m.id,rPeek:null})};
     const av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
     const pr=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]);
-    const gain=lvGain(m),ng=newGear(m);const tr=h("tr",{class:"r-row"+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
+    const gain=lvGain(m);const tr=h("tr",{class:"r-row"+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
       h("td",{"data-label":"Character"},h("div",{class:"r-who"},
         h("span",{class:"r-av"+(onLately(m)?" on":""),style:`--cc:${cc}`,"aria-hidden":"true",title:onLately(m)?"On in the last hour":null},av?fadeImg({src:av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(ini)}):ini),
         h("div",{style:"min-width:0"},
@@ -3200,7 +3198,6 @@ function viewRoster(){
             [m.cls||"",roleText(m),...pr.slice(0,tt?1:2).map(([p,v])=>(PROF_SHORT[p]||p)+" "+(+v||0))].filter(Boolean).join(" · ")||"—")))),
       h("td",{"data-label":"Level"},h("button",{type:"button",class:"r-lv","aria-expanded":String(peek),title:"Their levelling pace",onclick:()=>setUi({rPeek:peek?null:m.id,rOpen:null})},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} lately`},"+"+gain):null,
-        ng?h("span",{class:"r-gem",style:`--qc:var(--q${Math.min(5,ng.q)})`,title:"New "+(ng.q>=4?"epic":"blue")+": "+ng.name,"aria-label":"New "+(ng.q>=4?"epic":"blue")+": "+ng.name},"◆"):null,
         stt?h("span",{class:"r-st st-"+stt[2],title:stt[1]},stt[0]):null),
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof"},p,h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       h("td",{"data-label":"Best loot",class:"r-loot"+(loot?"":" none")},loot?qLink(loot):h("span",{class:"ter"},"—")),
@@ -3768,10 +3765,6 @@ const lvlOf=t=>+String(t||"").replace(/\D/g,"");
 // Rows glow for dings since you were last here, and always for the last day's dings (phones mark "last here" every
 // time you switch apps, so on its own the glow was gone before most people saw it).
 const lvGain=m=>{const since=Math.min(lastHere||Infinity,Date.now()-864e5);let k=0;for(const j of Array.isArray(m.journey)?m.journey:[]){const t=String(j.t||"");if(Date.parse(j.at||"")>since&&/^Reached level \d+/.test(t)){const to=lvlOf(t);k+=Math.max(1,to-(j.from!=null?+j.from:to-1))}}return k};
-// Their best new blue or epic over the same stretch, for a small gem on their roster row.
-const newGear=m=>{const since=Math.min(lastHere||Infinity,Date.now()-864e5);let best=null;
-  for(const j of Array.isArray(m.journey)?m.journey:[]){const t=String(j.t||""),q=j.item?+j.item.q:0;
-    if(q>=3&&/^Equipped /.test(t)&&Date.parse(j.at||"")>since&&(!best||q>best.q))best={q,name:t.slice(9)}}return best};
 /* ---------- Character cards ---------- */
 // Frame by level: plain, bronze 20+, silver 40+, gold foil at 60. Picture is the armory render on the race background.
 // A card's metal goes up every ten levels, so there's a new one to collect along the way.
