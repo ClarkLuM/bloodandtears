@@ -2311,6 +2311,13 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 /* The jump bar sticks under the top of the screen on a character page, on a frosted strip, one line that scrolls sideways. */
 .ch-jump{position:sticky;top:0;z-index:30;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding:.5rem 1rem;padding-top:calc(.5rem + env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--base) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--sep)}
 .ch-jump::-webkit-scrollbar{display:none}
+/* Merged cards (Achievements, Their story): each part under a small label, split by a thin line */
+.card.merged{gap:0}.card.merged>h2{margin-bottom:.25rem}
+.merged-part{display:flex;flex-direction:column;gap:.75rem;padding:1rem 0 0;min-width:0}
+.merged-part+.merged-part{margin-top:1rem;border-top:1px solid var(--sep)}
+.merged-part .spread>h3.gt-eb{margin:0}
+.ch-cardbtn{align-self:flex-start;margin-top:.375rem}
+.card-dlg{display:flex;flex-direction:column;align-items:center;gap:.75rem}.card-dlg>.spread{width:100%}
 .ch-jump button[aria-current]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 28%,var(--raised))}
 .gslot.new{position:relative;overflow:visible}
 .gslot.new::after{content:"";position:absolute;top:-3px;right:-3px;width:.625rem;height:.625rem;border-radius:50%;background:var(--gilt);box-shadow:0 0 0 2px var(--frame-sunken),0 0 8px color-mix(in srgb,var(--gilt) 70%,transparent)}
@@ -5801,7 +5808,8 @@ function viewChar(coll,id){
           addTilt(c);return c})(),
         h("div",{style:"display:flex;flex-direction:column;gap:.25rem;min-width:0"},h("h1",{},h("span",{class:"ch-nm"},nameOf(m)),streakOf(m)?flameEl(streakOf(m),"big"):null),
           h("p",{class:"sub"},[classLine(m),roleText(m),"Level "+(m.level||1)].filter(Boolean).join(" · ")),
-          h("span",{class:"ch-lvbar",style:`--cc:${cc}`,"aria-hidden":"true"},h("i",{style:`width:${Math.min(100,Math.round((+m.level||1)/60*100))}%`})),(()=>{const t=shownTitle(m);return t&&t.past?h("div",{class:"titles"},h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t)):null})(),titleTags(m),titleChooser(m),firstTags(m),
+          h("span",{class:"ch-lvbar",style:`--cc:${cc}`,"aria-hidden":"true"},h("i",{style:`width:${Math.min(100,Math.round((+m.level||1)/60*100))}%`})),
+          h("button",{type:"button",class:"btn sm ch-cardbtn",onclick:()=>openCard(m)},"Show card"),(()=>{const t=shownTitle(m);return t&&t.past?h("div",{class:"titles"},h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t)):null})(),titleTags(m),titleChooser(m),firstTags(m),
           (()=>{const t=seenOf(m),sc=scribeOf(m);return t?h("p",{class:"ch-seen small ter"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Last seen "+ago(t))+(sc&&sc.zone?", in "+sc.zone:"")):null})()))),
     can||isOfficer()?h("div",{class:"row"},moreMenu([
         ["",null,"This character"],
@@ -5827,12 +5835,15 @@ function viewChar(coll,id){
   // On phones (and narrow tablets) the columns dissolve into one long page, and --o sets its order: what people come to
   // look up first (gear, talents, professions), then the story (levelling, trophies, passport), then the fun extras.
   const o=(el,n)=>{if(el)el.style.setProperty("--o",n);return el};
-  const C={gear:gearCard(m),level:levelCard(m),pass:m.isAlt?null:passportCard(m),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),card:cardSection(m),
-    tro:trophyCard(m),tal:talentsCard(m),bud:buddiesCard(m),jour:journeyCard};
-  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.level,5),o(C.pass,7),o(C.profs,4),o(C.spells,11)),
-    h("div",{class:"col col-side"},o(C.mine,1),o(C.card,9),o(C.tro,6),o(C.tal,3),o(C.bud,8),o(C.jour,10))];
+  // Trophies and the Dungeon Passport are one "Achievements" card; Levelling and Journey are one "Their story" card.
+  // The card itself opens from the "Show card" button by their name.
+  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),journeyCard]),
+    ach:mergeCards("Achievements","ach-h",[trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
+    tal:talentsCard(m),bud:buddiesCard(m)};
+  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.profs,4),o(C.ach,6),o(C.spells,11)),
+    h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.story,5),o(C.bud,8))];
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
-  const jumps=[["gear","Gear"],["tal","Talents"],["profs","Professions"],["level","Levelling"],["tro","Trophies"],["pass","Passport"],["bud","Buddies"],["card","Card"],["jour","Journey"],["spells","Spellbook"]]
+  const jumps=[["gear","Gear"],["tal","Talents"],["profs","Professions"],["story","Story"],["ach","Achievements"],["bud","Buddies"],["spells","Spellbook"]]
     .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l]});
   // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
   // The pills follow the page as it's laid out on this screen: top to bottom (two columns on a computer, one on a
@@ -5960,6 +5971,22 @@ function gearRow(m,name,side){const g=(m.gear||{})[name];
   return h("div",{class:"gs-row "+side},gearSlot(m,name),
     h("div",{class:"gs-t"},g&&g.id?h("a",{class:"gs-name",href:whItemUrl(g.id),target:"_blank",rel:"noopener",tabindex:"-1",style:`color:var(--q${Math.max(0,Math.min(6,+g.q||1))})`},g.name):h("span",{class:"gs-name ter"},slotBase(name)),
       h("span",{class:"gs-slot"},g&&g.id?slotBase(name):"Empty")))}
+// "Show card": the trading card (with its Copy for Discord, title pick and flavour text) opens in a pop-up from the
+// top of the character page, so it doesn't take a whole block of the page.
+function openCard(m){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const sec=cardSection(m);
+  f.replaceChildren(h("div",{class:"card-dlg"},...sec.childNodes),
+    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close")));
+  f.onsubmit=e=>e.preventDefault();dlg.showModal()}
+// Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
+// lines split them. The first part's id stays on the card for the jump bar.
+function mergeCards(title,id,parts){parts=parts.filter(Boolean);if(!parts.length)return null;
+  const box=h("section",{class:"card merged","aria-labelledby":id},h("h2",{id},title));
+  for(const el of parts){const sec=h("div",{class:"merged-part "+el.className.replace(/\bcard\b/,"").trim()});
+    const st=el.getAttribute("style");if(st)sec.setAttribute("style",st);
+    sec.append(...el.childNodes);const hd=sec.querySelector("h2");
+    if(hd){const h3=h("h3",{class:"gt-eb",id:hd.id||null},...hd.childNodes);hd.replaceWith(h3)}
+    box.append(sec)}
+  return box}
 function gearCard(m){
   const gear=m.gear||{},worn=GEAR_ALL.filter(n=>gear[n]&&gear[n].id),filled=worn.length;
   if(!filled&&!(m.armory&&m.armory.stats))return null;
