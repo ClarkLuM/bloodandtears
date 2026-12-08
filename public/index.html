@@ -2317,6 +2317,15 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .merged-part+.merged-part{margin-top:1rem;border-top:1px solid var(--sep)}
 .merged-part .spread>h3.gt-eb{margin:0}
 .ch-cardbtn{align-self:flex-start;margin-top:.375rem}
+.gc{display:flex;flex-direction:column;gap:.5rem}.gc-open{display:flex}
+.gc-t{display:flex;flex-direction:column;font-size:var(--fs-small);border:1px solid var(--sep);border-radius:var(--r-lg,.75rem);overflow:hidden}
+.gc-r{display:grid;grid-template-columns:5rem minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--sep)}.gc-r:first-child{border-top:0}
+.gc-r>span{padding:.375rem .5rem;overflow-wrap:anywhere;min-width:0}
+.gc-hd>span{font-size:var(--fs-eyebrow);letter-spacing:.06em;text-transform:uppercase;color:var(--ter);font-weight:600}
+.gc-s{color:var(--sec)}
+.gc-t a{text-decoration:none}.gc-up{color:var(--success,#5fbf6a);font-size:.7em}
+.gc-win{background:color-mix(in srgb,var(--success,#5fbf6a) 9%,transparent)}
+.gc-sum>span{font-weight:600}.gc-pick{max-width:16rem}
 .card-dlg{display:flex;flex-direction:column;align-items:center;gap:.75rem}.card-dlg>.spread{width:100%}
 .ch-jump button[aria-current]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 28%,var(--raised))}
 .gslot.new{position:relative;overflow:visible}
@@ -6006,7 +6015,30 @@ function gearCard(m){
       // Weapons sit side by side under the character, touching, as in game; their names go underneath.
       h("div",{class:"doll-weps"},h("div",{class:"doll-row"},GEAR_BOTTOM.map(n=>gearSlot(m,n))),
         weps.length?h("div",{class:"gs-wnames"},weps.flatMap((n,i)=>[i?h("span",{class:"ter"}," · "):null,h("a",{class:"gs-name",href:whItemUrl(gear[n].id),target:"_blank",rel:"noopener",tabindex:"-1",style:`color:var(--q${Math.max(0,Math.min(6,+gear[n].q||1))})`},gear[n].name)])):null)),
-    statsFold(m)))}
+    gearCompare(m),statsFold(m)))}
+// "Compare with mine": on someone else's page, their gear next to one of your characters', slot by slot, with a small
+// arrow on whichever piece is better (item level weighted by quality, the same sum as gear score).
+function gearCompare(m){
+  if(isMine(m))return null;
+  const mine=[...S.members,...S.alts].filter(x=>isMine(x)&&Object.values(x.gear||{}).some(g=>g&&g.id)).sort((a,b)=>(+b.level||0)-(+a.level||0));
+  if(!mine.length)return null;
+  const on=S.ui.gearCmpOpen,me=mine.find(x=>x.id===S.ui.gearCmp)||mine[0];
+  const btn=h("button",{type:"button",class:"btn sm","aria-expanded":String(!!on),onclick:()=>setUi({gearCmpOpen:!on},true)},on?"Hide compare":"Compare with mine");
+  if(!on)return h("div",{class:"gc-open"},btn);
+  const pts=(c,slot)=>{const g=(c.gear||{})[slot];if(!g||!g.id||slot==="Shirt"||slot==="Tabard")return 0;const fb=+(c.armory||{}).ilvl||+c.level||1;return(+g.il||fb)*(GS_QUAL[+g.q]??1)};
+  const cell=(c,slot,win)=>{const g=(c.gear||{})[slot];
+    return h("span",{class:"gc-c"+(win?" gc-win":"")},g&&g.id?h("a",{href:whItemUrl(g.id),target:"_blank",rel:"noopener",style:`color:var(--q${Math.max(0,Math.min(6,+g.q||1))})`},g.name):h("span",{class:"ter"},"Empty"),
+      win?h("span",{class:"gc-up","aria-label":"better"}," ▲"):null)};
+  const slots=GEAR_ALL.filter(n=>n!=="Shirt"&&n!=="Tabard"&&(((m.gear||{})[n]||{}).id||((me.gear||{})[n]||{}).id));
+  const gsT=gearScore(m),gsM=gearScore(me);
+  return h("div",{class:"gc"},h("div",{class:"spread"},h("h3",{class:"gt-eb"},"Compared with yours"),btn),
+    mine.length>1?h("label",{class:"f tiny gc-pick"},"Your character",h("select",{onchange:e=>setUi({gearCmp:e.target.value},true)},
+      mine.map(x=>h("option",{value:x.id,selected:x===me||null},nameOf(x)+" ("+(x.level||1)+")")))):null,
+    // Plain rows rather than a table, so phones don't fold it into stacked cards.
+    h("div",{class:"gc-t",role:"table","aria-label":"Gear compared"},
+      h("div",{class:"gc-r gc-hd",role:"row"},h("span",{role:"columnheader"},"Slot"),h("span",{role:"columnheader"},nameOf(m).split(/\s+/)[0]),h("span",{role:"columnheader"},nameOf(me).split(/\s+/)[0]+" (you)")),
+      slots.map(n=>{const a=pts(m,n),b=pts(me,n);return h("div",{class:"gc-r",role:"row"},h("span",{class:"gc-s",role:"rowheader"},n.replace(/ [12]$/,"")),cell(m,n,a>b),cell(me,n,b>a))}),
+      h("div",{class:"gc-r gc-sum",role:"row"},h("span",{class:"gc-s",role:"rowheader"},"Gear score"),h("span",{class:"gc-c"+(gsT>gsM?" gc-win":"")},fmtN(gsT)),h("span",{class:"gc-c"+(gsM>gsT?" gc-win":"")},fmtN(gsM)))))}
 // On a phone the stats list is long (twenty-odd lines under the gear), so it folds away until asked for.
 function statsFold(m){const box=statsBox(m);if(!box||!matchMedia("(max-width:900px)").matches)return box;
   const n=box.querySelectorAll(".sr").length;
