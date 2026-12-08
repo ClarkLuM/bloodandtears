@@ -189,11 +189,11 @@ main.ch-page{position:relative;isolation:isolate}
 .ch-lvbar{display:block;width:min(18rem,100%);height:.25rem;border-radius:var(--r-xs);background:color-mix(in srgb,var(--cc) 18%,rgb(255 255 255/.06));overflow:hidden;margin:.125rem 0 .25rem}
 .ch-lvbar i{display:block;height:100%;background:var(--cc);border-radius:inherit}
 body{overflow-x:clip}
-@media (max-width:640px){.ch-bleed{height:27rem}
+@media (max-width:640px){.ch-bleed{height:21rem}
   .ch-bleed::before{background:var(--bl-bg) 50% 30%/cover no-repeat}
   .ch-bleed>b{left:0;width:100%;transform:none;background:var(--bl-sm) 50% 30%/auto 140% no-repeat}
   .ch-bleed::after{background:linear-gradient(180deg,transparent 52%,var(--base) 97%),linear-gradient(90deg,color-mix(in srgb,var(--base) 55%,transparent),transparent 60%),radial-gradient(60% 60% at 50% 40%,color-mix(in srgb,var(--cc) 20%,transparent),transparent 70%)}
-  .ch-page:has(.ch-bleed) .ch-hero{padding-top:13rem}.ch-page:has(.ch-bleed) .ch-hero h1{font-size:var(--fs-display-m);line-height:3.125rem}}
+  .ch-page:has(.ch-bleed) .ch-hero{padding-top:7.5rem}.ch-page:has(.ch-bleed) .ch-hero h1{font-size:var(--fs-display-m);line-height:3.125rem}}
 ::selection{background:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--text)}
 html{scrollbar-color:var(--b-def) var(--base)}input,textarea{caret-color:var(--accent-text)}
 h1,h2,h3{text-wrap:balance}
@@ -1063,6 +1063,8 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .gslot{width:2.75rem;height:2.75rem;border-radius:var(--r-md);padding:0;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:rgb(15 10 9 / .7);border:1px solid var(--frame-line-strong);color:var(--frame-text-4);font:600 var(--fs-eyebrow)/.625rem Figtree,sans-serif;text-align:center;text-decoration:none}
 .gslot img{width:100%;height:100%;display:block;object-fit:cover}
 .gslot.empty img{opacity:.55}
+/* Empty slots step back: dimmer box, and the slot name alone (no "Empty" under it), so the gear they do have stands out. */
+.gs-row.empty .gslot{opacity:.45;border-style:dashed}.gs-row.empty .gs-name{color:var(--frame-text-4);font-weight:400}
 .gslot.q0{border:2px solid var(--wow-q0)}.gslot.q1{border:2px solid #ffffff}.gslot.q2{border:2px solid var(--wow-q2)}.gslot.q3{border:2px solid var(--wow-q3)}.gslot.q4{border:2px solid var(--wow-q4)}.gslot.q5{border:2px solid var(--wow-q5)}.gslot.q6,.gslot.q7{border:2px solid var(--wow-q6)}
 
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1096,6 +1098,13 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .title-tag.past{color:var(--sec);background:none;border-style:dashed}
 .t-choose{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap}.t-choose select{font:inherit;font-size:var(--fs-body-sm);color:var(--text);background:var(--sunken);border:1px solid var(--sep);border-radius:var(--r-lg);padding:.25rem .5rem;min-height:2rem}@media (max-width:640px){.t-choose select{font-size:var(--fs-body)}}
 .r-lv{display:inline-flex;flex-direction:column;gap:.25rem;min-width:2.5rem}
+.on-now{display:inline-flex;align-items:center;gap:.375rem;padding:.125rem .5rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--c-gh-1) 16%,transparent);color:var(--c-gh-1);font-weight:600;font-size:var(--fs-caption);white-space:nowrap}
+.on-now i{width:.4375rem;height:.4375rem;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+/* Tap a level for a quick look at their pace */
+button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:var(--r-md);cursor:pointer;text-align:left;max-width:100%}
+@media (hover:hover) and (pointer:fine){button.r-lv:hover{background:var(--subtle)}}
+.lv-peek{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem}.lv-peek .lv-stats{gap:1.25rem}.lv-peek svg{width:9rem;height:2.25rem;flex:none}
+.lv-peek .lp-l{fill:none;stroke:var(--cc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .r-lv b{font-size:var(--fs-body);line-height:1.25rem;font-variant-numeric:tabular-nums}
 .r-lv i{display:block;height:.1875rem;border-radius:var(--r-sm);background:var(--sep);overflow:hidden}
 .r-lv s{display:block;height:100%;border-radius:var(--r-sm);background:var(--accent-text)}
@@ -2740,6 +2749,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-08","Character pages, tidied","The top of a character page is shorter on phones, the armory line is one quiet line, empty gear slots step back, and the spellbook shows six to a page on phones. On the roster, anyone on now has a green On now tag and sits at the top, and tapping a level shows their pace.","#roster"],
   ["2026-12-07","A tidier front page","The header fits on one line, the Guild Feed sits beside the roster on computers, every row says when they were last on, and Character of the Day shows a class crest when there's no picture.","#roster"],
   ["2026-12-07","A tidier roster","On phones each character is two lines, so full names fit, and search, filters, sort and view share one row. Tap anywhere on a row to open it: their card now sits beside their talents and status.","#roster"],
   ["2026-12-06","Tell us what to improve","Something missing, broken or annoying? Tap the envelope at the top of any page (or Send feedback at the bottom) and send a note. Only the site's officers read it.",null],
@@ -2964,6 +2974,15 @@ const R_SORTS=[["level-desc","Highest level"],["recent","Recently levelled"],["s
 const inBand=(m,b)=>{if(!b||b==="all")return true;const lv=+m.level||1;if(b==="60")return lv>=60;const[lo,hi]=b.split("-").map(Number);return lv>=lo&&lv<=hi};
 // Current members are on the armory's guild list (checked hourly). Your own characters always show.
 const memberState=m=>{const e=rosterEntry(m);return e===null?"former":"current"};
+// The quick look under a roster row when its level is tapped: levels this week, their pace, a small line of their
+// climb, and when they might reach 60.
+function levelPeek(m){const pts=levelPoints(m),lv=+m.level||1,wk=weekGained(m),bw=pts.length>2?bestWeek(pts):null,f=fc60(m),cc=CLASSES[m.cls]||"#bfaea9";
+  let spark=null;if(pts.length>=3){const t0=pts[0].t,t1=Date.now(),lo=pts[0].lv,hi=Math.max(lo+1,lv),W=144,H=36,
+    x=t=>2+(t-t0)/Math.max(1,t1-t0)*(W-4),y=v=>H-3-(v-lo)/(hi-lo)*(H-6);
+    spark=h("span",{"aria-hidden":"true"});spark.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path class="lp-l" d="${pts.map((p,i)=>(i?"L":"M")+x(p.t).toFixed(1)+","+y(p.lv).toFixed(1)).join("")}"/></svg>`}
+  const stats=[[String(lv),"level now"],["+"+wk,wk===1?"level this week":"levels this week"],bw&&bw.n>1?["+"+bw.n,"best week"]:null,lv<60?[f?fcText(f):"—","60 around"]:["60","done"]].filter(Boolean);
+  return h("div",{class:"lv-peek",style:`--cc:${cc}`},h("div",{class:"lv-stats"},stats.map(([v,l])=>h("div",{},h("b",{},v),h("span",{},l)))),spark,
+    h("a",{class:"btn sm ghost",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,onclick:()=>{S.ui.rPeek=null}},"Their levelling"))}
 function rosterList(){
   const u=S.ui,q=String(u.rq||"").trim().toLowerCase().split(/\s+/).filter(Boolean),off=isOfficer();
   const hay=m=>[nameOf(m),m.cls,m.race,specOf(m),roleText(m),...Object.keys(m.profs||{})].join(" ").toLowerCase();
@@ -3104,7 +3123,8 @@ function viewRoster(){
   const PROF_SHORT={Mining:"Mine",Leatherworking:"LW",Blacksmithing:"Smith",Jewelcrafting:"JC",Engineering:"Eng",Enchanting:"Ench",Alchemy:"Alch",Herbalism:"Herb",Tailoring:"Tailor",Skinning:"Skin"};
   // One tidy line each: face, name in class colour with their top title, level, professions with skill, best loot, last seen.
   const row=m=>{const loot=bestLoot(m),open=u.rOpen===m.id,st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),stt=statusOf(m),sk=streakOf(m);
-    const toggle=()=>{if(!open)openAnim("r:"+m.id);setUi({rOpen:open?null:m.id})};
+    const peek=u.rPeek===m.id;
+    const toggle=()=>{if(!open)openAnim("r:"+m.id);setUi({rOpen:open?null:m.id,rPeek:null})};
     const av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
     const pr=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]);
     const gain=lvGain(m);const tr=h("tr",{class:"r-row"+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
@@ -3117,23 +3137,25 @@ function viewRoster(){
           // Phones: one line for everything under the name (title, class, role, top two professions), so the name gets the room.
           h("span",{class:"l2 l2-ph","aria-hidden":"true"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,
             [m.cls||"",roleText(m),...pr.slice(0,tt?1:2).map(([p,v])=>(PROF_SHORT[p]||p)+" "+(+v||0))].filter(Boolean).join(" · ")||"—")))),
-      h("td",{"data-label":"Level"},h("span",{class:"r-lv"},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
+      h("td",{"data-label":"Level"},h("button",{type:"button",class:"r-lv","aria-expanded":String(peek),title:"Their levelling pace",onclick:()=>setUi({rPeek:peek?null:m.id,rOpen:null})},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} since you were last here`},"+"+gain):null,
         stt?h("span",{class:"r-st st-"+stt[2],title:stt[1]},stt[0]):null),
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof"},p,h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       h("td",{"data-label":"Best loot",class:"r-loot"+(loot?"":" none")},loot?qLink(loot):h("span",{class:"ter"},"—")),
       // Not on the armory yet is left blank here; the reason is in the details and on their page.
-      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
+      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},onLately(m)?h("span",{class:"on-now",title:"In game in the last hour"},h("i",{"aria-hidden":"true"}),"On now"):st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
         :st.k==="wait"||st.k==="none"?h("span",{class:"ter seen-none",title:st.t},h("span",{class:"seen-lg"},"Not seen yet"),h("span",{class:"seen-sm"},"—")):syncChip(m),
         // The streak sits beside when they were last on, since that's what it counts.
         sk?flameEl(sk):null)),
       h("td",{},h("button",{class:"r-x",type:"button","aria-expanded":String(open),"aria-label":(open?"Hide details for ":"More about ")+nameOf(m),onclick:toggle})));
-    return open?[tr,h("tr",{class:"r-more"+anim("r:"+m.id)},h("td",{colspan:"6"},rosterDetail(m)))]:[tr]};
+    return open?[tr,h("tr",{class:"r-more"+anim("r:"+m.id)},h("td",{colspan:"6"},rosterDetail(m)))]:peek?[tr,h("tr",{class:"r-more",style:`--cc:${cc}`},h("td",{colspan:"6"},levelPeek(m)))]:[tr]};
   let body;
   if(view==="class"){
     const groups=new Map();for(const m of list){const k=m.cls||"Unknown";(groups.get(k)||groups.set(k,[]).get(k)).push(m)}
     body=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([c,ms])=>[h("tr",{class:"r-group r-cls",style:`--cc:${CLASSES[c]||"#bfaea9"}`},h("td",{colspan:"6"},h("span",{class:"r-group-in"},classIcon(c),h("span",{class:"r-cls-n"},c+(c==="Unknown"?"":"s")),h("span",{class:"r-cls-c"},String(ms.length))))),...ms.flatMap(row)]);
   }else{const isOut=m=>!isMine(m)&&rosterEntry(m)===null,inG=list.filter(m=>!isOut(m)),out=list.filter(isOut);
+    // Anyone on in the last hour goes to the top of the guild list (otherwise in the chosen order).
+    inG.sort((a,b)=>onLately(b)-onLately(a));
     body=[...inG.flatMap(row),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"6"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
   const empty=h("div",{class:"card"},h("h3",{},total?"Nobody matches":"No one's on the roster yet"),
     total?h("p",{class:"sub"},"Try fewer filters, or a different search."):emptyArt("banner",h("p",{class:"sub"},"The guild list from the armory fills this in within the hour.")),total?h("div",{},h("button",{class:"btn sm",type:"button",onclick:clear},"Clear filters")):null);
@@ -5547,7 +5569,7 @@ function viewChar(coll,id){
             h("span",{class:"ch-card-lv"},String(m.level||1)));
           addTilt(c);return c})(),
         h("div",{style:"display:flex;flex-direction:column;gap:.25rem;min-width:0"},h("h1",{},h("span",{class:"ch-nm"},nameOf(m)),streakOf(m)?flameEl(streakOf(m),"big"):null),
-          h("p",{class:"sub"},[classLine(m),roleText(m),"Level "+(m.level||1)].filter(Boolean).join(" · ")),
+          h("p",{class:"sub"},[classLine(m),roleText(m)].filter(Boolean).join(" · ")),
           h("span",{class:"ch-lvbar",style:`--cc:${cc}`,"aria-hidden":"true"},h("i",{style:`width:${Math.min(100,Math.round((+m.level||1)/60*100))}%`})),(()=>{const t=shownTitle(m);return t&&t.past?h("div",{class:"titles"},h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t)):null})(),titleTags(m),titleChooser(m),firstTags(m),
           (()=>{const t=seenOf(m),sc=scribeOf(m);return t?h("p",{class:"ch-seen small ter"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Last seen "+ago(t))+(sc&&sc.zone?", in "+sc.zone:"")):null})()))),
     can||isOfficer()?h("div",{class:"row"},moreMenu([
@@ -5704,9 +5726,9 @@ function gearSlot(m,name){
   return h("span",{class:"gslot empty",role:"img","aria-label":name+": empty"},img)}
 // A slot with its item's name beside it, like the in-game character sheet. Left-hand slots put the name on the left.
 function gearRow(m,name,side){const g=(m.gear||{})[name];
-  return h("div",{class:"gs-row "+side},gearSlot(m,name),
+  return h("div",{class:"gs-row "+side+(g&&g.id?"":" empty")},gearSlot(m,name),
     h("div",{class:"gs-t"},g&&g.id?h("a",{class:"gs-name",href:whItemUrl(g.id),target:"_blank",rel:"noopener",tabindex:"-1",style:`color:var(--q${Math.max(0,Math.min(6,+g.q||1))})`},g.name):h("span",{class:"gs-name ter"},slotBase(name)),
-      h("span",{class:"gs-slot"},g&&g.id?slotBase(name):"Empty")))}
+      g&&g.id?h("span",{class:"gs-slot"},slotBase(name)):null))}
 function gearCard(m){
   const gear=m.gear||{},worn=GEAR_ALL.filter(n=>gear[n]&&gear[n].id),filled=worn.length;
   if(!filled&&!(m.armory&&m.armory.stats))return null;
@@ -5845,7 +5867,8 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   if(!groups.length)return null;
   // The trainer is the last tab: one page for what's coming up, one for what's already unlocked (newest first).
   const TR="Trainer",tabs=tr?[...groups,[TR,null]]:groups;
-  const tk=(S.ui.sbTab||{})[m.id],cur=tabs.find(g=>g[0]===tk)||tabs[0],isTr=cur[0]===TR,l=isTr?tr.spells:cur[1],PER=12;
+  // Phones show six to a page (swipe to turn), so the book stays about a screen tall.
+  const tk=(S.ui.sbTab||{})[m.id],cur=tabs.find(g=>g[0]===tk)||tabs[0],isTr=cur[0]===TR,l=isTr?tr.spells:cur[1],PER=ppOne.matches?6:12;
   const one=ppOne.matches,step=one?1:2,pages=[];
   if(isTr){pages.push(tr.upLv.length?"up":"done","past")}else
   // A school that fits on one spread shares itself across both pages, so there's no blank page beside it.
@@ -6057,12 +6080,13 @@ function armoryLine(m,can){
       ch&&ch.at?h("span",{},"Last change "+ago(ch.at)+": "+(ch.what||[]).join(", ")):h("span",{},"No changes seen yet")]
     :[h("span",{},"Not synced with the armory yet")];
   const open=!!S.ui.armOpen;
+  // One quiet line: how fresh it is and a Details link. Sync now, the armory link and the times sit in the details.
   return h("div",{class:"arm-line small ter"},syncChip(m),
-    a&&a.at?h("span",{},"Checked "+ago(a.at)):null,
-    a&&a.url?h("a",{href:a.url,target:"_blank",rel:"noopener"},"View on armory"):null,
-    can?h("button",{class:"btn sm",disabled:busy,onclick:sync},busy?"Syncing…":"⟳ Sync now"):null,
-    h("button",{type:"button",class:"btn sm sync-more","aria-expanded":String(open),onclick:()=>setUi({armOpen:!open})},open?"Hide details":"Details"),
-    open?h("span",{class:"arm-bits",style:"flex-basis:100%"},a&&a.at?bits.slice(1):bits,h("span",{},syncState(m).d)):null)}
+    a&&a.at?h("span",{},"· checked "+ago(a.at)):null,
+    h("button",{type:"button",class:"linkish small sync-link","aria-expanded":String(open),onclick:()=>setUi({armOpen:!open})},open?"Hide details":"Details"),
+    open?h("div",{class:"arm-bits",style:"flex-basis:100%"},a&&a.at?bits.slice(1):bits,h("span",{},syncState(m).d),
+      h("span",{class:"row",style:"gap:.5rem;margin-top:.25rem"},can?h("button",{class:"btn sm",disabled:busy,onclick:sync},busy?"Syncing…":"⟳ Sync now"):null,
+        a&&a.url?h("a",{class:"btn sm ghost",href:a.url,target:"_blank",rel:"noopener"},"View on armory"):null)):null)}
 /* ---------- Edit character dialog ---------- */
 // Most of a character fills itself in from the armory (level, class, race, spec, professions and gear), so the form is
 // short: the name the armory knows them by, their role, and when they joined. Race, class and level are only asked

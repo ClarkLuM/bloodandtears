@@ -7,10 +7,15 @@ on:
     branches: [main]
     paths: ["public/**", "firebase.json"]
   workflow_dispatch:
+    inputs:
+      channel:
+        description: "Preview channel name (each name gets its own link, so two batches can be checked side by side)"
+        required: false
+        default: preview
 permissions:
   contents: read
 concurrency:
-  group: preview
+  group: preview-${{ inputs.channel || 'preview' }}
   cancel-in-progress: true
 jobs:
   preview:
@@ -47,6 +52,6 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOOT_GOBLINS_ROSTER }}
           projectId: loot-goblins-roster
-          channelId: preview
+          channelId: ${{ inputs.channel || 'preview' }}
           expires: 30d
       - run: echo "Preview of this version (not the real site) ${{ steps.deploy.outputs.details_url }}" >> "$GITHUB_STEP_SUMMARY"
