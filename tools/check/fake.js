@@ -18,6 +18,10 @@ const seed={
  joins:{j1:{goal:"members/u2/b1",uid:"u3"},j2:{goal:"members/"+ME+"/a1",uid:"u2"}},
  events:{e1:{title:"SFK run",type:"dungeon",dungeon:"Shadowfang Keep",when:new Date(now+2*864e5).toISOString(),notes:"Bring pots",by:"u2"}},
  rsvps:{r1:{event:"e1",member:"u2",status:"going"},r2:{event:"e1",member:"u3",status:"going"}},
+ raiders:{u4:{raids:{barrowdeeps:{c:"members/u4",role:"Healer",at:ago(1)},onyxiaslair:{c:"members/u4",role:"Healer",at:ago(1)}},times:["2-19","2-20","5-19","6-18"],rsvp:{p1:"going"}},
+   u2:{raids:{barrowdeeps:{c:"members/u2",role:"Tank",role2:"DPS",at:ago(2)}},times:["2-19","3-20","5-19"],rsvp:{p1:"maybe"}},
+   u5:{raids:{barrowdeeps:{c:"members/u5",role:"DPS",at:ago(0.5)}},times:["2-19","2-20"],rsvp:{p1:"going"}}},
+ raidPlans:{p1:{raid:"barrowdeeps",at:new Date(now+2*864e5).toISOString(),note:"Bring flasks. Meet at the summoning stone.",by:"Grimtusk Ironjaw",made:ago(0)}},
  guild:{info:{discord:"https://discord.gg/abc123",gm:"Grimtusk Ironjaw"},roster:{at:ago(0),members:[{name:"Clark Clark",level:24,rank:2},{name:"Grimtusk Ironjaw",level:34,rank:0},{name:"Moonhoof Stillwater",level:22,rank:2},{name:"Sparkfuse Copperwick",level:8,rank:2},{name:"Rotgut Ashvein",level:19,rank:2}]}}
 };
 // Armory data for the new features.
