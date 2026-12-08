@@ -2326,6 +2326,9 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .gc-t a{text-decoration:none}.gc-up{color:var(--success,#5fbf6a);font-size:.7em}
 .gc-win{background:color-mix(in srgb,var(--success,#5fbf6a) 9%,transparent)}
 .gc-sum>span{font-weight:600}.gc-pick{max-width:16rem}
+.lb-you{display:flex;align-items:baseline;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem;border:1px solid color-mix(in srgb,var(--gilt) 45%,var(--sep));border-radius:var(--r-lg,.75rem);background:color-mix(in srgb,var(--gilt) 8%,var(--raised));text-decoration:none;color:var(--text);font-size:var(--fs-body-sm)}
+.lb-you-k{font:600 var(--fs-eyebrow)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
+.lb-you-n{margin-left:auto;color:var(--sec)}
 .card-dlg{display:flex;flex-direction:column;align-items:center;gap:.75rem}.card-dlg>.spread{width:100%}
 .ch-jump button[aria-current]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 28%,var(--raised))}
 .gslot.new{position:relative;overflow:visible}
@@ -4937,9 +4940,16 @@ function recBoards(){
     seg("Board",REC_BOARDS.map(b=>[b[0],names[b[0]]]),k,v=>setUi({recBoard:v},true)),
     h("h3",{class:"visually-hidden"},title),
     h("p",{class:"lb-title small ter"},rows.length+(rows.length===1?" character":" characters")),
+    youLine(rows,fmt),
     // A ranked list, not a second podium: the title podium at the top of the page is the showpiece.
     rows.length?recList(k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
     recGaps(k,rows),REC_PREV[k]&&rows.length?h("p",{class:"small ter",style:"margin:0"},"Arrows show the change since Monday."):null)}finally{recMove=null}}
+// "You: 4th of 23": where your best character sits on this board, even when they're below the top five.
+function youLine(rows,fmt){const i=rows.findIndex(r=>isMine(r[0]));if(i<0)return null;const[m,v]=rows[i];
+  const place=1+rows.filter(r=>r[1]>v).length,tied=rows.filter(r=>r[1]===v).length>1;
+  return h("a",{class:"lb-you",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},h("span",{class:"lb-you-k"},"You"),
+    h("b",{},(tied?"Joint ":"")+ordinal(place)),h("span",{class:"ter"}," of "+rows.length),
+    h("span",{class:"lb-you-n"},nameOf(m)+" · "+fmt(v)))}
 // Profession rankings by value, for the Professions page table (members and alts; former members left off).
 // Hall of Titles: a grid of frame tiles, one per title. Tap one for how it's won, its frame, the reign and who's next.
 // Professions and classes show only the held titles until "Show every title".
