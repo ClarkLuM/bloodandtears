@@ -1238,6 +1238,20 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 :root[data-theme="light"] .bt-c.q1,:root[data-theme="light"] .bt-c.q2{color:var(--text)}
 @media (max-width:700px){.rsu-groups{grid-template-columns:1fr}.bt-c{height:2rem}}
 /* Raid sign-ups polish (9 Dec): one-line raid tabs, the group fill bar, the gold "I'm in" panel, open slots, podium times, raid night cards. */
+/* Raids page (9 Dec, round 3): next raid up top, the "You" line, two columns on computers. */
+.nx{position:relative;margin:-.25rem 0 .5rem;border-radius:var(--r-lg);overflow:hidden;border:1px solid color-mix(in srgb,var(--gilt) 45%,var(--sep))}
+.nx-art{position:absolute;inset:0;background:radial-gradient(120% 140% at 85% 0%,color-mix(in srgb,var(--gilt) 20%,transparent),transparent 60%),linear-gradient(135deg,#3a1414,#140c0c);background-size:cover;background-position:center 35%;opacity:.55}
+.nx-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--raised) 15%,color-mix(in srgb,var(--raised) 60%,transparent))}
+.nx-in{position:relative;display:flex;flex-direction:column;gap:.25rem;padding:.875rem 1rem 1rem}
+.nx-t{font:400 var(--fs-h2)/1.2 var(--display);color:var(--text);text-decoration:none;width:fit-content}
+@media (hover:hover) and (pointer:fine){.nx-t:hover{color:var(--gold-hi)}}
+.nx .rp-ans{margin-top:.5rem}
+.you-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .5rem;margin:0 0 .375rem;color:var(--sec)}
+.rd-cols{display:contents}
+@media (min-width:1100px){.rd-cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:1rem;align-items:start}
+  .rd-col{display:flex;flex-direction:column;gap:1rem;min-width:0}
+  .rd-col .rsu-groups{grid-template-columns:1fr 1fr}.rd-col .rsu-groups>.rsu-g:last-child{grid-column:1/-1}}
+@media (max-width:1099px){.rd-col{display:contents}}
 /* Raids page clean-up (9 Dec): one line per raid at the top, a jump bar, flatter raid night cards, one-line Raid Firsts. */
 .rr-open{gap:.5rem}
 .rr-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
@@ -5616,7 +5630,7 @@ function raidsCard(){
         h("span",{class:"rr-l-n"},h("span",{class:"rr-l-t"},h("b",{},name),h("span",{class:"small ter"},size+" · "+(n?n+" signed up":"nobody signed up yet"))),
           groups?h("span",{class:"tag rr-ok",style:"align-self:flex-start"},groups===1?"Group ready":groups+" groups ready"):h("span",{class:"small rr-l-need"},"Ready now: need "+short.map(([r,k])=>roleCount(r,k)).join(", "))),
         h("span",{class:"rr-l-go","aria-hidden":"true"},"›")))};
-    return h("section",{class:"card rr rr-open","aria-labelledby":"raids-h"},
+    return h("section",{class:"card rr rr-open","aria-labelledby":"raids-h"},nextRaid(),youStrip(),
       h("div",{class:"spread",style:"align-items:baseline;gap:.25rem .75rem"},h("h2",{class:"rr-eyebrow",id:"raids-h"},"Raids are open"),
         h("span",{class:"small ter"},ready.length+(ready.length===1?" level 60":" level 60s")+(away?" (+"+away+" away)":"")+" · "+close+" at 55 to 59")),
       h("ul",{class:"rr-lines"},RAIDS.map(line)))}
@@ -5675,18 +5689,39 @@ function viewRaids(){
     raidsCard(),
     raidJumpBar(),
     plansCard(),
-    signupCard(),
-    timesCard(),
+    h("div",{class:"rd-cols"},h("div",{class:"rd-col"},signupCard()),h("div",{class:"rd-col"},timesCard(),
     h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
       short?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({rdFull:!full})},full?"Show less":"Show details (gear, attuned, last seen)"):null,
-      full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. Once the armory sees someone wearing it, they're marked attuned for good, even after they take it off. A blank cell just means it hasn't been seen on them yet."):null),
+      full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. Once the armory sees someone wearing it, they're marked attuned for good, even after they take it off. A blank cell just means it hasn't been seen on them yet."):null))),
     raidFirsts(),
     lootCard,
     raidNights(),raidJump()]}
+// The next planned raid night, first thing on the page: when, who's going, and your answer.
+function nextRaid(){const p=upcomingPlans()[0];if(!p)return null;
+  const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),g=planAnswers(p),gr=goingRoles(g),mine=myRaider(),art=dgArt(R[0],true);
+  return h("div",{class:"nx"},h("div",{class:"nx-art","aria-hidden":"true",style:art?`background-image:url(${art})`:null}),
+    h("div",{class:"nx-in"},h("span",{class:"rr-eyebrow"},"Next raid · "+untilText(t)),
+      h("a",{class:"nx-t",href:"#raids/night/"+p.id,onclick:()=>{S.rdJump=null}},R[0]),
+      h("span",{class:"small"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long"})+", "+ownClock(t)),inPerth()?" Perth time":" your time · "+ownClockIn(t,"Australia/Perth")+" Perth"),
+      h("span",{class:"small",style:"color:var(--sec)"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe"+(R[1]?" · "+R[1]+" needed":"")),
+      S.raidOff?null:mine?answerBtns(p,mine):null))}
+// One line about you: which raids you're in for and as what, and your answer for the next raid night.
+function youStrip(){const mine=myRaider();if(!mine)return null;
+  const ins=RAIDS.map(([n])=>[n,mine.raids&&mine.raids[raidKey(n)]]).filter(x=>x[1]);
+  const p=upcomingPlans()[0],a=p&&mine.rsvp&&mine.rsvp[p.id];
+  const bits=[ins.length?"In for "+ins.map(([n,x])=>n+" as "+(x.role==="DPS"?"DPS":String(x.role||"DPS").toLowerCase())).join(", "):null,
+    p?(a==="going"?"Going "+new Date(Date.parse(p.at)).toLocaleDateString("en-AU",{weekday:"short"}):a==="maybe"?"Maybe for "+new Date(Date.parse(p.at)).toLocaleDateString("en-AU",{weekday:"short"}):a==="no"?"Can't make "+new Date(Date.parse(p.at)).toLocaleDateString("en-AU",{weekday:"short"}):null):null].filter(Boolean);
+  return h("p",{class:"you-strip small"},h("span",{class:"tag gold"},"You"),bits.length?bits.join(" · "):"Not signed up for a raid yet",
+    ins.length?null:h("a",{class:"linkish",href:"#raids/signup",onclick:()=>{S.rdJump=null}},"Sign up"))}
 // A row of small tabs under the raid lines that scroll to each part of the page (like the character page's jump bar).
-function raidJumpBar(){const parts=[["rp-h","Nights",(S.raidPlans||[]).some(p=>Date.parse(p.at)>Date.now()-6*36e5)||isOfficer()],["su-h","Sign up",1],["bt-h","Times",1],["rdr-h","Who's ready",1],["rf-h","Firsts",1],["rl-h","Loot",RAIDS.some(r=>raidHasLoot(r[0]))]].filter(x=>x[2]);
+function raidJumpBar(){const parts=[["rp-h","Nights",upcomingPlans().length>1||isOfficer()],["su-h","Sign up",1],["bt-h","Times",1],["rdr-h","Who's ready",1],["rf-h","Firsts",1],["rl-h","Loot",RAIDS.some(r=>raidHasLoot(r[0]))]].filter(x=>x[2]);
   const go=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})};
-  return h("nav",{class:"ch-jump rd-jump","aria-label":"Jump to"},parts.map(([id,l])=>h("button",{type:"button",onclick:()=>go(id)},l)))}
+  const nav=h("nav",{class:"ch-jump rd-jump","aria-label":"Jump to"},parts.map(([id,l])=>h("button",{type:"button","data-k":id,onclick:()=>go(id)},l)));
+  requestAnimationFrame(()=>{if(raidJumpBar.io)raidJumpBar.io.disconnect();if(!window.IntersectionObserver||!nav.isConnected)return;const btns=[...nav.querySelectorAll("button")];
+    const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=e.target.dataset.jk;
+      for(const b of btns){const on=b.dataset.k===k;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}}},{rootMargin:"-25% 0px -65% 0px"});
+    for(const[id]of parts){const hd=document.getElementById(id),sec=hd&&hd.closest("section");if(sec){sec.dataset.jk=id;io.observe(sec)}}raidJumpBar.io=io});
+  return nav}
 
 // Raid Firsts: the guild's first night in each raid, from the guild scribe's raid notes (date and who was there).
 // Until someone's been in, the raid shows as up for grabs.
@@ -5882,15 +5917,19 @@ function timesCard(){
     h("div",{class:"row",style:"gap:.5rem"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({btAll:!all})},all?"Fewer hours":"All hours"),
       !all&&outside?h("span",{class:"small ter"},outside+(outside===1?" person picked":" people picked")+" other hours."):null),
     myList.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Your times: "),myList.slice(0,6).join(", ")+(myList.length>6?" and "+(myList.length-6)+" more":"")):null];
+  // Once a raid night is planned the poll steps back: the top times stay, the picker opens on a tap.
+  const folded=upcomingPlans().length&&!S.ui.btOpen;
   return h("section",{class:"card bt","aria-labelledby":"bt-h",style:"gap:.75rem"},
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"bt-h"},"Best Raid Times"),h("span",{class:"small ter"},ppl.length+(ppl.length===1?" person has":" people have")+" picked times")),
     top.length?h("ol",{class:"bt-top"},top.map(([key,n],i)=>{const rs=ppl.filter(r=>r.times.includes(key)),roles=ROLES.map(r=>[r,rs.filter(x=>roleOfRaider(x)===r).length]).filter(x=>x[1]);
       return h("li",{},medal(i+1),h("b",{},slotName(key)),h("span",{class:"small"}," · "+n+" free ("+roles.map(([r,c])=>roleCount(r,c)).join(", ")+")"),
         off?h("button",{type:"button",class:"btn ghost sm",onclick:()=>plan(key)},"Plan a raid then"):null)})):null,
+    folded?[myList.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Your times: "),myList.slice(0,6).join(", ")+(myList.length>6?" and "+(myList.length-6)+" more":"")):null,
+      h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({btOpen:true})},"Pick times for the next one")]:[
     h("p",{class:"small ter",style:"margin:0"},"Pick a day, tap the hours that suit you. Shown in your time"+(zone?" ("+zone+")":"")+"."),
     picker,
     h("div",{class:"bt-key small ter"},h("span",{},h("i",{class:"bt-c q3 mine"}),"You're free"),h("span",{},h("i",{class:"bt-c busy"}),"Guild's often online")),
-    busyTop.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"When the guild's usually on anyway: "),busyTop.slice(0,3).map(slotName).join(", "),h("span",{class:"ter"}," (from the guild scribe).")):null)}
+    busyTop.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"When the guild's usually on anyway: "),busyTop.slice(0,3).map(slotName).join(", "),h("span",{class:"ter"}," (from the guild scribe).")):null])}
 
 // Raid nights an officer has planned: when, and who's going. Answers live on each player's raider doc.
 const perthFmt=(t,o)=>new Date(t).toLocaleString("en-AU",{timeZone:"Australia/Perth",...o});
@@ -5911,9 +5950,23 @@ function addPlan(){const raid=$("#rp-raid").value,d=$("#rp-date").value,tm=$("#r
   write(addDoc(collection(db,"raidPlans"),{raid,at:at.toISOString(),note,by:by?nameOf(by).slice(0,60):"",made:nowIso()}),"Raid night added. Copy it for Discord to let everyone know.")}
 function removePlan(p){const{id,...data}=p;write(deleteDoc(doc(db,"raidPlans",id)));
   toast("Raid night removed",()=>write(setDoc(doc(db,"raidPlans",id),data),"Put back"),"Undo")}
+// Raid nights still to come (or under way for up to six hours), soonest first.
+const upcomingPlans=()=>(S.raidPlans||[]).filter(p=>Date.parse(p.at)>Date.now()-6*36e5).sort((a,b)=>a.at<b.at?-1:1);
+// Answering a raid night. Going also signs you up for that raid (with your highest character and its role) if you
+// weren't already, so nobody has to do both.
+function answerPlan(p,v){const mine=myRaider();if(!mine)return;const my=mine.rsvp&&mine.rsvp[p.id],val=v===my?null:v,patch={rsvp:{...(mine.rsvp||{}),[p.id]:val}};
+  let joined=false;
+  if(val==="going"&&!(mine.raids&&mine.raids[p.raid])&&raidByKey(p.raid)){const chars=myChars(),c=chars.find(m=>(+m.level||0)>=60)||chars[0];
+    if(c){patch.raids={...(mine.raids||{}),[p.raid]:{c:pathOf(c),role:ROLES.includes(c.role)?c.role:"DPS",...(c.role2&&c.role2!==c.role&&ROLES.includes(c.role2)?{role2:c.role2}:{}),at:nowIso()}};joined=true}}
+  const R=raidByKey(p.raid);
+  saveRaider(patch,val===null?"Answer cleared":val==="going"?(joined?"See you there. You're signed up for "+(R?R[0]:"the raid")+" too.":"See you there"):val==="maybe"?"Marked as maybe":"Marked as can't make it")}
+const answerBtns=(p,mine)=>{const my=mine&&mine.rsvp&&mine.rsvp[p.id];
+  return h("div",{class:"rp-ans",role:"group","aria-label":"Your answer"},[["going","Going"],["maybe","Maybe"],["no","Can't"]].map(([v,l])=>
+    h("button",{type:"button",class:v,"aria-pressed":String(my===v),onclick:()=>answerPlan(p,v)},l)))};
 function plansCard(){
-  const plans=(S.raidPlans||[]).filter(p=>Date.parse(p.at)>Date.now()-6*36e5).sort((a,b)=>a.at<b.at?-1:1);
-  const off=isOfficer();if(!plans.length&&!off)return null;
+  // The next raid night already leads the page (nextRaid), so guildies see only the ones after it here.
+  // Officers see them all, with Copy for Discord and Remove.
+  const off=isOfficer(),plans=off?upcomingPlans():upcomingPlans().slice(1);if(!plans.length&&!off)return null;
   const mine=myRaider(),hl=(location.hash.match(/^#raids\/night\/([\w-]+)/)||[])[1];
   const one=p=>{const R=raidByKey(p.raid)||[p.raid,0],g=planAnswers(p),t=Date.parse(p.at),my=mine&&mine.rsvp&&mine.rsvp[p.id],gr=goingRoles(g);
     const art=dgArt(R[0],true),day=new Date(t);
@@ -5928,9 +5981,7 @@ function plansCard(){
       h("p",{class:"small",style:"margin:0"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe · "+g.no.length+" can't"+(R[1]?" · "+R[1]+" players needed":"")),
       g.going.length||g.maybe.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),charLink(x.m))),
         g.maybe.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),charLink(x.m),h("span",{class:"ter"}," maybe")))):null,
-      S.raidOff?null:mine?h("div",{class:"rp-ans",role:"group","aria-label":"Your answer"},[["going","Going"],["maybe","Maybe"],["no","Can't"]].map(([v,l])=>
-          h("button",{type:"button",class:v,"aria-pressed":String(my===v),onclick:()=>saveRaider({rsvp:{...(mine.rsvp||{}),[p.id]:v===my?null:v}},v===my?"Answer cleared":v==="going"?"See you there":v==="maybe"?"Marked as maybe":"Marked as can't make it")},l)))
-        :h("span",{class:"small ter"},"Pick your character in Raid Sign-ups to answer."),
+      S.raidOff?null:mine?answerBtns(p,mine):h("span",{class:"small ter"},"Pick your character in Raid Sign-ups to answer."),
       off?h("div",{class:"rp-acts"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>removePlan(p)},"Remove")):null))};
   const pre=S.ui.planPre||{};
   const form=off?h("details",{class:"rp-new",open:!!S.ui.planPre||!plans.length},h("summary",{},"Plan a raid night"),
@@ -5941,7 +5992,7 @@ function plansCard(){
       h("label",{class:"rp-note"},h("span",{class:"small"},"Note (optional)"),h("input",{type:"text",id:"rp-note",maxlength:"200",placeholder:"Bring flasks. Meet at the summoning stone."})),
       h("button",{type:"button",class:"btn primary",onclick:addPlan},"Add raid night"))):null;
   return h("section",{class:"card rp-card","aria-labelledby":"rp-h",style:"gap:.75rem"},
-    h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rp-h"},"Raid Nights Coming Up"),h("span",{class:"small ter"},plans.length?plans.length+" planned":"")),
+    h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rp-h"},off?"Raid Nights Coming Up":"Later Raid Nights"),h("span",{class:"small ter"},plans.length?plans.length+" planned":"")),
     plans.length?h("ul",{class:"rp-list"},plans.map(one)):h("p",{class:"small ter",style:"margin:0"},"No raid nights planned yet. Add one below, then press Copy for Discord to share it. Everyone can answer Going, Maybe or Can't."),
     form)}
 // Links from Discord (#raids/signup, #raids/times, #raids/night/<id>) scroll to their part of the page once it's there.
