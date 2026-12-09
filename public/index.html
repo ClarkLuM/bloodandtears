@@ -1190,6 +1190,13 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .dg-tabs a[aria-current="page"]{background:var(--raised);color:var(--text)}
 .rd-t tr.rd-away td{color:var(--ter)}
 .rd-lv{display:inline-flex;align-items:center;gap:.5rem}.rd-lv .track{width:4.5rem}
+.rd-short{display:flex;flex-direction:column;gap:.875rem}.rd-blk{display:flex;flex-direction:column;gap:.5rem}.rd-blk h3{margin:0}
+.rd-role{display:flex;align-items:flex-start;gap:.5rem .75rem}.rd-role-l{flex:none;width:6.5rem;display:inline-flex;align-items:center;gap:.375rem;padding-top:.3rem;color:var(--sec)}.rd-role-l .ic{color:var(--rc)}
+.rd-chips{display:flex;flex-wrap:wrap;gap:.375rem;min-width:0}
+.rd-chip{gap:.375rem}.rd-chip a{white-space:nowrap}
+.rd-amu{color:var(--gilt);font-size:.75em}
+.rd-lvl{font-size:var(--fs-micro);font-weight:700;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+@media (max-width:520px){.rd-role{flex-direction:column;gap:.25rem}.rd-role-l{width:auto;padding-top:0}}
 .rl-raid{display:flex;flex-direction:column;gap:.5rem;padding-top:.75rem;border-top:1px solid var(--sep);scroll-margin-top:5rem}.rl-raid:first-of-type{border-top:0;padding-top:0}.rl-raid>h3{margin:0}
 /* Calmer sync lines and card back touches */
 .sync-all{display:flex;flex-direction:column;gap:.375rem;margin-top:.375rem}
@@ -1272,6 +1279,19 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .bt-d.today{color:var(--gold-hi);font-weight:700}
 .bt-c.today{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold-hi) 45%,transparent)}
 .bt-c.today.mine{box-shadow:inset 0 0 0 2px var(--gold-hi)}
+.bt-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;max-width:36rem}
+.bt-days button{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;gap:.0625rem;padding:.375rem 0;border-radius:var(--r-md);border:1px solid var(--sep);cursor:pointer;color:var(--sec);min-width:0}
+.bt-days button b{font-weight:600;font-size:var(--fs-small)}.bt-days button span{font-size:var(--fs-micro);color:var(--ter)}
+.bt-days button.today b{color:var(--gold-hi)}
+.bt-days button[aria-pressed="true"]{background:var(--accent-subtle);border-color:var(--accent-b,var(--gilt));color:var(--text)}
+.bt-days button:focus-visible{outline:2px solid var(--gold-hi)}
+.bt-mine-dot{position:absolute;top:.25rem;right:.25rem;width:.375rem;height:.375rem;border-radius:50%;background:var(--gold-hi)}
+.bt-pick{display:flex;flex-direction:column;gap:.5rem;max-width:36rem}
+.bt-band{display:flex;flex-direction:column;gap:.25rem}
+.bt-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.5rem,1fr));gap:.25rem}
+.bt-c.bt-chip{height:auto;padding:.375rem .25rem;display:flex;flex-direction:column;gap:.125rem;color:var(--text)}
+.bt-chip b{font-weight:600}.bt-chip span{font-size:var(--fs-micro);font-weight:400;opacity:.8}
+.bt-chip.q3,.bt-chip.q4,.bt-chip.q5{color:#fff}
 .bt-scale{display:inline-flex;align-items:center;gap:.25rem}.bt-scale i{width:.875rem!important;height:.875rem!important;border-radius:3px}
 .rp{padding:0;overflow:hidden;gap:0}
 .rp-art{position:relative;height:4.5rem;background:radial-gradient(120% 140% at 20% 0%,color-mix(in srgb,var(--gilt) 22%,transparent),transparent 60%),linear-gradient(135deg,#3a1414,#140c0c);background-size:cover;background-position:center 35%}
@@ -5601,6 +5621,16 @@ function viewRaids(){
   const table=sixty.length||close.length?h("div",{class:"tablebox"},h("table",{class:"rd-t"},h("thead",{},h("tr",{},["Character","Role","Gear","Onyxia amulet","Last seen"].map(t=>h("th",{scope:"col"},t)))),
       h("tbody",{},sixty.length?[grp("Level 60",sixty.length),...sixty.map(row)]:[],close.length?[grp("Nearly there · 50 to 59",close.length),...close.map(nearRow)]:[])))
     :emptyArt("peak","Nobody's level 50 or over yet. They'll be listed here as they get there.");
+  // The short view: name chips, one line per role for the 60s, then the 50s with their level. The table is one tap away.
+  const rdChip=(m,extra)=>h("span",{class:"chip rd-chip"+(isAway(m)?" away":""),title:isAway(m)?"Away two weeks or more":null},classIcon(m.cls),charLink(m),extra);
+  const amu=m=>hasAmulet(m)?h("span",{class:"rd-amu",title:"Wearing the Onyxia amulet","aria-label":"wearing the Onyxia amulet"},"◆"):null;
+  const short=sixty.length||close.length?h("div",{class:"rd-short"},
+      sixty.length?h("div",{class:"rd-blk"},h("h3",{},"Level 60 ",h("span",{class:"small ter"},String(sixty.length))),
+        ROLES.map(r=>{const l=sixty.filter(m=>(m.role||"DPS")===r);return l.length?h("div",{class:"rd-role",style:"--rc:"+ROLE_COL[r]},h("span",{class:"rd-role-l small"},ic(r),(r==="DPS"?"DPS":r+"s")+" "+l.length),h("div",{class:"rd-chips"},l.map(m=>rdChip(m,amu(m))))):null})):null,
+      close.length?h("div",{class:"rd-blk"},h("h3",{},"Nearly there ",h("span",{class:"small ter"},"50 to 59 · "+close.length)),
+        h("div",{class:"rd-chips"},close.map(m=>rdChip(m,h("span",{class:"rd-lvl",title:fc60(m)?"60 around "+fcText(fc60(m)):null},String(+m.level||1)))))):null,
+      sixty.some(hasAmulet)?h("p",{class:"small ter",style:"margin:0"},h("span",{class:"rd-amu"},"◆")," wearing the Onyxia amulet"):null):null;
+  const full=!!S.ui.rdFull;
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
@@ -5610,8 +5640,9 @@ function viewRaids(){
     signupCard(),
     timesCard(),
     raidFirsts(),
-    h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),table,
-      sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. The armory only shows worn items, so a blank amulet cell may just mean it's in their bags."):null),
+    h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
+      short?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({rdFull:!full})},full?"Show less":"Show details (gear, amulet, last seen)"):null,
+      full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. The armory only shows worn items, so a blank amulet cell may just mean it's in their bags."):null),
     lootCard,
     raidNights(),raidJump()]}
 
@@ -5760,7 +5791,7 @@ const roleSeg=(label,roles,cur,pick)=>h("div",{class:"seg rsu-roles",role:"group
 
 // Best times: everyone ticks the Perth hours that suit them; the busiest boxes win. The guild scribe's notes of when
 // people are on anyway get a dot, so there's a suggestion even before anyone ticks a box.
-const TIME_HRS=[15,16,17,18,19,20,21,22,23];
+const TIME_HRS=[15,16,17,18,19,20,21,22,23],DAY_HRS=[9,10,11,12,13,14];
 const hrName=hr=>(hr%12||12)+(hr%24<12?"am":"pm");
 function scribeBusy(){const hrs=(S.scribe&&S.scribe.hours)||{},sum={},cnt={};
   for(const k of Object.keys(hrs)){const t=Date.parse(k.slice(0,10)+"T00:00:00Z"),hr=+k.slice(11,13);if(isNaN(t)||isNaN(hr))continue;
@@ -5788,21 +5819,34 @@ function timesCard(){
   const pad=n=>String(n).padStart(2,"0");
   const plan=key=>{const d=new Date(slotTime(key));setUi({planPre:{date:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),time:pad(d.getHours())+":"+pad(d.getMinutes())}});
     setTimeout(()=>{const el=document.getElementById("rp-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)};
-  const all=!!S.ui.btAll,hours=all?Array.from({length:24},(_,i)=>i):TIME_HRS,shown=new Set();
-  const grid=hours.map(lh=>DOW.map((_,ld)=>{const key=perthKeyAt(cellTime(ld,lh));shown.add(key);return key}));
-  const outside=ppl.filter(r=>r.times.some(t=>!shown.has(t))).length,zone=myZone(),today=(new Date().getDay()+6)%7;
+  const all=!!S.ui.btAll,zone=myZone(),today=(new Date().getDay()+6)%7,day=S.ui.btDay!=null?S.ui.btDay:today;
+  // One day at a time: day tabs, then short rows of hour chips for daytime (9am to 2pm, for weekend raids) and the evening (3pm to 11pm), your time.
+  // "All hours" adds the rest of the day as three more short rows instead of fifteen more rows of boxes.
+  const keyOf=(ld,lh)=>perthKeyAt(cellTime(ld,lh)),evening=new Set([...DAY_HRS,...TIME_HRS].map(lh=>DOW.map((_,ld)=>keyOf(ld,lh))).flat());
+  const outside=ppl.filter(r=>r.times.some(t=>!evening.has(t))).length;
+  const dayBest=ld=>Math.max(0,...[...DAY_HRS,...TIME_HRS].map(lh=>cnt[keyOf(ld,lh)]||0)),dayMine=ld=>Array.from({length:24},(_,lh)=>keyOf(ld,lh)).some(k=>my.has(k));
+  const chip=lh=>{const key=keyOf(day,lh),n=cnt[key]||0,on=my.has(key);
+    return h("button",{type:"button",class:"bt-c bt-chip"+(n?" q"+Math.max(1,Math.ceil(n/max*5)):"")+(on?" mine":"")+(bs.has(key)?" busy":""),"aria-pressed":String(on),
+      "aria-label":DOW[day]+" "+hrName(lh)+": "+n+" free"+(on?", you included":"")+(bs.has(key)?", the guild's often on then":""),onclick:()=>toggle(key)},h("b",{},hrName(lh)),h("span",{},n?n+" free":"–"))};
+  const band=(label,hrs)=>h("div",{class:"bt-band"},label?h("span",{class:"bt-band-l small ter"},label):null,h("div",{class:"bt-chips"},hrs.map(chip)));
+  const myList=[...my].sort((a,b)=>slotTime(a)-slotTime(b)).map(slotName);
+  const picker=[
+    h("div",{class:"bt-days",role:"group","aria-label":"Day, in your time"},DOW.map((d,i)=>{const b=dayBest(i);
+      return h("button",{type:"button","aria-pressed":String(i===day),class:i===today?"today":null,onclick:()=>setUi({btDay:i})},h("b",{},i===today?"Today":d.slice(0,3)),
+        h("span",{},b?b+" max":"·"),dayMine(i)?h("i",{class:"bt-mine-dot","aria-label":"you picked times this day"}):null)})),
+    h("div",{class:"bt-pick",role:"group","aria-label":"Raid times on "+DOW[day]+", in your time"},
+      all?band("Early morning",[5,6,7,8]):null,band("Daytime",DAY_HRS),band("Evening",TIME_HRS),
+      all?band("Late night",[0,1,2,3,4]):null),
+    h("div",{class:"row",style:"gap:.5rem"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({btAll:!all})},all?"Fewer hours":"All hours"),
+      !all&&outside?h("span",{class:"small ter"},outside+(outside===1?" person picked":" people picked")+" other hours."):null),
+    myList.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Your times: "),myList.slice(0,6).join(", ")+(myList.length>6?" and "+(myList.length-6)+" more":"")):null];
   return h("section",{class:"card bt","aria-labelledby":"bt-h",style:"gap:.75rem"},
-    h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"bt-h"},"Best Raid Times"),h("span",{class:"small ter"},ppl.length+(ppl.length===1?" person has":" people have")+" ticked times")),
-    h("p",{class:"small",style:"margin:0"},"Tap every box that suits you. The number is how many people are free then. Times are in your own time"+(zone?" ("+zone+")":"")+", so guildies in Canada, the east coast and Perth each see their own."),
+    h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"bt-h"},"Best Raid Times"),h("span",{class:"small ter"},ppl.length+(ppl.length===1?" person has":" people have")+" picked times")),
     top.length?h("ol",{class:"bt-top"},top.map(([key,n],i)=>{const rs=ppl.filter(r=>r.times.includes(key)),roles=ROLES.map(r=>[r,rs.filter(x=>roleOfRaider(x)===r).length]).filter(x=>x[1]);
       return h("li",{},medal(i+1),h("b",{},slotName(key)),h("span",{class:"small"}," · "+n+" free ("+roles.map(([r,c])=>roleCount(r,c)).join(", ")+")"),
         off?h("button",{type:"button",class:"btn ghost sm",onclick:()=>plan(key)},"Plan a raid then"):null)})):null,
-    h("div",{class:"bt-grid",role:"group","aria-label":"Raid times by day and hour, in your time"},h("span",{}),DOW.map((d,i)=>h("span",{class:"bt-d"+(i===today?" today":"")},i===today?"Today":d.slice(0,3))),
-      ...hours.flatMap((lh,ri)=>[h("span",{class:"bt-h"},hrName(lh)),...DOW.map((_,d)=>{const key=grid[ri][d],n=cnt[key]||0,on=my.has(key);
-        return h("button",{type:"button",class:"bt-c"+(n?" q"+Math.max(1,Math.ceil(n/max*5)):"")+(on?" mine":"")+(bs.has(key)?" busy":"")+(d===today?" today":""),"aria-pressed":String(on),
-          "aria-label":DOW[d]+" "+hrName(lh)+": "+n+" free"+(on?", you included":"")+(bs.has(key)?", the guild's often on then":""),onclick:()=>toggle(key)},n?String(n):"")})])),
-    h("div",{class:"row",style:"gap:.5rem"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({btAll:!all})},all?"Just 3pm to midnight":"Show all 24 hours"),
-      !all&&outside?h("span",{class:"small ter"},outside+(outside===1?" person picked":" people picked")+" times outside these hours."):null),
+    h("p",{class:"small",style:"margin:0"},"Pick a day, then tap every hour that suits you. Times are in your own time"+(zone?" ("+zone+")":"")+", so guildies in Canada, the east coast and Perth each see their own."),
+    picker,
     h("div",{class:"bt-key small ter"},h("span",{class:"bt-scale"},"Fewer",[1,2,3,4,5].map(q=>h("i",{class:"bt-c q"+q})),"More"),h("span",{},h("i",{class:"bt-c q3 mine"}),"You're free"),h("span",{},h("i",{class:"bt-c busy"}),"Guild's often online")),
     busyTop.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"When the guild's usually on anyway: "),busyTop.slice(0,3).map(slotName).join(", "),h("span",{class:"ter"}," (from the guild scribe).")):null)}
 
