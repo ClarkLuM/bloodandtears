@@ -1234,10 +1234,31 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .rp-form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:.75rem}
 .rp-form label{display:flex;flex-direction:column;gap:.25rem}.rp-form .rp-note{flex:1 1 14rem}
 .rp-form select,.rp-form input{font:inherit;height:2.5rem;padding:0 .625rem;border-radius:var(--r-md);border:1px solid var(--sep);background:var(--raised);color:var(--text)}
-#su-h,#bt-h,#rp-h{scroll-margin-top:5rem}
+#su-h,#bt-h,#rp-h,#rdr-h,#rf-h,#rl-h{scroll-margin-top:4.5rem}
 :root[data-theme="light"] .bt-c.q1,:root[data-theme="light"] .bt-c.q2{color:var(--text)}
 @media (max-width:700px){.rsu-groups{grid-template-columns:1fr}.bt-c{height:2rem}}
 /* Raid sign-ups polish (9 Dec): one-line raid tabs, the group fill bar, the gold "I'm in" panel, open slots, podium times, raid night cards. */
+/* Raids page clean-up (9 Dec): one line per raid at the top, a jump bar, flatter raid night cards, one-line Raid Firsts. */
+.rr-open{gap:.5rem}
+.rr-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rr-lines li+li{border-top:1px solid var(--sep)}
+.rr-line{display:flex;align-items:center;gap:.75rem;padding:.625rem 0;color:var(--text);text-decoration:none}
+.rr-l-n{display:flex;flex-direction:column;flex:1;min-width:0}.rr-l-n b{font:400 var(--fs-h4)/1.3 var(--display)}
+.rr-l-t{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .5rem}.rr-l-need{color:var(--sec)}
+.rr-l-go{color:var(--ter);font-size:1.25rem;line-height:1}
+@media (hover:hover) and (pointer:fine){.rr-line:hover .rr-l-n b{color:var(--gold-hi)}.rr-line:hover .rr-l-go{color:var(--gold-hi)}}
+@media (max-width:640px){.card.rr.rr-open{background:var(--raised);border:1px solid color-mix(in srgb,var(--gilt) 42%,transparent);padding:1rem 1.25rem}}
+.rd-jump{margin:0}
+.rp{background:none;border:0;border-radius:0;padding:0}.rp+.rp{border-top:1px solid var(--sep);padding-top:1rem}
+.rp-art{border-radius:var(--r-lg)}
+.rp-art::after{background:linear-gradient(180deg,transparent 30%,var(--raised))}
+.rp-body{padding:0 .25rem}
+.rp-head{align-items:flex-end}
+.rp-ttl{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}.rp-ttl h3{font:400 var(--fs-h3)/1.2 var(--display);margin:0}
+.rp-side{display:flex;align-items:center;gap:.375rem;flex:none}
+.rf .rf-row{align-items:center;padding:.5rem 0}.rf .rf-row:first-child{padding-top:0}
+.rf .rf-medal{width:2rem;height:2rem}
+.rf-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:.125rem .5rem}.rf-body .rf-line b{font:400 var(--fs-body)/1.3 var(--display);font-size:1.125rem}
 .rsu-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.rsu-top h2{margin:0}
 .rsu-acts{display:flex;gap:.375rem;flex:none}
 .ic-btn{width:2.25rem;height:2.25rem;padding:0;gap:0}.ic-btn svg{width:1.125rem!important;height:1.125rem!important;flex:none}
@@ -1301,7 +1322,7 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .rp-cal{flex:none;display:flex;flex-direction:column;align-items:center;width:3.25rem;border-radius:var(--r-md);overflow:hidden;border:1px solid var(--gilt);background:var(--raised);box-shadow:0 4px 14px rgb(0 0 0/.35)}
 .rp-cal>span{width:100%;text-align:center;font:700 var(--fs-micro,.6875rem)/1.4 var(--body);letter-spacing:.08em;background:linear-gradient(180deg,#8f2318,#5e140d);color:#f6e7c8;padding:.0625rem 0}
 .rp-cal>b{font:400 1.5rem/1.6 var(--display);color:var(--text)}
-.rp-head h3{flex:1;min-width:0;font:400 var(--fs-h3,1.375rem)/1.2 var(--display)}
+
 .rp-ans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.375rem;width:100%;max-width:22rem}
 .rp-ans button{font:inherit;font-weight:600;height:2.5rem;border-radius:var(--r-md);cursor:pointer;background:transparent;color:var(--sec);border:1px solid var(--sep)}
 .rp-ans button[aria-pressed="true"]{color:#fff;border-color:transparent}
@@ -5588,6 +5609,17 @@ function raidsCard(){
       note?h("p",{class:"small ter",style:"margin:0"},note):null,
       (()=>{const n=raidSignups(raidKey(name)).length;return h("a",{class:"small linkish",href:"#raids/signup",onclick:()=>{S.rdJump=null;S.ui.suRaid=raidKey(name)}},n?n+" signed up · see who":"Sign up for "+name)})(),loot)};
   const when=new Date(RAIDS_OPEN).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long",timeZone:"Australia/Perth"});
+  // Once raids are open the countdown has done its job: one line per raid (who's ready against the group it wants),
+  // tapping through to that raid's sign-ups. The role-by-role detail lives in Raid Sign-ups and Who's Ready.
+  if(open){const line=([name,size,want])=>{const have=fillRoles(ready,want),short=ROLES.filter(r=>have[r]<want[r]).map(r=>[r,want[r]-have[r]]),groups=raidGroups(ready,size,want),n=raidSignups(raidKey(name)).length;
+      return h("li",{},h("a",{class:"rr-line",href:"#raids/signup",onclick:()=>{S.rdJump=null;S.ui.suRaid=raidKey(name)}},
+        h("span",{class:"rr-l-n"},h("span",{class:"rr-l-t"},h("b",{},name),h("span",{class:"small ter"},size+" · "+(n?n+" signed up":"nobody signed up yet"))),
+          groups?h("span",{class:"tag rr-ok",style:"align-self:flex-start"},groups===1?"Group ready":groups+" groups ready"):h("span",{class:"small rr-l-need"},"Ready now: need "+short.map(([r,k])=>roleCount(r,k)).join(", "))),
+        h("span",{class:"rr-l-go","aria-hidden":"true"},"›")))};
+    return h("section",{class:"card rr rr-open","aria-labelledby":"raids-h"},
+      h("div",{class:"spread",style:"align-items:baseline;gap:.25rem .75rem"},h("h2",{class:"rr-eyebrow",id:"raids-h"},"Raids are open"),
+        h("span",{class:"small ter"},ready.length+(ready.length===1?" level 60":" level 60s")+(away?" (+"+away+" away)":"")+" · "+close+" at 55 to 59")),
+      h("ul",{class:"rr-lines"},RAIDS.map(line)))}
   return h("section",{class:"card rr","aria-labelledby":"raids-h"},h("div",{class:"rr-hero"},
     h("div",{class:"rr-count"},h("h2",{class:"rr-eyebrow",id:"raids-h"},open?"Raids are open":"Raids open in"),
       h("b",{},open?"Now":days===1?"1 day":days+" days"),h("span",{class:"small",style:"color:var(--sec)"},open?"Since "+when:when),
@@ -5641,15 +5673,20 @@ function viewRaids(){
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Sign up, pick the times that suit you, and see who's ready for each raid."))),dgTabs("raids")),
     raidsCard(),
+    raidJumpBar(),
     plansCard(),
     signupCard(),
     timesCard(),
-    raidFirsts(),
     h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
       short?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({rdFull:!full})},full?"Show less":"Show details (gear, attuned, last seen)"):null,
       full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. Once the armory sees someone wearing it, they're marked attuned for good, even after they take it off. A blank cell just means it hasn't been seen on them yet."):null),
+    raidFirsts(),
     lootCard,
     raidNights(),raidJump()]}
+// A row of small tabs under the raid lines that scroll to each part of the page (like the character page's jump bar).
+function raidJumpBar(){const parts=[["rp-h","Nights",(S.raidPlans||[]).some(p=>Date.parse(p.at)>Date.now()-6*36e5)||isOfficer()],["su-h","Sign up",1],["bt-h","Times",1],["rdr-h","Who's ready",1],["rf-h","Firsts",1],["rl-h","Loot",RAIDS.some(r=>raidHasLoot(r[0]))]].filter(x=>x[2]);
+  const go=id=>{const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})};
+  return h("nav",{class:"ch-jump rd-jump","aria-label":"Jump to"},parts.map(([id,l])=>h("button",{type:"button",onclick:()=>go(id)},l)))}
 
 // Raid Firsts: the guild's first night in each raid, from the guild scribe's raid notes (date and who was there).
 // Until someone's been in, the raid shows as up for grabs.
@@ -5659,9 +5696,9 @@ function raidFirsts(){const all=Object.values((S.scribe&&S.scribe.raids)||{}).fi
   return h("section",{class:"card","aria-labelledby":"rf-h",style:"gap:.75rem"},h("h2",{id:"rf-h"},"Raid Firsts"),
     h("ul",{class:"rf"},RAIDS.map(([name])=>{const r=firstIn(name),ppl=r?(r.ids||[]).map(memberById).filter(Boolean):[];
       return h("li",{class:"rf-row"+(r?" done":"")},h("span",{class:"rf-medal","aria-hidden":"true"},r?"1st":"?"),
-        h("span",{class:"rf-body"},h("b",{},name),r?h("span",{class:"small"},"First in "+day(r.day)+" · "+(r.ids||[]).length+" there"):h("span",{class:"small ter"},"Up for grabs. Nobody's been in yet."),
+        h("span",{class:"rf-body"},h("span",{class:"rf-line"},h("b",{},name),r?h("span",{class:"small"},day(r.day)+" · "+(r.ids||[]).length+" there"):h("span",{class:"small ter"},"Up for grabs")),
           ppl.length?h("span",{class:"rn-who"},ppl.map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m)))):null))})),
-    h("p",{class:"small ter",style:"margin:0"},"From the guild scribe's raid notes, so a night only counts once the scribe was there."))}
+    h("p",{class:"small ter",style:"margin:0"},"From the guild scribe's raid notes."))}
 // Raid nights the guild scribe was in: who was there. Newest first.
 function raidNights(){const rs=Object.values((S.scribe&&S.scribe.raids)||{}).filter(r=>r&&r.day).sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:0).slice(0,8);
   if(!rs.length)return null;
@@ -5850,13 +5887,14 @@ function timesCard(){
     top.length?h("ol",{class:"bt-top"},top.map(([key,n],i)=>{const rs=ppl.filter(r=>r.times.includes(key)),roles=ROLES.map(r=>[r,rs.filter(x=>roleOfRaider(x)===r).length]).filter(x=>x[1]);
       return h("li",{},medal(i+1),h("b",{},slotName(key)),h("span",{class:"small"}," · "+n+" free ("+roles.map(([r,c])=>roleCount(r,c)).join(", ")+")"),
         off?h("button",{type:"button",class:"btn ghost sm",onclick:()=>plan(key)},"Plan a raid then"):null)})):null,
-    h("p",{class:"small",style:"margin:0"},"Pick a day, then tap every hour that suits you. Times are in your own time"+(zone?" ("+zone+")":"")+", so guildies in Canada, the east coast and Perth each see their own."),
+    h("p",{class:"small ter",style:"margin:0"},"Pick a day, tap the hours that suit you. Shown in your time"+(zone?" ("+zone+")":"")+"."),
     picker,
-    h("div",{class:"bt-key small ter"},h("span",{class:"bt-scale"},"Fewer",[1,2,3,4,5].map(q=>h("i",{class:"bt-c q"+q})),"More"),h("span",{},h("i",{class:"bt-c q3 mine"}),"You're free"),h("span",{},h("i",{class:"bt-c busy"}),"Guild's often online")),
+    h("div",{class:"bt-key small ter"},h("span",{},h("i",{class:"bt-c q3 mine"}),"You're free"),h("span",{},h("i",{class:"bt-c busy"}),"Guild's often online")),
     busyTop.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"When the guild's usually on anyway: "),busyTop.slice(0,3).map(slotName).join(", "),h("span",{class:"ter"}," (from the guild scribe).")):null)}
 
 // Raid nights an officer has planned: when, and who's going. Answers live on each player's raider doc.
 const perthFmt=(t,o)=>new Date(t).toLocaleString("en-AU",{timeZone:"Australia/Perth",...o});
+const ownClockIn=(t,tz)=>new Date(t).toLocaleTimeString("en-AU",{timeZone:tz,hour:"numeric",minute:new Date(t).getMinutes()?"2-digit":undefined}).replace(/\s/g,"").toLowerCase();
 const untilText=t=>{const d=t-Date.now();if(d<0)return"Under way";if(d<36e5)return"Starting soon";if(d<864e5){const n=Math.round(d/36e5);return"In "+n+(n===1?" hour":" hours")}const n=Math.round(d/864e5);return n===1?"Tomorrow":"In "+n+" days"};
 function planAnswers(p){const g={going:[],maybe:[],no:[]};
   for(const r of S.raiders||[]){const v=r.rsvp&&r.rsvp[p.id];if(!g[v])continue;const s=r.raids&&r.raids[p.raid],m=(s&&charByPath(s.c))||memberById(r.id);
@@ -5883,9 +5921,9 @@ function plansCard(){
       h("div",{class:"rp-art","aria-hidden":"true",style:art?`background-image:url(${art})`:null}),
       h("div",{class:"rp-body"},
       h("div",{class:"rp-head"},h("span",{class:"rp-cal","aria-hidden":"true"},h("span",{},day.toLocaleDateString("en-AU",{weekday:"short"}).toUpperCase()),h("b",{},String(day.getDate()))),
-        h("h3",{},R[0]),h("span",{class:"tag"+(t-Date.now()<864e5?" gold":"")},untilText(t))),
-      h("p",{style:"margin:0"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})),", "+ownClock(t)+" your time"+
-        (inPerth()?"":" · "+perthFmt(t,{weekday:"short",hour:"numeric",minute:"2-digit"}).replace(/\s?([AaPp][Mm])/,(_,x)=>x.toLowerCase())+" in Perth")),
+        h("span",{class:"rp-ttl"},h("h3",{},R[0]),h("span",{class:"small"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)),
+          inPerth()?" Perth time":" your time · "+ownClockIn(t,"Australia/Perth")+" Perth")),
+        h("span",{class:"rp-side"},h("span",{class:"tag"+(t-Date.now()<864e5?" gold":"")},untilText(t)),icBtn(COPY_SVG,"Copy this raid night for Discord",()=>copyText(planText(p))))),
       p.note?h("p",{class:"small",style:"margin:0"},p.note):null,
       h("p",{class:"small",style:"margin:0"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe · "+g.no.length+" can't"+(R[1]?" · "+R[1]+" players needed":"")),
       g.going.length||g.maybe.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),charLink(x.m))),
@@ -5893,8 +5931,7 @@ function plansCard(){
       S.raidOff?null:mine?h("div",{class:"rp-ans",role:"group","aria-label":"Your answer"},[["going","Going"],["maybe","Maybe"],["no","Can't"]].map(([v,l])=>
           h("button",{type:"button",class:v,"aria-pressed":String(my===v),onclick:()=>saveRaider({rsvp:{...(mine.rsvp||{}),[p.id]:v===my?null:v}},v===my?"Answer cleared":v==="going"?"See you there":v==="maybe"?"Marked as maybe":"Marked as can't make it")},l)))
         :h("span",{class:"small ter"},"Pick your character in Raid Sign-ups to answer."),
-      h("div",{class:"rp-acts"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>copyText(planText(p))},svgSpan(COPY_SVG),"Copy for Discord"),
-        off?h("button",{type:"button",class:"btn ghost sm",onclick:()=>removePlan(p)},"Remove"):null)))};
+      off?h("div",{class:"rp-acts"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>removePlan(p)},"Remove")):null))};
   const pre=S.ui.planPre||{};
   const form=off?h("details",{class:"rp-new",open:!!S.ui.planPre||!plans.length},h("summary",{},"Plan a raid night"),
     h("div",{class:"rp-form"},
