@@ -5770,9 +5770,11 @@ function saveRaider(patch,msg,who){const r=who||myRaider();if(!r){toast("Tell th
   next.rsvp=Object.fromEntries(Object.entries(next.rsvp).filter(([k,v])=>v&&live.has(k)));
   write(setDoc(doc(db,"raiders",r.id),next),msg)}
 // Everyone signed up for one raid, first come first served.
+// DPS sign up as melee or ranged (saved as reach on their sign-up); older sign-ups go by class and spec.
+const REACH=["Melee","Ranged"];
 function raidSignups(k){const out=[];
   for(const r of S.raiders||[]){const s=r.raids&&r.raids[k];if(!s)continue;const m=charByPath(s.c);if(!m)continue;
-    const role=ROLES.includes(s.role)?s.role:(m.role||"DPS");out.push({r,m,role,role2:ROLES.includes(s.role2)&&s.role2!==role?s.role2:null,at:String(s.at||"")})}
+    const role=ROLES.includes(s.role)?s.role:(m.role||"DPS");out.push({r,m,role,role2:ROLES.includes(s.role2)&&s.role2!==role?s.role2:null,reach:role==="DPS"?(REACH.includes(s.reach)?s.reach:reachOf(m)):null,at:String(s.at||"")})}
   return out.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0)}
 function raidTally(k){const[name,size,want]=raidByKey(k),all=raidSignups(k),inn=all.slice(0,size),bench=all.slice(size),have=fillRoles(inn,want);
   return{name,size,want,all,inn,bench,have,short:ROLES.filter(r=>have[r]<want[r]).map(r=>[r,want[r]-have[r]])}}
@@ -5780,7 +5782,7 @@ async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(
 function signupText(k){const t=raidTally(k),nm=x=>nameOf(x.m)+" ("+(x.m.cls||"?")+")";
   const lines=["**"+t.name+" sign-ups: "+t.inn.length+" of "+t.size+"**"];
   for(const r of ROLES){const l=t.inn.filter(x=>x.role===r);let extra="";
-    if(r==="DPS"&&l.length){const me=l.filter(x=>reachOf(x.m)==="Melee").length,ra=l.filter(x=>reachOf(x.m)==="Ranged").length;extra=" ("+me+" melee, "+ra+" ranged)"}
+    if(r==="DPS"&&l.length){const me=l.filter(x=>x.reach==="Melee").length,ra=l.filter(x=>x.reach==="Ranged").length;extra=" ("+me+" melee, "+ra+" ranged)"}
     lines.push((r==="DPS"?"DPS":r+"s")+" "+l.length+"/"+t.want[r]+extra+": "+(l.length?l.map(nm).join(", "):"nobody yet"))}
   if(t.bench.length)lines.push("Standby: "+t.bench.map(nm).join(", "));
   lines.push(t.short.length?"Still need: "+t.short.map(([r,n])=>roleCount(r,n)).join(", "):"The group's full!");
@@ -5815,10 +5817,11 @@ function signupCard(){
     const fc=f.c&&charByPath(f.c),pick=fc&&isMine(fc)?fc:(my&&charByPath(my.c))||chars.find(m=>(+m.level||0)>=60)||chars[0];
     const role=f.role||(my&&!f.c?my.role:null)||pick.role||"DPS";
     const role2=f.role2!=null?f.role2:my&&!f.c?(my.role2||""):(pick.role2&&pick.role2!==role?pick.role2:"");
-    const setF=p=>setUi({suForm:{...(S.ui.suForm||{}),[k]:{c:pathOf(pick),role,role2,...p}}});
-    const changed=!!my&&(my.c!==pathOf(pick)||my.role!==role||(my.role2||"")!==role2);
+    const reach=role!=="DPS"?"":f.reach!=null?f.reach:my&&!f.c&&REACH.includes(my.reach)?my.reach:(reachOf(pick)||"");
+    const setF=p=>setUi({suForm:{...(S.ui.suForm||{}),[k]:{c:pathOf(pick),role,role2,reach,...p}}});
+    const changed=!!my&&(my.c!==pathOf(pick)||my.role!==role||(my.role2||"")!==role2||(role==="DPS"&&(my.reach||reachOf(pick)||"")!==reach));
     const clear=()=>{const x={...(S.ui.suForm||{})};delete x[k];S.ui.suForm=x};
-    const save=()=>{const raids={...(mine.raids||{}),[k]:{c:pathOf(pick),role,...(role2&&role2!==role?{role2}:{}),at:my&&my.at?my.at:nowIso()}};
+    const save=()=>{const raids={...(mine.raids||{}),[k]:{c:pathOf(pick),role,...(role2&&role2!==role?{role2}:{}),...(role==="DPS"&&REACH.includes(reach)?{reach}:{}),at:my&&my.at?my.at:nowIso()}};
       clear();saveRaider({raids},my?"Saved":"You're in for "+t.name)};
     const drop=()=>{const raids={...(mine.raids||{})};delete raids[k];clear();saveRaider({raids},"You've dropped out of "+t.name)};
     const standby=my&&myPos>=t.size;
@@ -5827,19 +5830,20 @@ function signupCard(){
         h("b",{},my?(standby?"You're on standby (number "+(myPos-t.size+1)+")":"You're in for "+t.name):"Coming to "+t.name+"?")),
       chars.length>1?segSel("Character",chars.map(m=>[pathOf(m),nameOf(m)+" · "+(m.level||"?")+" "+(m.cls||"")]),pathOf(pick),v=>{const c=charByPath(v);setF({c:v,role:(c&&c.role)||"DPS",role2:c&&c.role2&&c.role2!==c.role?c.role2:""})})
         :h("span",{class:"row",style:"gap:.5rem"},classIcon(pick.cls),h("span",{},nameOf(pick)),h("span",{class:"small ter"},[specOf(pick),pick.cls,"level "+(pick.level||"?")].filter(Boolean).join(" · "))),
-      h("div",{class:"rsu-pick"},h("span",{class:"small ter"},"Playing as"),roleSeg("Role",ROLES,role,v=>setF({role:v,role2:role2===v?"":role2}))),
+      h("div",{class:"rsu-pick"},h("span",{class:"small ter"},"Playing as"),roleSeg("Role",ROLES,role,v=>setF({role:v,role2:role2===v?"":role2,reach:v==="DPS"?(reachOf(pick)||""):""}))),
+      role==="DPS"?h("div",{class:"rsu-pick"},h("span",{class:"small ter"},"DPS type"),seg("Melee or ranged",REACH.map(r=>[r,r]),reach,v=>setF({reach:v}))):null,
       h("div",{class:"rsu-pick"},h("span",{class:"small ter"},"Can also"),seg("Backup role",[["","No"],...ROLES.filter(r=>r!==role).map(r=>[r,r])],role2,v=>setF({role2:v}))),
       h("div",{class:"row",style:"gap:.5rem"},!my?h("button",{type:"button",class:"btn rsu-go",onclick:save},"I'm in"):changed?h("button",{type:"button",class:"btn rsu-go",onclick:save},"Save changes"):null,
         my?h("button",{type:"button",class:"btn ghost",onclick:drop},"Drop out"):null))}
   const off=isOfficer();
   const kick=x=>{const raids={...(x.r.raids||{})};delete raids[k];saveRaider({raids},nameOf(x.m)+" taken off "+t.name,x.r)};
-  const row=x=>{const m=x.m,reach=x.role==="DPS"?reachOf(m):null;
+  const row=x=>{const m=x.m,reach=x.role==="DPS"?x.reach:null;
     return h("li",{class:"rsu-row"+(isMine(m)?" me":""),style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},classIcon(m.cls),
       h("span",{class:"rsu-n"},charLink(m),h("span",{class:"small ter"},[specOf(m),m.cls,"level "+(m.level||"?")].filter(Boolean).join(" · "))),
       h("span",{class:"rsu-t"},reach?h("span",{class:"tag"},reach):null,x.role2?h("span",{class:"small ter"},"or "+x.role2):null,
         off&&!isMine(m)?h("button",{type:"button",class:"rsu-x","aria-label":"Take "+nameOf(m)+" off "+t.name,title:"Take off the list",onclick:()=>kick(x)},"×"):null))};
   const groups=ROLES.map(r=>{const l=t.inn.filter(x=>x.role===r);
-    const sub=r==="DPS"&&l.length?" · "+l.filter(x=>reachOf(x.m)==="Melee").length+" melee, "+l.filter(x=>reachOf(x.m)==="Ranged").length+" ranged":"";
+    const sub=r==="DPS"&&l.length?" · "+l.filter(x=>x.reach==="Melee").length+" melee, "+l.filter(x=>x.reach==="Ranged").length+" ranged":"";
     const open=Math.max(0,t.want[r]-l.length),showOpen=Math.min(open,l.length?2:3),word=r==="DPS"?"DPS":r.toLowerCase();
     const openRows=Array.from({length:showOpen},(_,i)=>h("li",{class:"rsu-row open"},h("i",{"aria-hidden":"true"}),
       i===showOpen-1&&open>showOpen?"Open "+word+" slot, and "+(open-showOpen)+" more":"Open "+word+" slot"));
@@ -5863,7 +5867,7 @@ function signupCard(){
     t.all.length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Classes:"),Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([c,n])=>h("span",{class:"rsu-chip"},classIcon(c),c+" "+n)),
       missing.map(c=>h("span",{class:"rsu-chip gap",title:"No "+c+" signed up yet"},classIcon(c),"No "+c))):null,
     h("details",{class:"rsu-how"},h("summary",{},"How this works"),
-      h("p",{},"Class, spec and level come from the roster. Melee or ranged goes by class and spec. Past "+t.size+", sign-ups wait on standby, first in if someone drops out. Copy for Discord pastes the list with a link back here.")))}
+      h("p",{},"Class, spec and level come from the roster. DPS pick melee or ranged when they sign up. Past "+t.size+", sign-ups wait on standby, first in if someone drops out. Copy for Discord pastes the list with a link back here.")))}
 // Role buttons with their shield, cross and swords icons.
 const roleSeg=(label,roles,cur,pick)=>h("div",{class:"seg rsu-roles",role:"group","aria-label":label},roles.map(r=>h("button",{type:"button","aria-pressed":String(cur===r),onclick:()=>pick(r)},ic(r),r)));
 
@@ -5958,7 +5962,7 @@ const upcomingPlans=()=>(S.raidPlans||[]).filter(p=>Date.parse(p.at)>Date.now()-
 function answerPlan(p,v){const mine=myRaider();if(!mine)return;const my=mine.rsvp&&mine.rsvp[p.id],val=v===my?null:v,patch={rsvp:{...(mine.rsvp||{}),[p.id]:val}};
   let joined=false;
   if(val==="going"&&!(mine.raids&&mine.raids[p.raid])&&raidByKey(p.raid)){const chars=myChars(),c=chars.find(m=>(+m.level||0)>=60)||chars[0];
-    if(c){patch.raids={...(mine.raids||{}),[p.raid]:{c:pathOf(c),role:ROLES.includes(c.role)?c.role:"DPS",...(c.role2&&c.role2!==c.role&&ROLES.includes(c.role2)?{role2:c.role2}:{}),at:nowIso()}};joined=true}}
+    if(c){const cr=ROLES.includes(c.role)?c.role:"DPS",rc=cr==="DPS"?reachOf(c):null;patch.raids={...(mine.raids||{}),[p.raid]:{c:pathOf(c),role:cr,...(rc?{reach:rc}:{}),...(c.role2&&c.role2!==c.role&&ROLES.includes(c.role2)?{role2:c.role2}:{}),at:nowIso()}};joined=true}}
   const R=raidByKey(p.raid);
   saveRaider(patch,val===null?"Answer cleared":val==="going"?(joined?"See you there. You're signed up for "+(R?R[0]:"the raid")+" too.":"See you there"):val==="maybe"?"Marked as maybe":"Marked as can't make it")}
 const answerBtns=(p,mine)=>{const my=mine&&mine.rsvp&&mine.rsvp[p.id];
