@@ -5600,7 +5600,12 @@ function raidsCard(){
 // The Dungeons and Raids pages share one spot in the menu; this switch moves between them.
 const dgTabs=cur=>h("nav",{class:"seg dg-tabs","aria-label":"Dungeons and raids"},[["lfg","Dungeons"],["raids","Raids"]].map(([k,l])=>h("a",{href:"#"+k,"aria-current":cur===k?"page":null},l)));
 // The armory only shows what's worn, so the Onyxia amulet counts when it's around their neck.
-const hasAmulet=m=>Object.values(m.gear||{}).some(g=>g&&/drakefire amulet/i.test(g.name||""));
+// Onyxia's attunement: people only put the Drakefire Amulet on for raid night, so once the armory has seen it worn
+// it counts for good. gearSeen keeps every rare-or-better item a character has ever had on (item 16309), and older
+// characters have an "Equipped Drakefire Amulet" line in their journey.
+const AMULET_ID="16309";
+const hasAmulet=m=>Object.values(m.gear||{}).some(g=>g&&(String(g.id)===AMULET_ID||/drakefire amulet/i.test(g.name||"")))||
+  !!(m.gearSeen&&typeof m.gearSeen==="object"&&m.gearSeen[AMULET_ID])||(m.journey||[]).some(j=>j&&/drakefire amulet/i.test(j.t||""));
 function viewRaids(){
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
   const ord=m=>ROLES.indexOf(m.role||"DPS");
@@ -5612,24 +5617,24 @@ function viewRaids(){
   const row=m=>{const g=Object.values(m.gear||{}).filter(x=>x&&x.id),ep=g.filter(x=>+x.q>=4).length,bl=g.filter(x=>+x.q===3).length,a=m.armory||{};
     return h("tr",{class:isAway(m)?"rd-away":""},h("td",{"data-label":"Character"},who(m)),role(m),
       h("td",{"data-label":"Gear"},a.ilvl?h("span",{},"Item level "+a.ilvl):g.length?h("span",{},g.length+" of "+GEAR_ALL.length+" slots"):h("span",{class:"rd-blank","aria-label":"Not known yet"},"—"),ep||bl?h("span",{class:"l2"},[ep?ep+(ep===1?" epic":" epics"):"",bl?bl+(bl===1?" blue":" blues"):""].filter(Boolean).join(" · ")):null),
-      h("td",{"data-label":"Onyxia amulet"},hasAmulet(m)?h("span",{class:"tag rr-ok"},"Wearing it"):h("span",{class:"rd-blank","aria-label":"Not worn"},"—")),seen(m))};
+      h("td",{"data-label":"Onyxia attuned"},hasAmulet(m)?h("span",{class:"tag rr-ok"},"Attuned"):h("span",{class:"rd-blank","aria-label":"Not seen yet"},"—")),seen(m))};
   const nearRow=m=>{const lv=+m.level||1;
     return h("tr",{class:"rd-near"+(isAway(m)?" rd-away":"")},h("td",{"data-label":"Character"},who(m)),role(m),
       h("td",{"data-label":"Level"},h("span",{class:"rd-lv"},h("span",{},"Level "+lv),h("span",{class:"track","aria-hidden":"true"},h("i",{style:`width:${(lv-50)*10+5}%`}))),h("span",{class:"l2"},(60-lv)+" to go"+(fc60(m)?" · 60 around "+fcText(fc60(m)):""))),
-      h("td",{"data-label":"Onyxia amulet"}),seen(m))};
+      h("td",{"data-label":"Onyxia attuned"}),seen(m))};
   const grp=(t,n)=>h("tr",{class:"r-group"},h("td",{colspan:"5"},h("span",{class:"r-group-in"},t,h("span",{class:"small ter"},String(n)))));
-  const table=sixty.length||close.length?h("div",{class:"tablebox"},h("table",{class:"rd-t"},h("thead",{},h("tr",{},["Character","Role","Gear","Onyxia amulet","Last seen"].map(t=>h("th",{scope:"col"},t)))),
+  const table=sixty.length||close.length?h("div",{class:"tablebox"},h("table",{class:"rd-t"},h("thead",{},h("tr",{},["Character","Role","Gear","Onyxia attuned","Last seen"].map(t=>h("th",{scope:"col"},t)))),
       h("tbody",{},sixty.length?[grp("Level 60",sixty.length),...sixty.map(row)]:[],close.length?[grp("Nearly there · 50 to 59",close.length),...close.map(nearRow)]:[])))
     :emptyArt("peak","Nobody's level 50 or over yet. They'll be listed here as they get there.");
   // The short view: name chips, one line per role for the 60s, then the 50s with their level. The table is one tap away.
   const rdChip=(m,extra)=>h("span",{class:"chip rd-chip"+(isAway(m)?" away":""),title:isAway(m)?"Away two weeks or more":null},classIcon(m.cls),charLink(m),extra);
-  const amu=m=>hasAmulet(m)?h("span",{class:"rd-amu",title:"Wearing the Onyxia amulet","aria-label":"wearing the Onyxia amulet"},"◆"):null;
+  const amu=m=>hasAmulet(m)?h("span",{class:"rd-amu",title:"Attuned for Onyxia (seen wearing the Drakefire Amulet)","aria-label":"attuned for Onyxia"},"◆"):null;
   const short=sixty.length||close.length?h("div",{class:"rd-short"},
       sixty.length?h("div",{class:"rd-blk"},h("h3",{},"Level 60 ",h("span",{class:"small ter"},String(sixty.length))),
         ROLES.map(r=>{const l=sixty.filter(m=>(m.role||"DPS")===r);return l.length?h("div",{class:"rd-role",style:"--rc:"+ROLE_COL[r]},h("span",{class:"rd-role-l small"},ic(r),(r==="DPS"?"DPS":r+"s")+" "+l.length),h("div",{class:"rd-chips"},l.map(m=>rdChip(m,amu(m))))):null})):null,
       close.length?h("div",{class:"rd-blk"},h("h3",{},"Nearly there ",h("span",{class:"small ter"},"50 to 59 · "+close.length)),
         h("div",{class:"rd-chips"},close.map(m=>rdChip(m,h("span",{class:"rd-lvl",title:fc60(m)?"60 around "+fcText(fc60(m)):null},String(+m.level||1)))))):null,
-      sixty.some(hasAmulet)?h("p",{class:"small ter",style:"margin:0"},h("span",{class:"rd-amu"},"◆")," wearing the Onyxia amulet"):null):null;
+      sixty.some(hasAmulet)?h("p",{class:"small ter",style:"margin:0"},h("span",{class:"rd-amu"},"◆")," attuned for Onyxia (the armory has seen the Drakefire Amulet on them)"):null):null;
   const full=!!S.ui.rdFull;
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
@@ -5641,8 +5646,8 @@ function viewRaids(){
     timesCard(),
     raidFirsts(),
     h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
-      short?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({rdFull:!full})},full?"Show less":"Show details (gear, amulet, last seen)"):null,
-      full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. The armory only shows worn items, so a blank amulet cell may just mean it's in their bags."):null),
+      short?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({rdFull:!full})},full?"Show less":"Show details (gear, attuned, last seen)"):null,
+      full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. Once the armory sees someone wearing it, they're marked attuned for good, even after they take it off. A blank cell just means it hasn't been seen on them yet."):null),
     lootCard,
     raidNights(),raidJump()]}
 
