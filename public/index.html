@@ -2442,7 +2442,10 @@ main.ch-page .profile .card{padding-bottom:1.5rem}
 .r-pph b{color:var(--sec);font-weight:600;font-variant-numeric:tabular-nums}
 .r-pph .prof-ic{width:.875rem;height:.875rem}
 .r-pph .prof-ic+.r-pph-n{display:none}
-@media (max-width:380px){.l2-ph:has(.r-title) .r-pph{display:none}}
+.l2-ph.fit1 .r-pcls{display:none}.l2-ph.fit2 .r-pph+.r-pph{display:none}
+/* Opened roster row on phones: the page and section buttons share one line. */
+@media (max-width:640px){.r-acts{flex-wrap:nowrap;gap:.25rem;overflow-x:auto;scrollbar-width:none}.r-acts::-webkit-scrollbar{display:none}
+  .r-acts .btn{flex:1 0 auto!important;padding-inline:.625rem;white-space:nowrap}.r-acts-lg{display:none}}
 /* Roster on a computer: the arrow column is gone, so best loot gets the room and shows its whole name (wrapping onto
    up to three short lines, which still fit inside the row's height, so the row doesn't grow). */
 @media (min-width:761px){
@@ -3201,11 +3204,11 @@ function rosterDetail(m){
       (()=>{const sc=scribeOf(m),t=seenOf(m);return t?h("p",{class:"small"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,"Seen "+ago(t)+(sc&&sc.zone?" in "+sc.zone:"")):null})(),
       a.hk!=null?h("p",{class:"small",style:"margin-top:.25rem"},(+a.hk||0).toLocaleString("en-AU")+" kills · "+pvpRank(+a.rank||0)):null,
       st.k==="fresh"||st.k==="quiet"?null:[h("p",{class:"small",style:"margin-top:.5rem"},syncChip(m)),h("p",{class:"small ter",style:"margin-top:.25rem"},st.d)]),
-    h("div",{class:"r-acts"},h("a",{class:"btn sm",href:`#char/members/${m.id}`},"Open their page"),
+    h("div",{class:"r-acts"},h("a",{class:"btn sm",href:`#char/members/${m.id}`},"Open",h("span",{class:"r-acts-lg"}," their")," page"),
       // Straight to the part people usually open the page for.
       [Object.values(m.gear||{}).some(g=>g&&g.id)?["gear","Gear"]:null,trees.length?["tal","Talents"]:null,prof.length?["profs","Professions"]:null].filter(Boolean)
         .map(([k,l])=>h("a",{class:"btn sm ghost",href:`#char/members/${m.id}`,onclick:()=>{viewChar.jumpTo=k}},l)),
-      isMine(m)?null:h("button",{class:"btn sm ghost",type:"button",onclick:e=>{e.stopPropagation();togglePin(m)}},isPinned(m)?"Unpin":"Pin to the top"),
+      isMine(m)?null:h("button",{class:"btn sm ghost",type:"button",onclick:e=>{e.stopPropagation();togglePin(m)}},isPinned(m)?"Unpin":["Pin",h("span",{class:"r-acts-lg"}," to the top")]),
       free&&!isMine(m)?h("button",{class:"btn sm primary",type:"button",onclick:e=>{e.stopPropagation();claim(m);location.hash="#char/members/"+m.id}},"This is me"):null,
       )))}
 function viewRoster(){
@@ -3248,9 +3251,10 @@ function viewRoster(){
           h("span",{class:"l2 l2-wide"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,[classLine(m)||"—",roleText(m)].filter(Boolean).join(" · ")),
           // Phones: one line for everything under the name (title, class, role, top two professions), so the name gets the room.
           // Each profession is its icon and skill (the short name if the icon can't load). A title takes the role's place.
-          h("span",{class:"l2 l2-ph","aria-hidden":"true"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,
-            [m.cls||"",tt?null:roleText(m)].filter(Boolean).join(" · ")||"—",
-            pr.slice(0,tt?1:2).map(([p,v])=>h("span",{class:"r-pph"},profIc(p)?[profIc(p),h("span",{class:"r-pph-n"},PROF_SHORT[p]||p)]:h("span",{},PROF_SHORT[p]||p)," ",h("b",{},String(+v||0)))))))),
+          // If the line is still too long for the screen, fitPhoneLines drops the class word, then the second profession.
+          h("span",{class:"l2 l2-ph","aria-hidden":"true"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t),h("span",{class:"r-pcls"}," · ",m.cls||"")]
+              :m.cls?[m.cls,roleText(m)?h("span",{class:"r-pcls"}," · ",roleText(m)):null]:roleText(m)||"—",
+            pr.slice(0,2).map(([p,v])=>h("span",{class:"r-pph"},profIc(p)?[profIc(p),h("span",{class:"r-pph-n"},PROF_SHORT[p]||p)]:h("span",{},PROF_SHORT[p]||p)," ",h("b",{},String(+v||0)))))))),
       h("td",{"data-label":"Level"},h("button",{type:"button",class:"r-lv","aria-expanded":String(peek),title:"Their levelling pace",onclick:()=>setUi({rPeek:peek?null:m.id,rOpen:null})},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} lately`},"+"+gain):null,
         stt?h("span",{class:"r-st st-"+stt[2],title:stt[1]},stt[0]):null),
@@ -3276,6 +3280,7 @@ function viewRoster(){
   const tools=h("div",{class:"r-tools-wrap"+(u.rFiltersOpen?" open":"")},rosterFilters(),count);
   // The search, sort and column titles stay at the top while scrolling the list (desktop). The column titles sit just
   // under the tools, so the tools' height is measured.
+  requestAnimationFrame(fitPhoneLines);
   requestAnimationFrame(()=>{const t=document.querySelector(".r-tools-wrap"),l=document.querySelector(".roster-layout");if(!t||!l)return;
     const fit=()=>l.style.setProperty("--rt-h",t.offsetHeight+"px");fit();if(window.ResizeObserver&&!t._ro){t._ro=new ResizeObserver(fit);t._ro.observe(t)}});
   // On phones both columns merge into one, in this order: what people come for first, then what they can act on.
@@ -3285,6 +3290,11 @@ function viewRoster(){
     // The feed sits in the side column on computers, filling the space beside the list; phones keep it after the list.
     h("div",{class:"rl-col"},at(guildToday(),6),at(guildFeed(),4),at(siteUse(),12),at(discordBox(),13)))]}
 
+// Phone roster rows: the line under the name stays one line. When it doesn't fit, the class word goes first (the
+// colours already say it), then the second profession.
+function fitPhoneLines(){for(const el of document.querySelectorAll(".roster-t .l2-ph")){if(!el.offsetParent)continue;el.classList.remove("fit1","fit2");
+    const over=()=>el.scrollWidth>el.clientWidth+1;if(over())el.classList.add("fit1");if(over())el.classList.add("fit2")}
+  if(!fitPhoneLines.on){fitPhoneLines.on=true;let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fitPhoneLines,150)})}}
 // Their best equipped item: highest quality first (green and up).
 // Best loot: the rarest quality first (epic, then rare, then uncommon), then the highest item level, then the best stats.
 // Item level and stats come from Wowhead's tooltip data, asked for once per item and kept on the device; until they
