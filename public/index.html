@@ -162,7 +162,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:radial-gradient(110% 70% at 50% -10%,rgb(150 45 30/.28),transparent 60%),radial-gradient(140% 110% at 50% 40%,transparent 48%,rgb(0 0 0/.62) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .38 0 0 0 0 .25 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--base)}
 :root[data-theme="light"] body::before{background:radial-gradient(110% 70% at 50% -10%,rgb(255 236 200/.7),transparent 60%),radial-gradient(140% 110% at 50% 40%,transparent 50%,rgb(120 80 40/.2) 100%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--base)}
 body{background:var(--base)}html{background:var(--base)}body{background:transparent}
-.embers{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}html.scrolling .embers i,html.scrolling .flake{animation-play-state:paused}
+.embers{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.nt-ic{display:inline-flex;align-items:center;gap:.3125rem;white-space:nowrap}.nt-ic .cls-ic{width:.875rem;height:.875rem;opacity:.9}html.scrolling .embers i,html.scrolling .flake{animation-play-state:paused}
 .embers i{position:absolute;bottom:-8px;width:3px;height:3px;border-radius:50%;background:var(--c-embers-1);box-shadow:0 0 6px 2px rgb(255 140 60/.55);opacity:0;animation:ember linear infinite}
 @keyframes ember{0%{transform:translate(0,0);opacity:0}12%{opacity:.75}100%{transform:translate(var(--dx,30px),-92vh);opacity:0}}
 :root[data-theme="light"] .embers{display:none}
@@ -197,7 +198,6 @@ body{overflow-x:clip}
 ::selection{background:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--text)}
 html{scrollbar-color:var(--b-def) var(--base)}input,textarea{caret-color:var(--accent-text)}
 h1,h2,h3{text-wrap:balance}
-.see-all{display:inline-flex;align-items:center;min-height:1.75rem;padding:0 .25rem;margin:-.25rem -.25rem -.25rem 0}
 /* Touch: no grey tap flash or double-tap wait, and every press visibly lands. */
 html{-webkit-tap-highlight-color:transparent}
 a,button,summary,label,select,[role="button"]{touch-action:manipulation}
@@ -446,17 +446,9 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 
 .sb-lv{display:flex;flex-direction:column;gap:.375rem}.sb-lvn{font-size:var(--fs-caption);font-weight:600;color:var(--sec)}
 
-
-
 .sb-detail{margin-top:.375rem}
 
-
 .sb-t{display:flex;flex-direction:column;min-width:0;line-height:1.15}.sb-t b{font-size:var(--fs-small);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb-t .ter{font-size:var(--fs-eyebrow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-
-
-
-
 
 /* The podium: title holders as little cards on steps, on a lit stage */
 .ap{gap:.75rem;overflow:hidden}
@@ -809,8 +801,8 @@ main:focus{outline:none}
 .rec-v{font-variant-numeric:tabular-nums;color:var(--sec);white-space:nowrap;font-size:var(--fs-body-sm)}
 .rec-gap{color:var(--ter);padding-left:.875rem;line-height:1rem;font-size:var(--fs-caption)}
 .rec-more{align-self:flex-start;margin:.25rem 0 0}
-.rec-top{display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);gap:.75rem;align-items:start}
-@media (max-width:960px){.rec-top,.rec-a{grid-template-columns:minmax(0,1fr)}}
+/* Records: one part at a time under tabs (Leaderboards, This week, Speed, Duos, Title history). */
+.rec-tabbed{display:flex;flex-direction:column;gap:.75rem;min-width:0}
 .lb{gap:.75rem}.lb .seg{width:100%}.lb .seg button{flex:1}.lb-title{margin:0;color:var(--sec)}
 .lb-title b{color:var(--accent-text)}
 .rec-list:empty{display:none}
@@ -826,7 +818,6 @@ main:focus{outline:none}
 @media (max-width:1100px){.hot-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.hot-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Records: This Week beside the leaderboards, the Hall of Titles full width, the two links side by side */
-.rec-a{grid-template-columns:minmax(0,1fr) minmax(0,27rem);align-items:stretch}
 .rec-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 @media (max-width:760px){.rec-links{grid-template-columns:minmax(0,1fr)}}
 .hot-tile{background:var(--sunken);border:1px solid var(--sep);border-radius:var(--r-xl);min-width:0}
@@ -875,7 +866,7 @@ nav.bottom .nb-ic{display:flex}nav.bottom .nb-s{display:none}
   nav.bottom a{flex-direction:column;gap:.1875rem;min-height:3.75rem;padding:.375rem .125rem .3125rem;font-size:var(--fs-eyebrow);line-height:.875rem;letter-spacing:-.005em;min-width:0}
   nav.bottom a .nb-l,nav.bottom a .nb-s{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   nav.bottom a[aria-current="page"] .nb-ic{color:var(--accent-text)}
-  nav.bottom a{justify-content:flex-start}nav.bottom .nb-2{display:block;max-width:100%;white-space:normal;text-wrap:balance}
+  nav.bottom a{justify-content:flex-start}
   /* Search reads as a search field that takes the header's spare room; the guild's name stays on each page's heading. */
   .brand b{display:none}
   .hdr-tools{flex:1;min-width:0;margin-left:.25rem}
@@ -902,7 +893,6 @@ nav.bottom a[data-wc] .nb-ic::after{content:"";position:absolute;top:-.125rem;ri
 .preview-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .75rem;padding:.5rem 1rem;background:var(--c-preview-1);color:#fff;font-size:var(--fs-body-sm);text-align:center}
 .preview-strip a{color:var(--c-preview-2);font-weight:600}
 .update-strip{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;padding:.5rem 1rem;background:var(--raised);border-bottom:1px solid var(--accent-b,var(--b-def));font-size:var(--fs-body)}
-.helper-line{display:inline-flex;flex-wrap:wrap;gap:.25rem;align-items:center}.helper-line .dot{display:inline-block;border-radius:50%;vertical-align:middle}
 .update-strip .btn{border-color:var(--accent-text);color:var(--accent-text)}
 @keyframes swNext{from{opacity:.4;transform:translateX(2.5rem)}to{opacity:1;transform:none}}
 @keyframes swPrev{from{opacity:.4;transform:translateX(-2.5rem)}to{opacity:1;transform:none}}
@@ -951,7 +941,6 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .hot{gap:.75rem}.hot-g{display:flex;flex-direction:column;gap:.25rem}.hot-g h3{margin:.25rem 0 0}
 .hot-h{display:flex;flex-direction:column;min-width:0}.hot-h small{color:var(--sec);font-size:var(--fs-caption);font-variant-numeric:tabular-nums}
 .flav-edit{width:100%;max-width:22.5rem}.flav-edit>summary{cursor:pointer;color:var(--sec);font-size:var(--fs-body-sm);min-height:2.75rem;display:flex;align-items:center;justify-content:center}
-.stamp-key{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem .75rem;font-size:var(--fs-caption);color:var(--ter);max-width:22.5rem}.stamp-key li{display:inline-flex;align-items:center;gap:.375rem}.stamp-key b{font-weight:600;background:var(--c-stamp-1);border-radius:var(--r-pill);padding:0 .375rem;line-height:1.125rem}
 .oo-list{margin:.25rem 0 0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem;color:var(--sec)}
 .oo-off{list-style:none;margin:0;padding:0}.oo-off li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--sep)}
 .site-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1rem;padding-top:1.5rem;padding-bottom:6rem;color:var(--ter);font-size:var(--fs-caption);border-top:1px solid var(--sep);margin-top:2rem}
@@ -1065,6 +1054,12 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .gslot.empty img{opacity:.55}
 /* Empty slots step back: dimmer box, and the slot name alone (no "Empty" under it), so the gear they do have stands out. */
 .gs-row.empty .gslot{opacity:.45;border-style:dashed}.gs-row.empty .gs-name{color:var(--frame-text-4);font-weight:400}
+/* Rarity glow: uncommon and better shine softly in their colour, epics and up a little more. */
+.gslot.q2{box-shadow:0 0 6px -1px color-mix(in srgb,var(--wow-q2) 55%,transparent),inset 0 0 8px -2px color-mix(in srgb,var(--wow-q2) 45%,transparent)}
+.gslot.q3{box-shadow:0 0 8px -1px color-mix(in srgb,var(--wow-q3-bright) 65%,transparent),inset 0 0 9px -2px color-mix(in srgb,var(--wow-q3-bright) 50%,transparent)}
+.gslot.q4{box-shadow:0 0 11px 0 color-mix(in srgb,var(--wow-q4-bright) 70%,transparent),inset 0 0 10px -2px color-mix(in srgb,var(--wow-q4-bright) 55%,transparent)}
+.gslot.q5{box-shadow:0 0 12px 1px color-mix(in srgb,var(--wow-q5) 70%,transparent),inset 0 0 10px -2px color-mix(in srgb,var(--wow-q5) 55%,transparent)}
+.gslot.q6,.gslot.q7{box-shadow:0 0 11px 0 color-mix(in srgb,var(--wow-q6) 65%,transparent),inset 0 0 10px -2px color-mix(in srgb,var(--wow-q6) 50%,transparent)}
 .gslot.q0{border:2px solid var(--wow-q0)}.gslot.q1{border:2px solid #ffffff}.gslot.q2{border:2px solid var(--wow-q2)}.gslot.q3{border:2px solid var(--wow-q3)}.gslot.q4{border:2px solid var(--wow-q4)}.gslot.q5{border:2px solid var(--wow-q5)}.gslot.q6,.gslot.q7{border:2px solid var(--wow-q6)}
 
 .visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -1178,7 +1173,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 /* Character page: face beside the name, headline numbers in a strip, professions in two columns */
 .ch-hero{display:flex;align-items:center;gap:1rem;min-width:0}
 
-
 .ch-hero h1{margin:0}
 .prof-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;align-items:start}
 .prof-cols>div:only-child{grid-column:1/-1}
@@ -1202,7 +1196,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .sync-all{display:flex;flex-direction:column;gap:.375rem;margin-top:.375rem}
 /* Raid sign-ups, best times and raid nights */
 .rsu-me{display:flex;flex-direction:column;gap:.625rem;padding:1rem;border-radius:var(--r-xl);background:var(--sunken);border:1px solid var(--b-sub)}
-.rsu-me.in{border-color:color-mix(in srgb,var(--gold-hi) 45%,var(--b-sub))}
 .rsu-pick{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem}.rsu-pick>.small{min-width:4.5rem}
 .rsu-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .rsu-g{display:flex;flex-direction:column;gap:.375rem;min-width:0}.rsu-g h3{margin:0;display:flex;align-items:center;gap:.375rem;flex-wrap:wrap}
@@ -1216,8 +1209,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .rsu-cls{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .5rem}
 .rsu-chip{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem .5rem;border:1px solid var(--sep);border-radius:var(--r-md);font-size:var(--fs-small);white-space:nowrap}
 .rsu-chip.maybe{border-style:dashed}
-.bt-top{margin:0;padding-left:1.25rem;display:flex;flex-direction:column;gap:.375rem}.bt-top li{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
-.bt-grid{display:grid;grid-template-columns:2.75rem repeat(7,minmax(0,1fr));gap:.25rem;align-items:center;max-width:36rem}
 .bt-d,.bt-h{font-size:var(--fs-caption);color:var(--ter);text-align:center}.bt-h{text-align:right;padding-right:.25rem;white-space:nowrap}
 .bt-c{all:unset;box-sizing:border-box;position:relative;height:2.25rem;border-radius:var(--r-md);display:grid;place-items:center;font:600 var(--fs-small)/1 var(--body);color:#fff;
   background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sep) 70%,transparent);cursor:pointer;font-variant-numeric:tabular-nums}
@@ -1226,7 +1217,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .bt-c.busy::after{content:"";position:absolute;top:.25rem;right:.25rem;width:.3125rem;height:.3125rem;border-radius:50%;background:var(--text);opacity:.7}
 .bt-c:focus-visible{outline:2px solid var(--text);outline-offset:1px}
 @media (hover:hover){.bt-c:hover{box-shadow:inset 0 0 0 2px var(--sec)}.bt-c.mine:hover{box-shadow:inset 0 0 0 2px var(--gold-hi)}}
-.bt-key{display:flex;flex-wrap:wrap;gap:.5rem 1rem}.bt-key span{display:inline-flex;align-items:center;gap:.375rem}.bt-key i{display:inline-block;width:1.25rem;height:1rem;cursor:default}
 .rp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.75rem}
 .rp{display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:var(--r-xl);background:var(--sunken);border:1px solid var(--b-sub);scroll-margin-top:5rem}.rp h3{margin:0}
 .rp.hi .rp-cal{box-shadow:0 0 0 2px var(--gold-hi)}
@@ -1247,7 +1237,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 @media (hover:hover) and (pointer:fine){.nx-t:hover{color:var(--gold-hi)}}
 .nx .rp-ans{margin-top:.5rem}
 .you-strip{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .5rem;margin:0 0 .375rem;color:var(--sec)}
-.rd-cols,.rd-col{display:contents}
 .rd-tabs{position:sticky;top:0;z-index:30;width:100%;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;background:color-mix(in srgb,var(--sunken) 92%,transparent);backdrop-filter:blur(8px)}
 .rd-tabs::-webkit-scrollbar{display:none}.rd-tabs button{flex:1 0 auto;white-space:nowrap}
 /* Computers: the top card puts the next raid beside the three raid lines, so it reads as one tidy row. */
@@ -1264,7 +1253,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .rr-l-go{color:var(--ter);font-size:1.25rem;line-height:1}
 @media (hover:hover) and (pointer:fine){.rr-line:hover .rr-l-n b{color:var(--gold-hi)}.rr-line:hover .rr-l-go{color:var(--gold-hi)}}
 @media (max-width:640px){.card.rr.rr-open{padding:1.25rem 1rem 1rem}}
-.rd-jump{margin:0}
 .rp{background:none;border:0;border-radius:0;padding:0}.rp+.rp{border-top:1px solid var(--sep);padding-top:1rem}
 .rp-art{border-radius:var(--r-lg)}
 .rp-art::after{background:linear-gradient(180deg,transparent 30%,var(--raised))}
@@ -1306,6 +1294,9 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .rsu-roles button[aria-pressed="true"] .ic{color:var(--gilt)}
 .btn.rsu-go{min-width:9rem;background:linear-gradient(180deg,color-mix(in srgb,var(--gilt) 85%,#fff 15%),var(--gilt-deep));color:#1c1208;border-color:var(--gilt);box-shadow:0 2px 10px color-mix(in srgb,var(--gilt) 30%,transparent)}
 @media (hover:hover) and (pointer:fine){.btn.rsu-go:hover{filter:brightness(1.08)}}
+/* "This is me" on unclaimed character pages: big and gold, so it's the first thing you see. */
+.claim-me{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}.btn.claim-go{min-height:3rem;padding:0 1.75rem;font-size:var(--fs-lead);font-weight:700}
+@media (max-width:640px){.claim-me{flex-direction:column;align-items:stretch;text-align:center;width:100%}.btn.claim-go{width:100%}}
 .rsu-g h3 .ic{color:var(--rc)}
 .rsu-row .rsu-n>a{color:color-mix(in srgb,var(--cc,var(--text)) 62%,var(--text))}
 :root[data-theme="light"] .rsu-row .rsu-n>a{color:color-mix(in srgb,var(--cc,var(--text)) 45%,var(--text))}
@@ -1314,8 +1305,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .rsu-row.open i{flex:none;width:1.125rem;height:1.125rem;border-radius:var(--r-sm);border:1.5px dashed color-mix(in srgb,var(--rc) 55%,transparent)}
 .rsu-how{font-size:var(--fs-small);color:var(--ter)}.rsu-how summary{cursor:pointer;width:fit-content}.rsu-how p{margin:.375rem 0 0}
 .rsu-cls .rsu-chip.gap{border-style:dashed;color:var(--ter)}
-.bt-top{list-style:none;padding-left:0;gap:.5rem}.bt-top li{gap:.25rem .625rem}
-.bt-top .medal{width:1.625rem;height:1.625rem}
 .bt-d.today{color:var(--gold-hi);font-weight:700}
 .bt-c.today{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold-hi) 45%,transparent)}
 .bt-c.today.mine{box-shadow:inset 0 0 0 2px var(--gold-hi)}
@@ -1344,7 +1333,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .bt-c.bt-chip{height:auto;padding:.375rem .25rem;display:flex;flex-direction:column;gap:.125rem;color:var(--text)}
 .bt-chip b{font-weight:600}.bt-chip span{font-size:var(--fs-micro);font-weight:400;opacity:.8}
 .bt-chip.q3,.bt-chip.q4,.bt-chip.q5{color:#fff}
-.bt-scale{display:inline-flex;align-items:center;gap:.25rem}.bt-scale i{width:.875rem!important;height:.875rem!important;border-radius:3px}
 .rp{padding:0;overflow:hidden;gap:0}
 .rp-art{position:relative;height:4.5rem;background:radial-gradient(120% 140% at 20% 0%,color-mix(in srgb,var(--gilt) 22%,transparent),transparent 60%),linear-gradient(135deg,#3a1414,#140c0c);background-size:cover;background-position:center 35%}
 .rp-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--sunken))}
@@ -1683,8 +1671,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 
 .gt-eb,.label,.sb-h,.rb-h,.pf-kind,.dg-ach-eb{font:600 var(--fs-caption)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ter)}.gt-eb{margin:0}
 .dings{display:flex;flex-direction:column;gap:.5rem;margin-top:.625rem}
-.ding-l{font-size:var(--fs-caption);font-weight:600;line-height:1.125rem;padding:0 .4375rem;border-radius:var(--r-pill);background:color-mix(in srgb,var(--cc) 18%,transparent);color:color-mix(in srgb,var(--cc) 80%,#fff)}
-:root[data-theme="light"] .ding-l{color:color-mix(in srgb,var(--cc) 28%,var(--c-ding-1))}
 
 /* Milestones on the stat tiles */
 .total-to{font-style:normal;font-size:var(--fs-eyebrow);line-height:1rem;color:var(--ter);margin-top:.125rem;padding-bottom:.375rem}
@@ -1835,26 +1821,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
  .pt-t{font-size:var(--fs-small)}
 }
 
-/* Records: the top three on a podium */
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:.5rem;margin:.75rem 0 .25rem}
-.pod{display:flex;flex-direction:column;align-items:center;gap:.125rem;text-decoration:none;color:var(--text);min-width:0}
-.pod-f{position:relative;width:3.25rem;height:3.25rem;border-radius:50%;display:grid;place-items:center;font:600 var(--fs-body)/1 var(--display);background:color-mix(in srgb,var(--cc) 16%,var(--sunken));box-shadow:0 0 0 2px var(--raised),0 0 0 3.5px var(--cc);margin-bottom:.375rem;transition:transform var(--dur-2)}
-.pod-1 .pod-f{width:4rem;height:4rem;font-size:var(--fs-lead)}
-@media (hover:hover) and (pointer:fine){.pod:hover .pod-f{transform:translateY(-2px)}}
-.pod-m{position:absolute;right:-.375rem;bottom:-.375rem}.pod-m .medal{width:1.375rem;height:1.375rem;font-size:var(--fs-eyebrow);box-shadow:0 0 0 2px var(--raised)}
-.pod-n{font-size:var(--fs-body-sm);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:color-mix(in srgb,var(--cc) 80%,#fff)}
-/* Light mode: class colours like the rogue yellow need more of the dark mixed in to read on the pale cards. */
-:root[data-theme="light"] .pod-n{color:color-mix(in srgb,var(--cc) 28%,var(--c-pod-1))}
-.pod-v{font-size:var(--fs-caption);color:var(--sec);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pod-b{align-self:stretch;margin-top:.5rem;display:grid;place-items:start center;padding-top:.375rem;border-radius:var(--r-lg) var(--r-lg) 0 0;font:400 var(--fs-h4)/1 var(--display);color:var(--ter);background:linear-gradient(180deg,color-mix(in srgb,var(--cc) 22%,var(--sunken)),var(--sunken));border:1px solid color-mix(in srgb,var(--sep) 70%,transparent);border-bottom:0}
-.pod-1 .pod-b{height:4.5rem;color:var(--gold-hi)}.pod-2 .pod-b{height:3.25rem}.pod-3 .pod-b{height:2.25rem}
-.pod-pic{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--sunken)}
-.pod-1 .pod-b{background:linear-gradient(180deg,rgb(212 162 76 / .32),var(--sunken) 85%);border-color:rgb(212 162 76 / .45);box-shadow:inset 0 1px 0 rgb(255 230 170 / .25)}
-.pod-2 .pod-b{background:linear-gradient(180deg,rgb(200 205 215 / .2),var(--sunken) 85%);border-color:rgb(200 205 215 / .3)}
-.pod-3 .pod-b{background:linear-gradient(180deg,rgb(190 130 80 / .22),var(--sunken) 85%);border-color:rgb(190 130 80 / .35)}
-.pod-1 .pod-f{box-shadow:0 0 0 2px var(--raised),0 0 0 3.5px var(--cc),0 0 22px 2px rgb(212 162 76 / .35)}
-.pod.me .pod-n{text-decoration:underline;text-decoration-color:var(--accent-text);text-underline-offset:3px}
-.podium+.rec-list{border-top:1px solid color-mix(in srgb,var(--sep) 70%,transparent);padding-top:.375rem}
 /* Hall of Titles: plaques tinted in their frame */
 .hot-tiles{gap:.625rem}
 .hot-tile{position:relative;overflow:hidden;background:linear-gradient(90deg,color-mix(in srgb,var(--f0,transparent) 16%,var(--raised)),var(--raised) 70%);border-color:color-mix(in srgb,var(--f0,var(--sep)) 30%,var(--sep))}
@@ -1863,14 +1829,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 .hot-fr{width:.375rem;height:2.25rem;border-radius:var(--r-pill);box-shadow:none}
 .hot-txt b{font:400 var(--fs-body)/1.25rem var(--display);color:var(--gold-hi)}
 .hot-tile.free .hot-txt b{color:var(--sec)}
-/* Phones and tablets: This Week above the leaderboards (the two-column rule above was winning on small screens) */
-@media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr)}}
-/* Records top: This Week and the page links on the left, the leaderboards on the right */
-.rec-a{grid-template-columns:minmax(0,27rem) minmax(0,1fr);grid-template-areas:"lb week" "lb hist" "lb duos" "links links";grid-template-rows:auto auto 1fr auto;align-items:start;gap:1.25rem}.rec-a>.duos{grid-area:duos}.rec-a>.th-card{grid-area:hist}
-.rec-a>:nth-child(2){grid-area:week}.rec-a>.lb{grid-area:lb}.rec-a>.rec-links{grid-area:links;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
-@media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr);grid-template-areas:"lb" "week" "hist" "duos" "links";grid-template-rows:auto}}
-@media (max-width:640px){.rec-a>.rec-links{grid-template-columns:minmax(0,1fr)}}
-.rec-a .rec-link{flex-direction:column;align-items:flex-start;gap:.25rem}
 
 /* Phones vs wider screens: some parts come in two versions and only one shows. */
 .phone-only{display:none}
@@ -1918,22 +1876,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 .zm-top button::before{content:counter(zr);position:absolute;left:.25rem;top:.4375rem;font:400 var(--fs-lead)/1.25rem var(--display);color:var(--ter);width:1.25rem;text-align:center}
 .zm-top li:first-child button::before{color:var(--gold-hi)}
 /* Today, the weekly recap page and the guild level */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 .brand-mk{position:relative;display:block;flex:none;line-height:0;font-style:normal}
 
@@ -2040,7 +1982,7 @@ h1{font-weight:400;font-size:var(--fs-display-m);line-height:2.875rem;letter-spa
 @media (max-width:640px){h1{font-size:2.125rem;line-height:2.5rem}}
 h2,h2.big{font-weight:400;font-size:var(--fs-h3);line-height:1.875rem}
 .brand b,.spot-name,a.r-name,.dg-name b,.pt-name b,.r-cls-n,.lg-hd b,.ap-t,.hot-txt b,.dg-ach-t b{font-weight:400}
-.total b,.r-lv b,.spot-stats b,.cow-nums b,.ap-pl,.lg-rank,.pod-b,.zm-top button::before,.uf-t,.rr-count>b{font-family:var(--body)}
+.total b,.r-lv b,.spot-stats b,.cow-nums b,.ap-pl,.lg-rank,.zm-top button::before,.uf-t,.rr-count>b{font-family:var(--body)}
 /* the page title sits on a forged gold rule */
 .page-head{padding-bottom:1rem;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--gilt-deep) 12%,var(--gilt) 50%,var(--gilt-deep) 88%,transparent) 1}
 :root[data-theme="light"]{--gilt:#a87a35;--gilt-deep:#c9a66b}
@@ -2113,23 +2055,6 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 @container (max-width:34rem){.pp-book .pass-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:720px){.pp-book{grid-template-columns:1fr;gap:.5rem}.pp-page,.pp-page:nth-child(odd),.pp-page:nth-child(even){border-radius:var(--r-md);box-shadow:none}
   .pp-book .pass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.875rem .25rem}.pp-book .pass-seal{width:4rem;height:4rem}}
-/* Leaderboard podium: cards standing on stone steps, a soft light on first place */
-.podium{position:relative;isolation:isolate;gap:1rem;padding:1.5rem 1.25rem 0;border-radius:var(--r-xl);overflow:hidden;border:1px solid var(--sep);
-  background:radial-gradient(50% 70% at 50% 0%,color-mix(in srgb,var(--gilt) 11%,transparent),transparent 72%),linear-gradient(color-mix(in srgb,var(--raised) 70%,transparent),var(--sunken))}
-.podium .pod{gap:0}
-.pod-card{display:flex;flex-direction:column;align-items:center;gap:.125rem;width:100%;max-width:13rem;min-width:0;padding:1rem .75rem .875rem;border-radius:var(--r-xl);background:var(--raised);border:1px solid var(--b-sub);box-shadow:0 8px 20px rgb(0 0 0/.3)}
-.pod-1 .pod-card{border-color:color-mix(in srgb,var(--gilt) 40%,var(--b-sub))}
-.podium .pod-f{margin-bottom:.5rem}
-.podium .pod-n{font-size:var(--fs-body);line-height:1.25rem;white-space:normal;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.podium .pod-v{font-size:var(--fs-h3);line-height:1.75rem;font-weight:600;color:var(--text)}
-.podium .pod-b,.podium .pod-1 .pod-b,.podium .pod-2 .pod-b,.podium .pod-3 .pod-b{margin-top:.75rem;place-items:center;padding:0;border-radius:var(--r-md) var(--r-md) 0 0;border:1px solid var(--b-sub);border-bottom:0;color:var(--ter);font-size:var(--fs-h2);
-  background:linear-gradient(180deg,color-mix(in srgb,var(--text) 8%,var(--sunken)),var(--sunken));box-shadow:inset 0 1px 0 rgb(255 255 255/.06)}
-.podium .pod-1 .pod-b{height:6.5rem;color:var(--gilt)}.podium .pod-2 .pod-b{height:4.5rem}.podium .pod-3 .pod-b{height:3.25rem}
-.podium .pod-1 .pod-f{box-shadow:0 0 0 2px var(--raised),0 0 0 3.5px var(--cc),0 0 20px 2px color-mix(in srgb,var(--gilt) 30%,transparent)}
-:root[data-theme="light"] .pod-card{box-shadow:0 6px 16px rgb(80 50 30/.12)}
-@media (hover:hover) and (pointer:fine){.podium .pod:hover .pod-card{border-color:var(--b-def)}}
-@media (max-width:640px){.podium{gap:.375rem;padding:1rem .5rem 0}.pod-card{padding:.75rem .375rem .625rem}.podium .pod-n{font-size:var(--fs-small)}.podium .pod-v{font-size:var(--fs-body);line-height:1.375rem}
-  .podium .pod-1 .pod-b{height:4.5rem}.podium .pod-2 .pod-b{height:3.25rem}.podium .pod-3 .pod-b{height:2.25rem}.podium .pod-b{font-size:var(--fs-lead)!important}}
 /* Page moves (view transitions): a quick crossfade, and the tapped name gliding into place */
 ::view-transition-old(root){animation-duration:var(--dur-2)}
 ::view-transition-new(root){animation-duration:var(--dur-4);animation-delay:40ms}
@@ -2347,7 +2272,6 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 .rec-mv{display:inline-flex;align-items:center;padding:0 .3rem;border-radius:var(--r-sm);font:700 var(--fs-caption) var(--body);font-variant-numeric:tabular-nums;line-height:1.5;white-space:nowrap}
 .rec-mv.up{color:#5cc26b;background:rgb(92 194 107/.12)}.rec-mv.down{color:#e0707a;background:rgb(224 112 122/.12)}.rec-mv.new{color:var(--gilt);background:color-mix(in srgb,var(--gilt) 14%,transparent);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
 :root[data-theme="light"] .rec-mv.up{color:#2f6b1f}:root[data-theme="light"] .rec-mv.down{color:#a3263a}
-.pod .rec-mv{margin-top:.25rem;align-self:center}
 .rec-gaps{list-style:none;margin:0;padding:.625rem 0 0;border-top:1px solid var(--sep);display:flex;flex-direction:column;gap:.375rem;color:var(--sec)}.rec-gaps li.me{color:var(--text)}
 .th-now{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .th-now li{display:grid;grid-template-columns:minmax(0,9rem) minmax(0,1fr) auto;gap:.25rem .75rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--sep)}.th-now li:first-child{border-top:0}
@@ -2406,7 +2330,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .fb-list p{margin:.125rem 0 0;font-size:var(--fs-body-sm);white-space:pre-wrap;overflow-wrap:anywhere}
 /* Dungeon loading screens */
 .dgl{grid-column:1/-1;position:relative;z-index:1;display:flex;flex-direction:column;gap:.75rem;margin:.75rem 1.25rem .25rem}
-.dgl-art{position:relative;aspect-ratio:16/8;max-height:26rem;border-radius:var(--r-lg);overflow:hidden;background:var(--art) center/cover,#0f0a09;border:1px solid color-mix(in srgb,var(--gilt) 35%,transparent);box-shadow:0 18px 40px rgb(0 0 0/.45);animation:dglIn var(--dur-5) var(--ease-out) both}
+.dgl-art{position:relative;aspect-ratio:16/8;max-height:26rem;border-radius:var(--r-lg);overflow:hidden;background:var(--art) center/cover,#0f0a09;border:1px solid var(--b-sub);box-shadow:0 18px 40px rgb(0 0 0/.45);animation:dglIn var(--dur-5) var(--ease-out) both}
 .dgl-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgb(8 5 4/.92)),linear-gradient(90deg,rgb(8 5 4/.55),transparent 60%)}
 @keyframes dglIn{from{opacity:0;transform:scale(1.03)}}
 .dgl-t{position:absolute;z-index:1;left:1.25rem;right:1.25rem;bottom:1rem;display:flex;flex-direction:column;gap:.25rem}
@@ -2465,7 +2389,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .gc-t a{text-decoration:none}.gc-up{color:var(--success,#5fbf6a);font-size:.7em}
 .gc-win{background:color-mix(in srgb,var(--success,#5fbf6a) 9%,transparent)}
 .gc-sum>span{font-weight:600}.gc-pick{max-width:16rem}
-.lb-you{display:flex;align-items:baseline;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem;border:1px solid color-mix(in srgb,var(--gilt) 45%,var(--sep));border-radius:var(--r-lg,.75rem);background:color-mix(in srgb,var(--gilt) 8%,var(--raised));text-decoration:none;color:var(--text);font-size:var(--fs-body-sm)}
+.lb-you{display:flex;align-items:baseline;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem;border:1px solid var(--sep);border-radius:var(--r-lg,.75rem);background:var(--sunken);text-decoration:none;color:var(--text);font-size:var(--fs-body-sm)}
 .lb-you-k{font:600 var(--fs-eyebrow)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
 .lb-you-n{margin-left:auto;color:var(--sec)}
 .card-dlg{display:flex;flex-direction:column;align-items:center;gap:.75rem}.card-dlg>.spread{width:100%}
@@ -2812,6 +2736,8 @@ function claimBanner(){
     h("div",{class:"row"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character"),isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Not listed? Add it"):h("span",{class:"small ter",style:"align-self:center"},"Not listed? New guildies show up within the hour."),
       h("button",{class:"btn ghost",type:"button",onclick:()=>{setUi({claimHide:true},true);toast("Hidden. Claim any time from a character's page.")}},"Not now")))}
 const charLink=m=>h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m));
+// A name with a small class icon in front, for lists that otherwise show bare names (feed lines, title holders, speed records).
+const nameTag=(m,txt)=>h("span",{class:"nt-ic"},classIcon(m.cls),txt||charLink(m));
 // Class icons from Wowhead's icon set (where the gear icons come from), ringed in the class colour.
 // If an icon can't load, the old colour dot takes its place.
 const classIcon=cls=>{const c=CLASSES[cls];if(!c)return h("span",{class:"dot",style:"background:transparent"});
@@ -2993,6 +2919,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-10","Records in tabs, and a little shine","Records shows one part at a time under the Podium: Leaderboards, This week, Speed, Duos and Title history. Gear slots glow in their rarity colour, guild feed names and title holders show a small class icon, and dungeon pictures load faster.","#records"],
   ["2026-12-08","Raid sign-ups","Tap I'm in for Barrow Deeps, Hyjal Summit or Onyxia's Lair and pick your role. Your class and spec fill in by themselves. Tick the times that suit you, and answer Going, Maybe or Can't for planned raid nights. Copy for Discord shares the list.","#raids/signup"],
   ["2026-12-08","Character pages, tidied","The top of a character page is shorter on phones, the armory line is one quiet line, empty gear slots step back, and the spellbook shows six to a page on phones. On the roster, tapping a level shows their pace.","#roster"],
   ["2026-12-07","A tidier front page","The header fits on one line, the Guild Feed sits beside the roster on computers, every row says when they were last on, and Character of the Day shows a class crest when there's no picture.","#roster"],
@@ -3803,7 +3730,7 @@ function guildTotals(){
     const next=nx?"Next guild milestone: "+fmtN(nx.n)+" ("+fmtN(nx.n-v[k])+" to go)":"";
     // Nobody's got there yet: say so, and point at the Hall of Firsts.
     if(!v[k]&&(k==="epics"||k==="sixty")&&!(S.firsts||{})[k==="epics"?"epic":"lv60"])return h("a",{class:"total total-open",href:"#records",title:"See the Hall of Firsts",
-      onclick:e=>{e.preventDefault();setUi({raceTab:"firsts"},true);location.hash="#records";setTimeout(()=>{const el=document.getElementById("race-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},250)}},
+      onclick:e=>{e.preventDefault();setUi({raceTab:"firsts",rcTab:"week"},true);location.hash="#records";setTimeout(()=>{const el=document.getElementById("race-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},250)}},
       h("span",{},k==="epics"?"First epic:":"First 60:"),h("b",{},"up for grabs"));
         return h("div",{class:"total",title:[tip,next].filter(Boolean).join(". ")||null},
       h("b",{},fmtN(v[k])),h("span",{},/\ds$/.test(label)?[label.slice(0,-1),h("span",{class:"lc"},"s")]:label),wk?h("small",{},"+"+fmtN(wk)+(verb?" "+verb:"")+" this\u00a0week"):null,
@@ -4428,7 +4355,7 @@ function journeyText(j,m){const t=String(j.t||""),eq=/^(Equipped|Got) (.+)$/.exe
 /* ---------- Guild feed ---------- */
 // Built from what's already saved: journeys, new characters, the Hall of Firsts and guild milestones. Nothing extra is stored.
 // Lines use game slang ("dinged", "looted"); the saved journey text stays plain because other parts read it.
-const feedWho=m=>isMine(m)?h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)+" (you)"):charLink(m);
+const feedWho=m=>nameTag(m,isMine(m)?h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)+" (you)"):null);
 function feedItems(){
   // Each line has a kind, so Guild History can filter: level, loot, title, guild (joins and leaves), prof, pvp, dungeon, other.
   const out=[],push=(at,parts,k="other",m=null,bit)=>{const t=Date.parse(at||"");if(t)out.push({t,parts,k,who:m?nameOf(m).toLowerCase():"",m,bit})};
@@ -4542,14 +4469,14 @@ function firstsFlex(){
       h("div",{class:"ff-body"},h("p",{class:"ff-eb"},k==="lv60"?"The guild's first level 60":"The guild's first epic"),
         h("p",{class:"ff-big"},charLink(m),k==="lv60"?" hit level 60":[" found ",f.item&&f.item.id?qLink(f.item):h("b",{},"an epic")]),
         h("p",{class:"ff-sub"},when,h("span",{class:"ff-long"}," · "+days+(days===1?" day":" days")+" after launch · in the Hall of Firsts for good"))),
-      h("a",{class:"btn sm ff-go",href:"#records",onclick:()=>{S.ui.raceTab="firsts"}},"Hall of Firsts"),
+      h("a",{class:"btn sm ff-go",href:"#records",onclick:()=>{S.ui.raceTab="firsts";S.ui.rcTab="week"}},"Hall of Firsts"),
       // Seen it: hide this one on this device (it's still in the Hall of Firsts and the news strip).
       h("button",{type:"button",class:"ff-x","aria-label":"Hide this",title:"Hide this",onclick:()=>{try{localStorage.setItem("lg-ffx",JSON.stringify([...hid,k+"|"+f.at].slice(-20)))}catch(e){}render()}},ic("close"))))}
   return cards.length?h("div",{class:"ff-wrap"},cards):null}
 // On their character page, for good: a gold ribbon for each guild first they hold.
 function firstTags(m){const held=FIRSTS.filter(([k])=>{const f=(S.firsts||{})[k];return f&&f.id===m.id&&!f.by});if(!held.length)return null;
   return h("div",{class:"ft-tags"},held.map(([k])=>{const f=S.firsts[k],big=k==="epic"||k==="lv60";
-    return h("a",{class:"ft-tag"+(big?" big":""),href:"#records",onclick:()=>{S.ui.raceTab="firsts"},title:"In the Hall of Firsts since "+new Date(f.at).toLocaleDateString("en-AU",{day:"numeric",month:"long"})},
+    return h("a",{class:"ft-tag"+(big?" big":""),href:"#records",onclick:()=>{S.ui.raceTab="firsts";S.ui.rcTab="week"},title:"In the Hall of Firsts since "+new Date(f.at).toLocaleDateString("en-AU",{day:"numeric",month:"long"})},
       ic("first"),"Guild's "+FIRST_WORDS[k].replace(/^first to /,"first to "))}))}
 /* ---------- Neck and neck ---------- */
 // Two or more players on the same level who both dinged it in the last two days (from level 10, below 60). The biggest
@@ -4886,7 +4813,7 @@ const DG_ART={"Ragefire Chasm":"ragefire","Hall of Thanes":"thanes","Ruins of Lo
   "Zul'Farrak":"zulfarrak","Maraudon":"maraudon","Alcaz Island Prison":"alcaz","Sunken Temple":"sunken","Blackrock Depths":"brd","Dire Maul: East":"diremaul",
   "Lower Blackrock Spire":"spire","Blackmaw Hold":"blackmaw","Dire Maul: West":"diremaul","Dire Maul: North":"diremaul","Shaper's Terrace":"shapers",
   "Stratholme: Living":"stratholme","Stratholme: Undead":"stratholme","Scholomance":"scholomance","Upper Blackrock Spire":"spire","Onyxia's Lair":"onyxia"};
-const dgArt=(n,sm)=>DG_ART[n]?`art/dungeons/${sm?"sm/":""}${DG_ART[n]}.jpg`:"";
+const dgArt=(n,sm)=>DG_ART[n]?`art/dungeons/${sm?"sm/":""}${DG_ART[n]}.webp`:"";
 const DG_GROUPS=[["novice","Novice",["Ragefire Chasm","Ruins of Lordaeron","Wailing Caverns","The Deadmines","Shadowfang Keep","Excavation Site: Wetlands"],"Novice Spelunker"],
   ["experienced","Experienced",["City of Dalaran","Blackfathom Deeps","Gnomeregan","The Drowned City","Scarlet Monastery: Graveyard","Scarlet Monastery: Library",
     "Scarlet Monastery: Armory","Scarlet Monastery: Cathedral","Razorfen Kraul","Krol'Dok Stronghold"],"Experienced Spelunker"],
@@ -5139,7 +5066,7 @@ function quickest60(){return[...S.members,...S.alts].filter(m=>memberState(m)!==
 function speedCard(){const cl=fastestClears(),q=quickest60();if(!cl.length&&!q.length)return null;
   const tabs=[...(cl.length?[["clears","Fastest clears"]]:[]),...(q.length?[["60","Quickest to 60"]]:[])],tab=tabs.some(t=>t[0]===S.ui.spdTab)?S.ui.spdTab:tabs[0][0];
   const day=t=>new Date(t).toLocaleDateString("en-AU",{day:"numeric",month:"short"});
-  const names=l=>l.slice(0,5).flatMap((m,i)=>[i?", ":"",charLink(m)]).concat(l.length>5?[" and "+(l.length-5)+" more"]:[]);
+  const names=l=>l.slice(0,5).flatMap((m,i)=>[i?", ":"",nameTag(m)]).concat(l.length>5?[" and "+(l.length-5)+" more"]:[]);
   return h("section",{class:"card","aria-labelledby":"spd-h"},
     h("div",{class:"spread",style:"gap:.5rem 1rem"},h("h2",{id:"spd-h"},"Speed Records"),tabs.length>1?seg("Show",tabs,tab,k=>setUi({spdTab:k},true)):null),
     tab==="clears"?h("ol",{class:"spd"},cl.map(c=>h("li",{},h("b",{},c.d),h("span",{class:"spd-t"},fmtPlayed(c.secs)),
@@ -5178,7 +5105,7 @@ function hallOfTitles(inner){
       :x.tied?"Tied: "+x.tied.slice(0,3).map(r=>first(r[0])).join(", ")+(x.tied.length>3?"…":""):x.rows.length===1?"Only "+nameOf(x.rows[0][0])+" so far":"Up for grabs";
     const more=open?h("div",{class:"hot-more small"+anim("t:"+x.k)},
       h("span",{class:"ter"},x.how+(fr?" · "+(/frame$/i.test(fr.name)?fr.name:fr.name+" frame"):"")),
-      x.holder?h("span",{},charLink(x.holder[0])," · "+x.fmt(x.holder[1])+(rg?" · "+rg.text.toLowerCase():"")):null,
+      x.holder?h("span",{},nameTag(x.holder[0])," · "+x.fmt(x.holder[1])+(rg?" · "+rg.text.toLowerCase():"")):null,
       x.tied?h("span",{},"Tied: ",x.tied.map((r,i)=>[i?", ":"",charLink(r[0])])," · "+x.fmt(x.tied[0][1])):null,
       x.next?h("span",{},"Next: ",charLink(x.next[0])," · ",x.fmt(x.next[1])):x.holder?null:h("span",{class:"ter"},"Be alone at the top of the board to take it.")):null;
     return h("li",{class:"hot-tile"+(open?" open":"")+(x.holder&&isMine(x.holder[0])?" me":"")+(x.holder?"":" free"),style:fr?`--f0:${fr.f[0]};--f1:${fr.f[1]}`:null},
@@ -5236,14 +5163,22 @@ function podiumCard(){
           h("span",{class:"ap-q"},PODIUM_QUIP[x.k]||x.how),h("span",{class:"ap-v"},x.fmt(x.holder[1])),rg?h("span",{class:"ap-r"},rg.text):null))})),
     h("div",{class:"ap-floor","aria-hidden":"true"})),
     S.ui.apAll?h("div",{id:"ap-all",class:"ap-all hot"+anim("apAll")},hot.body):null)}
+// Records shows one part at a time under the Podium: Leaderboards, This week, Speed, Duos, Title history.
+// A part with nothing in it yet gets no tab.
+const RC_TABS=[["boards","Leaderboards",()=>recBoards()],["week","This week",()=>raceCard()],["speed","Speed",()=>speedCard()],["duos","Duos",()=>duosCard()],["titles","Title history",()=>titleHistory()]];
+function recTabbed(){
+  {const hm=location.hash.match(/^#records\/(boards|week|speed|duos|titles)/);if(hm&&S.rcTabHash!==location.hash){S.rcTabHash=location.hash;S.ui.rcTab=hm[1]}}
+  const parts=RC_TABS.map(([k,l,f])=>[k,l,f()]).filter(x=>x[2]);if(!parts.length)return null;
+  const cur=parts.find(x=>x[0]===S.ui.rcTab)||parts[0];
+  return h("div",{class:"rec-tabbed"},parts.length>1?h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Records"},parts.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===cur[0]),"aria-pressed":String(k===cur[0]),onclick:()=>setUi({rcTab:k})},l))):null,cur[2])}
 function viewRecords(){
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory. It moves every time someone syncs.")))),
-    // Who's top first: the Podium, then the Leaderboards (left on a computer, next on a phone), then This Week and the page links.
-    // The page order matches what you see, so keyboards and screen readers go the same way.
+    // Who's top first: the Podium, then one part at a time under tabs (like Raids), then the links to other pages.
+    // Links from Discord (#records/boards, #records/week, ...) open their tab.
     podiumCard(),
-    h("div",{class:"rec-top rec-a"},recBoards(),raceCard(),speedCard(),duosCard(),
-    titleHistory(),h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
-    h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →")))),
+    recTabbed(),
+    h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
+    h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →"))),
     h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
 // When the guild plays: how many guildies are online by day of the week and hour (Perth), from the guild scribe's
 // five-minute checks. It only knows hours when the scribe was online, so blank cells are "not watched", not "empty".
@@ -5795,14 +5730,6 @@ function raidSignups(k){const out=[];
 function raidTally(k){const[name,size,want]=raidByKey(k),all=raidSignups(k),inn=all.slice(0,size),bench=all.slice(size),have=fillRoles(inn,want);
   return{name,size,want,all,inn,bench,have,short:ROLES.filter(r=>have[r]<want[r]).map(r=>[r,want[r]-have[r]])}}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||"Copied. Paste it into Discord.")}catch(e){toast("Couldn't copy on this device.")}}
-function signupText(k){const t=raidTally(k),nm=x=>nameOf(x.m)+" ("+(x.m.cls||"?")+")";
-  const lines=["**"+t.name+" sign-ups: "+t.inn.length+" of "+t.size+"**"];
-  for(const r of ROLES){const l=t.inn.filter(x=>x.role===r);let extra="";
-    if(r==="DPS"&&l.length){const me=l.filter(x=>x.reach==="Melee").length,ra=l.filter(x=>x.reach==="Ranged").length;extra=" ("+me+" melee, "+ra+" ranged)"}
-    lines.push((r==="DPS"?"DPS":r+"s")+" "+l.length+"/"+t.want[r]+extra+": "+(l.length?l.map(nm).join(", "):"nobody yet"))}
-  if(t.bench.length)lines.push("Standby: "+t.bench.map(nm).join(", "));
-  lines.push(t.short.length?"Still need: "+t.short.map(([r,n])=>roleCount(r,n)).join(", "):"The group's full!");
-  lines.push("Sign up here: "+SITE+"#raids/signup");return lines.join("\n")}
 // The sign-up list as a picture for Discord: the fill bar, then Tanks, Healers and DPS side by side in class colours,
 // with standby underneath. Copy for Discord on Raid Sign-ups makes this; the link button still copies the link.
 function signupPng(k){const t=raidTally(k),W=720,colW=(W-48-32)/3,rowH=26;
@@ -6246,7 +6173,7 @@ function viewChar(coll,id){
         isOfficer()&&!m.isAlt&&Array.isArray(m.owners)&&!owns(m)&&!isOfficerChar(m)?[isScribeChar(m)?"Remove guild scribe":"Make guild scribe (can upload the scribe file)",()=>setScribe(m,!isScribeChar(m))]:null,
         isOfficer()&&!m.isAlt&&Array.isArray(m.owners)&&m.owners.length?["Free up for claiming",()=>freeUp(m)]:null]),
       can?h("button",{class:"btn primary",onclick:()=>openEdit(m)},"Edit character"):null)
-      :(!m.isAlt&&!Array.isArray(m.owners))?h("button",{class:"btn primary",onclick:()=>claim(m)},"This is me")
+      :(!m.isAlt&&!Array.isArray(m.owners))?h("div",{class:"claim-me"},h("button",{class:"btn rsu-go claim-go",type:"button",onclick:()=>claim(m)},"This is me"),h("span",{class:"small ter"},"Claim it to set your status, keep your gear fresh and sign up for raids."))
       :!m.isAlt&&S.user?(myReq(m)?h("div",{class:"ask-wait"},h("span",{class:"small"},"You asked to edit this from here "+(ago(m.ownerReq.at)||"just now")+". An officer, or a device that already has it, can approve."),
           h("button",{class:"btn sm ghost",type:"button",onclick:()=>cancelAsk(m)},"Cancel"))
         :h("div",{class:"ask-wait"},h("button",{class:"btn",type:"button",title:"It's claimed on another phone or computer. This asks for this one to be added; an officer or your other device approves it.",onclick:()=>askDevice(m)},"This is me, on a new device"),
@@ -7171,7 +7098,7 @@ function milestoneToast({badge,title,sub},after){
 /* ---------- render ---------- */
 function route(){const p=(location.hash||"#roster").slice(1).split("/");
   // The Cards page is now the Roster's Cards view: old links (and the old card games) land there.
-  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]!=="where"))return{page:"activity",tab:"history"};if(p[0]==="activity")return{page:"activity",tab:"where"};if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(["today","recap","guild","style"].includes(p[0]))return{page:p[0]};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
+  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]!=="where"))return{page:"activity",tab:"history"};if(p[0]==="activity")return{page:"activity",tab:"where"};if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
 // Saved pages: a copy of the last few pages seen goes on this device, a moment after each redraw, so the next visit
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
