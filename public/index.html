@@ -5803,6 +5803,36 @@ function signupText(k){const t=raidTally(k),nm=x=>nameOf(x.m)+" ("+(x.m.cls||"?"
   if(t.bench.length)lines.push("Standby: "+t.bench.map(nm).join(", "));
   lines.push(t.short.length?"Still need: "+t.short.map(([r,n])=>roleCount(r,n)).join(", "):"The group's full!");
   lines.push("Sign up here: "+SITE+"#raids/signup");return lines.join("\n")}
+// The sign-up list as a picture for Discord: the fill bar, then Tanks, Healers and DPS side by side in class colours,
+// with standby underneath. Copy for Discord on Raid Sign-ups makes this; the link button still copies the link.
+function signupPng(k){const t=raidTally(k),W=720,colW=(W-48-32)/3,rowH=26;
+  const cols=ROLES.map(r=>t.inn.filter(x=>x.role===r)),maxRows=Math.max(1,...cols.map(l=>l.length)),bench=t.bench.slice(0,12);
+  const H=104+44+32+maxRows*rowH+(bench.length?46+Math.ceil(bench.length/3)*rowH:0)+70;
+  const sub="Blood and Tears · "+t.inn.length+" of "+t.size+" · "+(t.short.length?"still need "+t.short.map(([r,n])=>roleCount(r,n)).join(", "):"the group's full");
+  return pngSheet({sheet:{name:t.name,sub}},W,H,"Raid sign-ups",async({x,rr,body,disp,top,H})=>{
+    const ppl=[...t.inn,...bench],icons=new Map();
+    await Promise.all([...new Set(ppl.map(p=>p.m.cls).filter(c=>CLASSES[c]))].map(async c=>icons.set(c,await pngImg(`https://wow.zamimg.com/images/wow/icons/medium/classicon_${c.toLowerCase()}.jpg`))));
+    // The fill bar: one slot per place, by role.
+    let sx=24;const sw=t.size>20?8:14,sg=t.size>20?3:4;
+    for(const r of ROLES){const l=t.inn.filter(x=>x.role===r);x.fillStyle=ROLE_COL[r];x.font=body(700,12);x.textBaseline="middle";x.fillText(r==="DPS"?"DPS":r[0],sx,top+11);sx+=r==="DPS"?30:14;
+      for(let i=0;i<t.want[r];i++){const p=l[i];rr(sx,top+2,sw,18,3);if(p){x.fillStyle=CLASSES[p.m.cls]||"#888";x.fill()}else{x.lineWidth=1;x.strokeStyle=ROLE_COL[r]+"99";x.stroke()}sx+=sw+sg}
+      sx+=14}
+    x.textBaseline="alphabetic";
+    const person=(p,X,Y,w)=>{const cc=CLASSES[p.m.cls]||"#bfaea9",ico=icons.get(p.m.cls);let nx=X;
+      if(ico){x.save();rr(nx,Y-13,16,16,3);x.clip();x.drawImage(ico,nx,Y-13,16,16);x.restore();nx+=22}
+      const tag=p.role==="DPS"&&p.reach?p.reach:p.role2?"or "+p.role2:"";
+      x.fillStyle=cc;x.font=body(600,14);x.fillText(pngFit(x,nameOf(p.m),w-(nx-X)-(tag?58:0)),nx,Y);
+      if(tag){x.textAlign="right";x.fillStyle="#8b7b79";x.font=body(500,11);x.fillText(tag,X+w,Y);x.textAlign="left"}};
+    const y0=top+44;
+    ROLES.forEach((r,ci)=>{const X=24+ci*(colW+16),l=cols[ci];
+      x.fillStyle=ROLE_COL[r];x.font=body(700,15);x.fillText(r==="DPS"?"DPS":r+"s",X,y0+6);
+      x.fillStyle="#8b7b79";x.font=body(500,12);x.textAlign="right";x.fillText(l.length+" / "+t.want[r],X+colW,y0+6);x.textAlign="left";
+      x.fillStyle="rgba(212,166,92,.25)";x.fillRect(X,y0+14,colW,1);
+      if(!l.length){x.fillStyle="#6f625f";x.font=body(500,13);x.fillText("Nobody yet",X,y0+38)}
+      l.forEach((p,i)=>person(p,X,y0+38+i*rowH,colW))});
+    if(bench.length){const by=y0+38+maxRows*rowH+16;x.fillStyle="#d4a65c";x.font=disp(16);x.fillText("Standby",24,by);
+      bench.forEach((p,i)=>person(p,24+(i%3)*(colW+16),by+28+Math.floor(i/3)*rowH,colW))}
+    x.fillStyle="#bfaea9";x.font=body(500,12);x.fillText("Sign up: "+SITE.replace(/^https:\/\//,"")+"#raids/signup",24,H-56)})}
 // "Which one is you?": a device with no character yet claims one here, so it can sign up.
 function claimPanel(){const free=S.members.filter(m=>memberState(m)==="current"&&!Array.isArray(m.owners)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
   const m=S.ui.suClaim&&memberById(S.ui.suClaim);
@@ -5876,7 +5906,7 @@ function signupCard(){
     fillBar(t));
   return h("section",{class:"card rsu","aria-labelledby":"su-h",style:"gap:.75rem"},
     h("div",{class:"rsu-top"},h("h2",{id:"su-h"},"Raid Sign-ups"),
-      h("div",{class:"rsu-acts"},icBtn(COPY_SVG,"Copy "+t.name+" sign-ups for Discord",()=>copyText(signupText(k))),
+      h("div",{class:"rsu-acts"},icBtn(COPY_SVG,"Copy "+t.name+" sign-ups as a picture for Discord",()=>copyPng(()=>signupPng(k),raidKey(t.name)+"-signups","sign-up")),
         icBtn(LINK_SVG,"Copy the sign-up link",()=>copyText(SITE+"#raids/signup","Link copied. Paste it into Discord.")))),
     h("div",{class:"seg rsu-raids",role:"group","aria-label":"Raid"},RAIDS.map(([n,size])=>{const rk=raidKey(n),c=raidSignups(rk).length;
       return h("button",{type:"button","aria-pressed":String(rk===k),onclick:()=>setUi({suRaid:rk})},h("b",{},n),h("span",{},Math.min(c,size)+" of "+size+(c>size?" +"+(c-size):"")))})),
