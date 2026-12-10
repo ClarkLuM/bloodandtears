@@ -801,8 +801,8 @@ main:focus{outline:none}
 .rec-v{font-variant-numeric:tabular-nums;color:var(--sec);white-space:nowrap;font-size:var(--fs-body-sm)}
 .rec-gap{color:var(--ter);padding-left:.875rem;line-height:1rem;font-size:var(--fs-caption)}
 .rec-more{align-self:flex-start;margin:.25rem 0 0}
-/* Records: one part at a time under tabs (Leaderboards, This week, Speed, Duos, Title history). */
-.rec-tabbed{display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.rec-top{display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);gap:.75rem;align-items:start}
+@media (max-width:960px){.rec-top,.rec-a{grid-template-columns:minmax(0,1fr)}}
 .lb{gap:.75rem}.lb .seg{width:100%}.lb .seg button{flex:1}.lb-title{margin:0;color:var(--sec)}
 .lb-title b{color:var(--accent-text)}
 .rec-list:empty{display:none}
@@ -818,6 +818,7 @@ main:focus{outline:none}
 @media (max-width:1100px){.hot-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.hot-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Records: This Week beside the leaderboards, the Hall of Titles full width, the two links side by side */
+.rec-a{grid-template-columns:minmax(0,1fr) minmax(0,27rem);align-items:stretch}
 .rec-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
 @media (max-width:760px){.rec-links{grid-template-columns:minmax(0,1fr)}}
 .hot-tile{background:var(--sunken);border:1px solid var(--sep);border-radius:var(--r-xl);min-width:0}
@@ -1829,6 +1830,14 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 .hot-fr{width:.375rem;height:2.25rem;border-radius:var(--r-pill);box-shadow:none}
 .hot-txt b{font:400 var(--fs-body)/1.25rem var(--display);color:var(--gold-hi)}
 .hot-tile.free .hot-txt b{color:var(--sec)}
+/* Phones and tablets: This Week above the leaderboards (the two-column rule above was winning on small screens) */
+@media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr)}}
+/* Records top: This Week and the page links on the left, the leaderboards on the right */
+.rec-a{grid-template-columns:minmax(0,27rem) minmax(0,1fr);grid-template-areas:"lb week" "lb hist" "lb duos" "links links";grid-template-rows:auto auto 1fr auto;align-items:start;gap:1.25rem}.rec-a>.duos{grid-area:duos}.rec-a>.th-card{grid-area:hist}
+.rec-a>:nth-child(2){grid-area:week}.rec-a>.lb{grid-area:lb}.rec-a>.rec-links{grid-area:links;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+@media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr);grid-template-areas:"lb" "week" "hist" "duos" "links";grid-template-rows:auto}}
+@media (max-width:640px){.rec-a>.rec-links{grid-template-columns:minmax(0,1fr)}}
+.rec-a .rec-link{flex-direction:column;align-items:flex-start;gap:.25rem}
 
 /* Phones vs wider screens: some parts come in two versions and only one shows. */
 .phone-only{display:none}
@@ -2919,7 +2928,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-10","Records in tabs, and a little shine","Records shows one part at a time under the Podium: Leaderboards, This week, Speed, Duos and Title history. Gear slots glow in their rarity colour, guild feed names and title holders show a small class icon, and dungeon pictures load faster.","#records"],
+  ["2026-12-10","A little shine","Gear slots glow in their rarity colour, guild feed names and title holders show a small class icon, and dungeon pictures load faster.","#records"],
   ["2026-12-08","Raid sign-ups","Tap I'm in for Barrow Deeps, Hyjal Summit or Onyxia's Lair and pick your role. Your class and spec fill in by themselves. Tick the times that suit you, and answer Going, Maybe or Can't for planned raid nights. Copy for Discord shares the list.","#raids/signup"],
   ["2026-12-08","Character pages, tidied","The top of a character page is shorter on phones, the armory line is one quiet line, empty gear slots step back, and the spellbook shows six to a page on phones. On the roster, tapping a level shows their pace.","#roster"],
   ["2026-12-07","A tidier front page","The header fits on one line, the Guild Feed sits beside the roster on computers, every row says when they were last on, and Character of the Day shows a class crest when there's no picture.","#roster"],
@@ -3730,7 +3739,7 @@ function guildTotals(){
     const next=nx?"Next guild milestone: "+fmtN(nx.n)+" ("+fmtN(nx.n-v[k])+" to go)":"";
     // Nobody's got there yet: say so, and point at the Hall of Firsts.
     if(!v[k]&&(k==="epics"||k==="sixty")&&!(S.firsts||{})[k==="epics"?"epic":"lv60"])return h("a",{class:"total total-open",href:"#records",title:"See the Hall of Firsts",
-      onclick:e=>{e.preventDefault();setUi({raceTab:"firsts",rcTab:"week"},true);location.hash="#records";setTimeout(()=>{const el=document.getElementById("race-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},250)}},
+      onclick:e=>{e.preventDefault();setUi({raceTab:"firsts"},true);location.hash="#records";setTimeout(()=>{const el=document.getElementById("race-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},250)}},
       h("span",{},k==="epics"?"First epic:":"First 60:"),h("b",{},"up for grabs"));
         return h("div",{class:"total",title:[tip,next].filter(Boolean).join(". ")||null},
       h("b",{},fmtN(v[k])),h("span",{},/\ds$/.test(label)?[label.slice(0,-1),h("span",{class:"lc"},"s")]:label),wk?h("small",{},"+"+fmtN(wk)+(verb?" "+verb:"")+" this\u00a0week"):null,
@@ -4469,14 +4478,14 @@ function firstsFlex(){
       h("div",{class:"ff-body"},h("p",{class:"ff-eb"},k==="lv60"?"The guild's first level 60":"The guild's first epic"),
         h("p",{class:"ff-big"},charLink(m),k==="lv60"?" hit level 60":[" found ",f.item&&f.item.id?qLink(f.item):h("b",{},"an epic")]),
         h("p",{class:"ff-sub"},when,h("span",{class:"ff-long"}," · "+days+(days===1?" day":" days")+" after launch · in the Hall of Firsts for good"))),
-      h("a",{class:"btn sm ff-go",href:"#records",onclick:()=>{S.ui.raceTab="firsts";S.ui.rcTab="week"}},"Hall of Firsts"),
+      h("a",{class:"btn sm ff-go",href:"#records",onclick:()=>{S.ui.raceTab="firsts"}},"Hall of Firsts"),
       // Seen it: hide this one on this device (it's still in the Hall of Firsts and the news strip).
       h("button",{type:"button",class:"ff-x","aria-label":"Hide this",title:"Hide this",onclick:()=>{try{localStorage.setItem("lg-ffx",JSON.stringify([...hid,k+"|"+f.at].slice(-20)))}catch(e){}render()}},ic("close"))))}
   return cards.length?h("div",{class:"ff-wrap"},cards):null}
 // On their character page, for good: a gold ribbon for each guild first they hold.
 function firstTags(m){const held=FIRSTS.filter(([k])=>{const f=(S.firsts||{})[k];return f&&f.id===m.id&&!f.by});if(!held.length)return null;
   return h("div",{class:"ft-tags"},held.map(([k])=>{const f=S.firsts[k],big=k==="epic"||k==="lv60";
-    return h("a",{class:"ft-tag"+(big?" big":""),href:"#records",onclick:()=>{S.ui.raceTab="firsts";S.ui.rcTab="week"},title:"In the Hall of Firsts since "+new Date(f.at).toLocaleDateString("en-AU",{day:"numeric",month:"long"})},
+    return h("a",{class:"ft-tag"+(big?" big":""),href:"#records",onclick:()=>{S.ui.raceTab="firsts"},title:"In the Hall of Firsts since "+new Date(f.at).toLocaleDateString("en-AU",{day:"numeric",month:"long"})},
       ic("first"),"Guild's "+FIRST_WORDS[k].replace(/^first to /,"first to "))}))}
 /* ---------- Neck and neck ---------- */
 // Two or more players on the same level who both dinged it in the last two days (from level 10, below 60). The biggest
@@ -5163,22 +5172,14 @@ function podiumCard(){
           h("span",{class:"ap-q"},PODIUM_QUIP[x.k]||x.how),h("span",{class:"ap-v"},x.fmt(x.holder[1])),rg?h("span",{class:"ap-r"},rg.text):null))})),
     h("div",{class:"ap-floor","aria-hidden":"true"})),
     S.ui.apAll?h("div",{id:"ap-all",class:"ap-all hot"+anim("apAll")},hot.body):null)}
-// Records shows one part at a time under the Podium: Leaderboards, This week, Speed, Duos, Title history.
-// A part with nothing in it yet gets no tab.
-const RC_TABS=[["boards","Leaderboards",()=>recBoards()],["week","This week",()=>raceCard()],["speed","Speed",()=>speedCard()],["duos","Duos",()=>duosCard()],["titles","Title history",()=>titleHistory()]];
-function recTabbed(){
-  {const hm=location.hash.match(/^#records\/(boards|week|speed|duos|titles)/);if(hm&&S.rcTabHash!==location.hash){S.rcTabHash=location.hash;S.ui.rcTab=hm[1]}}
-  const parts=RC_TABS.map(([k,l,f])=>[k,l,f()]).filter(x=>x[2]);if(!parts.length)return null;
-  const cur=parts.find(x=>x[0]===S.ui.rcTab)||parts[0];
-  return h("div",{class:"rec-tabbed"},parts.length>1?h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Records"},parts.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===cur[0]),"aria-pressed":String(k===cur[0]),onclick:()=>setUi({rcTab:k})},l))):null,cur[2])}
 function viewRecords(){
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory. It moves every time someone syncs.")))),
-    // Who's top first: the Podium, then one part at a time under tabs (like Raids), then the links to other pages.
-    // Links from Discord (#records/boards, #records/week, ...) open their tab.
+    // Who's top first: the Podium, then the Leaderboards (left on a computer, next on a phone), then This Week and the page links.
+    // The page order matches what you see, so keyboards and screen readers go the same way.
     podiumCard(),
-    recTabbed(),
-    h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
-    h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →"))),
+    h("div",{class:"rec-top rec-a"},recBoards(),raceCard(),speedCard(),duosCard(),
+    titleHistory(),h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
+    h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →")))),
     h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
 // When the guild plays: how many guildies are online by day of the week and hour (Perth), from the guild scribe's
 // five-minute checks. It only knows hours when the scribe was online, so blank cells are "not watched", not "empty".
