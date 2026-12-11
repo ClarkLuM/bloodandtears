@@ -5991,7 +5991,13 @@ const ownClockIn=(t,tz)=>new Date(t).toLocaleTimeString("en-AU",{timeZone:tz,hou
 const untilText=t=>{const d=t-Date.now();if(d<0)return"Under way";if(d<36e5)return"Starting soon";if(d<864e5){const n=Math.round(d/36e5);return"In "+n+(n===1?" hour":" hours")}const n=Math.round(d/864e5);return n===1?"Tomorrow":"In "+n+" days"};
 function planAnswers(p){const g={going:[],maybe:[],no:[]};
   for(const r of S.raiders||[]){const v=r.rsvp&&r.rsvp[p.id];if(!g[v])continue;const s=r.raids&&r.raids[p.raid],m=(s&&charByPath(s.c))||memberById(r.id);
-    if(m)g[v].push({m,role:(s&&s.role)||m.role||"DPS"})}return g}
+    if(m)g[v].push({m,role:(s&&s.role)||m.role||"DPS"})}
+  // Answers from the Discord raid bot's buttons: a Discord name, and the class and role they picked (if any).
+  const dc=((S.raidDiscord||{})[p.id]||{}).answers||{};
+  for(const a of Object.values(dc))if(a&&g[a.v])g[a.v].push({m:{char:String(a.name||"Someone"),cls:a.cls||"",discord:true},role:ROLES.includes(a.role)?a.role:""});
+  return g}
+// A name chip's name: a link to their page, or plain text for someone who answered in Discord.
+const ansName=m=>m.discord?h("span",{title:"Answered in Discord"},m.char):charLink(m);
 const goingRoles=g=>ROLES.map(r=>[r,g.going.filter(x=>x.role===r).length]).filter(x=>x[1]).map(([r,n])=>roleCount(r,n)).join(", ");
 function planText(p){const R=raidByKey(p.raid),u=Math.floor(Date.parse(p.at)/1000),g=planAnswers(p),gr=goingRoles(g);
   return"**"+(R?R[0]:"Raid night")+"** · <t:"+u+":F> (<t:"+u+":R>)\n"+(p.note?p.note+"\n":"")+
@@ -6033,8 +6039,8 @@ function plansCard(){
         h("span",{class:"rp-side"},h("span",{class:"tag"+(t-Date.now()<864e5?" gold":"")},untilText(t)),icBtn(COPY_SVG,"Copy this raid night for Discord",()=>copyText(planText(p))))),
       p.note?h("p",{class:"small",style:"margin:0"},p.note):null,
       h("p",{class:"small",style:"margin:0"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe · "+g.no.length+" can't"+(R[1]?" · "+R[1]+" players needed":"")),
-      g.going.length||g.maybe.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),charLink(x.m))),
-        g.maybe.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),charLink(x.m),h("span",{class:"ter"}," maybe")))):null,
+      g.going.length||g.maybe.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),ansName(x.m))),
+        g.maybe.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),ansName(x.m),h("span",{class:"ter"}," maybe")))):null,
       S.raidOff?null:mine?answerBtns(p,mine):h("span",{class:"small ter"},"Pick your character in Raid Sign-ups to answer."),
       off?h("div",{class:"rp-acts"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>removePlan(p)},"Remove")):null))};
   const pre=S.ui.planPre||{};
@@ -7257,6 +7263,8 @@ function subscribe(){
   // Raid sign-ups and planned raid nights. Until the server's rules allow them, the Raids page says they're coming.
   S.unsub.push(onSnapshot(collection(db,"raiders"),snap=>{S.raiders=snap.docs.map(d=>({id:d.id,...d.data()}));S.raidOff=false;schedule()},()=>{S.raidOff=true;schedule()}));
   S.unsub.push(onSnapshot(collection(db,"raidPlans"),snap=>{S.raidPlans=snap.docs.map(d=>({id:d.id,...d.data()}));schedule()},()=>{S.raidOff=true;schedule()}));
+  // Discord raid bot answers (empty until the bot is switched on; an error just means none to show).
+  S.unsub.push(onSnapshot(collection(db,"raidDiscord"),snap=>{S.raidDiscord=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","streaks"),snap=>{S.streaks=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","titles"),snap=>{S.titlesDoc=snap.exists()?snap.data():null;schedule()},()=>{}));

@@ -1,19 +1,29 @@
 // ---------- Raid bot for the guild Discord ----------
-// Puts each raid night an officer plans on the site into a Discord channel, with Going / Maybe / Can't buttons.
-// A tap in Discord saves the same answer the site's buttons save (raiders/<id>.rsvp), and the post keeps itself up
-// to date with who's going, by role. A few slash commands (/raid next, /raid signups, /raid link) answer privately.
+// Works entirely inside Discord, so the Guild Master can run raid nights without ever opening the website:
+//   /raidplan new | edit | cancel   plan a raid night, change it or call it off (people with Manage Events by default;
+//                                   the Guild Master can change who in Server Settings → Integrations)
+//   Going / Maybe / Can't buttons    one post per raid night, edited in place as people answer
+//   /raid next | signups | link      private answers (only the person who asked sees them)
+// Nobody needs the website or a sign-in to answer. The first time someone taps Going, a private message offers
+// class and role menu (optional, remembered after that). People who want to can link their site character with
+// /raid link; then their taps also count as their site sign-up.
+// The site reads the same data: raid nights planned in Discord are raidPlans/ like the site's, and Discord answers
+// are in raidDiscord/<plan id> (names and roles only, readable on the site).
 //
-// Nothing here runs until RAIDBOT.on is true: while it's off, none of these functions are even deployed, and the
-// bot token isn't asked for. To switch it on, see "Discord raid bot" in the README.
+// No pings or mentions, ever (the Guild Master's rule, 11 Dec 2026): every message tells Discord not to notify
+// anyone (allowed_mentions: none), and private replies are only seen by the person who tapped. There are no
+// reminders or role pings; they were taken out so they can't be turned on by accident.
 //
-// No pings or mentions, ever (the Guild Master's rule, 11 Dec 2026): one post per raid night, edited in place as
-// people answer, and every message tells Discord not to notify anyone (allowed_mentions: none). There are no
-// reminders or role pings to switch on; they were taken out so they can't be turned on by accident.
+// Nothing here runs until RAIDBOT.on is true: while it's off, none of these functions are deployed and no bot
+// token is asked for. To switch it on, see "Discord raid bot" in the README.
 const RAIDBOT = {
   on: false,          // the master switch
+  test: true,         // test mode: raid nights and answers go in test_raidPlans, test_raidDiscord and test_discordPosts,
+                      // so nothing shows on the live site and site sign-ups aren't touched. Set false for the real guild.
   appId: "",          // Discord Developer Portal → your app → General Information → Application ID
   publicKey: "",      // same page → Public Key
-  channelId: "",      // the raid channel: right-click it in Discord → Copy Channel ID (needs Developer Mode)
+  channelId: "",      // optional: where raid nights planned on the website get posted. Ones planned with
+                      // /raidplan new are posted in the channel the command was used in, so this can stay empty.
 };
 // The bot token is a Firebase secret (never in the code): the "Set the Discord bot token" button in GitHub Actions sets it.
 
@@ -23,6 +33,8 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { defineSecret } = require("firebase-functions/params");
 const crypto = require("crypto");
 
+// Collections the bot writes, kept apart in test mode.
+const C = n => (RAIDBOT.test ? "test_" : "") + n;
 // Same as RAIDS in public/index.html: name, size and the group we aim for.
 const RAIDS = [["Barrow Deeps", 10, { Tank: 2, Healer: 3, DPS: 5 }], ["Hyjal Summit", 20, { Tank: 3, Healer: 5, DPS: 12 }],
   ["Onyxia's Lair", 40, { Tank: 5, Healer: 10, DPS: 25 }]];
@@ -31,17 +43,40 @@ const ROLE_ICON = { Tank: "🛡️", Healer: "✚", DPS: "⚔️" };
 const raidKey = n => String(n).toLowerCase().replace(/[^a-z]/g, "");
 const raidByKey = k => RAIDS.find(r => raidKey(r[0]) === k);
 const ANSWERS = { going: "Going", maybe: "Maybe", no: "Can't" };
+// Class and role, picked once from a menu the first time someone taps Going (remembered after that).
+const CLASS_ROLES = { Warrior: ["Tank", "DPS"], Paladin: ["Tank", "Healer", "DPS"], Hunter: ["DPS"], Rogue: ["DPS"], Priest: ["Healer", "DPS"],
+  Shaman: ["Healer", "DPS"], Mage: ["DPS"], Warlock: ["DPS"], Druid: ["Tank", "Healer", "DPS"] };
+const PICKS = Object.entries(CLASS_ROLES).flatMap(([c, rs]) => rs.map(r => [c, r]));
+// Time zones for /raidplan (the guild plays from Canada and both coasts of Australia). Each person's last pick is remembered.
+const ZONES = [["Perth", "Australia/Perth"], ["Adelaide", "Australia/Adelaide"], ["Brisbane", "Australia/Brisbane"],
+  ["Sydney / Melbourne", "Australia/Sydney"], ["Canada Pacific (Vancouver)", "America/Vancouver"], ["Canada Mountain (Edmonton)", "America/Edmonton"],
+  ["Canada Central (Winnipeg)", "America/Winnipeg"], ["Canada Eastern (Toronto)", "America/Toronto"], ["Canada Atlantic (Halifax)", "America/Halifax"]];
 // Raid nights count as coming up until six hours after they start (same as the site).
 const LIVE_MS = 6 * 36e5;
 // Discord commands: bump CMD_VERSION after changing them and the next tick registers them again.
-const CMD_VERSION = 1;
+const CMD_VERSION = 2;
+const MANAGE_EVENTS = String(1n << 33n);
+const whenOpts = req => [
+  { type: 3, name: "date", description: "e.g. Sat, tomorrow, 13 Dec or 13/12", required: req },
+  { type: 3, name: "time", description: "Start time, e.g. 7:30pm or 19:30", required: req },
+  { type: 3, name: "zone", description: "Your time zone (remembered after the first time)", choices: ZONES.map(([n, z]) => ({ name: n, value: z })) },
+  { type: 3, name: "note", description: "Optional, e.g. Bring flasks", max_length: 200 }];
+const nightOpt = { type: 3, name: "night", description: "Which raid night", required: true, autocomplete: true };
 const COMMANDS = [{
   name: "raid", description: "Blood and Tears raid nights", type: 1, dm_permission: false,
   options: [
     { type: 1, name: "next", description: "Raid nights coming up, and your answer" },
-    { type: 1, name: "signups", description: "Who's signed up for a raid", options: [
+    { type: 1, name: "signups", description: "Who's signed up for a raid on the guild site", options: [
       { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }] },
-    { type: 1, name: "link", description: "Link your Discord to your character on the site" },
+    { type: 1, name: "link", description: "Optional: link your Discord to your character on the guild site" },
+  ],
+}, {
+  name: "raidplan", description: "Plan, change or call off a raid night", type: 1, dm_permission: false, default_member_permissions: MANAGE_EVENTS,
+  options: [
+    { type: 1, name: "new", description: "Plan a raid night and post it here", options: [
+      { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }, ...whenOpts(true)] },
+    { type: 1, name: "edit", description: "Change a raid night's day, time or note", options: [nightOpt, ...whenOpts(false)] },
+    { type: 1, name: "cancel", description: "Call off a raid night", options: [nightOpt] },
   ],
 }];
 
@@ -49,6 +84,68 @@ const COMMANDS = [{
 const clean = s => String(s || "").replace(/([\\*_~`|>#\[\]()])/g, "\\$1").replace(/@/g, "@\u200b");
 const nameOf = m => (m ? ((m.first ? `${m.first} ${m.last || ""}`.trim() : m.char) || "Someone") : "Someone");
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
+const userOf = i => (i.member && i.member.user) || i.user || {};
+const dname = i => { const u = userOf(i); return String((i.member && i.member.nick) || u.global_name || u.username || "Someone").slice(0, 40); };
+// Discord answers are kept under a scrambled key, so the site never sees Discord account numbers.
+const keyFor = uid => crypto.createHash("sha256").update("bt-raid:" + uid).digest("hex").slice(0, 20);
+
+// ---------- Days and times ----------
+// Minutes a zone is ahead of UTC at a moment.
+function zoneOffset(t, tz) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" })
+    .formatToParts(new Date(t)).map(x => [x.type, x.value]));
+  return Math.round((Date.UTC(+p.year, p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(t / 6e4) * 6e4) / 6e4);
+}
+// A wall-clock time in a zone, as a moment.
+function zonedTime(y, mo, d, hh, mm, tz) {
+  const guess = Date.UTC(y, mo - 1, d, hh, mm);
+  let t = guess - zoneOffset(guess, tz) * 6e4;
+  const again = guess - zoneOffset(t, tz) * 6e4; if (again !== t) t = again;
+  return t;
+}
+// The date and clock in a zone for a moment: [year, month, day, weekday 0 Sun, hour, minute].
+function zoneParts(t, tz) {
+  const d = new Date(t + zoneOffset(t, tz) * 6e4);
+  return [d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate(), d.getUTCDay(), d.getUTCHours(), d.getUTCMinutes()];
+}
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+// "Sat", "tomorrow", "13 Dec", "Dec 13", "13/12", "2026-12-13" → [y, m, d] in that zone, or null.
+function parseDate(s, tz, now = Date.now()) {
+  s = String(s || "").trim().toLowerCase().replace(/,/g, " ").replace(/\s+/g, " ");
+  const [ty, tm, td, tw] = zoneParts(now, tz), day = n => { const x = new Date(Date.UTC(ty, tm - 1, td + n)); return [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate()]; };
+  if (/^(today|tonight)$/.test(s)) return day(0);
+  if (/^(tomorrow|tmrw|tmr)$/.test(s)) return day(1);
+  const wd = DAYS.findIndex(d => s.replace(/^(this|next) /, "").startsWith(d));
+  if (wd >= 0 && /^((this|next) )?[a-z]+$/.test(s)) return day(((wd - tw + 7) % 7) + (s.startsWith("next ") && wd === tw ? 7 : 0));
+  let y = null, m = null, d = null, x;
+  if ((x = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) [y, m, d] = [+x[1], +x[2], +x[3]];
+  else if ((x = s.match(/^(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?$/))) [d, m, y] = [+x[1], +x[2], x[3] ? (+x[3] < 100 ? 2000 + +x[3] : +x[3]) : null];
+  else if ((x = s.match(/^(?:[a-z]+ )?(\d{1,2})(?:st|nd|rd|th)? ([a-z]{3,})(?: (\d{4}))?$/))) [d, m, y] = [+x[1], MONTHS.indexOf(x[2].slice(0, 3)) + 1, x[3] ? +x[3] : null];
+  else if ((x = s.match(/^(?:[a-z]+ )?([a-z]{3,}) (\d{1,2})(?:st|nd|rd|th)?(?: (\d{4}))?$/))) [m, d, y] = [MONTHS.indexOf(x[1].slice(0, 3)) + 1, +x[2], x[3] ? +x[3] : null];
+  else return null;
+  if (!(m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+  if (!y) { y = ty; if (Date.UTC(y, m - 1, d) < Date.UTC(ty, tm - 1, td) - 7 * 864e5) y++; }
+  const check = new Date(Date.UTC(y, m - 1, d)); if (check.getUTCDate() !== d) return null;
+  return [y, m, d];
+}
+// "7:30pm", "7pm", "19:30", "1930", "noon" → [hour, minute], or null.
+function parseTime(s) {
+  s = String(s || "").trim().toLowerCase().replace(/\s+/g, "").replace(/\./g, ":");
+  if (s === "noon" || s === "midday") return [12, 0];
+  if (s === "midnight") return [0, 0];
+  const x = s.match(/^(\d{1,2})(?::?(\d{2}))?(am|pm|a|p)?$/); if (!x) return null;
+  let h = +x[1]; const mm = x[2] ? +x[2] : 0, ap = x[3] ? x[3][0] : "";
+  if (mm > 59 || h > 23 || (ap && (h < 1 || h > 12))) return null;
+  if (ap === "p" && h < 12) h += 12; if (ap === "a" && h === 12) h = 0;
+  return [h, mm];
+}
+const zoneName = tz => (ZONES.find(z => z[1] === tz) || ["Perth"])[0];
+function nightLabel(p, tz) {
+  const R = raidByKey(p.raid), t = Date.parse(p.at);
+  const when = new Date(t).toLocaleString("en-AU", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+  return cut(`${R ? R[0] : p.raid} · ${when} ${zoneName(tz)}`, 100);
+}
 
 // ---------- Checking a request really came from Discord ----------
 // Discord signs every interaction with the app's key (Ed25519). Node can check that itself, so no extra packages.
@@ -62,44 +159,55 @@ function verified(publicKeyHex, sigHex, timestamp, rawBody) {
 }
 
 // ---------- The raid night post ----------
-// who: { going: [{name, cls, role}], maybe: [...], no: [...] }
+// who: { going: [{name, role, cls}], maybe: [...], no: [...] }; role and cls may be "" for someone who hasn't picked.
 function postBody(plan, who, site, state) {
   const R = raidByKey(plan.raid) || [plan.raid || "Raid night", 0, null];
   const t = Math.floor(Date.parse(plan.at) / 1000), want = R[2];
   const done = state === "done", cancelled = state === "cancelled";
-  const byRole = r => who.going.filter(x => x.role === r);
+  const byRole = r => who.going.filter(x => x.role === r), noRole = who.going.filter(x => !ROLES.includes(x.role));
   const list = (l, n) => (l.length ? cut(l.map(x => clean(x.name)).join(", "), n) : "—");
+  // Within a role, people are grouped by class: "**Priest** Mogra, Vexa".
+  const byClass = l => {
+    if (!l.length) return "—";
+    const g = new Map(); for (const x of l) { const c = CLASS_ROLES[x.cls] ? x.cls : ""; g.set(c, [...(g.get(c) || []), x]); }
+    return cut([...g].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || b[1].length - a[1].length).map(([c, xs]) => (c ? `**${c}** ` : "") + xs.map(x => clean(x.name)).join(", ")).join("\n"), 1000);
+  };
   const fields = ROLES.map(r => ({
     name: `${ROLE_ICON[r]} ${r === "DPS" ? "DPS" : r + "s"} ${byRole(r).length}${want ? " / " + want[r] : ""}`,
-    value: list(byRole(r), 1000), inline: true,
+    value: byClass(byRole(r)), inline: true,
   }));
+  if (noRole.length) fields.push({ name: `Going, no role picked ${noRole.length}`, value: list(noRole, 1000), inline: false });
   if (who.maybe.length) fields.push({ name: `Maybe ${who.maybe.length}`, value: list(who.maybe, 1000), inline: false });
-  const short = want ? ROLES.filter(r => byRole(r).length < want[r]).map(r => `${want[r] - byRole(r).length} ${r === "DPS" ? "DPS" : r.toLowerCase() + (want[r] - byRole(r).length === 1 ? "" : "s")}`) : [];
+  if (who.no.length) fields.push({ name: `Can't ${who.no.length}`, value: list(who.no, 1000), inline: false });
+  const short = want ? ROLES.filter(r => byRole(r).length < want[r]).map(r => { const n = want[r] - byRole(r).length; return `${n} ${r === "DPS" ? "DPS" : r.toLowerCase() + (n === 1 ? "" : "s")}`; }) : [];
   const lines = [`<t:${t}:F> · <t:${t}:R>`];
   if (plan.note) lines.push(clean(cut(String(plan.note), 300)));
   lines.push("", `**${who.going.length} going**${R[1] ? " of " + R[1] : ""} · ${who.maybe.length} maybe · ${who.no.length} can't`);
   if (!done && !cancelled && short.length) lines.push(`Still need ${short.join(", ")}`);
   const embed = {
     title: cancelled ? `~~${R[0]}~~ (called off)` : R[0] + (done ? " (finished)" : ""),
-    url: `${site}/#raids/night/${plan.id}`,
     description: lines.join("\n"),
     color: cancelled ? 0x555555 : 0xb8282a,
     fields: cancelled ? [] : fields,
-    footer: { text: done || cancelled ? "Blood and Tears" : "Tap to answer. It saves on the site too, and you can change it any time." },
+    footer: { text: done || cancelled ? "Blood and Tears" : `Tap to answer, and again to change it.${plan.by ? " Planned by " + plan.by + "." : ""}` },
   };
+  if (!RAIDBOT.test) embed.url = `${site}/#raids/night/${plan.id}`;
   const buttons = done || cancelled ? [] : [{ type: 1, components: [
     { type: 2, style: 3, label: "Going", custom_id: `rsvp:${plan.id}:going` },
     { type: 2, style: 2, label: "Maybe", custom_id: `rsvp:${plan.id}:maybe` },
     { type: 2, style: 4, label: "Can't", custom_id: `rsvp:${plan.id}:no` },
-    { type: 2, style: 5, label: "Open on the site", url: `${site}/#raids/night/${plan.id}` },
   ] }];
   return { embeds: [embed], components: buttons, allowed_mentions: { parse: [] } };
 }
+// The private class and role menu (one pick).
+const picker = (planId, cur) => [{ type: 1, components: [{ type: 3, custom_id: `pick:${planId}`, placeholder: "Your class and role",
+  options: PICKS.map(([c, r]) => ({ label: `${c} · ${r}`, value: `${c}|${r}`, default: !!cur && cur.cls === c && cur.role === r })) }] }];
 
 module.exports = function raidbot({ db, REGION, SITE, logger }) {
-  const out = { postBody, verified, RAIDBOT, COMMANDS };
+  const out = { postBody, verified, parseDate, parseTime, zonedTime, RAIDBOT, COMMANDS };
   if (!RAIDBOT.on) return out;
   const TOKEN = defineSecret("DISCORD_BOT_TOKEN");
+  const nowIso = () => new Date().toISOString();
 
   // Discord's REST API, as the bot. Waits and tries once more if Discord says slow down.
   async function api(method, path, body) {
@@ -117,139 +225,278 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     return null;
   }
 
-  // Who answered a raid night, with the character and role they're bringing (their sign-up for that raid, else their main).
+  // Everyone who answered a raid night: site answers (raiders/<id>.rsvp, with the character and role they signed up
+  // with; not in test mode) and Discord answers (raidDiscord/<plan id>.answers).
   async function answersFor(plan) {
-    const raiders = (await db().collection("raiders").get()).docs.map(d => ({ id: d.id, ...d.data() }));
-    const picked = raiders.filter(r => r.rsvp && ANSWERS[r.rsvp[plan.id]]);
-    const paths = picked.map(r => { const s = r.raids && r.raids[plan.raid]; return /^(members|alts)\/[\w-]+$/.test(String(s && s.c || "")) ? s.c : `members/${r.id}`; });
-    const docs = paths.length ? await db().getAll(...paths.map(p => db().doc(p))) : [];
     const who = { going: [], maybe: [], no: [] };
-    picked.forEach((r, i) => {
-      const m = docs[i] && docs[i].exists ? docs[i].data() : null; if (!m) return;
-      const s = r.raids && r.raids[plan.raid];
-      who[r.rsvp[plan.id]].push({ name: nameOf(m), cls: m.cls, role: ROLES.includes(s && s.role) ? s.role : ROLES.includes(m.role) ? m.role : "DPS", raider: r.id });
-    });
+    if (!RAIDBOT.test) {
+      const raiders = (await db().collection("raiders").get()).docs.map(d => ({ id: d.id, ...d.data() }));
+      const picked = raiders.filter(r => r.rsvp && ANSWERS[r.rsvp[plan.id]]);
+      const paths = picked.map(r => { const s = r.raids && r.raids[plan.raid]; return /^(members|alts)\/[\w-]+$/.test(String(s && s.c || "")) ? s.c : `members/${r.id}`; });
+      const docs = paths.length ? await db().getAll(...paths.map(p => db().doc(p))) : [];
+      picked.forEach((r, i) => {
+        const m = docs[i] && docs[i].exists ? docs[i].data() : null; if (!m) return;
+        const s = r.raids && r.raids[plan.raid];
+        who[r.rsvp[plan.id]].push({ name: nameOf(m), cls: m.cls || "", role: ROLES.includes(s && s.role) ? s.role : ROLES.includes(m.role) ? m.role : "DPS", at: String(r.at || "") });
+      });
+    }
+    const dc = ((await db().doc(`${C("raidDiscord")}/${plan.id}`).get()).data() || {}).answers || {};
+    for (const a of Object.values(dc)) if (a && ANSWERS[a.v]) who[a.v].push({ name: a.name, cls: a.cls || "", role: a.role || "", at: String(a.at || "") });
+    for (const k of Object.keys(who)) who[k].sort((a, b) => a.at.localeCompare(b.at));
     return who;
   }
+  async function loadPlan(planId) {
+    const s = await db().doc(`${C("raidPlans")}/${planId}`).get();
+    return s.exists ? { id: planId, ...s.data() } : null;
+  }
+  const isLive = p => !!p && Date.parse(p.at) > Date.now() - LIVE_MS;
+  const upcoming = async () => (await db().collection(C("raidPlans")).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(isLive).sort((a, b) => (a.at < b.at ? -1 : 1));
+  // Linked site characters only count outside test mode, so tests never touch real sign-ups.
+  const linkOf = async uid => (RAIDBOT.test || !uid ? null : (await db().doc(`discordLinks/${uid}`).get()).data() || null);
 
   // Post or update the Discord message for one raid night. state: "live", "done" or "cancelled".
-  async function refresh(planId, state) {
-    const pref = db().doc(`discordPosts/${planId}`), post = (await pref.get()).data() || null;
-    const snap = await db().doc(`raidPlans/${planId}`).get();
-    const plan = snap.exists ? { id: planId, ...snap.data() } : post && post.plan ? { id: planId, ...post.plan } : null;
-    if (!plan) return;
-    if (!state) state = !snap.exists ? "cancelled" : Date.parse(plan.at) < Date.now() - LIVE_MS ? "done" : "live";
+  // channel: where to post a new one (the channel /raidplan new was used in), else RAIDBOT.channelId.
+  async function refresh(planId, state, channel) {
+    const pref = db().doc(`${C("discordPosts")}/${planId}`), post = (await pref.get()).data() || null;
+    const live = await loadPlan(planId);
+    const plan = live || (post && post.plan ? { id: planId, ...post.plan } : null);
+    if (!plan) return null;
+    if (!state) state = !live ? "cancelled" : isLive(live) ? "live" : "done";
     const body = postBody(plan, await answersFor(plan), SITE, state);
+    const keep = { state, plan: { raid: plan.raid, at: plan.at, note: plan.note || "", by: plan.by || "" }, at: nowIso() };
     if (post && post.msg) {
       await api("PATCH", `/channels/${post.ch}/messages/${post.msg}`, body);
-      await pref.set({ state, plan: { raid: plan.raid, at: plan.at, note: plan.note || "" }, at: new Date().toISOString() }, { merge: true });
-      return;
+      await pref.set(keep, { merge: true });
+      return post;
     }
-    if (state !== "live" || !RAIDBOT.channelId) return;
-    const msg = await api("POST", `/channels/${RAIDBOT.channelId}/messages`, body);
-    if (msg && msg.id) await pref.set({ msg: msg.id, ch: RAIDBOT.channelId, state, plan: { raid: plan.raid, at: plan.at, note: plan.note || "" }, at: new Date().toISOString() });
+    const ch = channel || RAIDBOT.channelId;
+    if (state !== "live" || !ch) return null;
+    const msg = await api("POST", `/channels/${ch}/messages`, body);
+    if (!(msg && msg.id)) return null;
+    await pref.set({ msg: msg.id, ch, ...keep });
+    return { msg: msg.id, ch };
   }
 
-  // Save an answer exactly as the site does. Going also signs them up for that raid if they weren't already.
-  async function applyAnswer(raiderId, planId, v) {
-    const plan = (await db().doc(`raidPlans/${planId}`).get()).data();
-    if (!plan || Date.parse(plan.at) < Date.now() - LIVE_MS) return { gone: true };
+  // A linked person's answer, saved exactly as the site does. Going also signs them up for that raid if they weren't.
+  async function applyAnswer(raiderId, planId, v, role) {
+    const plan = await loadPlan(planId);
+    if (!isLive(plan)) return { gone: true };
     const ref = db().doc(`raiders/${raiderId}`);
     return db().runTransaction(async tx => {
       const r = (await tx.get(ref)).data() || {}, raids = { ...(r.raids || {}) };
       let joined = null;
       if (v === "going" && !raids[plan.raid] && raidByKey(plan.raid)) {
         const m = (await tx.get(db().doc(`members/${raiderId}`))).data();
-        if (m) { const role = ROLES.includes(m.role) ? m.role : "DPS"; raids[plan.raid] = { c: `members/${raiderId}`, role, at: new Date().toISOString() }; joined = { name: nameOf(m), role }; }
-      }
-      const rsvp = { ...(r.rsvp || {}), [planId]: v };
-      tx.set(ref, { raids, times: Array.isArray(r.times) ? r.times : [], rsvp, at: new Date().toISOString() });
+        if (m) { const rl = ROLES.includes(role) ? role : ROLES.includes(m.role) ? m.role : "DPS"; raids[plan.raid] = { c: `members/${raiderId}`, role: rl, at: nowIso() }; joined = { name: nameOf(m), role: rl }; }
+      } else if (ROLES.includes(role) && raids[plan.raid]) raids[plan.raid] = { ...raids[plan.raid], role };
+      tx.set(ref, { raids, times: Array.isArray(r.times) ? r.times : [], rsvp: { ...(r.rsvp || {}), [planId]: v }, at: nowIso() });
       return { plan, joined };
     });
   }
+  // Everyone else: their answer lives in raidDiscord/<plan id>, under a scrambled key. Returns their previous answer.
+  async function saveDiscordAnswer(planId, uid, patch) {
+    const ref = db().doc(`${C("raidDiscord")}/${planId}`), k = keyFor(uid);
+    return db().runTransaction(async tx => {
+      const d = (await tx.get(ref)).data() || {}, answers = { ...(d.answers || {}) }, cur = answers[k] || {};
+      const next = { ...cur, ...patch };
+      if (patch.role === undefined) { next.role = cur.role || ""; next.cls = cur.cls || ""; }
+      next.at = cur.v === next.v && cur.at ? cur.at : nowIso();
+      answers[k] = next;
+      tx.set(ref, { answers, at: nowIso() });
+      return cur;
+    });
+  }
+  async function dropDiscordAnswer(planId, uid) {
+    const ref = db().doc(`${C("raidDiscord")}/${planId}`), d = (await ref.get()).data();
+    const k = keyFor(uid); if (!d || !d.answers || !d.answers[k]) return;
+    const answers = { ...d.answers }; delete answers[k];
+    await ref.set({ answers, at: nowIso() });
+  }
 
-  const reply = (res, content, extra = {}) => res.json({ type: 4, data: { content, flags: 64, allowed_mentions: { parse: [] }, ...extra } });
-  // A one-time link that ties this Discord account to whichever character the site says is theirs.
-  async function linkButton(discordId, planId, v) {
+  const say = (res, content, extra = {}) => res.json({ type: 4, data: { content, flags: 64, allowed_mentions: { parse: [] }, ...extra } });
+  const update = (res, data) => res.json({ type: 7, data: { allowed_mentions: { parse: [] }, ...data } });
+  // A one-time link that ties this Discord account to whichever character the site says is theirs (optional).
+  async function linkButton(discordId) {
     const token = crypto.randomBytes(12).toString("base64url");
-    await db().doc(`discordPending/${token}`).set({ d: discordId, plan: planId || "", v: v || "", at: new Date().toISOString() });
+    await db().doc(`discordPending/${token}`).set({ d: discordId, at: nowIso() });
     return [{ type: 1, components: [{ type: 2, style: 5, label: "Link my character", url: `${SITE}/#discord/${token}` }] }];
+  }
+  const prefsOf = async uid => (uid ? (await db().doc(`discordPrefs/${uid}`).get()).data() || {} : {});
+  const setPrefs = (uid, p) => db().doc(`discordPrefs/${uid}`).set(p, { merge: true });
+  const gone = "That raid night has finished or been called off.";
+
+  // A tap on Going, Maybe or Can't under a post. The post updates straight away; only a first Going (or Going again)
+  // also gets a private, optional role choice.
+  async function onAnswer(i, res, planId, v) {
+    const uid = userOf(i).id, plan = await loadPlan(planId);
+    if (!isLive(plan)) { say(res, gone); return; }
+    const link = await linkOf(uid), prefs = await prefsOf(uid);
+    if (link) {
+      const before = ((await db().doc(`raiders/${link.m}`).get()).data() || {}).rsvp || {};
+      const r = await applyAnswer(link.m, planId, v);
+      if (r.gone) { say(res, gone); return; }
+      await dropDiscordAnswer(planId, uid);
+      if (v === "going" && before[planId] === "going") { await refresh(planId); say(res, "You're going. Bringing a different role?", { components: picker(planId) }); return; }
+      update(res, postBody(plan, await answersFor(plan), SITE, "live"));
+      return;
+    }
+    const remembered = ROLES.includes(prefs.role) ? { role: prefs.role, cls: CLASS_ROLES[prefs.cls] ? prefs.cls : "" } : null;
+    const cur = await saveDiscordAnswer(planId, uid, { v, name: dname(i), ...(v === "going" && remembered ? remembered : {}) });
+    if (v === "going" && (!remembered || cur.v === "going")) {
+      await refresh(planId);
+      say(res, cur.v === "going" ? "You're going. Changing class or role?" : "You're going. Pick your class and role (optional, and remembered for next time):",
+        { components: picker(planId, cur.role ? cur : remembered) });
+      return;
+    }
+    update(res, postBody(plan, await answersFor(plan), SITE, "live"));
+  }
+  // A pick from that private class and role menu.
+  async function onPick(i, res, planId, value) {
+    const [cls, role] = String(value || "").split("|");
+    if (!(CLASS_ROLES[cls] || []).includes(role)) { update(res, { content: "That menu's out of date. Tap Going again.", components: [] }); return; }
+    const uid = userOf(i).id, plan = await loadPlan(planId);
+    if (!isLive(plan)) { update(res, { content: gone, components: [] }); return; }
+    await setPrefs(uid, { role, cls });
+    const link = await linkOf(uid);
+    if (link) await applyAnswer(link.m, planId, "going", role);
+    else await saveDiscordAnswer(planId, uid, { v: "going", name: dname(i), role, cls });
+    await refresh(planId);
+    update(res, { content: `Going as ${cls} ${role}. Tap Going on the post again to change it.`, components: [] });
+  }
+
+  // /raidplan new | edit | cancel. Discord only shows it to people with Manage Events (or whoever the Guild Master
+  // picks in Server Settings → Integrations).
+  async function onPlan(i, res, sub, opt) {
+    const uid = userOf(i).id, prefs = await prefsOf(uid);
+    const tz = ZONES.some(z => z[1] === opt("zone")) ? opt("zone") : prefs.zone || "Australia/Perth";
+    if (opt("zone")) await setPrefs(uid, { zone: tz });
+    const badDate = () => say(res, `I couldn't read the date "${clean(opt("date"))}". Try Sat, tomorrow, 13 Dec or 13/12.`);
+    const badTime = () => say(res, `I couldn't read the time "${clean(opt("time"))}". Try 7:30pm or 19:30.`);
+    if (sub === "cancel" || sub === "edit") {
+      const p = await loadPlan(String(opt("night") || "").replace(/[^\w-]/g, "").slice(0, 40) || "-");
+      if (!isLive(p)) { say(res, "I can't find that raid night. Pick one from the list."); return; }
+      if (sub === "cancel") {
+        await db().doc(`${C("raidPlans")}/${p.id}`).delete();
+        await refresh(p.id, "cancelled");
+        say(res, `Called off: ${nightLabel(p, tz)}. The post now says so.`);
+        return;
+      }
+      const [y, mo, d, , hh, mm] = zoneParts(Date.parse(p.at), tz);
+      const date = opt("date") ? parseDate(opt("date"), tz) : [y, mo, d], time = opt("time") ? parseTime(opt("time")) : [hh, mm];
+      if (!date) { badDate(); return; }
+      if (!time) { badTime(); return; }
+      const at = zonedTime(date[0], date[1], date[2], time[0], time[1], tz);
+      if (at < Date.now()) { say(res, "That time has already gone."); return; }
+      const next = { raid: p.raid, at: new Date(at).toISOString(), note: opt("note") != null ? String(opt("note")).slice(0, 200) : p.note || "", by: p.by || "", made: p.made || nowIso() };
+      await db().doc(`${C("raidPlans")}/${p.id}`).set(next);
+      await refresh(p.id);
+      say(res, `Changed: ${nightLabel({ ...next, id: p.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time).`);
+      return;
+    }
+    const R = raidByKey(opt("raid")); if (!R) { say(res, "Pick a raid."); return; }
+    const date = parseDate(opt("date"), tz), time = parseTime(opt("time"));
+    if (!date) { badDate(); return; }
+    if (!time) { badTime(); return; }
+    const at = zonedTime(date[0], date[1], date[2], time[0], time[1], tz);
+    if (at < Date.now()) { say(res, "That time has already gone."); return; }
+    const ref = db().collection(C("raidPlans")).doc();
+    const plan = { raid: raidKey(R[0]), at: new Date(at).toISOString(), note: String(opt("note") || "").slice(0, 200), by: dname(i).slice(0, 60), made: nowIso() };
+    // Post first, then save, so the save's own trigger finds the post and only edits it.
+    await db().doc(`${C("discordPosts")}/${ref.id}`).set({ state: "new", at: nowIso() });
+    await ref.set(plan);
+    const posted = await refresh(ref.id, "live", i.channel_id || (i.channel && i.channel.id));
+    if (!posted) { await ref.delete(); await db().doc(`${C("discordPosts")}/${ref.id}`).delete(); say(res, "I couldn't post in this channel. Check the bot can see it and send messages here, then try again."); return; }
+    say(res, `Posted ${R[0]} for ${nightLabel({ ...plan, id: ref.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time). Wrong? Use /raidplan edit.`);
   }
 
   out.raidbotInteractions = onRequest({ region: REGION, maxInstances: 2, timeoutSeconds: 10, memory: "256MiB", secrets: [TOKEN] }, async (req, res) => {
     if (req.method !== "POST" || !verified(RAIDBOT.publicKey, req.get("x-signature-ed25519"), req.get("x-signature-timestamp"), req.rawBody)) {
       res.status(401).send("Bad signature"); return;
     }
-    const i = req.body || {}, user = (i.member && i.member.user) || i.user || {};
+    const i = req.body || {}, uid = userOf(i).id;
     if (i.type === 1) { res.json({ type: 1 }); return; }
     try {
-      const link = user.id ? (await db().doc(`discordLinks/${user.id}`).get()).data() : null;
+      const sub = ((i.data && i.data.options) || [])[0] || {}, opt = k => ((sub.options || []).find(o => o.name === k) || {}).value;
+      // Autocomplete for "night": raid nights coming up, in the person's own zone.
+      if (i.type === 4) {
+        const tz = (await prefsOf(uid)).zone || "Australia/Perth", q = String(((sub.options || []).find(o => o.focused) || {}).value || "").toLowerCase();
+        const choices = (await upcoming()).map(p => ({ name: nightLabel(p, tz), value: p.id })).filter(c => c.name.toLowerCase().includes(q)).slice(0, 25);
+        res.json({ type: 8, data: { choices } }); return;
+      }
       if (i.type === 3) {
         const [kind, planId, v] = String(i.data && i.data.custom_id || "").split(":");
-        if (kind !== "rsvp" || !ANSWERS[v] || !/^[\w-]{1,40}$/.test(planId || "")) { reply(res, "That button's out of date."); return; }
-        if (!link) { reply(res, "First time? Link your Discord to your character on the site once, and your answer is saved straight after.", { components: await linkButton(user.id, planId, v) }); return; }
-        const r = await applyAnswer(link.m, planId, v);
-        if (r.gone) { reply(res, "That raid night has finished or been called off."); return; }
-        const R = raidByKey(r.plan.raid);
-        reply(res, `${ANSWERS[v]}: saved for ${R ? R[0] : "the raid night"}.` + (r.joined ? ` You're signed up as ${r.joined.name} (${r.joined.role}); change it on the site.` : ""));
-        return;
+        if (!/^[\w-]{1,40}$/.test(planId || "")) { say(res, "That button's out of date."); return; }
+        if (kind === "rsvp" && ANSWERS[v]) { await onAnswer(i, res, planId, v); return; }
+        if (kind === "pick") { await onPick(i, res, planId, ((i.data && i.data.values) || [])[0]); return; }
+        say(res, "That button's out of date."); return;
       }
+      if (i.type === 2 && i.data && i.data.name === "raidplan") { await onPlan(i, res, sub.name, opt); return; }
       if (i.type === 2 && i.data && i.data.name === "raid") {
-        const sub = (i.data.options || [])[0] || {}, opt = k => ((sub.options || []).find(o => o.name === k) || {}).value;
-        if (sub.name === "link") { reply(res, link ? "You're linked already. Do it again to switch to another character." : "Tap to link your Discord to your character on the site.", { components: await linkButton(user.id) }); return; }
+        const link = await linkOf(uid);
+        if (sub.name === "link") {
+          if (RAIDBOT.test) { say(res, "Linking is off while the bot is in test mode."); return; }
+          say(res, link ? "You're linked already. Do it again to switch character." : "Optional: link your Discord to your character on the guild site, so your taps here also count as your site sign-up.", { components: await linkButton(uid) });
+          return;
+        }
         if (sub.name === "next") {
-          const now = Date.now(), plans = (await db().collection("raidPlans").get()).docs.map(d => ({ id: d.id, ...d.data() }))
-            .filter(p => Date.parse(p.at) > now - LIVE_MS).sort((a, b) => (a.at < b.at ? -1 : 1)).slice(0, 5);
-          if (!plans.length) { reply(res, `No raid nights planned yet. Best times so far: ${SITE}/#raids/times`); return; }
-          const mine = link ? (await db().doc(`raiders/${link.m}`).get()).data() || {} : {};
-          reply(res, plans.map(p => { const R = raidByKey(p.raid), u = Math.floor(Date.parse(p.at) / 1000), a = mine.rsvp && mine.rsvp[p.id];
+          const plans = (await upcoming()).slice(0, 5);
+          if (!plans.length) { say(res, "No raid nights planned yet."); return; }
+          const mine = link ? ((await db().doc(`raiders/${link.m}`).get()).data() || {}).rsvp || {} : {};
+          const dcs = await db().getAll(...plans.map(p => db().doc(`${C("raidDiscord")}/${p.id}`))), k = keyFor(uid);
+          say(res, plans.map((p, j) => { const R = raidByKey(p.raid), u = Math.floor(Date.parse(p.at) / 1000);
+            const a = mine[p.id] || ((((dcs[j] && dcs[j].exists ? dcs[j].data() : {}) || {}).answers || {})[k] || {}).v;
             return `**${R ? R[0] : "Raid night"}** · <t:${u}:F> (<t:${u}:R>)${a ? " · you: " + ANSWERS[a] : ""}`; }).join("\n"));
           return;
         }
         if (sub.name === "signups") {
-          const k = opt("raid"), R = raidByKey(k); if (!R) { reply(res, "Pick a raid."); return; }
+          const k = opt("raid"), R = raidByKey(k); if (!R) { say(res, "Pick a raid."); return; }
           const raiders = (await db().collection("raiders").get()).docs.map(d => d.data()).filter(r => r.raids && r.raids[k]).sort((a, b) => String(a.raids[k].at || "").localeCompare(String(b.raids[k].at || "")));
           const paths = raiders.map(r => r.raids[k].c).filter(p => /^(members|alts)\/[\w-]+$/.test(String(p || "")));
           const docs = paths.length ? await db().getAll(...paths.map(p => db().doc(p))) : [];
           const ppl = docs.map((d, j) => d.exists ? { name: nameOf(d.data()), role: ROLES.includes(raiders[j].raids[k].role) ? raiders[j].raids[k].role : "DPS" } : null).filter(Boolean);
           const inn = ppl.slice(0, R[1]), bench = ppl.slice(R[1]);
-          const txt = [`**${R[0]}**: ${inn.length} of ${R[1]} signed up`, ...ROLES.map(r => { const l = inn.filter(x => x.role === r);
+          const txt = [`**${R[0]}**: ${inn.length} of ${R[1]} signed up on the guild site`, ...ROLES.map(r => { const l = inn.filter(x => x.role === r);
             return `${ROLE_ICON[r]} ${r === "DPS" ? "DPS" : r + "s"} ${l.length}/${R[2][r]}: ${l.length ? clean(l.map(x => x.name).join(", ")) : "nobody yet"}`; })];
           if (bench.length) txt.push(`Standby: ${clean(bench.map(x => x.name).join(", "))}`);
-          txt.push(`Sign up: ${SITE}/#raids/signup`);
-          reply(res, cut(txt.join("\n"), 1900));
+          say(res, cut(txt.join("\n"), 1900));
           return;
         }
       }
-      reply(res, "I don't know that one yet.");
+      say(res, "I don't know that one yet.");
     } catch (e) {
       logger.error("raid bot", e);
-      reply(res, "Something went wrong. Try again, or answer on the site.");
+      say(res, "Something went wrong. Try again in a moment.");
     }
   });
 
-  // The site sends the one-time code from a Link button here, with the character this device has claimed.
+  // Optional linking: the site sends the one-time code from /raid link here, with the character this device has claimed.
   out.linkDiscord = onCall({ region: REGION, maxInstances: 2 }, async req => {
+    if (RAIDBOT.test) throw new HttpsError("failed-precondition", "Linking is off while the bot is in test mode.");
     if (!req.auth) throw new HttpsError("unauthenticated", "Sign-in didn't work. Reload and try again.");
     const token = String(req.data && req.data.token || ""), id = String(req.data && req.data.id || "");
     if (!/^[\w-]{10,40}$/.test(token) || !/^[\w-]{1,60}$/.test(id)) throw new HttpsError("invalid-argument", "That link doesn't look right.");
     const pref = db().doc(`discordPending/${token}`), p = (await pref.get()).data();
-    if (!p || Date.now() - Date.parse(p.at) > 864e5) throw new HttpsError("not-found", "That link has run out. Tap the button in Discord again for a new one.");
+    if (!p || Date.now() - Date.parse(p.at) > 864e5) throw new HttpsError("not-found", "That link has run out. Use /raid link in Discord again for a new one.");
     const m = (await db().doc(`members/${id}`).get()).data();
     if (!m || !(Array.isArray(m.owners) && m.owners.includes(req.auth.uid))) throw new HttpsError("permission-denied", "Pick your own character first (This is me on its page).");
-    await db().doc(`discordLinks/${p.d}`).set({ m: id, at: new Date().toISOString() });
+    await db().doc(`discordLinks/${p.d}`).set({ m: id, at: nowIso() });
     await pref.delete();
-    let answered = null;
-    if (p.plan && ANSWERS[p.v]) { const r = await applyAnswer(id, p.plan, p.v); if (!r.gone) answered = ANSWERS[p.v]; }
-    return { name: nameOf(m), answered };
+    // Answers they gave in Discord before linking move over to their site sign-up.
+    for (const plan of await upcoming()) {
+      const a = (((await db().doc(`${C("raidDiscord")}/${plan.id}`).get()).data() || {}).answers || {})[keyFor(p.d)];
+      if (a && ANSWERS[a.v]) { await applyAnswer(id, plan.id, a.v, a.role); await dropDiscordAnswer(plan.id, p.d); }
+    }
+    return { name: nameOf(m) };
   });
 
-  // A raid night planned, changed or removed on the site.
-  out.raidbotPlan = onDocumentWritten({ document: "raidPlans/{id}", region: REGION, secrets: [TOKEN] }, async e => {
+  // A raid night planned, changed or removed (on the site or in Discord).
+  out.raidbotPlan = onDocumentWritten({ document: `${C("raidPlans")}/{id}`, region: REGION, secrets: [TOKEN] }, async e => {
+    const post = (await db().doc(`${C("discordPosts")}/${e.params.id}`).get()).data();
+    if (post && post.state === "new") return; // /raidplan new is posting it right now
     await refresh(e.params.id);
   });
-  // Someone answered or changed their sign-up (on the site or in Discord): update the posts that changed.
-  out.raidbotAnswer = onDocumentWritten({ document: "raiders/{id}", region: REGION, secrets: [TOKEN] }, async e => {
+  // Someone answered or changed their sign-up on the site: update the posts that changed.
+  if (!RAIDBOT.test) out.raidbotAnswer = onDocumentWritten({ document: "raiders/{id}", region: REGION, secrets: [TOKEN] }, async e => {
     const b = (e.data.before && e.data.before.data()) || {}, a = (e.data.after && e.data.after.data()) || {};
     const ids = new Set();
     for (const k of new Set([...Object.keys(b.rsvp || {}), ...Object.keys(a.rsvp || {})])) if ((b.rsvp || {})[k] !== (a.rsvp || {})[k]) ids.add(k);
@@ -263,17 +510,15 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
 
   // Every 15 minutes: register the slash commands when they change, close finished raid nights and tidy old link codes.
   out.raidbotTick = onSchedule({ schedule: "every 15 minutes", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 120, secrets: [TOKEN] }, async () => {
-    const sref = db().doc("discordPosts/_bot"), st = (await sref.get()).data() || {};
+    const sref = db().doc("discordPrefs/_bot"), st = (await sref.get()).data() || {};
     if (st.cmd !== CMD_VERSION && RAIDBOT.appId) {
       if (await api("PUT", `/applications/${RAIDBOT.appId}/commands`, COMMANDS)) await sref.set({ cmd: CMD_VERSION }, { merge: true });
     }
     const now = Date.now();
-    for (const d of (await db().collection("discordPosts").where("state", "==", "live").get()).docs) {
+    for (const d of (await db().collection(C("discordPosts")).where("state", "==", "live").get()).docs) {
       const p = d.data(), t = Date.parse(p.plan && p.plan.at);
-      if (!p.msg || isNaN(t)) continue;
-      if (t < now - LIVE_MS) await refresh(d.id, "done");
+      if (p.msg && !isNaN(t) && t < now - LIVE_MS) await refresh(d.id, "done");
     }
-    // Link codes nobody used.
     for (const d of (await db().collection("discordPending").get()).docs) if (now - Date.parse(d.data().at) > 864e5) await d.ref.delete();
   });
 

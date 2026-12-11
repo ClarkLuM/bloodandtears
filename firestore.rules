@@ -161,6 +161,12 @@ service cloud.firestore {
       allow delete: if isOfficer();
     }
 
+    // Answers given with the Discord raid bot's buttons (functions/raidbot.js), one doc per raid night: a name, class and
+    // role for each, under a scrambled key (no Discord account numbers). Only the server writes them.
+    match /raidDiscord/{id} {
+      allow read: if signedIn();
+    }
+
     match /guild/{docId} {
       // optout (characters taken off the site) is only for officers to read.
       allow read: if signedIn() && (docId != 'optout' || isOfficer());
