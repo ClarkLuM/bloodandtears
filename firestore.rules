@@ -166,6 +166,13 @@ service cloud.firestore {
     match /raidDiscord/{id} {
       allow read: if signedIn();
     }
+    // The raid bot's test mode (a test Discord server): shown only on site links with ?raidtest.
+    match /test_raidDiscord/{id} {
+      allow read: if signedIn();
+    }
+    match /test_raidPlans/{id} {
+      allow read: if signedIn();
+    }
 
     match /guild/{docId} {
       // optout (characters taken off the site) is only for officers to read.
