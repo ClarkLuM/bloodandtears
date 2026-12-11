@@ -212,24 +212,28 @@ The data the site uploads is unchanged, so 0.8.0 needs no server or site change.
 
 ## Discord raid bot (built, switched off)
 
-`functions/raidbot.js`. While `RAIDBOT.on` is `false` nothing of it is deployed and it asks for no token.
+`functions/raidbot.js`. While `RAIDBOT.on` is `false` nothing of it is deployed and it asks for no token. With `test: true` (the default) it keeps everything in `test_raidPlans`, `test_raidDiscord` and `test_discordPosts`, so a test server never shows on the live site or touches real sign-ups.
 
-**What it does once on:** each raid night an officer plans on the Raids page gets one post in the raid channel with **Going / Maybe / Can't** buttons and an **Open on the site** link. A tap saves the same answer as the site (`raiders/<id>.rsvp`; Going also signs them up for that raid, like the site), and the post edits itself with who's going by role, maybe, can't and what's still needed. Answers made on the site update the post too. Removing a raid night marks the post "called off"; six hours after the start it shows "finished" and loses its buttons. `/raid next`, `/raid signups` and `/raid link` answer privately (only the person who asked sees it).
+**Works entirely in Discord** (the Guild Master wants it lightweight, like Raid Helper, with no website needed):
+- `/raidplan new` (raid, date like `Sat`, `13 Dec` or `13/12`, time like `7:30pm`, time zone, note) posts the raid night in that channel. `/raidplan edit` and `/raidplan cancel` pick a night from a list. Only people with **Manage Events** see `/raidplan`; the Guild Master can change that in Server Settings → Integrations.
+- The post has **Going / Maybe / Can't** buttons and edits itself: Tanks, Healers and DPS with counts against the raid's size, grouped by class, then Maybe and Can't. Called-off and finished nights lose their buttons.
+- The first Going opens a private class-and-role menu (optional; remembered after that). Tapping Going again changes it.
+- `/raid next` and `/raid signups` answer privately.
+- The site reads the same data: raid nights are `raidPlans/`, Discord answers `raidDiscord/<plan id>` (name, class, role, under a scrambled key; readable on the site). `/raid link` optionally ties a Discord account to a site character (`#discord/<code>` page), so their taps also count as their site sign-up. Off in test mode.
 
-**Linking:** the first tap from someone new answers privately with a **Link my character** button. It opens `#discord/<code>` on the site, which ties their Discord account to the character their device signs up with, and saves the tap they made. Codes last a day. Links are kept in `discordLinks/` (Discord user ID → character), posts in `discordPosts/`, codes in `discordPending/`; all server-only (no rule lets the site read them).
+**No pings or mentions:** the Guild Master asked for a sign-up post only (11 Dec 2026), so there are no reminders or role pings, and every message the bot sends tells Discord not to notify anyone. Private replies are seen only by the person who tapped. Don't add pings back without asking him.
 
-**No pings or mentions:** the Guild Master asked for a sign-up post only (11 Dec 2026), so there are no reminders or role pings, and every message the bot sends tells Discord not to notify anyone. Don't add them back without asking him.
+**Switching it on** (anyone can make the bot; only the invite needs Manage Server on the server it joins):
+1. discord.com/developers/applications → New Application. From General Information copy the **Application ID** and **Public Key** into `RAIDBOT` in `raidbot.js`, and set `on: true`.
+2. Bot → Reset Token → copy it. GitHub repo → Settings → Secrets and variables → Actions → New repository secret `DISCORD_BOT_TOKEN`. Then Actions → **Set the Discord bot token** → Run workflow.
+3. Actions → **Deploy the server** (functions and rules), then **Deploy the site**.
+4. Developer Portal → General Information → **Interactions Endpoint URL**: `https://australia-southeast1-loot-goblins-roster.cloudfunctions.net/raidbotInteractions` → Save.
+5. Invite: `https://discord.com/oauth2/authorize?client_id=<APP ID>&scope=bot+applications.commands&permissions=84992` (View Channels, Send Messages, Embed Links, Read Message History), opened by someone with Manage Server on that server. The commands show up within 15 minutes.
+6. For the real guild: `test: false`, push, Deploy the server.
 
-**Switching it on:**
-1. Anyone: discord.com/developers/applications → New Application ("Blood and Tears"). From General Information copy the **Application ID** and **Public Key**. Bot → Reset Token → copy the **token** (keep it private).
-2. Installation (or OAuth2 → URL Generator): scopes `bot` and `applications.commands`; permissions View Channels, Send Messages, Embed Links, Read Message History. The invite link is `https://discord.com/oauth2/authorize?client_id=<APP ID>&scope=bot+applications.commands&permissions=84992`.
-3. Someone with **Manage Server** on the guild Discord opens that link and picks the server. They give the bot access to the raid channel if it's private, and share the channel's ID (Developer Mode on, right-click the channel, Copy Channel ID).
-4. GitHub repo → Settings → Secrets and variables → Actions → New repository secret `DISCORD_BOT_TOKEN` = the token. Then Actions → **Set the Discord bot token** → Run workflow.
-5. In `raidbot.js` set `on: true`, `appId`, `publicKey`, `channelId`, push, then Actions → **Deploy the server**, then **Deploy the site** (the link page).
-6. Developer Portal → General Information → **Interactions Endpoint URL**: `https://australia-southeast1-loot-goblins-roster.cloudfunctions.net/raidbotInteractions` → Save (Discord checks it there and then). The `/raid` commands appear within 15 minutes.
+Costs: one more scheduled job (every 15 minutes) and a few function calls per tap, inside the free allowance. The first tap after a quiet spell can take a couple of seconds while the function wakes. For now the guild uses Raid Helper; this is Clark's experiment.
 
-For now the guild keeps using Raid Helper; this is Clark's experiment. Costs: one more scheduled job (every 15 minutes) and a few function calls per answer, inside the free allowance. The first tap after a quiet spell can take a couple of seconds while the function wakes.
-
+## Switched off or removed
 
 - **Discord posting** (webhooks and the daily digest) is switched off with `DISCORD_ON = false` in `functions/index.js`. The code is still there and does nothing. `docs/HISTORY.md` has the steps to turn it back on.
 - **Removed:** the empty offline worker (`sw.js`; the page now lets go of old copies), group posts, events, trade orders, wishlists, notes, hand-edited gear and professions, achievements, the Discord slash commands, Rivals, and the card games (Card Duels, Draft Duel, Guess the Guildie; old links open Cards). Old data from these can be cleared with **Check for old data**.
