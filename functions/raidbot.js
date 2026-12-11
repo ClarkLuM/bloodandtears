@@ -17,11 +17,11 @@
 // Nothing here runs until RAIDBOT.on is true: while it's off, none of these functions are deployed and no bot
 // token is asked for. To switch it on, see "Discord raid bot" in the README.
 const RAIDBOT = {
-  on: false,          // the master switch
+  on: true,           // the master switch
   test: true,         // test mode: raid nights and answers go in test_raidPlans, test_raidDiscord and test_discordPosts,
                       // so nothing shows on the live site and site sign-ups aren't touched. Set false for the real guild.
-  appId: "",          // Discord Developer Portal → your app → General Information → Application ID
-  publicKey: "",      // same page → Public Key
+  appId: "1580765749117583393",          // Discord Developer Portal → your app → General Information → Application ID
+  publicKey: "214cd0c3b6430107519bb9576ad25afd77dc9f8ff173e56d6c86c78720f1071f",      // same page → Public Key
   channelId: "",      // optional: where raid nights planned on the website get posted. Ones planned with
                       // /raidplan new are posted in the channel the command was used in, so this can stay empty.
 };
@@ -489,8 +489,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     return { name: nameOf(m) };
   });
 
-  // A raid night planned, changed or removed (on the site or in Discord).
-  out.raidbotPlan = onDocumentWritten({ document: `${C("raidPlans")}/{id}`, region: REGION, secrets: [TOKEN] }, async e => {
+  // A raid night planned, changed or removed on the site. (/raidplan updates its own posts, so test mode doesn't need this.)
+  if (!RAIDBOT.test) out.raidbotPlan = onDocumentWritten({ document: `${C("raidPlans")}/{id}`, region: REGION, secrets: [TOKEN] }, async e => {
     const post = (await db().doc(`${C("discordPosts")}/${e.params.id}`).get()).data();
     if (post && post.state === "new") return; // /raidplan new is posting it right now
     await refresh(e.params.id);
