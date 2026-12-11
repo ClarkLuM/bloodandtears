@@ -1,0 +1,30 @@
+# Saves the Discord raid bot's token where the server can use it: GitHub, Actions, "Set the Discord bot token", Run workflow.
+# First put the token in the repo's GitHub secrets as DISCORD_BOT_TOKEN (Settings → Secrets and variables → Actions →
+# New repository secret). This copies it into Firebase's secret store (Secret Manager) as DISCORD_BOT_TOKEN, so it never
+# sits in the code. Press "Deploy the server" afterwards. Run it again whenever the token is reset in Discord.
+# Uses the same service account as the deploys; if it says permission denied, give that account "Secret Manager Admin"
+# in Google Cloud (IAM) once.
+name: Set the Discord bot token
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  token:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Copy the token into Firebase
+        env:
+          SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOOT_GOBLINS_ROSTER }}
+          BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+        run: |
+          if [ -z "$BOT_TOKEN" ]; then echo "Add DISCORD_BOT_TOKEN to the repo's Actions secrets first."; exit 1; fi
+          KEY="$RUNNER_TEMP/sa.json"; printf '%s' "$SA_KEY" > "$KEY"
+          export GOOGLE_APPLICATION_CREDENTIALS="$KEY"
+          printf '%s' "$BOT_TOKEN" | npx --yes firebase-tools@14 functions:secrets:set DISCORD_BOT_TOKEN --data-file - --project loot-goblins-roster --non-interactive --force
+          rm -f "$KEY"
+      - run: echo "Bot token saved. Now press Deploy the server." >> "$GITHUB_STEP_SUMMARY"

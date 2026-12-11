@@ -6053,6 +6053,22 @@ function plansCard(){
 function raidJump(){const m=location.hash.match(/^#raids\/(signup|times|night)(?:\/([\w-]+))?/);if(!m||S.rdJump===location.hash)return null;
   setTimeout(()=>{if(S.rdJump===location.hash)return;const el=document.getElementById(m[1]==="night"?"rp-"+m[2]:m[1]==="times"?"bt-h":"su-h");
     if(el){S.rdJump=location.hash;el.scrollIntoView({behavior:"smooth",block:"start"})}},250);return null}
+/* ---------- Linking Discord ---------- */
+// The raid bot's "Link my character" button in Discord opens #discord/<one-time code>. This device's character
+// (the one it signs up with) gets tied to that Discord account, so taps on the bot's buttons save as them.
+// Waits for RAIDBOT.on in functions/raidbot.js: until then nobody gets one of these links.
+function viewDiscord(){const tok=(location.hash.match(/^#discord\/([\w-]{10,40})/)||[])[1],st=S.dcLink&&S.dcLink.tok===tok?S.dcLink:{};
+  const mine=myRaider(),m=mine&&memberById(mine.id);let body;
+  if(!tok)body=h("p",{style:"margin:0"},"This link is missing its code. Tap the button in Discord again.");
+  else if(st.done)body=[h("p",{style:"margin:0"},h("b",{},"Linked. "),"Your Discord now answers for "+st.done.name+"."+(st.done.answered?" Your answer ("+st.done.answered+") is saved.":"")),
+    h("p",{class:"small ter",style:"margin:0"},"You can go back to Discord. Taps there save here too, and the post updates itself."),h("a",{class:"btn",href:"#raids"},"Open Raids")];
+  else if(!m)body=[h("p",{style:"margin:0"},"First, tell the site which character is yours."),claimPanel()];
+  else body=[h("p",{style:"margin:0"},"Link your Discord to ",h("b",{},nameOf(m)),"? Your taps in the raid channel will save as them."),
+    st.err?h("div",{class:"note warn"},st.err):null,
+    h("button",{type:"button",class:"btn primary",disabled:st.busy?"":null,onclick:()=>linkDc(tok,m.id)},st.busy?"Linking…":"Link "+nameOf(m))];
+  return h("section",{class:"card",style:"max-width:34rem;margin:2rem auto;gap:.75rem"},h("h2",{},"Link your Discord"),body)}
+async function linkDc(tok,id){S.dcLink={tok,busy:true};render();
+  try{S.dcLink={tok,done:(await httpsCallable(fns,"linkDiscord")({token:tok,id})).data||{}}}catch(e){S.dcLink={tok,err:e.message||"That didn't work. Try again."}}render()}
 /* ---------- About the guild ---------- */
 // Guild basics (officers edit them), shown on the roster.
 function aboutCard(inner){
@@ -7129,7 +7145,7 @@ function milestoneToast({badge,title,sub},after){
 /* ---------- render ---------- */
 function route(){const p=(location.hash||"#roster").slice(1).split("/");
   // The Cards page is now the Roster's Cards view: old links (and the old card games) land there.
-  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]!=="where"))return{page:"activity",tab:"history"};if(p[0]==="activity")return{page:"activity",tab:"where"};if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
+  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]!=="where"))return{page:"activity",tab:"history"};if(p[0]==="activity")return{page:"activity",tab:"where"};if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
 // Saved pages: a copy of the last few pages seen goes on this device, a moment after each redraw, so the next visit
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
@@ -7156,7 +7172,7 @@ function render(){
   const r=route();
   keepSiteData();
   countView(r.page);
-  const views={roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
+  const views={discord:viewDiscord,roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
   const body=r.page==="char"?viewChar(r.coll,r.id):r.page==="activity"?viewActivity(r.tab):views[r.page]();
   document.documentElement.classList.add("gl-ember");
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.

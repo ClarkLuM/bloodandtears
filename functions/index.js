@@ -666,7 +666,7 @@ exports.optOut = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 60 },
 // from removed features (notes, availability, time zone, wishlist, Discord link and so on), records in collections the
 // site no longer reads (old groups, trades, events), and device codes more than a day old. Check first, then run.
 const OLD_FIELDS = ["notes", "tz", "avail", "wishlist", "crafts", "shots", "showoff", "pic", "discordId", "link"];
-const KEEP_COLLECTIONS = ["members", "alts", "links", "guild", "views", "feedback", "raiders", "raidPlans"];
+const KEEP_COLLECTIONS = ["members", "alts", "links", "guild", "views", "feedback", "raiders", "raidPlans", "discordPosts", "discordLinks", "discordPending"];
 exports.privacyCleanup = onCall({ region: REGION, maxInstances: 1, timeoutSeconds: 300 }, async req => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Open the site first.");
   const off = (await db().doc("guild/officers").get()).data() || {};
@@ -1336,6 +1336,10 @@ exports.armorySync = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 3
 
 // While Discord is off, these aren't deployed at all, so deploys don't need the Discord secrets.
 if (!DISCORD_ON) for (const k of ["newMember", "memberChanged", "altChanged", "dailyDigest"]) delete exports[k];
+
+// The Discord raid bot (functions/raidbot.js). Switched off with RAIDBOT.on there; while it's off none of it is deployed.
+const raidbot = require("./raidbot")({ db, REGION, SITE, logger });
+for (const k of ["raidbotInteractions", "linkDiscord", "raidbotPlan", "raidbotAnswer", "raidbotTick"]) if (raidbot[k]) exports[k] = raidbot[k];
 
 // Guild summary (bloodandtears.web.app/guild): a plain page with no JavaScript, so AI chats and other simple readers
 // can see the guild. The main site builds itself with JavaScript and reads the database after a silent sign-in,

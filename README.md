@@ -210,7 +210,26 @@ The data the site uploads is unchanged, so 0.8.0 needs no server or site change.
 
 **Where it shows:** exact streaks and "last seen" (the later of the armory and the scribe), "Last seen … in <zone>" in an opened roster row, joins and leaves in the Guild Feed, **When the Guild Plays** and **Where the Guild Plays** on Activity (the hour grid after three days of notes; the zone map once there's zone time), **Raid Nights** on Raids, and "knows it" in Who Can Make It? for recipes the scribe has seen.
 
-## Switched off or removed
+## Discord raid bot (built, switched off)
+
+`functions/raidbot.js`. While `RAIDBOT.on` is `false` nothing of it is deployed and it asks for no token.
+
+**What it does once on:** each raid night an officer plans on the Raids page gets one post in the raid channel with **Going / Maybe / Can't** buttons and an **Open on the site** link. A tap saves the same answer as the site (`raiders/<id>.rsvp`; Going also signs them up for that raid, like the site), and the post edits itself with who's going by role, maybe, can't and what's still needed. Answers made on the site update the post too. Removing a raid night marks the post "called off"; six hours after the start it shows "finished" and loses its buttons. `/raid next`, `/raid signups` and `/raid link` answer privately (only the person who asked sees it).
+
+**Linking:** the first tap from someone new answers privately with a **Link my character** button. It opens `#discord/<code>` on the site, which ties their Discord account to the character their device signs up with, and saves the tap they made. Codes last a day. Links are kept in `discordLinks/` (Discord user ID → character), posts in `discordPosts/`, codes in `discordPending/`; all server-only (no rule lets the site read them).
+
+**Off unless chosen (low noise):** `pingRoleId` + `pingOnNew` (ping a role on each new post) and `reminders` (a reply under the post a day and an hour before, pinging only linked people who said Going or Maybe).
+
+**Switching it on:**
+1. Anyone: discord.com/developers/applications → New Application ("Blood and Tears"). From General Information copy the **Application ID** and **Public Key**. Bot → Reset Token → copy the **token** (keep it private).
+2. Installation (or OAuth2 → URL Generator): scopes `bot` and `applications.commands`; permissions View Channels, Send Messages, Embed Links, Read Message History. The invite link is `https://discord.com/oauth2/authorize?client_id=<APP ID>&scope=bot+applications.commands&permissions=84992`.
+3. Someone with **Manage Server** on the guild Discord opens that link and picks the server. They give the bot access to the raid channel if it's private, and share the channel's ID (Developer Mode on, right-click the channel, Copy Channel ID).
+4. GitHub repo → Settings → Secrets and variables → Actions → New repository secret `DISCORD_BOT_TOKEN` = the token. Then Actions → **Set the Discord bot token** → Run workflow.
+5. In `raidbot.js` set `on: true`, `appId`, `publicKey`, `channelId`, push, then Actions → **Deploy the server**, then **Deploy the site** (the link page).
+6. Developer Portal → General Information → **Interactions Endpoint URL**: `https://australia-southeast1-loot-goblins-roster.cloudfunctions.net/raidbotInteractions` → Save (Discord checks it there and then). The `/raid` commands appear within 15 minutes.
+
+Costs: one more scheduled job (every 15 minutes) and a few function calls per answer, inside the free allowance. The first tap after a quiet spell can take a couple of seconds while the function wakes.
+
 
 - **Discord posting** (webhooks and the daily digest) is switched off with `DISCORD_ON = false` in `functions/index.js`. The code is still there and does nothing. `docs/HISTORY.md` has the steps to turn it back on.
 - **Removed:** the empty offline worker (`sw.js`; the page now lets go of old copies), group posts, events, trade orders, wishlists, notes, hand-edited gear and professions, achievements, the Discord slash commands, Rivals, and the card games (Card Duels, Draft Duel, Guess the Guildie; old links open Cards). Old data from these can be cleared with **Check for old data**.
