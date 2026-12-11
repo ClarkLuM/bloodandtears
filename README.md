@@ -218,7 +218,7 @@ The data the site uploads is unchanged, so 0.8.0 needs no server or site change.
 
 **Linking:** the first tap from someone new answers privately with a **Link my character** button. It opens `#discord/<code>` on the site, which ties their Discord account to the character their device signs up with, and saves the tap they made. Codes last a day. Links are kept in `discordLinks/` (Discord user ID → character), posts in `discordPosts/`, codes in `discordPending/`; all server-only (no rule lets the site read them).
 
-**Off unless chosen (low noise):** `pingRoleId` + `pingOnNew` (ping a role on each new post) and `reminders` (a reply under the post a day and an hour before, pinging only linked people who said Going or Maybe).
+**No pings or mentions:** the Guild Master asked for a sign-up post only (11 Dec 2026), so there are no reminders or role pings, and every message the bot sends tells Discord not to notify anyone. Don't add them back without asking him.
 
 **Switching it on:**
 1. Anyone: discord.com/developers/applications → New Application ("Blood and Tears"). From General Information copy the **Application ID** and **Public Key**. Bot → Reset Token → copy the **token** (keep it private).
@@ -228,7 +228,7 @@ The data the site uploads is unchanged, so 0.8.0 needs no server or site change.
 5. In `raidbot.js` set `on: true`, `appId`, `publicKey`, `channelId`, push, then Actions → **Deploy the server**, then **Deploy the site** (the link page).
 6. Developer Portal → General Information → **Interactions Endpoint URL**: `https://australia-southeast1-loot-goblins-roster.cloudfunctions.net/raidbotInteractions` → Save (Discord checks it there and then). The `/raid` commands appear within 15 minutes.
 
-Costs: one more scheduled job (every 15 minutes) and a few function calls per answer, inside the free allowance. The first tap after a quiet spell can take a couple of seconds while the function wakes.
+For now the guild keeps using Raid Helper; this is Clark's experiment. Costs: one more scheduled job (every 15 minutes) and a few function calls per answer, inside the free allowance. The first tap after a quiet spell can take a couple of seconds while the function wakes.
 
 
 - **Discord posting** (webhooks and the daily digest) is switched off with `DISCORD_ON = false` in `functions/index.js`. The code is still there and does nothing. `docs/HISTORY.md` has the steps to turn it back on.

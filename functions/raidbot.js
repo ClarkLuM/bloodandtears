@@ -6,17 +6,14 @@
 // Nothing here runs until RAIDBOT.on is true: while it's off, none of these functions are even deployed, and the
 // bot token isn't asked for. To switch it on, see "Discord raid bot" in the README.
 //
-// Low noise on purpose: one post per raid night, edited in place as people answer. Nothing pings anyone unless an
-// officer turns it on below (pingRoleId with pingOnNew, or reminders).
+// No pings or mentions, ever (the Guild Master's rule, 11 Dec 2026): one post per raid night, edited in place as
+// people answer, and every message tells Discord not to notify anyone (allowed_mentions: none). There are no
+// reminders or role pings to switch on; they were taken out so they can't be turned on by accident.
 const RAIDBOT = {
   on: false,          // the master switch
   appId: "",          // Discord Developer Portal → your app → General Information → Application ID
   publicKey: "",      // same page → Public Key
   channelId: "",      // the raid channel: right-click it in Discord → Copy Channel ID (needs Developer Mode)
-  // Optional extras, all off. Each one adds messages or pings, so only turn on what the guild asks for.
-  pingRoleId: "",     // a role such as @Raider to ping (right-click the role → Copy Role ID). Empty: never ping a role.
-  pingOnNew: false,   // ping that role when a new raid night is posted
-  reminders: false,   // a short reminder under the post a day before and an hour before (pings only people who said Going or Maybe)
 };
 // The bot token is a Firebase secret (never in the code): the "Set the Discord bot token" button in GitHub Actions sets it.
 
@@ -106,6 +103,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
 
   // Discord's REST API, as the bot. Waits and tries once more if Discord says slow down.
   async function api(method, path, body) {
+    // Never notify anyone, whatever the message says.
+    if (body && !Array.isArray(body)) body = { ...body, allowed_mentions: { parse: [] } };
     for (let i = 0; i < 2; i++) {
       const res = await fetch("https://discord.com/api/v10" + path, { method,
         headers: { authorization: "Bot " + TOKEN.value().trim(), "content-type": "application/json", "user-agent": "DiscordBot (bloodandtears.web.app, 1)" },
@@ -147,9 +146,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       return;
     }
     if (state !== "live" || !RAIDBOT.channelId) return;
-    const ping = RAIDBOT.pingOnNew && /^\d+$/.test(RAIDBOT.pingRoleId);
-    const msg = await api("POST", `/channels/${RAIDBOT.channelId}/messages`, { ...body,
-      ...(ping ? { content: `<@&${RAIDBOT.pingRoleId}> new raid night`, allowed_mentions: { roles: [RAIDBOT.pingRoleId] } } : {}) });
+    const msg = await api("POST", `/channels/${RAIDBOT.channelId}/messages`, body);
     if (msg && msg.id) await pref.set({ msg: msg.id, ch: RAIDBOT.channelId, state, plan: { raid: plan.raid, at: plan.at, note: plan.note || "" }, at: new Date().toISOString() });
   }
 
@@ -264,8 +261,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     }
   });
 
-  // Every 15 minutes: register the slash commands when they change, close finished raid nights, tidy old links,
-  // and (only if switched on) the reminders.
+  // Every 15 minutes: register the slash commands when they change, close finished raid nights and tidy old link codes.
   out.raidbotTick = onSchedule({ schedule: "every 15 minutes", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 120, secrets: [TOKEN] }, async () => {
     const sref = db().doc("discordPosts/_bot"), st = (await sref.get()).data() || {};
     if (st.cmd !== CMD_VERSION && RAIDBOT.appId) {
@@ -275,18 +271,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     for (const d of (await db().collection("discordPosts").where("state", "==", "live").get()).docs) {
       const p = d.data(), t = Date.parse(p.plan && p.plan.at);
       if (!p.msg || isNaN(t)) continue;
-      if (t < now - LIVE_MS) { await refresh(d.id, "done"); continue; }
-      if (!RAIDBOT.reminders) continue;
-      const left = t - now, due = left <= 36e5 && left > -9e5 && !p.r1 ? "r1" : left <= 864e5 && left > 36e5 && !p.r24 ? "r24" : null;
-      if (!due) continue;
-      // Only people who said Going or Maybe and have linked their Discord get pinged.
-      const plan = { id: d.id, ...p.plan }, who = await answersFor(plan), want = new Set([...who.going, ...who.maybe].map(x => x.raider));
-      const links = (await db().collection("discordLinks").get()).docs.filter(l => want.has(l.data().m)).map(l => l.id).slice(0, 50);
-      const R = raidByKey(plan.raid), u = Math.floor(t / 1000);
-      await api("POST", `/channels/${p.ch}/messages`, {
-        content: `**${R ? R[0] : "Raid night"}** <t:${u}:R> · ${who.going.length} going, ${who.maybe.length} maybe.${links.length ? "\n" + links.map(id => `<@${id}>`).join(" ") : ""}`,
-        message_reference: { message_id: p.msg, fail_if_not_exists: false }, allowed_mentions: { users: links } });
-      await d.ref.set({ [due]: true, ...(due === "r1" ? { r24: true } : {}) }, { merge: true });
+      if (t < now - LIVE_MS) await refresh(d.id, "done");
     }
     // Link codes nobody used.
     for (const d of (await db().collection("discordPending").get()).docs) if (now - Date.parse(d.data().at) > 864e5) await d.ref.delete();
