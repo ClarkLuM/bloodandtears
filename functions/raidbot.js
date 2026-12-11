@@ -44,9 +44,15 @@ const raidKey = n => String(n).toLowerCase().replace(/[^a-z]/g, "");
 const raidByKey = k => RAIDS.find(r => raidKey(r[0]) === k);
 const ANSWERS = { going: "Going", maybe: "Maybe", no: "Can't" };
 // Class and role, picked once from a menu the first time someone taps Going (remembered after that).
+// DPS also say melee or ranged (classes that can be either get both choices).
 const CLASS_ROLES = { Warrior: ["Tank", "DPS"], Paladin: ["Tank", "Healer", "DPS"], Hunter: ["DPS"], Rogue: ["DPS"], Priest: ["Healer", "DPS"],
   Shaman: ["Healer", "DPS"], Mage: ["DPS"], Warlock: ["DPS"], Druid: ["Tank", "Healer", "DPS"] };
-const PICKS = Object.entries(CLASS_ROLES).flatMap(([c, rs]) => rs.map(r => [c, r]));
+const REACHES = { Warrior: ["Melee"], Paladin: ["Melee"], Rogue: ["Melee"], Hunter: ["Ranged"], Mage: ["Ranged"], Warlock: ["Ranged"], Priest: ["Ranged"],
+  Shaman: ["Melee", "Ranged"], Druid: ["Melee", "Ranged"] };
+const REACH_ICON = { Melee: "🗡️", Ranged: "🏹" };
+// [class, role, reach] for each menu choice: "Druid · Melee DPS", "Priest · Healer"...
+const PICKS = Object.entries(CLASS_ROLES).flatMap(([c, rs]) => rs.flatMap(r => (r === "DPS" ? REACHES[c].map(x => [c, r, x]) : [[c, r, ""]])));
+const pickOk = (c, r, x) => PICKS.some(p => p[0] === c && p[1] === r && p[2] === (x || ""));
 // Time zones for /raidplan (the guild plays from Canada and both coasts of Australia). Each person's last pick is remembered.
 const ZONES = [["Perth", "Australia/Perth"], ["Adelaide", "Australia/Adelaide"], ["Brisbane", "Australia/Brisbane"],
   ["Sydney / Melbourne", "Australia/Sydney"], ["Canada Pacific (Vancouver)", "America/Vancouver"], ["Canada Mountain (Edmonton)", "America/Edmonton"],
@@ -169,11 +175,16 @@ function postBody(plan, who, site, state) {
   // Within a role, people are grouped by class: "**Priest** Mogra, Vexa".
   const byClass = l => {
     if (!l.length) return "—";
-    const g = new Map(); for (const x of l) { const c = CLASS_ROLES[x.cls] ? x.cls : ""; g.set(c, [...(g.get(c) || []), x]); }
-    return cut([...g].sort((a, b) => (a[0] ? 0 : 1) - (b[0] ? 0 : 1) || b[1].length - a[1].length).map(([c, xs]) => (c ? `**${c}** ` : "") + xs.map(x => clean(x.name)).join(", ")).join("\n"), 1000);
+    // DPS are grouped melee first, then ranged, then anyone who didn't say.
+    const g = new Map(); for (const x of l) { const c = CLASS_ROLES[x.cls] ? x.cls : "", k = (x.role === "DPS" && REACH_ICON[x.reach] ? x.reach : "") + "|" + c; g.set(k, [...(g.get(k) || []), x]); }
+    const order = k => ({ Melee: 0, Ranged: 1 }[k.split("|")[0]] ?? 2);
+    return cut([...g].sort((a, b) => order(a[0]) - order(b[0]) || (a[0].split("|")[1] ? 0 : 1) - (b[0].split("|")[1] ? 0 : 1) || b[1].length - a[1].length)
+      .map(([k, xs]) => { const [rc, c] = k.split("|"); return (rc ? REACH_ICON[rc] + " " : "") + (c ? `**${c}** ` : "") + xs.map(x => clean(x.name)).join(", "); }).join("\n"), 1000);
   };
+  const reachCount = ["Melee", "Ranged"].map(x => [x, byRole("DPS").filter(p => p.reach === x).length]).filter(x => x[1]);
   const fields = ROLES.map(r => ({
-    name: `${ROLE_ICON[r]} ${r === "DPS" ? "DPS" : r + "s"} ${byRole(r).length}${want ? " / " + want[r] : ""}`,
+    name: `${ROLE_ICON[r]} ${r === "DPS" ? "DPS" : r + "s"} ${byRole(r).length}${want ? " / " + want[r] : ""}` +
+      (r === "DPS" && reachCount.length ? ` (${reachCount.map(([x, n]) => n + " " + x.toLowerCase()).join(", ")})` : ""),
     value: byClass(byRole(r)), inline: true,
   }));
   if (noRole.length) fields.push({ name: `Going, no role picked ${noRole.length}`, value: list(noRole, 1000), inline: false });
@@ -201,7 +212,7 @@ function postBody(plan, who, site, state) {
 }
 // The private class and role menu (one pick).
 const picker = (planId, cur) => [{ type: 1, components: [{ type: 3, custom_id: `pick:${planId}`, placeholder: "Your class and role",
-  options: PICKS.map(([c, r]) => ({ label: `${c} · ${r}`, value: `${c}|${r}`, default: !!cur && cur.cls === c && cur.role === r })) }] }];
+  options: PICKS.map(([c, r, x]) => ({ label: `${c} · ${x ? x + " " : ""}${r}`, value: `${c}|${r}|${x}`, default: !!cur && cur.cls === c && cur.role === r && (cur.reach || "") === x })) }] }];
 
 module.exports = function raidbot({ db, REGION, SITE, logger }) {
   const out = { postBody, verified, parseDate, parseTime, zonedTime, RAIDBOT, COMMANDS };
@@ -237,11 +248,11 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       picked.forEach((r, i) => {
         const m = docs[i] && docs[i].exists ? docs[i].data() : null; if (!m) return;
         const s = r.raids && r.raids[plan.raid];
-        who[r.rsvp[plan.id]].push({ name: nameOf(m), cls: m.cls || "", role: ROLES.includes(s && s.role) ? s.role : ROLES.includes(m.role) ? m.role : "DPS", at: String(r.at || "") });
+        who[r.rsvp[plan.id]].push({ name: nameOf(m), cls: m.cls || "", role: ROLES.includes(s && s.role) ? s.role : ROLES.includes(m.role) ? m.role : "DPS", reach: (s && s.reach) || "", at: String(r.at || "") });
       });
     }
     const dc = ((await db().doc(`${C("raidDiscord")}/${plan.id}`).get()).data() || {}).answers || {};
-    for (const a of Object.values(dc)) if (a && ANSWERS[a.v]) who[a.v].push({ name: a.name, cls: a.cls || "", role: a.role || "", at: String(a.at || "") });
+    for (const a of Object.values(dc)) if (a && ANSWERS[a.v]) who[a.v].push({ name: a.name, cls: a.cls || "", role: a.role || "", reach: a.reach || "", at: String(a.at || "") });
     for (const k of Object.keys(who)) who[k].sort((a, b) => a.at.localeCompare(b.at));
     return who;
   }
@@ -278,7 +289,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   }
 
   // A linked person's answer, saved exactly as the site does. Going also signs them up for that raid if they weren't.
-  async function applyAnswer(raiderId, planId, v, role) {
+  async function applyAnswer(raiderId, planId, v, role, reach) {
     const plan = await loadPlan(planId);
     if (!isLive(plan)) return { gone: true };
     const ref = db().doc(`raiders/${raiderId}`);
@@ -287,8 +298,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       let joined = null;
       if (v === "going" && !raids[plan.raid] && raidByKey(plan.raid)) {
         const m = (await tx.get(db().doc(`members/${raiderId}`))).data();
-        if (m) { const rl = ROLES.includes(role) ? role : ROLES.includes(m.role) ? m.role : "DPS"; raids[plan.raid] = { c: `members/${raiderId}`, role: rl, at: nowIso() }; joined = { name: nameOf(m), role: rl }; }
-      } else if (ROLES.includes(role) && raids[plan.raid]) raids[plan.raid] = { ...raids[plan.raid], role };
+        if (m) { const rl = ROLES.includes(role) ? role : ROLES.includes(m.role) ? m.role : "DPS"; raids[plan.raid] = { c: `members/${raiderId}`, role: rl, ...(rl === "DPS" && reach ? { reach } : {}), at: nowIso() }; joined = { name: nameOf(m), role: rl }; }
+      } else if (ROLES.includes(role) && raids[plan.raid]) { const { reach: _old, ...rest } = raids[plan.raid]; raids[plan.raid] = { ...rest, role, ...(role === "DPS" && reach ? { reach } : {}) }; }
       tx.set(ref, { raids, times: Array.isArray(r.times) ? r.times : [], rsvp: { ...(r.rsvp || {}), [planId]: v }, at: nowIso() });
       return { plan, joined };
     });
@@ -299,7 +310,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     return db().runTransaction(async tx => {
       const d = (await tx.get(ref)).data() || {}, answers = { ...(d.answers || {}) }, cur = answers[k] || {};
       const next = { ...cur, ...patch };
-      if (patch.role === undefined) { next.role = cur.role || ""; next.cls = cur.cls || ""; }
+      if (patch.role === undefined) { next.role = cur.role || ""; next.cls = cur.cls || ""; next.reach = cur.reach || ""; }
       next.at = cur.v === next.v && cur.at ? cur.at : nowIso();
       answers[k] = next;
       tx.set(ref, { answers, at: nowIso() });
@@ -340,7 +351,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       update(res, postBody(plan, await answersFor(plan), SITE, "live"));
       return;
     }
-    const remembered = ROLES.includes(prefs.role) ? { role: prefs.role, cls: CLASS_ROLES[prefs.cls] ? prefs.cls : "" } : null;
+    const remembered = ROLES.includes(prefs.role) ? { role: prefs.role, cls: CLASS_ROLES[prefs.cls] ? prefs.cls : "", reach: prefs.reach || "" } : null;
     const cur = await saveDiscordAnswer(planId, uid, { v, name: dname(i), ...(v === "going" && remembered ? remembered : {}) });
     if (v === "going" && (!remembered || cur.v === "going")) {
       await refresh(planId);
@@ -352,16 +363,16 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   }
   // A pick from that private class and role menu.
   async function onPick(i, res, planId, value) {
-    const [cls, role] = String(value || "").split("|");
-    if (!(CLASS_ROLES[cls] || []).includes(role)) { update(res, { content: "That menu's out of date. Tap Going again.", components: [] }); return; }
+    const [cls, role, reach = ""] = String(value || "").split("|");
+    if (!pickOk(cls, role, reach)) { update(res, { content: "That menu's out of date. Tap Going again.", components: [] }); return; }
     const uid = userOf(i).id, plan = await loadPlan(planId);
     if (!isLive(plan)) { update(res, { content: gone, components: [] }); return; }
-    await setPrefs(uid, { role, cls });
+    await setPrefs(uid, { role, cls, reach });
     const link = await linkOf(uid);
-    if (link) await applyAnswer(link.m, planId, "going", role);
-    else await saveDiscordAnswer(planId, uid, { v: "going", name: dname(i), role, cls });
+    if (link) await applyAnswer(link.m, planId, "going", role, reach);
+    else await saveDiscordAnswer(planId, uid, { v: "going", name: dname(i), role, cls, reach });
     await refresh(planId);
-    update(res, { content: `Going as ${cls} ${role}. Tap Going on the post again to change it.`, components: [] });
+    update(res, { content: `Going as ${cls} ${reach ? reach.toLowerCase() + " " : ""}${role}. Tap Going on the post again to change it.`, components: [] });
   }
 
   // /raidplan new | edit | cancel. Discord only shows it to people with Manage Events (or whoever the Guild Master
@@ -484,7 +495,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     // Answers they gave in Discord before linking move over to their site sign-up.
     for (const plan of await upcoming()) {
       const a = (((await db().doc(`${C("raidDiscord")}/${plan.id}`).get()).data() || {}).answers || {})[keyFor(p.d)];
-      if (a && ANSWERS[a.v]) { await applyAnswer(id, plan.id, a.v, a.role); await dropDiscordAnswer(plan.id, p.d); }
+      if (a && ANSWERS[a.v]) { await applyAnswer(id, plan.id, a.v, a.role, a.reach); await dropDiscordAnswer(plan.id, p.d); }
     }
     return { name: nameOf(m) };
   });
