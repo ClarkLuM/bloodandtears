@@ -1,6 +1,7 @@
 // ---------- Raid bot for the guild Discord ----------
 // Works entirely inside Discord, so the Guild Master can run raid nights without ever opening the website:
-//   /raidplan new | edit | cancel   plan a raid night, change it or call it off (people with Manage Events by default;
+//   /raidplan new | edit | cancel   plan a raid night, change it or call it off; /raidplan post puts one already
+//                                   planned on the website into this channel (people with Manage Events by default;
 //                                   the Guild Master can change who in Server Settings → Integrations)
 //   Going / Maybe / Can't buttons    one post per raid night, edited in place as people answer
 //   /raid next | signups | link      private answers (only the person who asked sees them)
@@ -60,7 +61,7 @@ const ZONES = [["Perth", "Australia/Perth"], ["Adelaide", "Australia/Adelaide"],
 // Raid nights count as coming up until six hours after they start (same as the site).
 const LIVE_MS = 6 * 36e5;
 // Discord commands: bump CMD_VERSION after changing them and the next tick registers them again.
-const CMD_VERSION = 2;
+const CMD_VERSION = 3;
 const MANAGE_EVENTS = String(1n << 33n);
 const whenOpts = req => [
   { type: 3, name: "date", description: "e.g. Sat, tomorrow, 13 Dec or 13/12", required: req },
@@ -83,6 +84,7 @@ const COMMANDS = [{
       { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }, ...whenOpts(true)] },
     { type: 1, name: "edit", description: "Change a raid night's day, time or note", options: [nightOpt, ...whenOpts(false)] },
     { type: 1, name: "cancel", description: "Call off a raid night", options: [nightOpt] },
+    { type: 1, name: "post", description: "Post a raid night already planned on the guild site, here", options: [nightOpt] },
   ],
 }];
 
@@ -240,7 +242,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   // with; not in test mode) and Discord answers (raidDiscord/<plan id>.answers).
   async function answersFor(plan) {
     const who = { going: [], maybe: [], no: [] };
-    if (!RAIDBOT.test) {
+    { // Site answers are only read here, so test mode can show them too.
       const raiders = (await db().collection("raiders").get()).docs.map(d => ({ id: d.id, ...d.data() }));
       const picked = raiders.filter(r => r.rsvp && ANSWERS[r.rsvp[plan.id]]);
       const paths = picked.map(r => { const s = r.raids && r.raids[plan.raid]; return /^(members|alts)\/[\w-]+$/.test(String(s && s.c || "")) ? s.c : `members/${r.id}`; });
@@ -261,7 +263,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     return s.exists ? { id: planId, ...s.data() } : null;
   }
   const isLive = p => !!p && Date.parse(p.at) > Date.now() - LIVE_MS;
-  const upcoming = async () => (await db().collection(C("raidPlans")).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(isLive).sort((a, b) => (a.at < b.at ? -1 : 1));
+  const upcoming = async (coll = C("raidPlans")) => (await db().collection(coll).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(isLive).sort((a, b) => (a.at < b.at ? -1 : 1));
   // Linked site characters only count outside test mode, so tests never touch real sign-ups.
   const linkOf = async uid => (RAIDBOT.test || !uid ? null : (await db().doc(`discordLinks/${uid}`).get()).data() || null);
 
@@ -383,6 +385,18 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     if (opt("zone")) await setPrefs(uid, { zone: tz });
     const badDate = () => say(res, `I couldn't read the date "${clean(opt("date"))}". Try Sat, tomorrow, 13 Dec or 13/12.`);
     const badTime = () => say(res, `I couldn't read the time "${clean(opt("time"))}". Try 7:30pm or 19:30.`);
+    if (sub === "post") {
+      // A raid night planned on the website: post it here, with everyone who's already answered on the site.
+      const id = String(opt("night") || "").replace(/[^\w-]/g, "").slice(0, 40) || "-";
+      const s = await db().doc(`raidPlans/${id}`).get(), p = s.exists ? { id, ...s.data() } : null;
+      if (!isLive(p)) { say(res, "I can't find that raid night on the site. Pick one from the list."); return; }
+      const { id: _id, ...data } = p;
+      if (RAIDBOT.test) await db().doc(`${C("raidPlans")}/${id}`).set(data); // test mode works on a copy
+      await db().doc(`${C("discordPosts")}/${id}`).delete(); // posting again moves it here
+      const posted = await refresh(id, "live", i.channel_id || (i.channel && i.channel.id));
+      say(res, posted ? `Posted ${nightLabel(p, tz)}, with the answers already given on the site.` : "I couldn't post in this channel. Check the bot can see it and send messages here.");
+      return;
+    }
     if (sub === "cancel" || sub === "edit") {
       const p = await loadPlan(String(opt("night") || "").replace(/[^\w-]/g, "").slice(0, 40) || "-");
       if (!isLive(p)) { say(res, "I can't find that raid night. Pick one from the list."); return; }
@@ -431,7 +445,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       // Autocomplete for "night": raid nights coming up, in the person's own zone.
       if (i.type === 4) {
         const tz = (await prefsOf(uid)).zone || "Australia/Perth", q = String(((sub.options || []).find(o => o.focused) || {}).value || "").toLowerCase();
-        const choices = (await upcoming()).map(p => ({ name: nightLabel(p, tz), value: p.id })).filter(c => c.name.toLowerCase().includes(q)).slice(0, 25);
+        const choices = (await upcoming(sub.name === "post" ? "raidPlans" : C("raidPlans"))).map(p => ({ name: nightLabel(p, tz), value: p.id })).filter(c => c.name.toLowerCase().includes(q)).slice(0, 25);
         res.json({ type: 8, data: { choices } }); return;
       }
       if (i.type === 3) {
