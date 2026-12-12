@@ -29,7 +29,7 @@ const RAIDBOT = {
 // Raid Helper (the guild's current sign-up bot): its events can show on the site's Raids page. Works on its own,
 // with or without the raid bot. Needs the Discord server's ID here and a Raid Helper API key (a server admin types
 // /apikey in Discord; saved with the "Set the Discord bot token" button as RAIDHELPER_KEY). Empty: off.
-const RAIDHELPER = { serverId: "363258337736785921" };  // Clark's test Discord server for now (12 Dec 2026)
+const RAIDHELPER = { serverId: "363258337736785921" };  // the guild's Discord server (12 Dec 2026)
 // The bot token is a Firebase secret (never in the code): the "Set the Discord bot token" button in GitHub Actions sets it.
 
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
