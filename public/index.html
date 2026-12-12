@@ -1222,6 +1222,8 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .rp{display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:var(--r-xl);background:var(--sunken);border:1px solid var(--b-sub);scroll-margin-top:5rem}.rp h3{margin:0}
 .rp.hi .rp-cal{box-shadow:0 0 0 2px var(--gold-hi)}
 .rp-new summary{cursor:pointer;font-weight:600}
+.rh-link summary{cursor:pointer;font-weight:600}.rh-link-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.4rem .75rem}
+.rh-link-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem .5rem;border:1px solid var(--line,#3a2a2a);border-radius:8px}.rh-link-row select{max-width:55%;font-size:.85rem;padding:.3rem .5rem}
 .rp-form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:.75rem}
 .rp-form label{display:flex;flex-direction:column;gap:.25rem}.rp-form .rp-note{flex:1 1 14rem}
 .rp-form select,.rp-form input{font:inherit;height:2.5rem;padding:0 .625rem;border-radius:var(--r-md);border:1px solid var(--sep);background:var(--raised);color:var(--text)}
@@ -5850,7 +5852,24 @@ function rhRoleOf(u,m){const c=String(u.cls||"").toLowerCase(),sp=String(u.spec|
   if(RH_ROLE[c])return RH_ROLE[c];if(/protection|guardian|bear|tank/.test(sp))return"Tank";if(/holy|discipline|restoration|resto|heal/.test(sp))return"Healer";
   if(sp||CLASSES[u.cls])return"DPS";return(m&&ROLES.includes(m.role))?m.role:"DPS"}
 const rhRaid=e=>{const t=String(e.title||"")+" "+String(e.desc||"");return RAIDS.find(([n])=>/ony/i.test(t)?n==="Onyxia's Lair":/barrow|\bbd\b/i.test(t)?n==="Barrow Deeps":/hyjal/i.test(t)?n==="Hyjal Summit":false)||null};
-const rhMatch=u=>dcMatch(u.name);
+// Officers can link a Discord person (Raid Helper user id) to a roster character in guild/discordLinks {links:{uid:memberId}}.
+// "none" means "not on the roster" (stops the name guess). Without a link, the Discord name is matched to a character name.
+const rhLinks=()=>((S.discordLinks||{}).links)||{};
+const rhById=id=>[...S.members,...S.alts].find(m=>m.id===id)||null;
+const rhMatch=u=>{const l=u.uid&&rhLinks()[u.uid];if(l==="none")return null;return(l&&rhById(l))||dcMatch(u.name)};
+function setRhLink(u,v){if(!u.uid)return;write(setDoc(doc(db,"guild","discordLinks"),{links:{[u.uid]:v?v:deleteField()}},{merge:true}),v==="none"?u.name+" marked as not on the roster":v?u.name+" linked to "+nameOf(rhById(v)):u.name+" unlinked")}
+// The officers' Link card on a Raid Helper raid's page: each Discord name with a character picker.
+function rhLinkCard(e){if(!isOfficer())return null;const us=(e.signups||[]).filter(u=>u&&u.uid);if(!us.length)return null;
+  const chars=[...S.members.filter(m=>memberState(m)==="current"),...S.alts].sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+  const open=S.ui.rhLinkOpen;
+  return h("details",{class:"card rh-link",open:!!open},h("summary",{onclick:ev=>{S.ui.rhLinkOpen=!ev.currentTarget.parentNode.open}},"Link Discord names to characters ",h("span",{class:"small ter"},"(officers)")),
+    h("p",{class:"small ter",style:"margin:.25rem 0 .5rem"},"Pick who each Discord person plays. It's remembered for every raid, past and future."),
+    h("div",{class:"rh-link-list"},us.map(u=>{const l=rhLinks()[u.uid],m=rhMatch(u),guess=!l&&m;
+      return h("label",{class:"rh-link-row"},h("span",{},h("b",{},u.name),guess?h("span",{class:"small ter"}," · guessed from name"):null),
+        h("select",{"aria-label":"Character for "+u.name,onchange:ev=>setRhLink(u,ev.target.value)},
+          h("option",{value:"",selected:!l},guess?"Guess: "+nameOf(m):"Not linked"),
+          h("option",{value:"none",selected:l==="none"},"Not on the roster"),
+          chars.map(c=>h("option",{value:c.id,selected:l===c.id},nameOf(c)+(c.cls?" · "+c.cls:"")+(S.alts.includes(c)?" (alt)":"")))))})))}
 function rhAnswers(e){const g={going:[],maybe:[],no:[],bench:[]};
   for(const u of e.signups||[]){const v=RH_STATUS[String(u.cls||"").toLowerCase()]||(/queue|bench/i.test(u.status||"")?"bench":"going"),m=rhMatch(u);
     const who=m||{char:u.name,cls:CLASSES[u.cls]?u.cls:"",discord:true};
@@ -5865,8 +5884,8 @@ function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
   if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];
   const R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),t=e.start*1000;
-  return raidPage({R,t,g,back,title:e.title,note:e.desc,sub:"Raid Helper"+(e.leader?" · led by "+e.leader:""),warn:R?readyWarn({raid:raidKey(R[0])},g):null,
-    acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null]})}
+  return[raidPage({R,t,g,back,title:e.title,note:e.desc,sub:"Raid Helper"+(e.leader?" · led by "+e.leader:""),warn:R?readyWarn({raid:raidKey(R[0])},g):null,
+    acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null]}),rhLinkCard(e)].flat()}
 // A raid night's page (ours or a Raid Helper event): picture header, when, actions, then Who's Coming in the sign-ups look.
 function raidPage({R,t,g,back,title,note,warn,acts,sub}){const art=R&&R[0]?dgArt(R[0]):"",want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
   // Who's coming, in the Raid Sign-ups look: the N/size counter with role slots, then each role's list, Maybe, Bench and the class mix.
@@ -7549,6 +7568,7 @@ function subscribe(){
   // Discord raid bot answers (empty until the bot is switched on; an error just means none to show).
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidAttendance":"raidAttendance"),snap=>{S.raidAttendance=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?snap.data():{};schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","discordLinks"),snap=>{S.discordLinks=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","raidhelperPast"),snap=>{S.raidHelperPast=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidDiscord":"raidDiscord"),snap=>{S.raidDiscord=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
