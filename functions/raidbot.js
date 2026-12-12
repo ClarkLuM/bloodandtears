@@ -61,7 +61,7 @@ const ZONES = [["Perth", "Australia/Perth"], ["Adelaide", "Australia/Adelaide"],
 // Raid nights count as coming up until six hours after they start (same as the site).
 const LIVE_MS = 6 * 36e5;
 // Discord commands: bump CMD_VERSION after changing them and the next tick registers them again.
-const CMD_VERSION = 3;
+const CMD_VERSION = 4;
 const MANAGE_EVENTS = String(1n << 33n);
 const whenOpts = req => [
   { type: 3, name: "date", description: "e.g. Sat, tomorrow, 13 Dec or 13/12", required: req },
@@ -76,6 +76,7 @@ const COMMANDS = [{
     { type: 1, name: "signups", description: "Who's signed up for a raid on the guild site", options: [
       { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }] },
     { type: 1, name: "link", description: "Optional: link your Discord to your character on the guild site" },
+    { type: 1, name: "unlink", description: "Stop showing as your linked character" },
   ],
 }, {
   name: "raidplan", description: "Plan, change or call off a raid night", type: 1, dm_permission: false, default_member_permissions: MANAGE_EVENTS,
@@ -91,6 +92,9 @@ const COMMANDS = [{
 // Stop names and notes turning into Discord formatting or pings.
 const clean = s => String(s || "").replace(/([\\*_~`|>#\[\]()])/g, "\\$1").replace(/@/g, "@\u200b");
 const nameOf = m => (m ? ((m.first ? `${m.first} ${m.last || ""}`.trim() : m.char) || "Someone") : "Someone");
+// Names compared loosely: "Drekka" matches "Drekka Stormcall" (first word), case and accents ignored.
+const nkey = s => String(s || "").toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+const nameKeys = m => [...new Set([m.first, m.char, nameOf(m), String(m.char || "").split(" ")[0]].map(nkey).filter(Boolean))];
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 const userOf = i => (i.member && i.member.user) || i.user || {};
 const dname = i => { const u = userOf(i); return String((i.member && i.member.nick) || u.global_name || u.username || "Someone").slice(0, 40); };
@@ -245,9 +249,14 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   }
 
   // Everyone who answered a raid night: site answers (raiders/<id>.rsvp, with the character and role they signed up
-  // with; not in test mode) and Discord answers (raidDiscord/<plan id>.answers).
+  // with) and Discord answers (raidDiscord/<plan id>.answers). One answer per person: a Discord answer from someone
+  // linked to a character (m), or whose Discord name is that character's name, and a site answer for the same
+  // character count once, the newer one winning.
   async function answersFor(plan) {
-    const who = { going: [], maybe: [], no: [] };
+    // The newer answer wins; if it has no role picked, it keeps the class and role from the older one.
+    const best = new Map(), put = (key, x) => { const o = best.get(key); if (o && x.at < o.at) return;
+      best.set(key, o && !x.role ? { ...x, name: o.name, cls: o.cls, role: o.role, reach: o.reach } : x); };
+    const siteKeys = new Map();
     { // Site answers are only read here, so test mode can show them too.
       const raiders = (await db().collection("raiders").get()).docs.map(d => ({ id: d.id, ...d.data() }));
       const picked = raiders.filter(r => r.rsvp && ANSWERS[r.rsvp[plan.id]]);
@@ -255,12 +264,20 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       const docs = paths.length ? await db().getAll(...paths.map(p => db().doc(p))) : [];
       picked.forEach((r, i) => {
         const m = docs[i] && docs[i].exists ? docs[i].data() : null; if (!m) return;
-        const s = r.raids && r.raids[plan.raid];
-        who[r.rsvp[plan.id]].push({ name: nameOf(m), cls: m.cls || "", role: ROLES.includes(s && s.role) ? s.role : ROLES.includes(m.role) ? m.role : "DPS", reach: (s && s.reach) || "", at: String(r.at || "") });
+        const s = r.raids && r.raids[plan.raid], key = "m:" + r.id;
+        for (const n of nameKeys(m)) if (!siteKeys.has(n)) siteKeys.set(n, key);
+        put(key, { v: r.rsvp[plan.id], name: nameOf(m), cls: m.cls || "", role: ROLES.includes(s && s.role) ? s.role : ROLES.includes(m.role) ? m.role : "DPS", reach: (s && s.reach) || "", at: String(r.at || "") });
       });
     }
     const dc = ((await db().doc(`${C("raidDiscord")}/${plan.id}`).get()).data() || {}).answers || {};
-    for (const a of Object.values(dc)) if (a && ANSWERS[a.v]) who[a.v].push({ name: a.name, cls: a.cls || "", role: a.role || "", reach: a.reach || "", at: String(a.at || "") });
+    // A name only stands in for a link when nobody is linked to that character.
+    const linked = new Set(Object.values(dc).filter(a => a && a.m).map(a => "m:" + a.m));
+    for (const [k, a] of Object.entries(dc)) if (a && ANSWERS[a.v]) {
+      const byName = siteKeys.get(nkey(a.name));
+      put(a.m ? "m:" + a.m : byName && !linked.has(byName) ? byName : "d:" + k, { v: a.v, name: a.name, cls: a.cls || "", role: a.role || "", reach: a.reach || "", at: String(a.at || "") });
+    }
+    const who = { going: [], maybe: [], no: [] };
+    for (const x of best.values()) who[x.v].push(x);
     for (const k of Object.keys(who)) who[k].sort((a, b) => a.at.localeCompare(b.at));
     return who;
   }
@@ -270,8 +287,17 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   }
   const isLive = p => !!p && Date.parse(p.at) > Date.now() - LIVE_MS;
   const upcoming = async (coll = C("raidPlans")) => (await db().collection(coll).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(isLive).sort((a, b) => (a.at < b.at ? -1 : 1));
-  // Linked site characters only count outside test mode, so tests never touch real sign-ups.
-  const linkOf = async uid => (RAIDBOT.test || !uid ? null : (await db().doc(`discordLinks/${uid}`).get()).data() || null);
+  // Discord accounts linked to a roster character (kept apart in test mode). Linking only changes how someone shows
+  // (as their character) and stops them counting twice; their Discord answers still live in raidDiscord.
+  const linkOf = async uid => (!uid ? null : (await db().doc(`${C("discordLinks")}/${uid}`).get()).data() || null);
+  // A roster character whose name matches this Discord name (exactly one), and isn't linked to someone else already.
+  async function nameMatch(name, uid) {
+    const k = nkey(name); if (k.length < 3) return null;
+    const hit = (await db().collection("members").get()).docs.filter(d => nameKeys(d.data()).includes(k));
+    if (hit.length !== 1) return null;
+    const taken = (await db().collection(C("discordLinks")).where("m", "==", hit[0].id).get()).docs.some(d => d.id !== uid);
+    return taken ? null : { id: hit[0].id, ...hit[0].data() };
+  }
 
   // Post or update the Discord message for one raid night. state: "live", "done" or "cancelled".
   // channel: where to post a new one (the channel /raidplan new was used in), else RAIDBOT.channelId.
@@ -296,23 +322,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     return { msg: msg.id, ch };
   }
 
-  // A linked person's answer, saved exactly as the site does. Going also signs them up for that raid if they weren't.
-  async function applyAnswer(raiderId, planId, v, role, reach) {
-    const plan = await loadPlan(planId);
-    if (!isLive(plan)) return { gone: true };
-    const ref = db().doc(`raiders/${raiderId}`);
-    return db().runTransaction(async tx => {
-      const r = (await tx.get(ref)).data() || {}, raids = { ...(r.raids || {}) };
-      let joined = null;
-      if (v === "going" && !raids[plan.raid] && raidByKey(plan.raid)) {
-        const m = (await tx.get(db().doc(`members/${raiderId}`))).data();
-        if (m) { const rl = ROLES.includes(role) ? role : ROLES.includes(m.role) ? m.role : "DPS"; raids[plan.raid] = { c: `members/${raiderId}`, role: rl, ...(rl === "DPS" && reach ? { reach } : {}), at: nowIso() }; joined = { name: nameOf(m), role: rl }; }
-      } else if (ROLES.includes(role) && raids[plan.raid]) { const { reach: _old, ...rest } = raids[plan.raid]; raids[plan.raid] = { ...rest, role, ...(role === "DPS" && reach ? { reach } : {}) }; }
-      tx.set(ref, { raids, times: Array.isArray(r.times) ? r.times : [], rsvp: { ...(r.rsvp || {}), [planId]: v }, at: nowIso() });
-      return { plan, joined };
-    });
-  }
-  // Everyone else: their answer lives in raidDiscord/<plan id>, under a scrambled key. Returns their previous answer.
+  // A Discord answer lives in raidDiscord/<plan id>, under a scrambled key. Returns their previous answer.
   async function saveDiscordAnswer(planId, uid, patch) {
     const ref = db().doc(`${C("raidDiscord")}/${planId}`), k = keyFor(uid);
     return db().runTransaction(async tx => {
@@ -325,13 +335,6 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       return cur;
     });
   }
-  async function dropDiscordAnswer(planId, uid) {
-    const ref = db().doc(`${C("raidDiscord")}/${planId}`), d = (await ref.get()).data();
-    const k = keyFor(uid); if (!d || !d.answers || !d.answers[k]) return;
-    const answers = { ...d.answers }; delete answers[k];
-    await ref.set({ answers, at: nowIso() });
-  }
-
   const say = (res, content, extra = {}) => res.json({ type: 4, data: { content, flags: 64, allowed_mentions: { parse: [] }, ...extra } });
   const update = (res, data) => res.json({ type: 7, data: { allowed_mentions: { parse: [] }, ...data } });
   // A one-time link that ties this Discord account to whichever character the site says is theirs (optional).
@@ -344,27 +347,30 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   const setPrefs = (uid, p) => db().doc(`discordPrefs/${uid}`).set(p, { merge: true });
   const gone = "That raid night has finished or been called off.";
 
-  // A tap on Going, Maybe or Can't under a post. The post updates straight away; only a first Going (or Going again)
-  // also gets a private, optional role choice.
+  // How a linked person shows: their character's name and class, with the role they picked (else their site role).
+  const asChar = m => ({ m: m.id, name: nameOf(m), cls: CLASS_ROLES[m.cls] ? m.cls : "" });
+  const memberOf = async id => { const d = await db().doc(`members/${id}`).get(); return d.exists ? { id, ...d.data() } : null; };
+  const linkRow = (planId, m) => ({ type: 1, components: [
+    { type: 2, style: 3, label: `That's me (${cut(nameOf(m), 40)})`, custom_id: `link:${planId}:yes:${m.id}` },
+    { type: 2, style: 2, label: "Not me", custom_id: `link:${planId}:no` }] });
+
+  // A tap on Going, Maybe or Can't under a post. The post updates straight away. A first Going also gets a private
+  // message: "Is this you?" when their Discord name matches a roster character, and the optional class menu.
   async function onAnswer(i, res, planId, v) {
     const uid = userOf(i).id, plan = await loadPlan(planId);
     if (!isLive(plan)) { say(res, gone); return; }
     const link = await linkOf(uid), prefs = await prefsOf(uid);
-    if (link) {
-      const before = ((await db().doc(`raiders/${link.m}`).get()).data() || {}).rsvp || {};
-      const r = await applyAnswer(link.m, planId, v);
-      if (r.gone) { say(res, gone); return; }
-      await dropDiscordAnswer(planId, uid);
-      if (v === "going" && before[planId] === "going") { await refresh(planId); say(res, "You're going. Bringing a different role?", { components: picker(planId) }); return; }
-      update(res, postBody(plan, await answersFor(plan), SITE, "live"));
-      return;
-    }
+    const m = link ? await memberOf(link.m) : null;
     const remembered = ROLES.includes(prefs.role) ? { role: prefs.role, cls: CLASS_ROLES[prefs.cls] ? prefs.cls : "", reach: prefs.reach || "" } : null;
-    const cur = await saveDiscordAnswer(planId, uid, { v, name: dname(i), ...(v === "going" && remembered ? remembered : {}) });
-    if (v === "going" && (!remembered || cur.v === "going")) {
+    const who = m ? { ...asChar(m), ...(remembered ? { role: remembered.role, reach: remembered.reach } : {}) } : { name: dname(i), ...(remembered || {}) };
+    if (m && !who.role) who.role = ROLES.includes(m.role) ? m.role : "DPS";
+    const cur = await saveDiscordAnswer(planId, uid, { v, ...(v === "going" ? who : { name: who.name, ...(m ? { m: m.id } : {}) }) });
+    if (v === "going" && (!who.role || cur.v === "going")) {
+      const cand = !m && !prefs.notMe ? await nameMatch(dname(i), uid) : null;
       await refresh(planId);
-      say(res, cur.v === "going" ? "You're going. Changing class or role?" : "You're going. Pick your class and role (optional, and remembered for next time):",
-        { components: picker(planId, cur.role ? cur : remembered) });
+      const rows = [...(cand ? [linkRow(planId, cand)] : []), ...picker(planId, cur.role ? cur : remembered)];
+      say(res, cand ? `You're going. Are you **${clean(nameOf(cand))}** on the guild site? Linking shows you as them here and on the site, so you're never counted twice. (Optional.)\nYour role:`
+        : cur.v === "going" ? "You're going. Changing role?" : "You're going. Pick your class and role (optional, and remembered for next time):", { components: rows });
       return;
     }
     update(res, postBody(plan, await answersFor(plan), SITE, "live"));
@@ -376,11 +382,31 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     const uid = userOf(i).id, plan = await loadPlan(planId);
     if (!isLive(plan)) { update(res, { content: gone, components: [] }); return; }
     await setPrefs(uid, { role, cls, reach });
-    const link = await linkOf(uid);
-    if (link) await applyAnswer(link.m, planId, "going", role, reach);
-    else await saveDiscordAnswer(planId, uid, { v: "going", name: dname(i), role, cls, reach });
+    const link = await linkOf(uid), m = link ? await memberOf(link.m) : null;
+    await saveDiscordAnswer(planId, uid, { v: "going", ...(m ? asChar(m) : { name: dname(i), cls }), role, reach });
     await refresh(planId);
-    update(res, { content: `Going as ${cls} ${reach ? reach.toLowerCase() + " " : ""}${role}. Tap Going on the post again to change it.`, components: [] });
+    update(res, { content: `Going as ${m ? clean(nameOf(m)) + ", " : ""}${cls} ${reach ? reach.toLowerCase() + " " : ""}${role}. Tap Going on the post again to change it.`, components: [] });
+  }
+  // "That's me" / "Not me" on the private message.
+  async function onLink(i, res, planId, yes, id) {
+    const uid = userOf(i).id;
+    const tail = planId === "-" ? [] : picker(planId), ask = planId === "-" ? "" : " Your role:";
+    if (!yes) { await setPrefs(uid, { notMe: true }); update(res, { content: "No problem, you'll show by your Discord name." + ask, components: tail }); return; }
+    const m = await nameMatch(dname(i), uid);
+    if (!m || m.id !== id) { update(res, { content: "That character can't be linked from here. Use /raid link instead.", components: [] }); return; }
+    await linkTo(uid, m);
+    update(res, { content: `Linked to **${clean(nameOf(m))}**. You'll show as them here and on the guild site.${ask}`, components: tail });
+  }
+  // Link a Discord account to a character, and switch their answers on raid nights still to come over to it.
+  async function linkTo(uid, m) {
+    await db().doc(`${C("discordLinks")}/${uid}`).set({ m: m.id, at: nowIso() });
+    const k = keyFor(uid);
+    for (const plan of await upcoming()) {
+      const ref = db().doc(`${C("raidDiscord")}/${plan.id}`), d = (await ref.get()).data();
+      const a = d && d.answers && d.answers[k]; if (!a) continue;
+      await ref.set({ answers: { ...d.answers, [k]: { ...a, ...asChar(m), cls: a.cls || asChar(m).cls } }, at: nowIso() });
+      await refresh(plan.id).catch(() => {});
+    }
   }
 
   // /raidplan new | edit | cancel. Discord only shows it to people with Manage Events (or whoever the Guild Master
@@ -457,9 +483,10 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
         res.json({ type: 8, data: { choices } }); return;
       }
       if (i.type === 3) {
-        const [kind, planId, v] = String(i.data && i.data.custom_id || "").split(":");
+        const [kind, planId, v, extra] = String(i.data && i.data.custom_id || "").split(":");
         if (!/^[\w-]{1,40}$/.test(planId || "")) { say(res, "That button's out of date."); return; }
         if (kind === "rsvp" && ANSWERS[v]) { await onAnswer(i, res, planId, v); return; }
+        if (kind === "link") { await onLink(i, res, planId, v === "yes", extra); return; }
         if (kind === "pick") { await onPick(i, res, planId, ((i.data && i.data.values) || [])[0]); return; }
         say(res, "That button's out of date."); return;
       }
@@ -467,18 +494,28 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       if (i.type === 2 && i.data && i.data.name === "raid") {
         const link = await linkOf(uid);
         if (sub.name === "link") {
-          if (RAIDBOT.test) { say(res, "Linking is off while the bot is in test mode."); return; }
-          say(res, link ? "You're linked already. Do it again to switch character." : "Optional: link your Discord to your character on the guild site, so your taps here also count as your site sign-up.", { components: await linkButton(uid) });
+          const cur = link ? await memberOf(link.m) : null, cand = await nameMatch(dname(i), uid);
+          const lead = cur ? `You're linked to **${clean(nameOf(cur))}**.` : "Optional: link your Discord to your character, so you show as them and are never counted twice.";
+          if (cur && (!cand || cand.id === cur.id)) { say(res, `${lead} Use /raid unlink to stop showing as them.`); return; }
+          if (cand && (!cur || cand.id !== cur.id)) { say(res, `${lead} Is your character **${clean(nameOf(cand))}**?`, { components: [linkRow("-", cand)] }); return; }
+          if (RAIDBOT.test) { say(res, `${lead} Your Discord name doesn't match one character on the roster. In test mode, set your server nickname to your character's name and try again.`); return; }
+          say(res, `${lead} Your Discord name doesn't match one character, so link it on the guild site instead:`, { components: await linkButton(uid) });
+          return;
+        }
+        if (sub.name === "unlink") {
+          await db().doc(`${C("discordLinks")}/${uid}`).delete();
+          await setPrefs(uid, { notMe: true });
+          say(res, "Unlinked. You'll show by your Discord name from your next tap.");
           return;
         }
         if (sub.name === "next") {
           const plans = (await upcoming()).slice(0, 5);
           if (!plans.length) { say(res, "No raid nights planned yet."); return; }
-          const mine = link ? ((await db().doc(`raiders/${link.m}`).get()).data() || {}).rsvp || {} : {};
+          const mine = link && !RAIDBOT.test ? ((await db().doc(`raiders/${link.m}`).get()).data() || {}).rsvp || {} : {};
           const dcs = await db().getAll(...plans.map(p => db().doc(`${C("raidDiscord")}/${p.id}`))), k = keyFor(uid);
           const posts = await db().getAll(...plans.map(p => db().doc(`${C("discordPosts")}/${p.id}`)));
           say(res, plans.map((p, j) => { const R = raidByKey(p.raid), u = Math.floor(Date.parse(p.at) / 1000);
-            const a = mine[p.id] || ((((dcs[j] && dcs[j].exists ? dcs[j].data() : {}) || {}).answers || {})[k] || {}).v;
+            const a = ((((dcs[j] && dcs[j].exists ? dcs[j].data() : {}) || {}).answers || {})[k] || {}).v || mine[p.id];
             return `**${R ? R[0] : "Raid night"}** · <t:${u}:F> (<t:${u}:R>)${a ? " · you: " + ANSWERS[a] : ""}${jump(i, posts[j] && posts[j].exists ? posts[j].data() : null)}`; }).join("\n"));
           return;
         }
@@ -513,13 +550,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     if (!p || Date.now() - Date.parse(p.at) > 864e5) throw new HttpsError("not-found", "That link has run out. Use /raid link in Discord again for a new one.");
     const m = (await db().doc(`members/${id}`).get()).data();
     if (!m || !(Array.isArray(m.owners) && m.owners.includes(req.auth.uid))) throw new HttpsError("permission-denied", "Pick your own character first (This is me on its page).");
-    await db().doc(`discordLinks/${p.d}`).set({ m: id, at: nowIso() });
     await pref.delete();
-    // Answers they gave in Discord before linking move over to their site sign-up.
-    for (const plan of await upcoming()) {
-      const a = (((await db().doc(`${C("raidDiscord")}/${plan.id}`).get()).data() || {}).answers || {})[keyFor(p.d)];
-      if (a && ANSWERS[a.v]) { await applyAnswer(id, plan.id, a.v, a.role, a.reach); await dropDiscordAnswer(plan.id, p.d); }
-    }
+    await linkTo(p.d, { id, ...m });
     return { name: nameOf(m) };
   });
 

@@ -219,7 +219,9 @@ The data the site uploads is unchanged, so 0.8.0 needs no server or site change.
 - The post has **Going / Maybe / Can't** buttons and edits itself: Tanks, Healers and DPS with counts against the raid's size, grouped by class, then Maybe and Can't. Called-off and finished nights lose their buttons.
 - The first Going opens a private class-and-role menu (optional; remembered after that). DPS pick melee or ranged (Druids and Shamans get both choices), and the DPS column groups melee first, then ranged, with the split in its heading. Tapping Going again changes it.
 - `/raid next` and `/raid signups` answer privately.
-- The site reads the same data: raid nights are `raidPlans/`, Discord answers `raidDiscord/<plan id>` (name, class, role, under a scrambled key; readable on the site). `/raid link` optionally ties a Discord account to a site character (`#discord/<code>` page), so their taps also count as their site sign-up. Off in test mode.
+- The site reads the same data: raid nights are `raidPlans/`, Discord answers `raidDiscord/<plan id>` (name, class, role, under a scrambled key; readable on the site).
+- **One answer per person.** A site answer and a Discord answer for the same character count once (the newer wins, keeping the older one's role if the newer has none). Same character means linked, or a Discord name that matches one roster character nobody is linked to.
+- **Linking (optional, no website needed):** when someone's Discord name matches one roster character, their first Going asks "Are you Clark Clark?" with That's me / Not me. `/raid link` asks again (or gives a site link, `#discord/<code>`, when the name doesn't match); `/raid unlink` undoes it. Linked people show as their character on the post and the site. Links are in `discordLinks/` (`test_discordLinks` in test mode), server-only.
 
 **No pings or mentions:** the Guild Master asked for a sign-up post only (11 Dec 2026), so there are no reminders or role pings, and every message the bot sends tells Discord not to notify anyone. Private replies are seen only by the person who tapped. Don't add pings back without asking him.
 

@@ -5992,15 +5992,21 @@ function timesCard(){
 const perthFmt=(t,o)=>new Date(t).toLocaleString("en-AU",{timeZone:"Australia/Perth",...o});
 const ownClockIn=(t,tz)=>new Date(t).toLocaleTimeString("en-AU",{timeZone:tz,hour:"numeric",minute:new Date(t).getMinutes()?"2-digit":undefined}).replace(/\s/g,"").toLowerCase();
 const untilText=t=>{const d=t-Date.now();if(d<0)return"Under way";if(d<36e5)return"Starting soon";if(d<864e5){const n=Math.round(d/36e5);return"In "+n+(n===1?" hour":" hours")}const n=Math.round(d/864e5);return n===1?"Tomorrow":"In "+n+" days"};
-function planAnswers(p){const g={going:[],maybe:[],no:[]};
-  for(const r of S.raiders||[]){const v=r.rsvp&&r.rsvp[p.id];if(!g[v])continue;const s=r.raids&&r.raids[p.raid],m=(s&&charByPath(s.c))||memberById(r.id);
-    if(m)g[v].push({m,role:(s&&s.role)||m.role||"DPS"})}
-  // Answers from the Discord raid bot's buttons: a Discord name, and the class and role they picked (if any).
-  const dc=((S.raidDiscord||{})[p.id]||{}).answers||{};
-  // A Discord name that matches one character on the roster counts as them (class icon, page link, level, gear).
-  for(const a of Object.values(dc))if(a&&g[a.v]){const mt=dcMatch(a.name);
-    g[a.v].push({m:mt||{char:String(a.name||"Someone"),cls:a.cls||"",discord:true},role:ROLES.includes(a.role)?a.role:(mt&&mt.role)||"",dc:true})}
-  return g}
+function planAnswers(p){
+  // One answer per person: site answers (raiders' rsvp) and Discord bot answers (raidDiscord) for the same character
+  // count once, the newer one winning (keeping the older one's role if the newer has none).
+  const best=new Map(),put=(k,x)=>{const o=best.get(k);if(o&&x.at<o.at)return;best.set(k,o&&!x.role?{...x,m:o.m,role:o.role}:x)};
+  for(const r of S.raiders||[]){const v=r.rsvp&&r.rsvp[p.id];if(!ANSWERS_V.includes(v))continue;const s=r.raids&&r.raids[p.raid],m=(s&&charByPath(s.c))||memberById(r.id);
+    if(m)put("m:"+(memberById(r.id)?r.id:m.id),{v,m,role:(s&&s.role)||m.role||"DPS",at:String(r.at||"")})}
+  // A Discord name that matches one character on the roster counts as them (class icon, page link, level, gear),
+  // unless someone is linked to that character.
+  const dc=((S.raidDiscord||{})[p.id]||{}).answers||{},linked=new Set(Object.values(dc).filter(a=>a&&a.m).map(a=>"m:"+a.m));
+  for(const[k,a]of Object.entries(dc)){if(!a||!ANSWERS_V.includes(a.v))continue;
+    const lm=a.m&&memberById(a.m),nm=!lm&&dcMatch(a.name),key=lm?"m:"+lm.id:nm&&!linked.has("m:"+nm.id)?"m:"+nm.id:"d:"+k,mt=lm||(key==="d:"+k?null:nm);
+    put(key,{v:a.v,m:mt||{char:String(a.name||"Someone"),cls:a.cls||"",discord:true},role:ROLES.includes(a.role)?a.role:"",at:String(a.at||"")})}
+  const g={going:[],maybe:[],no:[]};for(const x of best.values())g[x.v].push(x);
+  for(const k in g)g[k].sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);return g}
+const ANSWERS_V=["going","maybe","no"];
 // Matching a Discord name to the roster: their nickname is usually their character's name (or its first word).
 // Only a name that fits exactly one character counts: current guildies first, then everyone, then alts.
 const dcKey=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[^a-z]/g,"");
