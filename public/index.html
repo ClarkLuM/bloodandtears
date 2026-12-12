@@ -5272,7 +5272,12 @@ function podiumCard(){
     h("div",{class:"ap-floor","aria-hidden":"true"})),
     S.ui.apAll?h("div",{id:"ap-all",class:"ap-all hot"+anim("apAll")},hot.body):null)}
 // Raid recaps: the last few Raid Helper raids and who came (signed up Going or Late), matched to roster characters.
-function raidRecaps(){const ev=((S.raidHelperPast||{}).events||[]).slice(0,4);if(!ev.length)return null;
+// Raids that really happened: past Raid Helper events on the guild's own server, from the guild's first raid
+// (Sun 13 Dec 2026) on. Older events in the server (and any left from Clark's test server) don't count.
+const RH_SINCE=Date.parse("2026-12-13T00:00:00+08:00")/1000;
+const rhPast=()=>{const p=S.raidHelperPast||{},cur=(S.raidHelper||{}).server||p.server;if(!p.server||p.server!==cur)return[];
+  return(p.events||[]).filter(e=>e&&e.start>=RH_SINCE&&e.start*1000<Date.now()-36e5&&rhAnswers(e).going.length)};
+function raidRecaps(){const ev=rhPast().slice(0,4);if(!ev.length)return null;
   return h("section",{class:"card","aria-labelledby":"rrc-h",style:"gap:.625rem"},h("h2",{id:"rrc-h"},"Raid Recaps"),
     ev.map((e,i)=>{const g=rhAnswers(e),R=rhRaid(e);return h("div",{class:"rrc"+(i?" more":"")},
       h("a",{class:"rrc-t",href:"#raids/rh/"+e.id},h("b",{},e.title),h("span",{class:"small ter"}," · "+new Date(e.start*1000).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+" · "+g.going.length+(R&&R[1]?" of "+R[1]:"")+" came")),
@@ -6697,7 +6702,7 @@ function openCard(m){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;cons
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
 // Raid nights they were signed up Going (or Late) for, recorded by the Discord raid bot once each night started.
-function attendCard(m){const rh=((S.raidHelperPast||{}).events||[]).filter(e=>rhAnswers(e).going.some(x=>x.m===m)).map(e=>{const R=rhRaid(e);return{raid:R?raidKey(R[0]):e.title,at:new Date(e.start*1000).toISOString()}});
+function attendCard(m){const rh=rhPast().filter(e=>rhAnswers(e).going.some(x=>x.m===m)).map(e=>{const R=rhRaid(e);return{raid:R?raidKey(R[0]):e.title,at:new Date(e.start*1000).toISOString()}});
   const all=[...Object.values(S.raidAttendance||{}).filter(a=>a&&(a.ids||[]).includes(m.id)),...rh].sort((a,b)=>a.at<b.at?1:-1);
   if(!all.length)return null;
   const day=t=>new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
