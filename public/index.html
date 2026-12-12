@@ -1516,11 +1516,6 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .pace{display:flex;flex-direction:column;gap:.5rem;border-top:1px solid var(--line);padding-top:.875rem}
 .pace-svg{width:100%;height:auto;display:block}.pace-c{fill:color-mix(in srgb,var(--accent-text) 55%,transparent)}.pace-c.hi{fill:var(--accent-text)}
 .pace-c.avg{fill:color-mix(in srgb,var(--accent-text) 28%,transparent)}
-/* Speed records: fastest dungeon clears and quickest to 60. */
-.spd{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.spd li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.125rem 1rem;padding:.625rem 0;border-top:1px solid var(--line)}
-.spd li:first-child{border-top:0}.spd-t{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ginger);text-align:right}
-.spd-who{grid-column:1/-1;font-size:var(--fs-caption);color:var(--ter)}
 .lv-key{display:flex;gap:1rem;flex-wrap:wrap;color:var(--ter);align-items:center}.lv-key i{display:inline-block;width:1.125rem;vertical-align:middle;margin-right:.375rem}
 .lv-key .k1{border-top:2.5px solid var(--accent-text)}.lv-key .k2{border-top:1.6px dashed var(--ter)}.lv-key .k3{height:.625rem;background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:var(--r-sm)}
 .lv-cmp select{max-width:12rem}
@@ -2839,7 +2834,7 @@ function claimBanner(){
     h("div",{class:"row"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character"),isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Not listed? Add it"):h("span",{class:"small ter",style:"align-self:center"},"Not listed? New guildies show up within the hour."),
       h("button",{class:"btn ghost",type:"button",onclick:()=>{setUi({claimHide:true},true);toast("Hidden. Claim any time from a character's page.")}},"Not now")))}
 const charLink=m=>h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m));
-// A name with a small class icon in front, for lists that otherwise show bare names (feed lines, title holders, speed records).
+// A name with a small class icon in front, for lists that otherwise show bare names (feed lines, title holders).
 const nameTag=(m,txt)=>h("span",{class:"nt-ic"},classIcon(m.cls),txt||charLink(m));
 // Class icons from Wowhead's icon set (where the gear icons come from), ringed in the class colour.
 // If an icon can't load, the old colour dot takes its place.
@@ -3028,7 +3023,7 @@ const WHATS_NEW=[
   ["2026-12-07","A tidier front page","The header fits on one line, the Guild Feed sits beside the roster on computers, every row says when they were last on, and Character of the Day shows a class crest when there's no picture.","#roster"],
   ["2026-12-07","A tidier roster","On phones each character is two lines, so full names fit, and search, filters, sort and view share one row. Tap anywhere on a row to open it: their card now sits beside their talents and status.","#roster"],
   ["2026-12-06","Tell us what to improve","Something missing, broken or annoying? Tap the envelope at the top of any page (or Send feedback at the bottom) and send a note. Only the site's officers read it.",null],
-  ["2026-12-03","Speed records and level pace","Records has Speed Records: the fastest timed clear of each dungeon and the quickest to 60. Character pages show time played on each level. Both come from the guild scribe (version 0.22.0 and up).","#records"],
+  ["2026-12-03","Level pace","Character pages show time played on each level, from the guild scribe (version 0.22.0 and up)."],
   ["2026-12-02","A fresh coat of paint","The site opens straight onto the last page you saw while it catches up. Character pages have a jump bar that follows you down the page, Leaderboards are ranked lists with class-coloured bars, every dungeon row shows its loading screen, cards wear a gilt clasp, and badges all share one look.","#roster"],
   ["2026-12-02","A polish pass","The site opens faster after your first visit of the day, Records tidies up on phones (podium places, This Week, See all), character pages get bigger chart labels, and light mode is easier to read.","#records"],
   ["2026-12-02","Copy gear and professions for Discord","Character pages have a Copy button on Gear and Professions: it makes a picture of that character's gear (laid out like the in-game character sheet) or skills, ready to paste into Discord.","#roster"],
@@ -5163,25 +5158,6 @@ function boardPng(title,rows,fmt){const top=rows.slice(0,10),W=640,rowH=40,H=104
       let nx=70;if(icons[i]){x.save();x.beginPath();x.arc(nx+10,y+(rowH-6)/2,10,0,7);x.clip();x.drawImage(icons[i],nx,y+(rowH-6)/2-10,20,20);x.restore();nx+=28}
       x.textAlign="left";x.fillStyle=cc;x.font=body(600,15);x.fillText(pngFit(x,nameOf(m),W-nx-170),nx,y+(rowH-6)/2+1);
       x.textAlign="right";x.fillStyle="#efe6e2";x.font=body(700,14);x.fillText(fmt(v),W-36,y+(rowH-6)/2+1);x.textBaseline="alphabetic"});x.textAlign="left"})}
-// Speed records (scribe 0.22.0). Fastest clears: per dungeon, the quickest timed run among those that killed as many
-// bosses as any run there has (so a half-clear never beats a full one). Quickest to 60: time played to reach 60.
-function fastestClears(){const by=new Map();
-  for(const c of Array.isArray(S.scribe&&S.scribe.clears)?S.scribe.clears:[]){if(!c||!(+c.secs>0)||!(+c.n>0))continue;const d=dgName(c.zone)||c.zone;if(!d)continue;
-    const ids=(c.ids||[]).map(i=>memberById(i)||altById(i)).filter(Boolean);if(!ids.length)continue;
-    const o=by.get(d);if(!o||c.n>o.n||(c.n===o.n&&c.secs<o.secs))by.set(d,{d,n:+c.n,secs:+c.secs,at:c.at,who:ids})}
-  const idx=d=>{const i=DUNGEONS.findIndex(x=>x[0]===d);return i<0?999:i};
-  return[...by.values()].sort((a,b)=>idx(a.d)-idx(b.d)||a.d.localeCompare(b.d))}
-function quickest60(){return[...S.members,...S.alts].filter(m=>memberState(m)!=="former"&&m.played&&+m.played[60]>0).map(m=>({m,secs:+m.played[60]})).sort((a,b)=>a.secs-b.secs)}
-function speedCard(){const cl=fastestClears(),q=quickest60();if(!cl.length&&!q.length)return null;
-  const tabs=[...(cl.length?[["clears","Fastest clears"]]:[]),...(q.length?[["60","Quickest to 60"]]:[])],tab=tabs.some(t=>t[0]===S.ui.spdTab)?S.ui.spdTab:tabs[0][0];
-  const day=t=>new Date(t).toLocaleDateString("en-AU",{day:"numeric",month:"short"});
-  const names=l=>l.slice(0,5).flatMap((m,i)=>[i?", ":"",nameTag(m)]).concat(l.length>5?[" and "+(l.length-5)+" more"]:[]);
-  return h("section",{class:"card","aria-labelledby":"spd-h"},
-    h("div",{class:"spread",style:"gap:.5rem 1rem"},h("h2",{id:"spd-h"},"Speed Records"),tabs.length>1?seg("Show",tabs,tab,k=>setUi({spdTab:k},true)):null),
-    tab==="clears"?h("ol",{class:"spd"},cl.map(c=>h("li",{},h("b",{},c.d),h("span",{class:"spd-t"},fmtPlayed(c.secs)),
-      h("span",{class:"spd-who"},names(c.who)," · "+c.n+(c.n===1?" boss":" bosses")+(c.at?", "+day(c.at):""))))):
-      h("ol",{class:"spd"},q.slice(0,8).map(({m,secs},i)=>h("li",{},h("span",{},classIcon(m.cls)," ",charLink(m)),h("span",{class:"spd-t"},fmtPlayed(secs)),h("span",{class:"spd-who"},i===0?"Fastest in the guild, in time played":"time played")))),
-    h("p",{class:"small ter",style:"margin:0"},tab==="clears"?"Timed by the guild scribe, from going in to the last boss. Only runs with someone running the scribe count.":"In-game time played to reach level 60, from the guild scribe."))}
 // The four main boards share one card with a switch. The title and who holds it sit above the list.
 function recBoards(){
   const k=S.ui.recBoard&&REC_BOARDS.some(b=>b[0]===S.ui.recBoard)?S.ui.recBoard:"hk",[,title,get,fmt]=REC_BOARDS.find(b=>b[0]===k),rows=ranked(get);
@@ -5284,7 +5260,7 @@ function viewRecords(){
     // Who's top first: the Podium, then the Leaderboards (left on a computer, next on a phone), then This Week and the page links.
     // The page order matches what you see, so keyboards and screen readers go the same way.
     podiumCard(),
-    h("div",{class:"rec-top rec-a"},recBoards(),raidRecaps(),raceCard(),speedCard(),duosCard(),
+    h("div",{class:"rec-top rec-a"},recBoards(),raidRecaps(),raceCard(),duosCard(),
     titleHistory(),h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
     h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →")))),
     h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
