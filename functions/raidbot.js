@@ -556,6 +556,9 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     if (!time) { badTime(); return; }
     const at = zonedTime(date[0], date[1], date[2], time[0], time[1], tz);
     if (at < Date.now()) { say(res, "That time has already gone."); return; }
+    // Same raid at the same time already planned (a double tap, or made twice): point to it instead of making another.
+    const twin = (await upcoming()).find(x => x.raid === raidKey(R[0]) && Math.abs(Date.parse(x.at) - at) < 60 * 60 * 1000);
+    if (twin) { say(res, `${nightLabel(twin, tz)} is already planned. Use /raidplan edit to change it, or /raidplan post to post it here again.`); return; }
     const ref = db().collection(C("raidPlans")).doc();
     const plan = { raid: raidKey(R[0]), at: new Date(at).toISOString(), note: String(opt("note") || "").slice(0, 200), by: dname(i).slice(0, 60), made: nowIso() };
     // Post first, then save, so the save's own trigger finds the post and only edits it.
