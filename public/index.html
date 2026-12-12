@@ -1234,6 +1234,11 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .nx-art{position:absolute;inset:0;background:radial-gradient(120% 140% at 85% 0%,color-mix(in srgb,var(--gilt) 20%,transparent),transparent 60%),linear-gradient(135deg,#3a1414,#140c0c);background-size:cover;background-position:center 35%;opacity:.55}
 .nx-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--raised) 15%,color-mix(in srgb,var(--raised) 60%,transparent))}
 .nx-in{position:relative;display:flex;flex-direction:column;gap:.25rem;padding:.875rem 1rem 1rem}
+.nx-tabs{display:flex;gap:.375rem;overflow-x:auto;margin:-.125rem -.25rem .375rem;padding:.125rem .25rem .25rem;scrollbar-width:thin}
+.nx-tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:7.5rem;padding:.375rem .625rem;border-radius:var(--r-md);border:1px solid var(--b-sub);background:color-mix(in srgb,var(--raised) 75%,transparent);color:var(--sec);font:inherit;text-align:left;cursor:pointer}
+.nx-tab b{color:var(--text);font-weight:600;font-size:.9375rem;white-space:nowrap}.nx-tab-d{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--gilt)}.nx-tab-n{font-size:.75rem;white-space:nowrap}
+.nx-tab[aria-selected="true"]{border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 14%,var(--raised));box-shadow:inset 0 -2px 0 var(--gilt)}
+@media (hover:hover) and (pointer:fine){.nx-tab:hover{border-color:var(--b-str,var(--gilt))}}
 .nx-t{font:400 var(--fs-h2)/1.2 var(--display);color:var(--text);text-decoration:none;width:fit-content}
 @media (hover:hover) and (pointer:fine){.nx-t:hover{color:var(--gold-hi)}}
 .nx .rp-ans{margin-top:.5rem}
@@ -5698,10 +5703,14 @@ function viewRaids(){
     tab==="loot"?lootCard:null,
     raidJump()]}
 // The next planned raid night, first thing on the page: when, who's going, and your answer.
-function nextRaid(){const p=upcomingPlans()[0];if(!p)return null;
+// With more than one planned, a row of day tabs across the top (soonest first) switches which one is shown.
+function nextRaid(){const all=upcomingPlans();if(!all.length)return null;const hl=(location.hash.match(/^#raids\/night\/([\w-]+)/)||[])[1],p=all.find(x=>x.id===S.ui.nxSel)||all.find(x=>x.id===hl)||all[0],first=p===all[0];
   const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),g=planAnswers(p),gr=goingRoles(g),mine=myRaider(),art=dgArt(R[0],true);
+  const tabs=all.length>1?h("div",{class:"nx-tabs",role:"tablist","aria-label":all.length+" raid nights planned"},all.slice(0,8).map(x=>{const xt=new Date(Date.parse(x.at)),xr=raidByKey(x.raid)||[x.raid];
+      return h("button",{type:"button",role:"tab",class:"nx-tab","aria-selected":x===p?"true":"false",onclick:()=>setUi({nxSel:x.id})},
+        h("span",{class:"nx-tab-d"},xt.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})),h("b",{},xr[0]),h("span",{class:"nx-tab-n"},ownClock(xt.getTime())+" · "+planAnswers(x).going.length+" going"))})):null;
   return h("div",{class:"nx"},h("div",{class:"nx-art","aria-hidden":"true",style:art?`background-image:url(${art})`:null}),
-    h("div",{class:"nx-in"},h("span",{class:"rr-eyebrow"},"Next raid · "+untilText(t)),
+    h("div",{class:"nx-in"},tabs,h("span",{class:"rr-eyebrow"},(first?"Next raid · ":"Raid night · ")+untilText(t)+(all.length>1?" · "+all.length+" planned":"")),
       h("a",{class:"nx-t",href:"#raids/night/"+p.id,onclick:()=>{S.rdJump=null}},R[0]),
       h("span",{class:"small"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long"})+", "+ownClock(t)),inPerth()?" Perth time":" your time · "+ownClockIn(t,"Australia/Perth")+" Perth"),
       h("span",{class:"small",style:"color:var(--sec)"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe"+(R[1]?" · "+R[1]+" needed":"")),
@@ -6058,7 +6067,7 @@ const answerBtnsReal=(p,mine)=>{const my=mine&&mine.rsvp&&mine.rsvp[p.id];
 function plansCard(){
   // The next raid night already leads the page (nextRaid), so guildies see only the ones after it here.
   // Officers see them all, with Copy for Discord and Remove.
-  const off=isOfficer(),plans=off?upcomingPlans():upcomingPlans().slice(1);if(!plans.length&&!off)return null;
+  const off=isOfficer(),plans=upcomingPlans();if(!off)return null;
   const mine=myRaider(),hl=(location.hash.match(/^#raids\/night\/([\w-]+)/)||[])[1];
   const one=p=>{const R=raidByKey(p.raid)||[p.raid,0],g=planAnswers(p),t=Date.parse(p.at),my=mine&&mine.rsvp&&mine.rsvp[p.id],gr=goingRoles(g);
     const art=dgArt(R[0],true),day=new Date(t);
