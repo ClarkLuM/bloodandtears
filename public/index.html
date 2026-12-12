@@ -1236,7 +1236,7 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .nx-in{position:relative;display:flex;flex-direction:column;gap:.25rem;padding:.875rem 1rem 1rem}
 .cal-wrap{display:grid;gap:1rem}
 @media (min-width:900px){.cal-wrap{grid-template-columns:minmax(0,1fr) 17rem;align-items:start}.cal-next{border-left:1px solid var(--b-sub);padding-left:1rem}.cal-row{flex-wrap:wrap;row-gap:0}.cal-row-d{min-width:0;width:100%;font-size:.75rem}.cal-row .tag{order:5}}
-.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--b-sub);border:1px solid var(--b-sub);border-radius:var(--r-lg);overflow:hidden}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--b-sub);border:1px solid var(--b-sub);border-radius:var(--r-lg)}
 .cal-w{font-size:.6875rem;text-transform:uppercase;letter-spacing:.06em;color:var(--sec);text-align:center;padding:.375rem 0;background:var(--sunken)}
 .cal-d{min-height:4.25rem;display:flex;flex-direction:column;gap:.1875rem;padding:.25rem;background:var(--raised)}
 .cal-d.out{background:var(--sunken)}.cal-d.out .cal-n{opacity:.4}.cal-d.past .cal-n{color:var(--ter)}.cal-d.today{box-shadow:inset 0 0 0 2px var(--gilt)}.cal-d.today .cal-n{color:var(--gilt);font-weight:700}
@@ -1244,12 +1244,23 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .cal-ev{position:relative;display:flex;flex-direction:column;gap:.0625rem;padding:.3125rem .375rem;border-radius:var(--r-sm);overflow:hidden;text-decoration:none;color:#f6e7c8;
   background:linear-gradient(180deg,rgb(20 8 8/.25),rgb(20 8 8/.85)),var(--art,linear-gradient(135deg,#6b1d14,#2a0d0a)) center 35%/cover;border:1px solid color-mix(in srgb,var(--gilt) 45%,transparent);box-shadow:0 2px 8px rgb(0 0 0/.3)}
 .cal-ev b{font:400 .875rem/1.15 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal-ev span{font-size:.6875rem;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cal-d.past .cal-ev{filter:saturate(.4) brightness(.8)}
+.cal-d.past .cal-ev,.cal-ev.gone{filter:saturate(.35) brightness(.75);opacity:.85}.cal-tick{color:var(--c-rr-1,#7bd88f)}
+.cal-d{position:relative}.cal-ev{overflow:visible}.cal-ev.mine{border-color:var(--gold-hi,#f0c674);box-shadow:0 0 0 1px var(--gold-hi,#f0c674),0 0 12px color-mix(in srgb,var(--gilt) 45%,transparent)}
+.cal-who{display:flex;align-items:center;gap:2px;margin-top:.125rem}.cal-who .cls-ic{width:14px;height:14px;border-radius:3px}.cal-more{font-size:.625rem;opacity:.9;margin-left:2px}
+.cal-cd{align-self:flex-start;margin-top:.125rem;padding:0 .3125rem;border-radius:var(--r-pill);background:var(--gilt);color:#1c0f0a;font-size:.625rem;font-weight:700;letter-spacing:.02em}
+.cal-row .cal-cd{font-size:.6875rem;padding:.0625rem .375rem}
+.cal-roles{display:flex;gap:.25rem}.cal-role{display:inline-flex;align-items:center;gap:1px;font-size:.625rem}.cal-role .ic{width:.75rem;height:.75rem}.cal-role.short{color:#ff7a6b}.cal-role.short .ic{color:#ff7a6b}
+.cal-spots{align-self:flex-start;font-size:.625rem;font-weight:700;padding:0 .3125rem;border-radius:var(--r-pill);background:rgb(47 154 70/.35);color:#c9f5d2}.cal-spots.full{background:rgb(200 60 50/.45);color:#ffd9d4}
+.cal-pop{display:none;position:absolute;z-index:30;left:0;top:calc(100% + 4px);width:15rem;flex-direction:column;gap:.25rem;padding:.625rem .75rem;border-radius:var(--r-md);background:var(--raised);border:1px solid color-mix(in srgb,var(--gilt) 50%,var(--b-sub));box-shadow:0 10px 28px rgb(0 0 0/.5);color:var(--text);white-space:normal;pointer-events:none}
+.cal-pop b{font:400 1rem/1.2 var(--display)}.cal-pop span{white-space:normal;overflow:visible;font-size:.75rem;opacity:1}.cal-pop-r{display:flex;gap:.375rem;align-items:flex-start}.cal-pop-r .ic{flex:none;width:.875rem;height:.875rem;margin-top:.125rem}
+@media (hover:hover) and (pointer:fine){.cal-ev:hover .cal-pop,.cal-ev:focus-visible .cal-pop{display:flex}}
+.cal-ev.peek .cal-pop{display:flex}.cal-ev:hover,.cal-ev:focus-visible,.cal-ev.peek{z-index:20}
+.cal-d:nth-child(7n) .cal-pop,.cal-d:nth-child(7n-1) .cal-pop{left:auto;right:0}
 @media (hover:hover) and (pointer:fine){.cal-ev:hover{border-color:var(--gold-hi);transform:translateY(-1px)}}
 .cal-mo{min-width:9rem;text-align:center;font-weight:600}
 .cal-next{display:grid;gap:0;align-content:start}.cal-row{display:flex;align-items:center;gap:.5rem;padding:.4375rem .125rem;border-bottom:1px solid var(--b-sub);text-decoration:none;color:var(--text)}
 .cal-row-d{min-width:6.5rem;font-size:.8125rem;color:var(--gilt)}.cal-row b{font-weight:600}.cal-row .rr-l-go{margin-left:auto}
-@media (max-width:640px){.cal-d{min-height:2.875rem;padding:.1875rem}.cal-ev{padding:0;height:1.125rem;border-radius:var(--r-xs)}.cal-ev b,.cal-ev span{display:none}.cal-mo{min-width:7.5rem}.cal-row{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:0}.cal-row>*{grid-column:1}.cal-row>.tag{grid-column:2;grid-row:1/span 3;align-self:center}.cal-row>.rr-l-go{display:none}.cal-row-d{min-width:0;font-size:.75rem}}
+@media (max-width:640px){.cal-d{min-height:2.875rem;padding:.1875rem}.cal-ev{padding:0;height:1.125rem;border-radius:var(--r-xs)}.cal-ev>b,.cal-ev>span:not(.cal-pop){display:none}.cal-pop{position:fixed;left:50%!important;right:auto!important;top:auto;bottom:5.5rem;transform:translateX(-50%);width:min(18rem,90vw)}.cal-mo{min-width:7.5rem}.cal-row{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:0}.cal-row>*{grid-column:1}.cal-row>.tag{grid-column:2;grid-row:1/span 3;align-self:center}.cal-row>.rr-l-go{display:none}.cal-row-d{min-width:0;font-size:.75rem}}
 .rn-page{max-width:56rem;margin:0 auto;width:100%}.rn-card{padding:0;overflow:hidden;gap:0}
 .rn-who{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.25rem 1.25rem}.rn-who h2{margin:0}
 .rn-who .rsu-g{background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg);padding:.625rem .75rem}
@@ -5738,8 +5749,12 @@ function viewRaids(){
 // The next planned raid night, first thing on the page: when, who's going, and your answer.
 // The top of the Raids page: a month calendar with each raid night on its day (raid picture, name, time, how
 // many going). Tapping one opens that raid night's own page (#raids/night/<id>).
+// Mock-ups only (pictures for Clark, not switched on): role-gap icons and a Full / N spots tag on calendar raids.
+const CAL_MOCK={gaps:/[?&]calmock=(gaps|both)\b/.test(location.search),spots:/[?&]calmock=(spots|both)\b/.test(location.search)};
+const startsIn=t=>{const d=t-Date.now();if(d<=0)return"Under way";if(d<36e5)return"Starts in "+Math.max(1,Math.round(d/6e4))+"m";if(d<48*36e5)return"Starts in "+Math.round(d/36e5)+"h";return""};
+document.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".cal-ev.peek"))document.querySelectorAll(".cal-ev.peek").forEach(x=>x.classList.remove("peek"))});
 const calKey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
-function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;
+function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;const next=upcomingPlans().slice(0,4),myRsvp=(myRaider()||{}).rsvp||{};
   const first=new Date(now.getFullYear(),now.getMonth()+mo,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   const plans=(S.raidPlans||[]).filter(p=>!isNaN(Date.parse(p.at))).sort((a,b)=>a.at<b.at?-1:1),byDay={};
   for(const p of plans){const k=calKey(new Date(Date.parse(p.at)));(byDay[k]=byDay[k]||[]).push(p)}
@@ -5747,10 +5762,24 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;
   for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=calKey(d),ps=byDay[k]||[],past=d<new Date(now.getFullYear(),now.getMonth(),now.getDate());
     cells.push(h("div",{class:"cal-d"+(d.getMonth()!==first.getMonth()?" out":"")+(k===calKey(now)?" today":"")+(past?" past":"")+(ps.length?" has":"")},
       h("span",{class:"cal-n"},String(d.getDate())),
-      ps.map(p=>{const R=raidByKey(p.raid)||[p.raid,0],art=dgArt(R[0],true),t=Date.parse(p.at),n=planAnswers(p).going.length;
-        return h("a",{class:"cal-ev",href:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null,title:R[0]+", "+ownClock(t)},
-          h("b",{},R[0]),h("span",{},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")))})))}
-  const next=upcomingPlans().slice(0,4);
+      ps.map(calEv)))}
+  function calEv(p){const R=raidByKey(p.raid)||[p.raid,0],art=dgArt(R[0],true),t=Date.parse(p.at),g=planAnswers(p),n=g.going.length,gone=t<Date.now()-3*36e5;
+    const mine=!gone&&["going","late"].includes(myRsvp[p.id]),cd=!gone&&p===next[0]?startsIn(t):"";
+    const want=(RAIDS.find(r=>raidKey(r[0])===p.raid)||[])[2]||{},have=r=>g.going.filter(x=>(x.role||"DPS")===r).length;
+    // Holding a finger on a raid (phones) shows the same preview as hovering; the tap after it doesn't open the page.
+    let held=0,timer=0;const el=h("a",{class:"cal-ev"+(mine?" mine":"")+(gone?" gone":""),href:"#raids/night/"+p.id,style:art?`--art:url(${art})`:null,"aria-label":R[0]+", "+ownClock(t)+", "+n+" going"+(mine?", you're going":""),
+      onclick:e=>{if(held){e.preventDefault();held=0;return}S.fromRaids=true},
+      onpointerdown:e=>{if(e.pointerType!=="touch")return;timer=setTimeout(()=>{held=1;document.querySelectorAll(".cal-ev.peek").forEach(x=>x.classList.remove("peek"));el.classList.add("peek")},450)},
+      onpointerup:()=>clearTimeout(timer),onpointerleave:()=>clearTimeout(timer),oncontextmenu:e=>{if(held)e.preventDefault()}},
+      h("b",{},gone?h("span",{class:"cal-tick","aria-hidden":"true"},"✓ "):null,R[0]),h("span",{},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),
+      cd?h("span",{class:"cal-cd"},cd):null,
+      CAL_MOCK.gaps&&!gone?h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":""),title:have(r)+" of "+want[r]+" "+r},ic(r),String(have(r))))):null,
+      CAL_MOCK.spots&&!gone?h("span",{class:"cal-spots"+(R[1]&&n>=R[1]?" full":"")},R[1]&&n>=R[1]?"Full":R[1]?(R[1]-n)+(R[1]-n===1?" spot":" spots"):""):null,
+      n?h("span",{class:"cal-who"},g.going.slice(0,5).map(x=>classIcon(x.m.cls)),n>5?h("span",{class:"cal-more"},"+"+(n-5)):null):null,
+      h("span",{class:"cal-pop",role:"tooltip"},h("b",{},R[0]),h("span",{class:"small"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)),
+        n?ROLES.map(r=>{const l=g.going.filter(x=>(x.role||"DPS")===r);return l.length?h("span",{class:"cal-pop-r"},ic(r),l.map(x=>x.m.char||nameOf(x.m)).join(", ")):null}):h("span",{class:"small ter"},"Nobody going yet"),
+        g.maybe.length?h("span",{class:"small ter"},g.maybe.length+" maybe"):null));
+    return el}
   return h("section",{class:"card cal-card","aria-labelledby":"raids-h",style:"gap:.75rem"},
     h("div",{class:"spread",style:"align-items:center"},h("h2",{id:"raids-h"},"Raid Calendar"),
       h("div",{class:"row cal-nav",style:"gap:.25rem;align-items:center"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Previous month",onclick:()=>setUi({calMo:mo-1})},"‹"),
@@ -5759,7 +5788,7 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;
     h("div",{class:"cal-wrap"},h("div",{class:"cal"},["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>h("span",{class:"cal-w"},w)),cells),
     next.length?h("div",{class:"cal-next"},h("span",{class:"rr-eyebrow"},"Coming up"),next.map(p=>{const R=raidByKey(p.raid)||[p.raid],t=Date.parse(p.at),my=(myRaider()||{}).rsvp,a=my&&my[p.id];
       return h("a",{class:"cal-row",href:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true}},h("span",{class:"cal-row-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})),
-        h("b",{},R[0]),h("span",{class:"small ter"},ownClock(t)+" · "+planAnswers(p).going.length+" going"),a?h("span",{class:"tag"+(a==="going"?" rr-ok":"")},a==="going"?"You're going":a==="maybe"?"Maybe":"Can't"):null,h("span",{class:"rr-l-go","aria-hidden":"true"},"›"))}))
+        h("b",{},R[0]),h("span",{class:"small ter"},ownClock(t)+" · "+planAnswers(p).going.length+" going"),p===next[0]&&startsIn(t)?h("span",{class:"cal-cd"},startsIn(t)):null,a?h("span",{class:"tag"+(a==="going"?" rr-ok":"")},a==="going"?"You're going":a==="maybe"?"Maybe":"Can't"):null,h("span",{class:"rr-l-go","aria-hidden":"true"},"›"))}))
       :h("p",{class:"small ter",style:"margin:0"},off?"No raid nights planned yet. Plan one below or with /raidplan new in Discord.":"No raid nights planned yet. Officers post them here and in Discord.")),
     off?plansCard():null)}
 // One raid night's own page: picture, when, your answer, and who's coming by role.
