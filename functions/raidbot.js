@@ -149,11 +149,13 @@ function parseTime(s) {
   return [h, mm];
 }
 const zoneName = tz => (ZONES.find(z => z[1] === tz) || ["Perth"])[0];
-function nightLabel(p, tz) {
+// "Onyxia's Lair · Sun 13 Dec, 10:00 am Perth", plus how many are going and the note when given (for pickers).
+function nightLabel(p, tz, going, withNote) {
   const R = raidByKey(p.raid), t = Date.parse(p.at);
-  const when = new Date(t).toLocaleString("en-AU", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
-  return cut(`${R ? R[0] : p.raid} · ${when} ${zoneName(tz)}`, 100);
+  const when = new Date(t).toLocaleString("en-AU", { timeZone: tz, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).replace(/^(\w+),/, "$1");
+  return cut([`${R ? R[0] : p.raid} · ${when} ${zoneName(tz)}`, going != null ? `${going} going` : "", withNote && p.note ? p.note : ""].filter(Boolean).join(" · "), 100);
 }
+const jump = (i, post) => (post && post.msg && i.guild_id ? ` https://discord.com/channels/${i.guild_id}/${post.ch}/${post.msg}` : "");
 
 // ---------- Checking a request really came from Discord ----------
 // Discord signs every interaction with the app's key (Ed25519). Node can check that itself, so no extra packages.
@@ -197,8 +199,12 @@ function postBody(plan, who, site, state) {
   if (plan.note) lines.push(clean(cut(String(plan.note), 300)));
   lines.push("", `**${who.going.length} going**${R[1] ? " of " + R[1] : ""} · ${who.maybe.length} maybe · ${who.no.length} can't`);
   if (!done && !cancelled && short.length) lines.push(`Still need ${short.join(", ")}`);
+  // The title carries the day and date (Perth) so two raid nights are easy to tell apart; the line under it shows the
+  // exact time in each reader's own time zone.
+  const day = new Date(Date.parse(plan.at)).toLocaleDateString("en-AU", { timeZone: "Australia/Perth", weekday: "short", day: "numeric", month: "short" }).replace(",", "");
+  const title = `${R[0]} · ${day}`;
   const embed = {
-    title: cancelled ? `~~${R[0]}~~ (called off)` : R[0] + (done ? " (finished)" : ""),
+    title: cancelled ? `~~${title}~~ (called off)` : title + (done ? " (finished)" : ""),
     description: lines.join("\n"),
     color: cancelled ? 0x555555 : 0xb8282a,
     fields: cancelled ? [] : fields,
@@ -394,7 +400,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       if (RAIDBOT.test) await db().doc(`${C("raidPlans")}/${id}`).set(data); // test mode works on a copy
       await db().doc(`${C("discordPosts")}/${id}`).delete(); // posting again moves it here
       const posted = await refresh(id, "live", i.channel_id || (i.channel && i.channel.id));
-      say(res, posted ? `Posted ${nightLabel(p, tz)}, with the answers already given on the site.` : "I couldn't post in this channel. Check the bot can see it and send messages here.");
+      say(res, posted ? `Posted ${nightLabel(p, tz)}, with the answers already given on the site.${jump(i, posted)}` : "I couldn't post in this channel. Check the bot can see it and send messages here.");
       return;
     }
     if (sub === "cancel" || sub === "edit") {
@@ -402,8 +408,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       if (!isLive(p)) { say(res, "I can't find that raid night. Pick one from the list."); return; }
       if (sub === "cancel") {
         await db().doc(`${C("raidPlans")}/${p.id}`).delete();
-        await refresh(p.id, "cancelled");
-        say(res, `Called off: ${nightLabel(p, tz)}. The post now says so.`);
+        const post = await refresh(p.id, "cancelled");
+        say(res, `Called off: ${nightLabel(p, tz)}. The post now says so.${jump(i, post)}`);
         return;
       }
       const [y, mo, d, , hh, mm] = zoneParts(Date.parse(p.at), tz);
@@ -414,8 +420,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       if (at < Date.now()) { say(res, "That time has already gone."); return; }
       const next = { raid: p.raid, at: new Date(at).toISOString(), note: opt("note") != null ? String(opt("note")).slice(0, 200) : p.note || "", by: p.by || "", made: p.made || nowIso() };
       await db().doc(`${C("raidPlans")}/${p.id}`).set(next);
-      await refresh(p.id);
-      say(res, `Changed: ${nightLabel({ ...next, id: p.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time).`);
+      const post = await refresh(p.id);
+      say(res, `Changed: ${nightLabel({ ...next, id: p.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time).${jump(i, post)}`);
       return;
     }
     const R = raidByKey(opt("raid")); if (!R) { say(res, "Pick a raid."); return; }
@@ -431,7 +437,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     await ref.set(plan);
     const posted = await refresh(ref.id, "live", i.channel_id || (i.channel && i.channel.id));
     if (!posted) { await ref.delete(); await db().doc(`${C("discordPosts")}/${ref.id}`).delete(); say(res, "I couldn't post in this channel. Check the bot can see it and send messages here, then try again."); return; }
-    say(res, `Posted ${R[0]} for ${nightLabel({ ...plan, id: ref.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time). Wrong? Use /raidplan edit.`);
+    say(res, `Posted ${nightLabel({ ...plan, id: ref.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time). Wrong? Use /raidplan edit.${jump(i, posted)}`);
   }
 
   out.raidbotInteractions = onRequest({ region: REGION, maxInstances: 2, timeoutSeconds: 10, memory: "256MiB", secrets: [TOKEN] }, async (req, res) => {
@@ -445,7 +451,9 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       // Autocomplete for "night": raid nights coming up, in the person's own zone.
       if (i.type === 4) {
         const tz = (await prefsOf(uid)).zone || "Australia/Perth", q = String(((sub.options || []).find(o => o.focused) || {}).value || "").toLowerCase();
-        const choices = (await upcoming(sub.name === "post" ? "raidPlans" : C("raidPlans"))).map(p => ({ name: nightLabel(p, tz), value: p.id })).filter(c => c.name.toLowerCase().includes(q)).slice(0, 25);
+        const plans = (await upcoming(sub.name === "post" ? "raidPlans" : C("raidPlans"))).slice(0, 25);
+        const counts = await Promise.all(plans.map(async p => (await answersFor(p)).going.length));
+        const choices = plans.map((p, j) => ({ name: nightLabel(p, tz, counts[j], true), value: p.id })).filter(c => c.name.toLowerCase().includes(q));
         res.json({ type: 8, data: { choices } }); return;
       }
       if (i.type === 3) {
@@ -468,9 +476,10 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
           if (!plans.length) { say(res, "No raid nights planned yet."); return; }
           const mine = link ? ((await db().doc(`raiders/${link.m}`).get()).data() || {}).rsvp || {} : {};
           const dcs = await db().getAll(...plans.map(p => db().doc(`${C("raidDiscord")}/${p.id}`))), k = keyFor(uid);
+          const posts = await db().getAll(...plans.map(p => db().doc(`${C("discordPosts")}/${p.id}`)));
           say(res, plans.map((p, j) => { const R = raidByKey(p.raid), u = Math.floor(Date.parse(p.at) / 1000);
             const a = mine[p.id] || ((((dcs[j] && dcs[j].exists ? dcs[j].data() : {}) || {}).answers || {})[k] || {}).v;
-            return `**${R ? R[0] : "Raid night"}** · <t:${u}:F> (<t:${u}:R>)${a ? " · you: " + ANSWERS[a] : ""}`; }).join("\n"));
+            return `**${R ? R[0] : "Raid night"}** · <t:${u}:F> (<t:${u}:R>)${a ? " · you: " + ANSWERS[a] : ""}${jump(i, posts[j] && posts[j].exists ? posts[j].data() : null)}`; }).join("\n"));
           return;
         }
         if (sub.name === "signups") {
