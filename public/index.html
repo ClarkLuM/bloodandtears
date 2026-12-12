@@ -1265,8 +1265,9 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .cl{list-style:none;margin:0;padding:0;display:grid;gap:.375rem}
 .cl-row{position:relative;display:flex;align-items:center;gap:.75rem;padding:.5rem .625rem;border-radius:var(--r-lg);text-decoration:none;color:#f6e7c8;overflow:hidden;border:1px solid color-mix(in srgb,var(--gilt) 30%,var(--b-sub));
   background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art,linear-gradient(135deg,#5a1a12,#160b0a)) center 35%/cover}
-.cal-ev.rh{background:linear-gradient(180deg,rgb(30 34 80/.6),rgb(20 22 60/.92));border-color:#7c86ff}.cal-ev.rh .cal-pop{color:var(--text)}
-.cl-row.rh{background:linear-gradient(90deg,rgb(24 26 64/.96),rgb(36 40 96/.8));border-color:#7c86ff}.rh-tag{background:rgb(88 101 242/.35);color:#dfe2ff;border-color:#7c86ff}
+.cal-ev.rh{background:linear-gradient(180deg,rgb(30 34 80/.6),rgb(20 22 60/.92));border-color:#7c86ff}.cal-ev.rh.art{background:linear-gradient(180deg,rgb(20 8 8/.25),rgb(20 8 8/.85)),var(--art) center 35%/cover}.cal-ev.rh .cal-pop{color:var(--text)}
+.cl-row.rh{background:linear-gradient(90deg,rgb(24 26 64/.96),rgb(36 40 96/.8));border-color:#7c86ff}.cl-row.rh.art{background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art) center 35%/cover}.rh-tag{background:rgb(88 101 242/.35);color:#dfe2ff;border-color:#7c86ff}
+.rrc{display:grid;gap:.375rem}.rrc.more{border-top:1px solid var(--b-sub);padding-top:.625rem}.rrc-t{text-decoration:none;color:var(--text)}.rrc-t b{font:400 1.0625rem/1.2 var(--display)}
 .cl-row.mine{border-color:var(--gold-hi,#f0c674);box-shadow:inset 0 0 0 1px var(--gold-hi,#f0c674)}
 .cl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}.cl-t{font:400 1.125rem/1.2 var(--display);color:#fff}.cl-s{font-size:.75rem;opacity:.9}
 .cl-side{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem}.cl-row .rr-l-go{color:#f6e7c8}
@@ -5271,12 +5272,19 @@ function podiumCard(){
           h("span",{class:"ap-q"},PODIUM_QUIP[x.k]||x.how),h("span",{class:"ap-v"},x.fmt(x.holder[1])),rg?h("span",{class:"ap-r"},rg.text):null))})),
     h("div",{class:"ap-floor","aria-hidden":"true"})),
     S.ui.apAll?h("div",{id:"ap-all",class:"ap-all hot"+anim("apAll")},hot.body):null)}
+// Raid recaps: the last few Raid Helper raids and who came (signed up Going or Late), matched to roster characters.
+function raidRecaps(){const ev=((S.raidHelperPast||{}).events||[]).slice(0,4);if(!ev.length)return null;
+  return h("section",{class:"card","aria-labelledby":"rrc-h",style:"gap:.625rem"},h("h2",{id:"rrc-h"},"Raid Recaps"),
+    ev.map((e,i)=>{const g=rhAnswers(e),R=rhRaid(e);return h("div",{class:"rrc"+(i?" more":"")},
+      h("a",{class:"rrc-t",href:"#raids/rh/"+e.id},h("b",{},e.title),h("span",{class:"small ter"}," · "+new Date(e.start*1000).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+" · "+g.going.length+(R&&R[1]?" of "+R[1]:"")+" came")),
+      g.going.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),ansName(x.m)))):null)}),
+    h("p",{class:"small ter",style:"margin:0"},"From Raid Helper sign-ups (Going and Late)."))}
 function viewRecords(){
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory. It moves every time someone syncs.")))),
     // Who's top first: the Podium, then the Leaderboards (left on a computer, next on a phone), then This Week and the page links.
     // The page order matches what you see, so keyboards and screen readers go the same way.
     podiumCard(),
-    h("div",{class:"rec-top rec-a"},recBoards(),raceCard(),speedCard(),duosCard(),
+    h("div",{class:"rec-top rec-a"},recBoards(),raidRecaps(),raceCard(),speedCard(),duosCard(),
     titleHistory(),h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
     h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →")))),
     h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
@@ -5722,7 +5730,7 @@ const RD_TABS=[["firsts","Firsts"],["loot","Loot"]];
 function raidTabs(tab){const tabs=RD_TABS.filter(([k])=>k!=="loot"||RAIDS.some(r=>raidHasLoot(r[0])));if(tabs.length<2)return null;
   return h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Raids"},tabs.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===tab),"aria-pressed":String(k===tab),onclick:()=>setUi({rdTab:k})},l)))}
 function viewRaids(){
-  {const nm=location.hash.match(/^#raids\/night\/([\w-]+)/);if(nm)return viewRaidNight(nm[1]);S.fromRaids=false}
+  {const nm=location.hash.match(/^#raids\/night\/([\w-]+)/);if(nm)return viewRaidNight(nm[1]);const rm=location.hash.match(/^#raids\/rh\/(\w+)/);if(rm)return viewRhEvent(rm[1]);S.fromRaids=false}
   {const hm=location.hash.match(/^#raids\/(signup|times|ready|firsts|loot)/);if(hm&&S.rdTabHash!==location.hash){S.rdTabHash=location.hash;S.ui.rdTab=hm[1]}}
   const tab=RD_TABS.some(([k])=>k===S.ui.rdTab)?S.ui.rdTab:"firsts";
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
@@ -5779,13 +5787,17 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
   const plans=(S.raidPlans||[]).filter(p=>!isNaN(Date.parse(p.at))).sort((a,b)=>a.at<b.at?-1:1),byDay={};
   for(const p of plans){const k=calKey(new Date(Date.parse(p.at)));(byDay[k]=byDay[k]||[]).push(p)}
   const rhD=S.raidHelper||{},rhUrl=e=>rhD.server&&e.channel&&e.id?"https://discord.com/channels/"+rhD.server+"/"+e.channel+"/"+e.id:null,rhDay={};
-  for(const e of rhD.events||[])if(e&&e.start){const k=calKey(new Date(e.start*1000));(rhDay[k]=rhDay[k]||[]).push(e)}
+  const rhSeen=new Set();for(const e of [...(rhD.events||[]),...((S.raidHelperPast||{}).events||[])])if(e&&e.start&&!rhSeen.has(e.id)){rhSeen.add(e.id);const k=calKey(new Date(e.start*1000));(rhDay[k]=rhDay[k]||[]).push(e)}
+  const soon=[...next.map(p=>[Date.parse(p.at),p,null]),...(rhD.events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).map(e=>[e.start*1000,null,e])].sort((a,b)=>a[0]-b[0]).slice(0,5);
   // Raid Helper events (copied from Discord every 30 minutes): their own blue chip, opening the event in Discord.
-  const rhEv=e=>{const t=e.start*1000,u=rhUrl(e);return h(u?"a":"span",{class:"cal-ev rh",href:u,target:u?"_blank":null,rel:u?"noopener":null,title:"Raid Helper event in Discord"},
-    h("b",{class:"cal-name"},e.title),h("span",{class:"cal-sub"},ownClock(t)+" · "+(e.count||0)+" signed up"),
-    h("span",{class:"cal-pop",role:"tooltip"},h("b",{},e.title),h("span",{class:"small"},"Raid Helper · "+new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)),
-      e.leader?h("span",{class:"small"},"Led by "+e.leader):null,h("span",{class:"small"},(e.count||0)+" signed up"+((e.signups||[]).length?": "+e.signups.slice(0,12).map(x=>x.name).join(", "):"")),
-      h("span",{class:"small ter"},u?"Opens in Discord":"")))};
+  const rhEv=e=>{const t=e.start*1000,g=rhAnswers(e),n=g.going.length,R=rhRaid(e),gone=t<Date.now()-3*36e5,art=R?dgArt(R[0],true):"";
+    const want=(R&&R[2])||{},have=r=>g.going.filter(x=>x.role===r).length;
+    return h("a",{class:"cal-ev rh"+(gone?" gone":"")+(art?" art":""),href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null},
+      h("b",{class:"cal-name"},gone?"✓ ":"",e.title),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R&&R[1]?"/"+R[1]:"")),
+      h("span",{class:"cal-pop",role:"tooltip"},h("b",{},e.title),h("span",{class:"small"},"Raid Helper · "+new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(!gone&&startsIn(t)?" · "+startsIn(t):"")),
+        !gone&&R?h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok")},ic(r),h("b",{},have(r)+"/"+want[r])))):null,
+        n?ROLES.map(r=>{const l=g.going.filter(x=>x.role===r);return l.length?h("span",{class:"cal-pop-r"},ic(r),l.map(x=>x.m.char||nameOf(x.m)).join(", ")):null}):h("span",{class:"small ter"},"Nobody signed up yet"),
+        g.maybe.length||g.bench.length?h("span",{class:"small ter"},[g.maybe.length?g.maybe.length+" tentative":"",g.bench.length?g.bench.length+" bench":""].filter(Boolean).join(" · ")):null))};
   const weeks=Math.ceil(((first.getDay()+6)%7+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7),cells=[];
   for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=calKey(d),ps=byDay[k]||[],rhs=rhDay[k]||[],past=d<new Date(now.getFullYear(),now.getMonth(),now.getDate());
     cells.push(h("div",{class:"cal-d"+(d.getMonth()!==first.getMonth()?" out":"")+(k===calKey(now)?" today":"")+(past?" past":"")+(ps.length?" has":"")},
@@ -5794,10 +5806,11 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
   // List view: every upcoming raid as one compact row (picture, date, raid, time, roles, your answer). Suits phones.
   function calList(){const ups=upcomingPlans(),rhUp=(rhD.events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5);
     if(!ups.length&&!rhUp.length)return h("p",{class:"small ter",style:"margin:0"},"No raid nights planned yet.");
-    const rhRows=rhUp.map(e=>{const t=e.start*1000,d=new Date(t),u=rhUrl(e);return h("li",{"data-t":t},h(u?"a":"div",{class:"cl-row rh",href:u,target:u?"_blank":null,rel:u?"noopener":null},
+    const rhRows=rhUp.map(e=>{const t=e.start*1000,d=new Date(t),g=rhAnswers(e),R=rhRaid(e),art=R?dgArt(R[0],true):"";return h("li",{"data-t":t},h("a",{class:"cl-row rh"+(art?" art":""),href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null},
       h("span",{class:"rp-cal","aria-hidden":"true"},h("span",{},d.toLocaleDateString("en-AU",{weekday:"short"}).toUpperCase()),h("b",{},String(d.getDate()))),
-      h("span",{class:"cl-main"},h("b",{class:"cl-t"},e.title),h("span",{class:"cl-s"},ownClock(t)+(inPerth()?"":" your time")+" · "+(e.count||0)+" signed up"+(e.leader?" · led by "+e.leader:""))),
-      h("span",{class:"cl-side"},h("span",{class:"tag rh-tag"},"Raid Helper")),u?h("span",{class:"rr-l-go","aria-hidden":"true"},"↗"):null))});
+      h("span",{class:"cl-main"},h("b",{class:"cl-t"},e.title),h("span",{class:"cl-s"},ownClock(t)+(inPerth()?"":" your time")+" · "+g.going.length+(R&&R[1]?"/"+R[1]:"")+" signed up"+(e.leader?" · led by "+e.leader:"")),
+        R?h("span",{class:"cal-roles"},ROLES.filter(r=>R[2][r]).map(r=>{const n=g.going.filter(x=>x.role===r).length;return h("span",{class:"cal-role"+(n<R[2][r]?" short":" ok")},ic(r),h("b",{},n+"/"+R[2][r]))})):null),
+      h("span",{class:"cl-side"},t===rhUp.map(x=>x.start*1000).sort((a,b)=>a-b)[0]&&startsIn(t)?h("span",{class:"cal-cd"},startsIn(t)):null,h("span",{class:"tag rh-tag"},"Raid Helper")),h("span",{class:"rr-l-go","aria-hidden":"true"},"›")))});
     const ul=h("ul",{class:"cl"},rhRows,ups.map(p=>{const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),d=new Date(t),g=planAnswers(p),n=g.going.length,a=myRsvp[p.id],art=dgArt(R[0],true),cd=p===ups[0]?startsIn(t):"";
       const want=(RAIDS.find(r=>raidKey(r[0])===p.raid)||[])[2]||{},have=r=>g.going.filter(x=>(x.role||"DPS")===r).length;
       return h("li",{"data-t":t},h("a",{class:"cl-row"+(["going","late"].includes(a)?" mine":""),href:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null},
@@ -5830,15 +5843,45 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
         h("b",{class:"cal-mo"},first.toLocaleDateString("en-AU",{month:"long",year:"numeric"})),
         h("button",{type:"button",class:"btn ghost sm","aria-label":"Next month",onclick:()=>setUi({calMo:mo+1})},"›"))),
     view==="list"?calList():h("div",{class:"cal-wrap"},h("div",{class:"cal"},["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>h("span",{class:"cal-w"},w)),cells),
-    next.length?h("div",{class:"cal-next"},h("span",{class:"rr-eyebrow"},"Coming up"),next.map(p=>{const R=raidByKey(p.raid)||[p.raid],t=Date.parse(p.at),my=(myRaider()||{}).rsvp,a=my&&my[p.id];
-      return h("a",{class:"cal-row",href:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true}},h("span",{class:"cal-row-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})),
-        h("b",{},R[0]),h("span",{class:"small ter"},ownClock(t)+" · "+planAnswers(p).going.length+" going"),p===next[0]&&startsIn(t)?h("span",{class:"cal-cd"},startsIn(t)):null,a?h("span",{class:"tag"+(a==="going"?" rr-ok":"")},a==="going"?"You're going":a==="maybe"?"Maybe":"Can't"):null,h("span",{class:"rr-l-go","aria-hidden":"true"},"›"))}))
-      :h("p",{class:"small ter",style:"margin:0"},off?"No raid nights planned yet. Plan one below or with /raidplan new in Discord.":"No raid nights planned yet. Officers post them here and in Discord.")),
+    soon.length?h("div",{class:"cal-next"},h("span",{class:"rr-eyebrow"},"Coming up"),soon.map(([t,p,e],i)=>{const R=e?[e.title]:raidByKey(p.raid)||[p.raid],a=p&&myRsvp[p.id],n=e?rhAnswers(e).going.length:planAnswers(p).going.length;
+      return h("a",{class:"cal-row",href:e?"#raids/rh/"+e.id:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true}},h("span",{class:"cal-row-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})),
+        h("b",{},R[0]),h("span",{class:"small ter"},ownClock(t)+" · "+n+(e?" signed up":" going")),i===0&&startsIn(t)?h("span",{class:"cal-cd"},startsIn(t)):null,a?h("span",{class:"tag"+(a==="going"?" rr-ok":"")},a==="going"?"You're going":a==="maybe"?"Maybe":"Can't"):null,h("span",{class:"rr-l-go","aria-hidden":"true"},"›"))}))
+      :h("p",{class:"small ter",style:"margin:0"},"No raids coming up yet. They show here once they're posted with Raid Helper in Discord.")),
     off?plansCard():null)}
 // One raid night's own page: picture, when, your answer, and who's coming by role.
 function viewRaidNight(id){const p=(S.raidPlans||[]).find(x=>x.id===id),back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   if(!p)return[h("div",{class:"page-head"},back,h("h1",{},"Raid night")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidPlans?"This raid night isn't planned any more. It may have been called off.":"Loading…"))];
-  const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),g=planAnswers(p),mine=myRaider(),off=isOfficer(),art=dgArt(R[0]),want=(RAIDS.find(r=>raidKey(r[0])===p.raid)||[])[2]||{};
+  const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),g=planAnswers(p),mine=myRaider(),off=isOfficer();
+  return raidPage({R,t,g,back,title:R[0],note:p.note,warn:readyWarn(p,g),
+    acts:[S.raidOff||!mine?null:answerBtns(p,mine),
+      off?h("div",{class:"row",style:"gap:.375rem"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>copyText(planText(p))},"Copy for Discord"),h("button",{type:"button",class:"btn ghost sm",onclick:()=>{removePlan(p);location.hash="#raids"}},"Remove")):null]})}
+// ---- Raid Helper: the guild's raids come from the Raid Helper bot in Discord (copied every 30 minutes by the server).
+// Each sign-up is matched to a roster character by name (their Discord nickname is usually their character's name).
+const RH_STATUS={absence:"no",absent:"no",declined:"no",bench:"bench",late:"late",tentative:"maybe"};
+const RH_ROLE={tank:"Tank",tanks:"Tank",healer:"Healer",healers:"Healer",melee:"DPS",ranged:"DPS",dps:"DPS"};
+function rhRoleOf(u,m){const c=String(u.cls||"").toLowerCase(),sp=String(u.spec||"").toLowerCase();
+  if(RH_ROLE[c])return RH_ROLE[c];if(/protection|guardian|bear|tank/.test(sp))return"Tank";if(/holy|discipline|restoration|resto|heal/.test(sp))return"Healer";
+  if(sp||CLASSES[u.cls])return"DPS";return(m&&ROLES.includes(m.role))?m.role:"DPS"}
+const rhRaid=e=>{const t=String(e.title||"")+" "+String(e.desc||"");return RAIDS.find(([n])=>/ony/i.test(t)?n==="Onyxia's Lair":/barrow|\bbd\b/i.test(t)?n==="Barrow Deeps":/hyjal/i.test(t)?n==="Hyjal Summit":false)||null};
+const rhMatch=u=>dcMatch(u.name);
+function rhAnswers(e){const g={going:[],maybe:[],no:[],bench:[]};
+  for(const u of e.signups||[]){const v=RH_STATUS[String(u.cls||"").toLowerCase()]||(/queue|bench/i.test(u.status||"")?"bench":"going"),m=rhMatch(u);
+    const who=m||{char:u.name,cls:CLASSES[u.cls]?u.cls:"",discord:true};
+    const x={v,m:who,role:rhRoleOf(u,m),at:String(u.at||u.pos||0)};(v==="late"?g.going:g[v]).push(v==="late"?{...x,late:true}:x)}
+  return g}
+const rhUrlOf=e=>{const d=S.raidHelper||{};return d.server&&e.channel&&e.id?"https://discord.com/channels/"+d.server+"/"+e.channel+"/"+e.id:null};
+// "short 1 healer, no Warlock yet": classes the guild has that nobody's bringing.
+function classGap(g){const have=new Set(g.going.map(x=>x.m.cls).filter(Boolean));if(!g.going.length)return"";
+  const guild=[...new Set(S.members.filter(m=>memberState(m)==="current"&&(+m.level||0)>=55).map(m=>m.cls).filter(c=>CLASSES[c]))];
+  const miss=guild.filter(c=>!have.has(c)).sort();return miss.length?"no "+miss.join(", ")+" yet":"every class covered"}
+function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
+  const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
+  if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];
+  const R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),t=e.start*1000;
+  return raidPage({R,t,g,back,title:e.title,note:e.desc,sub:"Raid Helper"+(e.leader?" · led by "+e.leader:""),warn:R?readyWarn({raid:raidKey(R[0])},g):null,
+    acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null]})}
+// A raid night's page (ours or a Raid Helper event): picture header, when, actions, then Who's Coming in the sign-ups look.
+function raidPage({R,t,g,back,title,note,warn,acts,sub}){const art=R&&R[0]?dgArt(R[0]):"",want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
   // Who's coming, in the Raid Sign-ups look: the N/size counter with role slots, then each role's list, Maybe, Bench and the class mix.
   const size=R[1]||10,have={},inn=[],over=[];for(const r of ROLES)have[r]=0;
   for(const x of g.going){const r=ROLES.includes(x.role)?x.role:"DPS";if(want[r]&&have[r]>=want[r]){over.push(x);continue}have[r]++;inn.push({...x,role:r,r:{id:x.m.id||x.m.char},reach:r==="DPS"&&!x.m.discord?reachOf(x.m):null})}
@@ -5852,16 +5895,16 @@ function viewRaidNight(id){const p=(S.raidPlans||[]).find(x=>x.id===id),back=h("
   const cc={};for(const x of g.going)if(CLASSES[x.m.cls])cc[x.m.cls]=(cc[x.m.cls]||0)+1;
   const extra=(lbl,sub,l)=>l.length?h("div",{class:"rsu-g"},h("h3",{},lbl,h("span",{class:"small ter"}," "+sub)),h("ul",{class:"rsu-list"},l.map(row))):null;
   return h("div",{class:"rn-page"},h("section",{class:"card rn-card"},h("div",{class:"rn-hero",style:art?`--art:url(${art})`:null},h("div",{class:"rn-hero-in"},back,
-      h("span",{class:"rr-eyebrow"},untilText(t)),h("h1",{},R[0]),
+      h("span",{class:"rr-eyebrow"},(sub?sub+" · ":"")+untilText(t)),h("h1",{},title),
       h("p",{class:"rn-when"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)),h("span",{class:"small",style:"color:var(--sec)"},inPerth()?" Perth time":" your time ("+ownClockIn(t,"Australia/Perth")+" Perth)")),
-      p.note?h("p",{class:"rn-note"},p.note):null,
+      note?h("p",{class:"rn-note"},note):null,
       h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},g.going.length+(R[1]?" of "+R[1]:"")+" going"),[g.maybe.length?" · "+g.maybe.length+" maybe":"",g.bench.length?" · "+g.bench.length+" bench":"",g.no.length?" · "+g.no.length+" can't":""].join("")),
-      S.raidOff||!mine?null:answerBtns(p,mine),
-      off?h("div",{class:"row",style:"gap:.375rem"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>copyText(planText(p))},"Copy for Discord"),h("button",{type:"button",class:"btn ghost sm",onclick:()=>{removePlan(p);location.hash="#raids"}},"Remove")):null)),
+      acts)),
     h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},"Who's Coming"),
       h("div",{class:"rsu-fill"},h("p",{class:"rsu-fill-n"},h("b",{},inn.length+"/"+size),
-        h("span",{class:"small"},(inn.length?"going":"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):" · the group's full"))),fillBar(tl)),
-      readyWarn(p,g),
+        h("span",{class:"small"},(inn.length?"going":"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":""))),fillBar(tl)),
+      classGap(g)?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Classes: "),classGap(g)):null,
+      warn,
       h("div",{class:"rsu-groups"},groups),
       extra("Bench",over.length?"(role full) and benched":"",[...over,...g.bench]),extra("Maybe",String(g.maybe.length),g.maybe),
       Object.keys(cc).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Classes:"),Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([c,n])=>h("span",{class:"rsu-chip"},classIcon(c),c+" "+n))):null,
@@ -6622,7 +6665,8 @@ function openCard(m){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;cons
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
 // Raid nights they were signed up Going (or Late) for, recorded by the Discord raid bot once each night started.
-function attendCard(m){const all=Object.values(S.raidAttendance||{}).filter(a=>a&&(a.ids||[]).includes(m.id)).sort((a,b)=>a.at<b.at?1:-1);
+function attendCard(m){const rh=((S.raidHelperPast||{}).events||[]).filter(e=>rhAnswers(e).going.some(x=>x.m===m)).map(e=>{const R=rhRaid(e);return{raid:R?raidKey(R[0]):e.title,at:new Date(e.start*1000).toISOString()}});
+  const all=[...Object.values(S.raidAttendance||{}).filter(a=>a&&(a.ids||[]).includes(m.id)),...rh].sort((a,b)=>a.at<b.at?1:-1);
   if(!all.length)return null;
   const day=t=>new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
   return h("section",{class:"card","aria-labelledby":"att-h"},h("h2",{id:"att-h"},"Raid nights"),
@@ -7508,7 +7552,8 @@ function subscribe(){
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidPlans":"raidPlans"),snap=>{S.raidPlans=snap.docs.map(d=>({id:d.id,...d.data()}));schedule()},()=>{S.raidOff=true;schedule()}));
   // Discord raid bot answers (empty until the bot is switched on; an error just means none to show).
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidAttendance":"raidAttendance"),snap=>{S.raidAttendance=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?snap.data():null;schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?snap.data():{};schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","raidhelperPast"),snap=>{S.raidHelperPast=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidDiscord":"raidDiscord"),snap=>{S.raidDiscord=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","streaks"),snap=>{S.streaks=snap.exists()?snap.data():null;schedule()},()=>{}));

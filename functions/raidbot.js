@@ -18,7 +18,7 @@
 // Nothing here runs until RAIDBOT.on is true: while it's off, none of these functions are deployed and no bot
 // token is asked for. To switch it on, see "Discord raid bot" in the README.
 const RAIDBOT = {
-  on: true,           // the master switch
+  on: false,          // switched off 12 Dec 2026: the guild uses Raid Helper; the site reads its events (raidHelperSync)
   test: true,         // test mode: raid nights and answers go in test_raidPlans, test_raidDiscord and test_discordPosts,
                       // so nothing shows on the live site and site sign-ups aren't touched. Set false for the real guild.
   appId: "1580765749117583393",          // Discord Developer Portal → your app → General Information → Application ID
@@ -300,19 +300,23 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   if (/^\d{5,25}$/.test(RAIDHELPER.serverId)) {
     const RH_KEY = defineSecret("RAIDHELPER_KEY");
     // Every 30 minutes: copy upcoming Raid Helper events (title, time, leader, sign-ups) into guild/raidhelper for the site.
+    // Every 30 minutes: copy Raid Helper events into guild/raidhelper (upcoming, with every sign-up) and
+    // guild/raidhelperPast (the last 90 days, for attendance and raid recaps). Read-only: nothing is ever posted.
     out.raidHelperSync = onSchedule({ schedule: "every 30 minutes", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 60, secrets: [RH_KEY] }, async () => {
-      const res = await fetch(`https://raid-helper.dev/api/v4/servers/${RAIDHELPER.serverId}/events`, {
-        headers: { authorization: RH_KEY.value().trim(), IncludeSignUps: "true", Page: "1", "user-agent": "BloodAndTearsGuildSite/1.0" } });
+      const now = Math.floor(Date.now() / 1000), headers = { authorization: RH_KEY.value().trim(), IncludeSignUps: "true", Page: "1", StartTimeFilter: String(now - 90 * 86400), "user-agent": "BloodAndTearsGuildSite/1.0" };
+      let res = null;
+      for (const v of ["v3", "v4"]) { res = await fetch(`https://raid-helper.dev/api/${v}/servers/${RAIDHELPER.serverId}/events`, { headers }); if (res.ok) break; }
       if (!res.ok) { logger.error(`Raid Helper said ${res.status}`, (await res.text()).slice(0, 300)); return; }
-      const j = await res.json().catch(() => ({})), now = Date.now() / 1000;
-      const evs = (Array.isArray(j.postedEvents) ? j.postedEvents : Array.isArray(j) ? j : []).filter(e => e && +e.startTime > now - 6 * 3600).sort((a, b) => a.startTime - b.startTime).slice(0, 10);
-      const events = evs.map(e => {
-        const ups = (Array.isArray(e.signUps) ? e.signUps : []).filter(u => u && u.name && !/absen|bench|declin/i.test(String(u.className || u.status || "")));
-        return { id: String(e.id || ""), title: String(e.title || "Raid").slice(0, 100), start: +e.startTime || 0, leader: String(e.leaderName || "").slice(0, 40),
-          channel: String(e.channelId || ""), count: +e.signUpCount || ups.length,
-          signups: ups.slice(0, 60).map(u => ({ name: String(u.name).slice(0, 40), cls: String(u.className || "").slice(0, 20), spec: String(u.specName || "").slice(0, 30), status: String(u.status || "").slice(0, 20) })) };
-      });
-      await db().doc("guild/raidhelper").set({ server: RAIDHELPER.serverId, events, at: new Date().toISOString() });
+      const j = await res.json().catch(() => ({}));
+      const all = (Array.isArray(j.postedEvents) ? j.postedEvents : Array.isArray(j.events) ? j.events : Array.isArray(j) ? j : []).filter(e => e && +e.startTime);
+      const one = e => ({ id: String(e.id || ""), title: String(e.title || "Raid").slice(0, 100), start: +e.startTime || 0, leader: String(e.leaderName || "").slice(0, 40),
+        channel: String(e.channelId || ""), desc: String(e.description || "").slice(0, 300),
+        signups: (Array.isArray(e.signUps) ? e.signUps : []).filter(u => u && u.name).slice(0, 80).map(u => ({ name: String(u.name).slice(0, 40), uid: String(u.userId || "").slice(0, 25),
+          cls: String(u.className || "").slice(0, 20), spec: String(u.specName || "").slice(0, 30), status: String(u.status || "").slice(0, 20), pos: +u.position || 0, at: +u.entryTime || 0 })) });
+      const upcoming = all.filter(e => +e.startTime > now - 6 * 3600).sort((a, b) => a.startTime - b.startTime).slice(0, 15).map(one);
+      const past = all.filter(e => +e.startTime <= now - 3600).sort((a, b) => b.startTime - a.startTime).slice(0, 40).map(one);
+      await db().doc("guild/raidhelper").set({ server: RAIDHELPER.serverId, events: upcoming, at: new Date().toISOString() });
+      await db().doc("guild/raidhelperPast").set({ server: RAIDHELPER.serverId, events: past, at: new Date().toISOString() });
     });
   }
   if (!RAIDBOT.on) return out;
