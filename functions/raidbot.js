@@ -61,7 +61,7 @@ const ZONES = [["Perth", "Australia/Perth"], ["Adelaide", "Australia/Adelaide"],
 // Raid nights count as coming up until six hours after they start (same as the site).
 const LIVE_MS = 6 * 36e5;
 // Discord commands: bump CMD_VERSION after changing them and the next tick registers them again.
-const CMD_VERSION = 4;
+const CMD_VERSION = 5;
 const MANAGE_EVENTS = String(1n << 33n);
 const whenOpts = req => [
   { type: 3, name: "date", description: "e.g. Sat, tomorrow, 13 Dec or 13/12", required: req },
@@ -75,7 +75,8 @@ const COMMANDS = [{
     { type: 1, name: "next", description: "Raid nights coming up, and your answer" },
     { type: 1, name: "signups", description: "Who's signed up for a raid on the guild site", options: [
       { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }] },
-    { type: 1, name: "link", description: "Optional: link your Discord to your character on the guild site" },
+    { type: 1, name: "link", description: "Optional: link your Discord to your character on the guild site", options: [
+      { type: 3, name: "character", description: "Your character (start typing its name)", autocomplete: true }] },
     { type: 1, name: "unlink", description: "Stop showing as your linked character" },
   ],
 }, {
@@ -337,12 +338,6 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   }
   const say = (res, content, extra = {}) => res.json({ type: 4, data: { content, flags: 64, allowed_mentions: { parse: [] }, ...extra } });
   const update = (res, data) => res.json({ type: 7, data: { allowed_mentions: { parse: [] }, ...data } });
-  // A one-time link that ties this Discord account to whichever character the site says is theirs (optional).
-  async function linkButton(discordId) {
-    const token = crypto.randomBytes(12).toString("base64url");
-    await db().doc(`discordPending/${token}`).set({ d: discordId, at: nowIso() });
-    return [{ type: 1, components: [{ type: 2, style: 5, label: "Link my character", url: `${SITE}/#discord/${token}` }] }];
-  }
   const prefsOf = async uid => (uid ? (await db().doc(`discordPrefs/${uid}`).get()).data() || {} : {});
   const setPrefs = (uid, p) => db().doc(`discordPrefs/${uid}`).set(p, { merge: true });
   const gone = "That raid night has finished or been called off.";
@@ -370,7 +365,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       await refresh(planId);
       const rows = [...(cand ? [linkRow(planId, cand)] : []), ...picker(planId, cur.role ? cur : remembered)];
       say(res, cand ? `You're going. Are you **${clean(nameOf(cand))}** on the guild site? Linking shows you as them here and on the site, so you're never counted twice. (Optional.)\nYour role:`
-        : cur.v === "going" ? "You're going. Changing role?" : "You're going. Pick your class and role (optional, and remembered for next time):", { components: rows });
+        : cur.v === "going" ? "You're going. Changing role?" : "You're going. Pick your class and role (optional, and remembered for next time). On the guild site under another name? /raid link connects you.", { components: rows });
       return;
     }
     update(res, postBody(plan, await answersFor(plan), SITE, "live"));
@@ -475,6 +470,14 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     try {
       const sub = ((i.data && i.data.options) || [])[0] || {}, opt = k => ((sub.options || []).find(o => o.name === k) || {}).value;
       // Autocomplete for "night": raid nights coming up, in the person's own zone.
+      // Autocomplete for /raid link's "character": roster names matching what's typed.
+      if (i.type === 4 && i.data && i.data.name === "raid") {
+        const q = nkey(((sub.options || []).find(o => o.focused) || {}).value);
+        const choices = (await db().collection("members").get()).docs.map(d => ({ id: d.id, ...d.data() }))
+          .filter(m => !q || nameKeys(m).some(k => k.includes(q))).map(m => ({ name: cut(`${nameOf(m)} · ${m.level || "?"} ${m.cls || ""}`.trim(), 100), value: m.id }))
+          .sort((a, b) => a.name.localeCompare(b.name)).slice(0, 25);
+        res.json({ type: 8, data: { choices } }); return;
+      }
       if (i.type === 4) {
         const tz = (await prefsOf(uid)).zone || "Australia/Perth", q = String(((sub.options || []).find(o => o.focused) || {}).value || "").toLowerCase();
         const plans = (await upcoming(sub.name === "post" ? "raidPlans" : C("raidPlans"))).slice(0, 25);
@@ -493,13 +496,23 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       if (i.type === 2 && i.data && i.data.name === "raidplan") { await onPlan(i, res, sub.name, opt); return; }
       if (i.type === 2 && i.data && i.data.name === "raid") {
         const link = await linkOf(uid);
+        if (sub.name === "link" && opt("character")) {
+          // Picked from the roster list: link straight away, unless someone else already has that character.
+          const m = await memberOf(String(opt("character")).replace(/[^\w-]/g, "").slice(0, 60) || "-");
+          if (!m) { say(res, "I can't find that character. Start typing its name and pick it from the list."); return; }
+          const taken = (await db().collection(C("discordLinks")).where("m", "==", m.id).get()).docs.some(d => d.id !== uid);
+          if (taken) { say(res, `**${clean(nameOf(m))}** is already linked to someone else's Discord. If that's wrong, ask an officer.`); return; }
+          await linkTo(uid, m);
+          await setPrefs(uid, { notMe: false });
+          say(res, `Linked to **${clean(nameOf(m))}**. You'll show as them here and on the guild site. /raid unlink undoes it.`);
+          return;
+        }
         if (sub.name === "link") {
           const cur = link ? await memberOf(link.m) : null, cand = await nameMatch(dname(i), uid);
           const lead = cur ? `You're linked to **${clean(nameOf(cur))}**.` : "Optional: link your Discord to your character, so you show as them and are never counted twice.";
           if (cur && (!cand || cand.id === cur.id)) { say(res, `${lead} Use /raid unlink to stop showing as them.`); return; }
           if (cand && (!cur || cand.id !== cur.id)) { say(res, `${lead} Is your character **${clean(nameOf(cand))}**?`, { components: [linkRow("-", cand)] }); return; }
-          if (RAIDBOT.test) { say(res, `${lead} Your Discord name doesn't match one character on the roster. In test mode, set your server nickname to your character's name and try again.`); return; }
-          say(res, `${lead} Your Discord name doesn't match one character, so link it on the guild site instead:`, { components: await linkButton(uid) });
+          say(res, `${lead} Your Discord name doesn't match a character, so type **/raid link** again and pick yours from the **character** list.`);
           return;
         }
         if (sub.name === "unlink") {
