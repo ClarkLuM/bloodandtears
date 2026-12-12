@@ -1249,8 +1249,11 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .cal-who{display:flex;align-items:center;gap:2px;margin-top:.125rem}.cal-who .cls-ic{width:14px;height:14px;border-radius:3px}.cal-more{font-size:.625rem;opacity:.9;margin-left:2px}
 .cal-cd{align-self:flex-start;margin-top:.125rem;padding:0 .3125rem;border-radius:var(--r-pill);background:var(--gilt);color:#1c0f0a;font-size:.625rem;font-weight:700;letter-spacing:.02em}
 .cal-row .cal-cd{font-size:.6875rem;padding:.0625rem .375rem}
-.cal-roles{display:flex;gap:.25rem}.cal-role{display:inline-flex;align-items:center;gap:1px;font-size:.625rem}.cal-role .ic{width:.75rem;height:.75rem}.cal-role.short{color:#ff7a6b}.cal-role.short .ic{color:#ff7a6b}
-.cal-spots{align-self:flex-start;font-size:.625rem;font-weight:700;padding:0 .3125rem;border-radius:var(--r-pill);background:rgb(47 154 70/.35);color:#c9f5d2}.cal-spots.full{background:rgb(200 60 50/.45);color:#ffd9d4}
+.cal-roles{display:flex;flex-wrap:wrap;gap:.1875rem;margin-top:.125rem}
+.cal-role{display:inline-flex;align-items:center;gap:.125rem;padding:.0625rem .25rem;border-radius:var(--r-sm);background:rgb(12 6 6/.82);border:1px solid rgb(255 255 255/.14);font-size:.6875rem;line-height:1.2;color:#fff;text-shadow:none}
+.cal-role b{font:700 .6875rem/1.2 var(--body);white-space:nowrap}.cal-role .ic{width:.8125rem;height:.8125rem;color:#fff}
+.cal-role.short{background:rgb(120 20 14/.92);border-color:#ff8a7a}.cal-role.short .ic{color:#ffb3a8}.cal-role.ok{background:rgb(20 80 36/.9);border-color:#7bd88f}.cal-role.ok .ic{color:#bff3c9}
+.cal-spots{align-self:flex-start;margin-top:.125rem;font-size:.6875rem;font-weight:700;padding:0 .375rem;border-radius:var(--r-pill);background:rgb(20 80 36/.92);border:1px solid #7bd88f;color:#e3fbe8}.cal-spots.full{background:rgb(120 20 14/.92);border-color:#ff8a7a;color:#ffe2dd}
 .cal-pop{display:none;position:absolute;z-index:30;left:0;top:calc(100% + 4px);width:15rem;flex-direction:column;gap:.25rem;padding:.625rem .75rem;border-radius:var(--r-md);background:var(--raised);border:1px solid color-mix(in srgb,var(--gilt) 50%,var(--b-sub));box-shadow:0 10px 28px rgb(0 0 0/.5);color:var(--text);white-space:normal;pointer-events:none}
 .cal-pop b{font:400 1rem/1.2 var(--display)}.cal-pop span{white-space:normal;overflow:visible;font-size:.75rem;opacity:1}.cal-pop-r{display:flex;gap:.375rem;align-items:flex-start}.cal-pop-r .ic{flex:none;width:.875rem;height:.875rem;margin-top:.125rem}
 @media (hover:hover) and (pointer:fine){.cal-ev:hover .cal-pop,.cal-ev:focus-visible .cal-pop{display:flex}}
@@ -5749,8 +5752,8 @@ function viewRaids(){
 // The next planned raid night, first thing on the page: when, who's going, and your answer.
 // The top of the Raids page: a month calendar with each raid night on its day (raid picture, name, time, how
 // many going). Tapping one opens that raid night's own page (#raids/night/<id>).
-// Mock-ups only (pictures for Clark, not switched on): role-gap icons and a Full / N spots tag on calendar raids.
-const CAL_MOCK={gaps:/[?&]calmock=(gaps|both)\b/.test(location.search),spots:/[?&]calmock=(spots|both)\b/.test(location.search)};
+// Role counts (red when short) and a Full / N spots tag on calendar raids (Clark liked the mock-up, 12 Dec 2026).
+const CAL_MOCK={gaps:true,spots:true};
 const startsIn=t=>{const d=t-Date.now();if(d<=0)return"Under way";if(d<36e5)return"Starts in "+Math.max(1,Math.round(d/6e4))+"m";if(d<48*36e5)return"Starts in "+Math.round(d/36e5)+"h";return""};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".cal-ev.peek"))document.querySelectorAll(".cal-ev.peek").forEach(x=>x.classList.remove("peek"))});
 const calKey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
@@ -5773,7 +5776,7 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
       onpointerup:()=>clearTimeout(timer),onpointerleave:()=>clearTimeout(timer),oncontextmenu:e=>{if(held)e.preventDefault()}},
       h("b",{},gone?h("span",{class:"cal-tick","aria-hidden":"true"},"✓ "):null,R[0]),h("span",{},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),
       cd?h("span",{class:"cal-cd"},cd):null,
-      CAL_MOCK.gaps&&!gone?h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":""),title:have(r)+" of "+want[r]+" "+r},ic(r),String(have(r))))):null,
+      CAL_MOCK.gaps&&!gone?h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok"),title:have(r)+" of "+want[r]+" "+r},ic(r),h("b",{},have(r)+"/"+want[r])))):null,
       CAL_MOCK.spots&&!gone?h("span",{class:"cal-spots"+(R[1]&&n>=R[1]?" full":"")},R[1]&&n>=R[1]?"Full":R[1]?(R[1]-n)+(R[1]-n===1?" spot":" spots"):""):null,
       n?h("span",{class:"cal-who"},g.going.slice(0,5).map(x=>classIcon(x.m.cls)),n>5?h("span",{class:"cal-more"},"+"+(n-5)):null):null,
       h("span",{class:"cal-pop",role:"tooltip"},h("b",{},R[0]),h("span",{class:"small"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)),
