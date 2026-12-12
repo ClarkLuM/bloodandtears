@@ -5662,12 +5662,13 @@ const hasAmulet=m=>Object.values(m.gear||{}).some(g=>g&&(String(g.id)===AMULET_I
   !!(m.gearSeen&&typeof m.gearSeen==="object"&&m.gearSeen[AMULET_ID])||(m.journey||[]).some(j=>j&&/drakefire amulet/i.test(j.t||""));
 // The Raids page shows one part at a time under the top card: Sign up, Times, Who's ready, Firsts, Loot.
 // Links from Discord (#raids/signup, #raids/times) open their tab.
-const RD_TABS=[["signup","Sign up"],["times","Best times"],["ready","Who's ready"],["firsts","Firsts"],["loot","Loot"]];
+// Raid nights (top card) are the one place to answer; Raid Sign-ups and Best times were taken off the page (12 Dec 2026, Clark: too much).
+const RD_TABS=[["ready","Who's ready"],["firsts","Firsts"],["loot","Loot"]];
 function raidTabs(tab){const tabs=RD_TABS.filter(([k])=>k!=="loot"||RAIDS.some(r=>raidHasLoot(r[0])));
   return h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Raids"},tabs.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===tab),"aria-pressed":String(k===tab),onclick:()=>setUi({rdTab:k})},l)))}
 function viewRaids(){
   {const hm=location.hash.match(/^#raids\/(signup|times|ready|firsts|loot)/);if(hm&&S.rdTabHash!==location.hash){S.rdTabHash=location.hash;S.ui.rdTab=hm[1]}}
-  const tab=RD_TABS.some(([k])=>k===S.ui.rdTab)?S.ui.rdTab:"signup";
+  const tab=RD_TABS.some(([k])=>k===S.ui.rdTab)?S.ui.rdTab:"ready";
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
   const ord=m=>ROLES.indexOf(m.role||"DPS");
   const sixty=chars.filter(m=>(+m.level||1)>=60).sort((a,b)=>(ord(a)-ord(b))||(isAway(a)-isAway(b))||nameOf(a).localeCompare(nameOf(b)));
@@ -5700,11 +5701,9 @@ function viewRaids(){
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
-  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Sign up, pick the times that suit you, and see who's ready for each raid."))),dgTabs("raids")),
+  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Answer each raid night, and see who's ready."))),dgTabs("raids")),
     raidsCard(),
     raidTabs(tab),
-    tab==="signup"?signupCard():null,
-    tab==="times"?timesCard():null,
     tab==="ready"?h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
       short?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({rdFull:!full})},full?"Show less":"Show details (gear, attuned, last seen)"):null,
       full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. Once the armory sees someone wearing it, they're marked attuned for good, even after they take it off. A blank cell just means it hasn't been seen on them yet."):null):null,
@@ -6137,7 +6136,7 @@ function plansCard(){
   return form}
 // Links from Discord (#raids/signup, #raids/times, #raids/night/<id>) scroll to their part of the page once it's there.
 function raidJump(){const m=location.hash.match(/^#raids\/(signup|times|night)(?:\/([\w-]+))?/);if(!m||S.rdJump===location.hash)return null;
-  setTimeout(()=>{if(S.rdJump===location.hash)return;const el=document.getElementById(m[1]==="night"?"rp-"+m[2]:m[1]==="times"?"bt-h":"su-h");
+  setTimeout(()=>{if(S.rdJump===location.hash)return;const el=document.getElementById(m[1]==="night"?"rp-"+m[2]:"raids-h");
     if(el){S.rdJump=location.hash;el.scrollIntoView({behavior:"smooth",block:"start"})}},250);return null}
 /* ---------- Linking Discord ---------- */
 // The raid bot's "Link my character" button in Discord opens #discord/<one-time code>. This device's character
