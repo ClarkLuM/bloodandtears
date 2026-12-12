@@ -5753,7 +5753,7 @@ function viewRaids(){
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
-  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Answer each raid night, and see who's ready."))),dgTabs("raids")),
+  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Raids posted with Raid Helper in Discord, and who's coming."))),dgTabs("raids")),
     raidsCard(),
     raidTabs(tab),
     tab==="ready"?h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
@@ -5834,8 +5834,7 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
     soon.length?h("div",{class:"cal-next"},h("span",{class:"rr-eyebrow"},"Coming up"),soon.map(([t,p,e],i)=>{const R=e?[e.title]:raidByKey(p.raid)||[p.raid],a=p&&myRsvp[p.id],n=e?rhAnswers(e).going.length:planAnswers(p).going.length;
       return h("a",{class:"cal-row",href:e?"#raids/rh/"+e.id:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true}},h("span",{class:"cal-row-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})),
         h("b",{},R[0]),h("span",{class:"small ter"},ownClock(t)+" · "+n+(e?" signed up":" going")),i===0&&startsIn(t)?h("span",{class:"cal-cd"},startsIn(t)):null,a?h("span",{class:"tag"+(a==="going"?" rr-ok":"")},a==="going"?"You're going":a==="maybe"?"Maybe":"Can't"):null,h("span",{class:"rr-l-go","aria-hidden":"true"},"›"))}))
-      :h("p",{class:"small ter",style:"margin:0"},"No raids coming up yet. They show here once they're posted with Raid Helper in Discord.")),
-    off?plansCard():null)}
+      :h("p",{class:"small ter",style:"margin:0"},"No raids coming up yet. They show here once they're posted with Raid Helper in Discord.")),)}
 // One raid night's own page: picture, when, your answer, and who's coming by role.
 function viewRaidNight(id){const p=(S.raidPlans||[]).find(x=>x.id===id),back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   if(!p)return[h("div",{class:"page-head"},back,h("h1",{},"Raid night")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidPlans?"This raid night isn't planned any more. It may have been called off.":"Loading…"))];
@@ -7545,7 +7544,8 @@ function subscribe(){
   S.unsub.push(onSnapshot(doc(db,"guild","optout"),snap=>{S.optout=snap.exists()?(snap.data().names||{}):{};schedule()},()=>{S.optout=null}));
   // Raid sign-ups and planned raid nights. Until the server's rules allow them, the Raids page says they're coming.
   S.unsub.push(onSnapshot(collection(db,"raiders"),snap=>{S.raiders=snap.docs.map(d=>({id:d.id,...d.data()}));S.raidOff=false;schedule()},()=>{S.raidOff=true;schedule()}));
-  S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidPlans":"raidPlans"),snap=>{S.raidPlans=snap.docs.map(d=>({id:d.id,...d.data()}));schedule()},()=>{S.raidOff=true;schedule()}));
+  // Raids are made in Discord with Raid Helper only (12 Dec 2026, Clark): the site no longer plans its own raid nights.
+  S.raidPlans=[];
   // Discord raid bot answers (empty until the bot is switched on; an error just means none to show).
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidAttendance":"raidAttendance"),snap=>{S.raidAttendance=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?snap.data():{};schedule()},()=>{}));
