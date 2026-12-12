@@ -1278,7 +1278,19 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
   background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art,linear-gradient(135deg,#5a1a12,#160b0a)) center 35%/cover}
 .cal-ev.rh{background:linear-gradient(180deg,rgb(30 34 80/.6),rgb(20 22 60/.92));border-color:#7c86ff}.cal-ev.rh.art{background:linear-gradient(180deg,rgb(20 8 8/.25),rgb(20 8 8/.85)),var(--art) center 35%/cover}.cal-ev.rh .cal-pop{color:var(--text)}
 .cl-row.rh{background:linear-gradient(90deg,rgb(24 26 64/.96),rgb(36 40 96/.8));border-color:#7c86ff}.cl-row.rh.art{background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art) center 35%/cover}.rh-tag{background:rgb(88 101 242/.35);color:#dfe2ff;border-color:#7c86ff}
-.rrc{display:grid;gap:.375rem}.rrc.more{border-top:1px solid var(--b-sub);padding-top:.625rem}.rrc-t{text-decoration:none;color:var(--text)}.rrc-t b{font:400 1.0625rem/1.2 var(--display)}
+.rrc{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--text);background:rgba(0,0,0,.18);transition:border-color .15s}
+.rrc:hover{border-color:var(--gold,#c9a45c)}
+.rrc-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:.6rem .75rem;min-height:96px;background:linear-gradient(135deg,#3a1418,#1a0b0d)}
+.rrc-hero.art{background:linear-gradient(to top,rgba(10,4,5,.92) 15%,rgba(10,4,5,.35) 70%),var(--art) center/cover}
+.rrc-d{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold,#c9a45c);font-weight:600}
+.rrc-n{font:400 1.125rem/1.15 var(--display);color:#fff}.rrc-c{font-size:.78rem;color:rgba(255,255,255,.8)}.rrc-c b{color:#fff}
+.rrc-roles{display:grid;gap:.35rem;padding:.6rem .75rem;align-content:center}
+.rrc-r{display:grid;grid-template-columns:42px 1fr;gap:.4rem;align-items:start}
+.rrc-rl{display:inline-flex;align-items:center;gap:.25rem;color:var(--rc);font-weight:700;font-size:.8rem;padding-top:.15rem}
+.rrc-who{display:flex;flex-wrap:wrap;gap:.25rem}
+.rrc-p{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;padding:.12rem .45rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--cc,#888) 45%,transparent);background:color-mix(in srgb,var(--cc,#888) 12%,transparent)}
+.rrc-late{font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;color:#e0a050;font-weight:700}
+@media (max-width:640px){.rrc{grid-template-columns:1fr}.rrc-hero{min-height:84px}}
 .cl-row.mine{border-color:var(--gold-hi,#f0c674);box-shadow:inset 0 0 0 1px var(--gold-hi,#f0c674)}
 .cl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}.cl-t{font:400 1.125rem/1.2 var(--display);color:#fff}.cl-s{font-size:.75rem;opacity:.9}
 .cl-side{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem}.cl-row .rr-l-go{color:#f6e7c8}
@@ -5277,12 +5289,17 @@ function podiumCard(){
 const RH_SINCE=Date.parse("2026-12-13T00:00:00+08:00")/1000;
 const rhPast=()=>{const p=S.raidHelperPast||{},cur=(S.raidHelper||{}).server||p.server;if(!p.server||p.server!==cur)return[];
   return(p.events||[]).filter(e=>e&&e.start>=RH_SINCE&&e.start*1000<Date.now()-36e5&&rhAnswers(e).going.length)};
-function raidRecaps(){const ev=rhPast().slice(0,4);if(!ev.length)return null;
-  return h("section",{class:"card","aria-labelledby":"rrc-h",style:"gap:.625rem"},h("h2",{id:"rrc-h"},"Raid Recaps"),
-    ev.map((e,i)=>{const g=rhAnswers(e),R=rhRaid(e);return h("div",{class:"rrc"+(i?" more":"")},
-      h("a",{class:"rrc-t",href:"#raids/rh/"+e.id},h("b",{},e.title),h("span",{class:"small ter"}," · "+new Date(e.start*1000).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+" · "+g.going.length+(R&&R[1]?" of "+R[1]:"")+" came")),
-      g.going.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),ansName(x.m)))):null)}),
-    h("p",{class:"small ter",style:"margin:0"},"From Raid Helper sign-ups (Going and Late)."))}
+function raidRecaps(){const ev=rhPast().slice(0,3);if(!ev.length)return null;
+  return h("section",{class:"card","aria-labelledby":"rrc-h",style:"gap:.625rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rrc-h"},"Raid Recaps"),h("a",{class:"small",href:"#raids"},"All raids ›")),
+    ev.map(e=>{const g=rhAnswers(e),R=rhRaid(e),art=R?dgArt(R[0],true):"",t=e.start*1000;
+      const by={};for(const x of g.going)(by[x.role]=by[x.role]||[]).push(x);
+      return h("a",{class:"rrc",href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=false}},
+        h("div",{class:"rrc-hero"+(art?" art":""),style:art?`--art:url(${art})`:null},
+          h("span",{class:"rrc-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})),
+          h("b",{class:"rrc-n"},e.title),
+          h("span",{class:"rrc-c"},h("b",{},g.going.length),R&&R[1]?" of "+R[1]:""," came")),
+        h("div",{class:"rrc-roles"},ROLES.filter(r=>by[r]).map(r=>h("div",{class:"rrc-r",style:"--rc:"+ROLE_COL[r]},h("span",{class:"rrc-rl"},ic(r),h("span",{},by[r].length)),
+          h("div",{class:"rrc-who"},by[r].map(x=>h("span",{class:"rrc-p",style:CLASSES[x.m.cls]?"--cc:"+CLASSES[x.m.cls]:null},classIcon(x.m.cls),ansName(x.m),x.late?h("span",{class:"rrc-late"},"late"):null)))))))}))}
 function viewRecords(){
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory. It moves every time someone syncs.")))),
     // Who's top first: the Podium, then the Leaderboards (left on a computer, next on a phone), then This Week and the page links.
