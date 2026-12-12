@@ -5617,7 +5617,7 @@ function raidsCard(){
     return h("section",{class:"card rr rr-open"+(nx?" has-nx":""),"aria-labelledby":"raids-h"},youStrip(),nx,
       h("div",{class:"spread",style:"align-items:baseline;gap:.25rem .75rem"},h("h2",{class:"rr-eyebrow",id:"raids-h"},"Raids are open"),
         h("span",{class:"small ter"},ready.length+(ready.length===1?" level 60":" level 60s")+(away?" (+"+away+" away)":"")+" · "+close+" at 55 to 59")),
-      h("ul",{class:"rr-lines"},RAIDS.map(line)))}
+      h("ul",{class:"rr-lines"},RAIDS.map(line)),rhEvents())}
   return h("section",{class:"card rr","aria-labelledby":"raids-h"},h("div",{class:"rr-hero"},
     h("div",{class:"rr-count"},h("h2",{class:"rr-eyebrow",id:"raids-h"},open?"Raids are open":"Raids open in"),
       h("b",{},open?"Now":days===1?"1 day":days+" days"),h("span",{class:"small",style:"color:var(--sec)"},open?"Since "+when:when),
@@ -5626,6 +5626,15 @@ function raidsCard(){
       h("span",{class:"small ter"},"Counts 60s seen in the last two weeks. Anyone who plays two roles fills a gap first.")),
     h("div",{class:"rr-grid"},RAIDS.map(tile))))}
 
+// Raid Helper events from the guild's Discord (copied every 30 minutes by the server): title, time, leader and
+// how many signed up, each linking to its post in Discord. Shows only once the sync is switched on.
+function rhEvents(){const d=S.raidHelper,now=Date.now()/1000,evs=((d&&d.events)||[]).filter(e=>e&&e.start>now-3*3600).slice(0,5);if(!evs.length)return null;
+  return h("div",{style:"display:grid;gap:.375rem"},h("h3",{class:"rr-eyebrow",style:"margin:0"},"In Raid Helper"),
+    h("ul",{class:"rr-lines"},evs.map(e=>{const t=e.start*1000,url=d.server&&e.channel&&e.id?"https://discord.com/channels/"+d.server+"/"+e.channel+"/"+e.id:null;
+      return h("li",{},h(url?"a":"div",{class:"rr-line",href:url,target:url?"_blank":null,rel:url?"noopener":null},
+        h("span",{class:"rr-l-n"},h("span",{class:"rr-l-t"},h("b",{},e.title),
+          h("span",{class:"small ter"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+" · "+e.count+" signed up"+(e.leader?" · led by "+e.leader:"")))),
+        url?h("span",{class:"rr-l-go","aria-hidden":"true"},"›"):null))})))}
 // The Raids page: the readiness card, then every level 60 with what they bring, then who's on the way.
 // The Dungeons and Raids pages share one spot in the menu; this switch moves between them.
 const dgTabs=cur=>h("nav",{class:"seg dg-tabs","aria-label":"Dungeons and raids"},[["lfg","Dungeons"],["raids","Raids"]].map(([k,l])=>h("a",{href:"#"+k,"aria-current":cur===k?"page":null},l)));
@@ -6004,9 +6013,9 @@ function planAnswers(p){
   for(const[k,a]of Object.entries(dc)){if(!a||!ANSWERS_V.includes(a.v))continue;
     const lm=a.m&&memberById(a.m),nm=!lm&&dcMatch(a.name),key=lm?"m:"+lm.id:nm&&!linked.has("m:"+nm.id)?"m:"+nm.id:"d:"+k,mt=lm||(key==="d:"+k?null:nm);
     put(key,{v:a.v,m:mt||{char:String(a.name||"Someone"),cls:a.cls||"",discord:true},role:ROLES.includes(a.role)?a.role:"",at:String(a.at||"")})}
-  const g={going:[],maybe:[],no:[]};for(const x of best.values())g[x.v].push(x);
+  const g={going:[],maybe:[],no:[],bench:[]};for(const x of best.values())(x.v==="late"?g.going:g[x.v]).push(x.v==="late"?{...x,late:true}:x);
   for(const k in g)g[k].sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0);return g}
-const ANSWERS_V=["going","maybe","no"];
+const ANSWERS_V=["going","late","maybe","bench","no"];
 // Matching a Discord name to the roster: their nickname is usually their character's name (or its first word).
 // Only a name that fits exactly one character counts: current guildies first, then everyone, then alts.
 const dcKey=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[^a-z]/g,"");
@@ -6061,10 +6070,11 @@ function plansCard(){
           inPerth()?" Perth time":" your time · "+ownClockIn(t,"Australia/Perth")+" Perth")),
         h("span",{class:"rp-side"},h("span",{class:"tag"+(t-Date.now()<864e5?" gold":"")},untilText(t)),icBtn(COPY_SVG,"Copy this raid night for Discord",()=>copyText(planText(p))))),
       p.note?h("p",{class:"small",style:"margin:0"},p.note):null,
-      h("p",{class:"small",style:"margin:0"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe · "+g.no.length+" can't"+(R[1]?" · "+R[1]+" players needed":"")),
+      h("p",{class:"small",style:"margin:0"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe"+(g.bench.length?" · "+g.bench.length+" bench":"")+" · "+g.no.length+" can't"+(R[1]?" · "+R[1]+" players needed":"")),
       readyWarn(p,g),
-      g.going.length||g.maybe.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),ansName(x.m))),
-        g.maybe.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),ansName(x.m),h("span",{class:"ter"}," maybe")))):null,
+      g.going.length||g.maybe.length||g.bench.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),ansName(x.m),x.late?h("span",{class:"ter"}," late"):null)),
+        g.maybe.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),ansName(x.m),h("span",{class:"ter"}," maybe"))),
+        g.bench.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),ansName(x.m),h("span",{class:"ter"}," bench")))):null,
       S.raidOff?null:mine?answerBtns(p,mine):h("span",{class:"small ter"},"Pick your character in Raid Sign-ups to answer."),
       off?h("div",{class:"rp-acts"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>removePlan(p)},"Remove")):null))};
   const pre=S.ui.planPre||{};
@@ -6266,7 +6276,7 @@ function viewChar(coll,id){
   // The card itself opens from the "Show card" button by their name.
   // On computers the Stats table and the Trophy Shelf move into the narrow column, so both columns end near each other.
   const wide=!matchMedia("(max-width:900px)").matches,stBox=wide?statsBox(m):null;
-  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),journeyCard]),
+  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),attendCard(m),journeyCard]),
     ach:mergeCards("Achievements","ach-h",[wide?null:trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
     tal:talentsCard(m),bud:buddiesCard(m),stats:stBox?h("section",{class:"card stats-side","aria-labelledby":"stats-h"},h("h2",{id:"stats-h"},"Stats"),stBox):null,
     troph:wide?trophyCard(m):null};
@@ -6409,6 +6419,13 @@ function openCard(m){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;cons
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
+// Raid nights they were signed up Going (or Late) for, recorded by the Discord raid bot once each night started.
+function attendCard(m){const all=Object.values(S.raidAttendance||{}).filter(a=>a&&(a.ids||[]).includes(m.id)).sort((a,b)=>a.at<b.at?1:-1);
+  if(!all.length)return null;
+  const day=t=>new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
+  return h("section",{class:"card","aria-labelledby":"att-h"},h("h2",{id:"att-h"},"Raid nights"),
+    h("p",{class:"small",style:"margin:0"},h("b",{},all.length+(all.length===1?" raid night":" raid nights")),
+      " signed up · last: "+all.slice(0,3).map(a=>((raidByKey(a.raid)||[a.raid||"Raid"])[0])+" "+day(a.at)).join(", ")))}
 function mergeCards(title,id,parts){parts=parts.filter(Boolean);if(!parts.length)return null;
   const box=h("section",{class:"card merged","aria-labelledby":id},h("h2",{id},title));
   for(const el of parts){const sec=h("div",{class:"merged-part "+el.className.replace(/\bcard\b/,"").trim()});
@@ -7288,6 +7305,8 @@ function subscribe(){
   S.unsub.push(onSnapshot(collection(db,"raiders"),snap=>{S.raiders=snap.docs.map(d=>({id:d.id,...d.data()}));S.raidOff=false;schedule()},()=>{S.raidOff=true;schedule()}));
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidPlans":"raidPlans"),snap=>{S.raidPlans=snap.docs.map(d=>({id:d.id,...d.data()}));schedule()},()=>{S.raidOff=true;schedule()}));
   // Discord raid bot answers (empty until the bot is switched on; an error just means none to show).
+  S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidAttendance":"raidAttendance"),snap=>{S.raidAttendance=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidDiscord":"raidDiscord"),snap=>{S.raidDiscord=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","streaks"),snap=>{S.streaks=snap.exists()?snap.data():null;schedule()},()=>{}));

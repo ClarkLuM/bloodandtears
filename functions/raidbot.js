@@ -26,6 +26,10 @@ const RAIDBOT = {
   channelId: "",      // optional: where raid nights planned on the website get posted. Ones planned with
                       // /raidplan new are posted in the channel the command was used in, so this can stay empty.
 };
+// Raid Helper (the guild's current sign-up bot): its events can show on the site's Raids page. Works on its own,
+// with or without the raid bot. Needs the Discord server's ID here and a Raid Helper API key (a server admin types
+// /apikey in Discord; saved with the "Set the Discord bot token" button as RAIDHELPER_KEY). Empty: off.
+const RAIDHELPER = { serverId: "" };
 // The bot token is a Firebase secret (never in the code): the "Set the Discord bot token" button in GitHub Actions sets it.
 
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -43,7 +47,14 @@ const ROLES = ["Tank", "Healer", "DPS"];
 const ROLE_ICON = { Tank: "🛡️", Healer: "✚", DPS: "⚔️" };
 const raidKey = n => String(n).toLowerCase().replace(/[^a-z]/g, "");
 const raidByKey = k => RAIDS.find(r => raidKey(r[0]) === k);
-const ANSWERS = { going: "Going", maybe: "Maybe", no: "Can't" };
+// Answers, as Raid Helper has them. Late counts as going; Bench means "take me if there's room"; maybe shows as Tentative.
+const ANSWERS = { going: "Going", late: "Late", maybe: "Tentative", bench: "Bench", no: "Can't" };
+const AMULET_ID = "16309";
+// Onyxia attunement: the Drakefire Amulet, once the armory has seen it worn (same rule as the site).
+const hasAmulet = m => Object.values(m.gear || {}).some(g => g && (String(g.id) === AMULET_ID || /drakefire amulet/i.test(g.name || ""))) ||
+  !!(m.gearSeen && typeof m.gearSeen === "object" && m.gearSeen[AMULET_ID]) || (Array.isArray(m.journey) ? m.journey : []).some(j => j && /drakefire amulet/i.test(j.t || ""));
+// A small mark after a name: their level while under 60, and for Onyxia ✓ (amulet seen) or ⚠ (not yet).
+const readyTag = (m, raid) => !m ? "" : (+m.level || 0) < 60 ? ` (${m.level || "?"})` : /onyxia/.test(raid || "") ? (hasAmulet(m) ? " ✓" : " ⚠") : "";
 // Class and role, picked once from a menu the first time someone taps Going (remembered after that).
 // DPS also say melee or ranged (classes that can be either get both choices).
 const CLASS_ROLES = { Warrior: ["Tank", "DPS"], Paladin: ["Tank", "Healer", "DPS"], Hunter: ["DPS"], Rogue: ["DPS"], Priest: ["Healer", "DPS"],
@@ -61,7 +72,7 @@ const ZONES = [["Perth", "Australia/Perth"], ["Adelaide", "Australia/Adelaide"],
 // Raid nights count as coming up until six hours after they start (same as the site).
 const LIVE_MS = 6 * 36e5;
 // Discord commands: bump CMD_VERSION after changing them and the next tick registers them again.
-const CMD_VERSION = 5;
+const CMD_VERSION = 6;
 const MANAGE_EVENTS = String(1n << 33n);
 const whenOpts = req => [
   { type: 3, name: "date", description: "e.g. Sat, tomorrow, 13 Dec or 13/12", required: req },
@@ -80,12 +91,20 @@ const COMMANDS = [{
     { type: 1, name: "unlink", description: "Stop showing as your linked character" },
   ],
 }, {
+  name: "char", description: "Show a guildie's character card", type: 1, dm_permission: false,
+  options: [{ type: 3, name: "name", description: "Character (start typing)", required: true, autocomplete: true },
+    { type: 5, name: "share", description: "Show it in the channel (no pings) instead of just to you" }],
+}, {
   name: "raidplan", description: "Plan, change or call off a raid night", type: 1, dm_permission: false, default_member_permissions: MANAGE_EVENTS,
   options: [
     { type: 1, name: "new", description: "Plan a raid night and post it here", options: [
-      { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }, ...whenOpts(true)] },
+      { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }, ...whenOpts(true),
+      { type: 5, name: "weekly", description: "Repeat every week at the same time (next week's is posted when this one starts)" }] },
     { type: 1, name: "edit", description: "Change a raid night's day, time or note", options: [nightOpt, ...whenOpts(false)] },
-    { type: 1, name: "cancel", description: "Call off a raid night", options: [nightOpt] },
+    { type: 1, name: "cancel", description: "Call off a raid night", options: [nightOpt,
+      { type: 5, name: "stop_repeating", description: "For a weekly raid: stop it for good, not just this week" }] },
+    { type: 1, name: "groups", description: "Balanced groups of 5 from who's going", options: [nightOpt,
+      { type: 5, name: "share", description: "Post the groups in the channel (no pings) instead of just showing you" }] },
     { type: 1, name: "post", description: "Post a raid night already planned on the guild site, here", options: [nightOpt] },
   ],
 }];
@@ -174,51 +193,77 @@ function verified(publicKeyHex, sigHex, timestamp, rawBody) {
 }
 
 // ---------- The raid night post ----------
-// who: { going: [{name, role, cls}], maybe: [...], no: [...] }; role and cls may be "" for someone who hasn't picked.
+// Who's in: Going and Late, by role, first come first served up to the raid's group (want); anyone past a role's limit
+// goes to the bench automatically, alongside those who picked Bench.
+function lineUp(plan, who) {
+  const R = raidByKey(plan.raid), want = R ? R[2] : null;
+  const ins = [...who.going, ...who.late].sort((a, b) => a.at.localeCompare(b.at));
+  const byRole = { Tank: [], Healer: [], DPS: [] }, noRole = [], full = [];
+  for (const x of ins) { if (!ROLES.includes(x.role)) { noRole.push(x); continue; } (want && byRole[x.role].length >= want[x.role] ? full : byRole[x.role]).push(x); }
+  return { R, want, byRole, noRole, full, bench: [...who.bench, ...full.map(x => ({ ...x, full: true }))].sort((a, b) => a.at.localeCompare(b.at)) };
+}
+// Balanced groups of 5 from who's in: tanks spread first, then healers, then melee, ranged and the rest, each going to
+// the group with the fewest of that kind (then the fewest people). A starting point for the raid leader, not a rule.
+function groupsText(plan, L) {
+  const R = raidByKey(plan.raid), ppl = [...L.byRole.Tank, ...L.byRole.Healer, ...L.byRole.DPS.filter(x => x.reach === "Melee"),
+    ...L.byRole.DPS.filter(x => x.reach === "Ranged"), ...L.byRole.DPS.filter(x => !REACH_ICON[x.reach]), ...L.noRole];
+  if (!ppl.length) return "Nobody's going yet, so there are no groups to make.";
+  const kind = x => (x.role === "DPS" ? x.reach || "DPS" : x.role || "?"), n = Math.ceil(ppl.length / 5), groups = Array.from({ length: n }, () => []);
+  for (const x of ppl) {
+    const open = groups.filter(g => g.length < 5), score = g => g.filter(y => kind(y) === kind(x)).length * 10 + g.length;
+    open.sort((a, b) => score(a) - score(b))[0].push(x);
+  }
+  const tag = x => (x.role === "DPS" ? (x.reach ? x.reach.toLowerCase() : "DPS") : x.role ? x.role.toLowerCase() : "no role");
+  return [`**Groups for ${R ? R[0] : "the raid"}** (${ppl.length} going; benched people left out)`,
+    ...groups.map((g, j) => `**${j + 1}.** ` + g.map(x => `${clean(x.name)} (${x.cls ? x.cls + " " : ""}${tag(x)})`).join(", "))].join("\n").slice(0, 1990);
+}
+// who: { going, late, maybe, bench, no: [{name, role, cls, reach, tag, at}] }; role and cls may be "" if not picked.
 function postBody(plan, who, site, state) {
   const R = raidByKey(plan.raid) || [plan.raid || "Raid night", 0, null];
-  const t = Math.floor(Date.parse(plan.at) / 1000), want = R[2];
+  const t = Math.floor(Date.parse(plan.at) / 1000), L = lineUp(plan, who), want = L.want;
   const done = state === "done", cancelled = state === "cancelled";
-  const byRole = r => who.going.filter(x => x.role === r), noRole = who.going.filter(x => !ROLES.includes(x.role));
-  const list = (l, n) => (l.length ? cut(l.map(x => clean(x.name)).join(", "), n) : "—");
-  // Within a role, people are grouped by class: "**Priest** Mogra, Vexa".
+  const nm = x => clean(x.name) + (x.tag || "") + (who.late.includes(x) ? " ⏰" : "");
+  const list = (l, n, f = nm) => (l.length ? cut(l.map(f).join(", "), n) : "—");
+  // Within a role, people are grouped by class: "**Priest** Mogra, Vexa". DPS: melee first, then ranged.
   const byClass = l => {
     if (!l.length) return "—";
-    // DPS are grouped melee first, then ranged, then anyone who didn't say.
     const g = new Map(); for (const x of l) { const c = CLASS_ROLES[x.cls] ? x.cls : "", k = (x.role === "DPS" && REACH_ICON[x.reach] ? x.reach : "") + "|" + c; g.set(k, [...(g.get(k) || []), x]); }
     const order = k => ({ Melee: 0, Ranged: 1 }[k.split("|")[0]] ?? 2);
     return cut([...g].sort((a, b) => order(a[0]) - order(b[0]) || (a[0].split("|")[1] ? 0 : 1) - (b[0].split("|")[1] ? 0 : 1) || b[1].length - a[1].length)
-      .map(([k, xs]) => { const [rc, c] = k.split("|"); return (rc ? REACH_ICON[rc] + " " : "") + (c ? `**${c}** ` : "") + xs.map(x => clean(x.name)).join(", "); }).join("\n"), 1000);
+      .map(([k, xs]) => { const [rc, c] = k.split("|"); return (rc ? REACH_ICON[rc] + " " : "") + (c ? `**${c}** ` : "") + xs.map(nm).join(", "); }).join("\n"), 1000);
   };
-  const reachCount = ["Melee", "Ranged"].map(x => [x, byRole("DPS").filter(p => p.reach === x).length]).filter(x => x[1]);
+  const reachCount = ["Melee", "Ranged"].map(x => [x, L.byRole.DPS.filter(p => p.reach === x).length]).filter(x => x[1]);
   const fields = ROLES.map(r => ({
-    name: `${ROLE_ICON[r]} ${r === "DPS" ? "DPS" : r + "s"} ${byRole(r).length}${want ? " / " + want[r] : ""}` +
+    name: `${ROLE_ICON[r]} ${r === "DPS" ? "DPS" : r + "s"} ${L.byRole[r].length}${want ? " / " + want[r] : ""}` +
       (r === "DPS" && reachCount.length ? ` (${reachCount.map(([x, n]) => n + " " + x.toLowerCase()).join(", ")})` : ""),
-    value: byClass(byRole(r)), inline: true,
+    value: byClass(L.byRole[r]), inline: true,
   }));
-  if (noRole.length) fields.push({ name: `Going, no role picked ${noRole.length}`, value: list(noRole, 1000), inline: false });
-  if (who.maybe.length) fields.push({ name: `Maybe ${who.maybe.length}`, value: list(who.maybe, 1000), inline: false });
+  if (L.noRole.length) fields.push({ name: `Going, no role picked ${L.noRole.length}`, value: list(L.noRole, 1000), inline: false });
+  if (L.bench.length) fields.push({ name: `🪑 Bench ${L.bench.length}`, value: list(L.bench, 1000, x => nm(x) + (x.full ? ` (${x.role === "DPS" ? "DPS" : x.role.toLowerCase()}s full)` : "")), inline: false });
+  if (who.maybe.length) fields.push({ name: `Tentative ${who.maybe.length}`, value: list(who.maybe, 1000), inline: false });
   if (who.no.length) fields.push({ name: `Can't ${who.no.length}`, value: list(who.no, 1000), inline: false });
-  const short = want ? ROLES.filter(r => byRole(r).length < want[r]).map(r => { const n = want[r] - byRole(r).length; return `${n} ${r === "DPS" ? "DPS" : r.toLowerCase() + (n === 1 ? "" : "s")}`; }) : [];
+  const inCount = ROLES.reduce((n, r) => n + L.byRole[r].length, 0) + L.noRole.length, lateIn = who.late.filter(x => !L.full.includes(x)).length;
+  const short = want ? ROLES.filter(r => L.byRole[r].length < want[r]).map(r => { const n = want[r] - L.byRole[r].length; return `${n} ${r === "DPS" ? "DPS" : r.toLowerCase() + (n === 1 ? "" : "s")}`; }) : [];
   const lines = [`<t:${t}:F> · <t:${t}:R>`];
   if (plan.note) lines.push(clean(cut(String(plan.note), 300)));
-  lines.push("", `**${who.going.length} going**${R[1] ? " of " + R[1] : ""} · ${who.maybe.length} maybe · ${who.no.length} can't`);
+  lines.push("", `**${inCount} going**${R[1] ? " of " + R[1] : ""}${lateIn ? ` (${lateIn} late)` : ""} · ${who.maybe.length} tentative · ${L.bench.length} bench · ${who.no.length} can't`);
   if (!done && !cancelled && short.length) lines.push(`Still need ${short.join(", ")}`);
-  // The title carries the day and date (Perth) so two raid nights are easy to tell apart; the line under it shows the
-  // exact time in each reader's own time zone.
   const day = new Date(Date.parse(plan.at)).toLocaleDateString("en-AU", { timeZone: "Australia/Perth", weekday: "short", day: "numeric", month: "short" }).replace(",", "");
   const title = `${R[0]} · ${day}`;
+  const legend = /onyxia/.test(plan.raid || "") ? " ✓ attuned · ⚠ no amulet seen yet · (52) level." : " (52) level ·";
   const embed = {
     title: cancelled ? `~~${title}~~ (called off)` : title + (done ? " (finished)" : ""),
     description: lines.join("\n"),
     color: cancelled ? 0x555555 : 0xb8282a,
     fields: cancelled ? [] : fields,
-    footer: { text: done || cancelled ? "Blood and Tears" : `Tap to answer, and again to change it.${plan.by ? " Planned by " + plan.by + "." : ""}` },
+    footer: { text: done || cancelled ? "Blood and Tears" : `Tap to answer, and again to change it. ⏰ late ·${legend}${plan.by ? " Planned by " + plan.by + "." : ""}${plan.repeat ? " Repeats weekly." : ""}` },
   };
   if (!RAIDBOT.test) embed.url = `${site}/#raids/night/${plan.id}`;
   const buttons = done || cancelled ? [] : [{ type: 1, components: [
     { type: 2, style: 3, label: "Going", custom_id: `rsvp:${plan.id}:going` },
-    { type: 2, style: 2, label: "Maybe", custom_id: `rsvp:${plan.id}:maybe` },
+    { type: 2, style: 1, label: "Late", custom_id: `rsvp:${plan.id}:late` },
+    { type: 2, style: 2, label: "Tentative", custom_id: `rsvp:${plan.id}:maybe` },
+    { type: 2, style: 2, label: "Bench", custom_id: `rsvp:${plan.id}:bench` },
     { type: 2, style: 4, label: "Can't", custom_id: `rsvp:${plan.id}:no` },
   ] }];
   return { embeds: [embed], components: buttons, allowed_mentions: { parse: [] } };
@@ -227,8 +272,46 @@ function postBody(plan, who, site, state) {
 const picker = (planId, cur) => [{ type: 1, components: [{ type: 3, custom_id: `pick:${planId}`, placeholder: "Your class and role",
   options: PICKS.map(([c, r, x]) => ({ label: `${c} · ${x ? x + " " : ""}${r}`, value: `${c}|${r}|${x}`, default: !!cur && cur.cls === c && cur.role === r && (cur.reach || "") === x })) }] }];
 
+// /char: a character card from the roster (armory data): level, race, class, spec, role, professions, best gear,
+// Onyxia attunement and a link to their page on the site.
+const Q_NAME = ["Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary"];
+function charCard(m, site) {
+  const gear = Object.values(m.gear || {}).filter(g => g && g.name).sort((a, b) => (b.q || 0) - (a.q || 0) || (b.il || 0) - (a.il || 0)).slice(0, 4);
+  const profs = Object.entries(m.profs || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`);
+  const a = m.armory || {}, url = `${site}/#char/members/${m.id}`;
+  const fields = [];
+  if (profs.length) fields.push({ name: "Professions", value: cut(profs.join(" · "), 1000), inline: false });
+  if (gear.length) fields.push({ name: "Best gear", value: cut(gear.map(g => `${clean(g.name)} (${Q_NAME[g.q] || "Item"}${g.il ? ", " + g.il : ""})`).join("\n"), 1000), inline: false });
+  if ((+m.level || 0) >= 60) fields.push({ name: "Onyxia", value: hasAmulet(m) ? "✓ Amulet seen" : "⚠ No amulet seen yet", inline: true });
+  if (a.hk) fields.push({ name: "Honourable kills", value: String(a.hk), inline: true });
+  return {
+    title: nameOf(m), url, color: 0xb8282a,
+    description: [`Level ${m.level || "?"} ${[m.race, m.cls].filter(Boolean).join(" ")}`, [m.spec, m.role].filter(Boolean).join(" · ")].filter(Boolean).join("\n"),
+    fields, ...(/^https:\/\/render\.worldofwarcraft\.com\//.test(a.avatar || "") ? { thumbnail: { url: a.avatar } } : {}),
+    footer: { text: "From the armory · Blood and Tears" },
+  };
+}
+
 module.exports = function raidbot({ db, REGION, SITE, logger }) {
-  const out = { postBody, verified, parseDate, parseTime, zonedTime, RAIDBOT, COMMANDS };
+  const out = { postBody, verified, parseDate, parseTime, zonedTime, groupsText, lineUp, charCard, RAIDBOT, COMMANDS };
+  if (/^\d{5,25}$/.test(RAIDHELPER.serverId)) {
+    const RH_KEY = defineSecret("RAIDHELPER_KEY");
+    // Every 30 minutes: copy upcoming Raid Helper events (title, time, leader, sign-ups) into guild/raidhelper for the site.
+    out.raidHelperSync = onSchedule({ schedule: "every 30 minutes", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 60, secrets: [RH_KEY] }, async () => {
+      const res = await fetch(`https://raid-helper.dev/api/v4/servers/${RAIDHELPER.serverId}/events`, {
+        headers: { authorization: RH_KEY.value().trim(), IncludeSignUps: "true", Page: "1", "user-agent": "BloodAndTearsGuildSite/1.0" } });
+      if (!res.ok) { logger.error(`Raid Helper said ${res.status}`, (await res.text()).slice(0, 300)); return; }
+      const j = await res.json().catch(() => ({})), now = Date.now() / 1000;
+      const evs = (Array.isArray(j.postedEvents) ? j.postedEvents : Array.isArray(j) ? j : []).filter(e => e && +e.startTime > now - 6 * 3600).sort((a, b) => a.startTime - b.startTime).slice(0, 10);
+      const events = evs.map(e => {
+        const ups = (Array.isArray(e.signUps) ? e.signUps : []).filter(u => u && u.name && !/absen|bench|declin/i.test(String(u.className || u.status || "")));
+        return { id: String(e.id || ""), title: String(e.title || "Raid").slice(0, 100), start: +e.startTime || 0, leader: String(e.leaderName || "").slice(0, 40),
+          channel: String(e.channelId || ""), count: +e.signUpCount || ups.length,
+          signups: ups.slice(0, 60).map(u => ({ name: String(u.name).slice(0, 40), cls: String(u.className || "").slice(0, 20), spec: String(u.specName || "").slice(0, 30), status: String(u.status || "").slice(0, 20) })) };
+      });
+      await db().doc("guild/raidhelper").set({ server: RAIDHELPER.serverId, events, at: new Date().toISOString() });
+    });
+  }
   if (!RAIDBOT.on) return out;
   const TOKEN = defineSecret("DISCORD_BOT_TOKEN");
   const nowIso = () => new Date().toISOString();
@@ -252,11 +335,10 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   // Everyone who answered a raid night: site answers (raiders/<id>.rsvp, with the character and role they signed up
   // with) and Discord answers (raidDiscord/<plan id>.answers). One answer per person: a Discord answer from someone
   // linked to a character (m), or whose Discord name is that character's name, and a site answer for the same
-  // character count once, the newer one winning.
+  // character count once, the newer one winning. Each entry carries key ("m:<member id>" when known) and a ready tag.
   async function answersFor(plan) {
-    // The newer answer wins; if it has no role picked, it keeps the class and role from the older one.
     const best = new Map(), put = (key, x) => { const o = best.get(key); if (o && x.at < o.at) return;
-      best.set(key, o && !x.role ? { ...x, name: o.name, cls: o.cls, role: o.role, reach: o.reach } : x); };
+      best.set(key, o && !x.role ? { ...x, name: o.name, cls: o.cls, role: o.role, reach: o.reach, tag: o.tag } : { ...x, tag: x.tag || (o && o.tag) || "" }); };
     const siteKeys = new Map();
     { // Site answers are only read here, so test mode can show them too.
       const raiders = (await db().collection("raiders").get()).docs.map(d => ({ id: d.id, ...d.data() }));
@@ -267,18 +349,22 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
         const m = docs[i] && docs[i].exists ? docs[i].data() : null; if (!m) return;
         const s = r.raids && r.raids[plan.raid], key = "m:" + r.id;
         for (const n of nameKeys(m)) if (!siteKeys.has(n)) siteKeys.set(n, key);
-        put(key, { v: r.rsvp[plan.id], name: nameOf(m), cls: m.cls || "", role: ROLES.includes(s && s.role) ? s.role : ROLES.includes(m.role) ? m.role : "DPS", reach: (s && s.reach) || "", at: String(r.at || "") });
+        put(key, { v: r.rsvp[plan.id], name: nameOf(m), cls: m.cls || "", role: ROLES.includes(s && s.role) ? s.role : ROLES.includes(m.role) ? m.role : "DPS", reach: (s && s.reach) || "", tag: readyTag(m, plan.raid), at: String(r.at || "") });
       });
     }
     const dc = ((await db().doc(`${C("raidDiscord")}/${plan.id}`).get()).data() || {}).answers || {};
+    const mids = [...new Set(Object.values(dc).filter(a => a && a.m).map(a => String(a.m)))].filter(id => /^[\w-]+$/.test(id));
+    const mdocs = mids.length ? await db().getAll(...mids.map(id => db().doc(`members/${id}`))) : [];
+    const mOf = Object.fromEntries(mdocs.filter(d => d.exists).map(d => [d.id, d.data()]));
     // A name only stands in for a link when nobody is linked to that character.
-    const linked = new Set(Object.values(dc).filter(a => a && a.m).map(a => "m:" + a.m));
+    const linked = new Set(mids.map(id => "m:" + id));
     for (const [k, a] of Object.entries(dc)) if (a && ANSWERS[a.v]) {
       const byName = siteKeys.get(nkey(a.name));
-      put(a.m ? "m:" + a.m : byName && !linked.has(byName) ? byName : "d:" + k, { v: a.v, name: a.name, cls: a.cls || "", role: a.role || "", reach: a.reach || "", at: String(a.at || "") });
+      put(a.m ? "m:" + a.m : byName && !linked.has(byName) ? byName : "d:" + k,
+        { v: a.v, name: a.name, cls: a.cls || "", role: a.role || "", reach: a.reach || "", tag: a.m ? readyTag(mOf[a.m], plan.raid) : "", at: String(a.at || "") });
     }
-    const who = { going: [], maybe: [], no: [] };
-    for (const x of best.values()) who[x.v].push(x);
+    const who = { going: [], late: [], maybe: [], bench: [], no: [] };
+    for (const [key, x] of best) who[x.v].push({ ...x, key });
     for (const k of Object.keys(who)) who[k].sort((a, b) => a.at.localeCompare(b.at));
     return who;
   }
@@ -305,8 +391,9 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   async function refresh(planId, state, channel) {
     const pref = db().doc(`${C("discordPosts")}/${planId}`), post = (await pref.get()).data() || null;
     const live = await loadPlan(planId);
-    const plan = live || (post && post.plan ? { id: planId, ...post.plan } : null);
-    if (!plan) return null;
+    const plan0 = live || (post && post.plan ? { id: planId, ...post.plan } : null);
+    if (!plan0) return null;
+    const plan = { ...plan0, repeat: !!(post && post.repeat) };
     if (!state) state = !live ? "cancelled" : isLive(live) ? "live" : "done";
     const body = postBody(plan, await answersFor(plan), SITE, state);
     const keep = { state, plan: { raid: plan.raid, at: plan.at, note: plan.note || "", by: plan.by || "" }, at: nowIso() };
@@ -319,7 +406,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     if (state !== "live" || !ch) return null;
     const msg = await api("POST", `/channels/${ch}/messages`, body);
     if (!(msg && msg.id)) return null;
-    await pref.set({ msg: msg.id, ch, ...keep });
+    await pref.set({ msg: msg.id, ch, ...keep }, { merge: true });
     return { msg: msg.id, ch };
   }
 
@@ -359,13 +446,14 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     const remembered = ROLES.includes(prefs.role) ? { role: prefs.role, cls: CLASS_ROLES[prefs.cls] ? prefs.cls : "", reach: prefs.reach || "" } : null;
     const who = m ? { ...asChar(m), ...(remembered ? { role: remembered.role, reach: remembered.reach } : {}) } : { name: dname(i), ...(remembered || {}) };
     if (m && !who.role) who.role = ROLES.includes(m.role) ? m.role : "DPS";
-    const cur = await saveDiscordAnswer(planId, uid, { v, ...(v === "going" ? who : { name: who.name, ...(m ? { m: m.id } : {}) }) });
-    if (v === "going" && (!who.role || cur.v === "going")) {
+    const isIn = v === "going" || v === "late";
+    const cur = await saveDiscordAnswer(planId, uid, { v, ...(isIn || v === "bench" ? who : { name: who.name, ...(m ? { m: m.id } : {}) }) });
+    if (isIn && (!who.role || cur.v === v)) {
       const cand = !m && !prefs.notMe ? await nameMatch(dname(i), uid) : null;
       await refresh(planId);
       const rows = [...(cand ? [linkRow(planId, cand)] : []), ...picker(planId, cur.role ? cur : remembered)];
       say(res, cand ? `You're going. Are you **${clean(nameOf(cand))}** on the guild site? Linking shows you as them here and on the site, so you're never counted twice. (Optional.)\nYour role:`
-        : cur.v === "going" ? "You're going. Changing role?" : "You're going. Pick your class and role (optional, and remembered for next time). On the guild site under another name? /raid link connects you.", { components: rows });
+        : cur.v === v ? "You're going. Changing role?" : "You're going. Pick your class and role (optional, and remembered for next time). On the guild site under another name? /raid link connects you.", { components: rows });
       return;
     }
     update(res, postBody(plan, await answersFor(plan), SITE, "live"));
@@ -378,7 +466,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     if (!isLive(plan)) { update(res, { content: gone, components: [] }); return; }
     await setPrefs(uid, { role, cls, reach });
     const link = await linkOf(uid), m = link ? await memberOf(link.m) : null;
-    await saveDiscordAnswer(planId, uid, { v: "going", ...(m ? asChar(m) : { name: dname(i), cls }), role, reach });
+    const prev = (((await db().doc(`${C("raidDiscord")}/${planId}`).get()).data() || {}).answers || {})[keyFor(uid)] || {};
+    await saveDiscordAnswer(planId, uid, { v: ["late", "bench"].includes(prev.v) ? prev.v : "going", ...(m ? asChar(m) : { name: dname(i), cls }), role, reach });
     await refresh(planId);
     update(res, { content: `Going as ${m ? clean(nameOf(m)) + ", " : ""}${cls} ${reach ? reach.toLowerCase() + " " : ""}${role}. Tap Going on the post again to change it.`, components: [] });
   }
@@ -424,13 +513,25 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       say(res, posted ? `Posted ${nightLabel(p, tz)}, with the answers already given on the site.${jump(i, posted)}` : "I couldn't post in this channel. Check the bot can see it and send messages here.");
       return;
     }
+    if (sub === "groups") {
+      const p = await loadPlan(String(opt("night") || "").replace(/[^\w-]/g, "").slice(0, 40) || "-");
+      if (!p) { say(res, "I can't find that raid night. Pick one from the list."); return; }
+      const L = lineUp(p, await answersFor(p)), txt = groupsText(p, L);
+      if (!opt("share")) { say(res, txt); return; }
+      const ch = i.channel_id || (i.channel && i.channel.id), msg = await api("POST", `/channels/${ch}/messages`, { content: txt });
+      say(res, msg ? "Posted the groups in this channel." : "I couldn't post here. Check the bot can send messages in this channel.");
+      return;
+    }
     if (sub === "cancel" || sub === "edit") {
       const p = await loadPlan(String(opt("night") || "").replace(/[^\w-]/g, "").slice(0, 40) || "-");
       if (!isLive(p)) { say(res, "I can't find that raid night. Pick one from the list."); return; }
       if (sub === "cancel") {
+        const pref = db().doc(`${C("discordPosts")}/${p.id}`), pd = (await pref.get()).data() || {};
+        if (opt("stop_repeating")) await pref.set({ repeat: false }, { merge: true });
         await db().doc(`${C("raidPlans")}/${p.id}`).delete();
         const post = await refresh(p.id, "cancelled");
-        say(res, `Called off: ${nightLabel(p, tz)}. The post now says so.${jump(i, post)}`);
+        const more = pd.repeat ? (opt("stop_repeating") ? " It won't repeat any more." : " It still repeats: next week's gets posted as normal (use stop_repeating to end it).") : "";
+        say(res, `Called off: ${nightLabel(p, tz)}. The post now says so.${more}${jump(i, post)}`);
         return;
       }
       const [y, mo, d, , hh, mm] = zoneParts(Date.parse(p.at), tz);
@@ -454,11 +555,11 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     const ref = db().collection(C("raidPlans")).doc();
     const plan = { raid: raidKey(R[0]), at: new Date(at).toISOString(), note: String(opt("note") || "").slice(0, 200), by: dname(i).slice(0, 60), made: nowIso() };
     // Post first, then save, so the save's own trigger finds the post and only edits it.
-    await db().doc(`${C("discordPosts")}/${ref.id}`).set({ state: "new", at: nowIso() });
+    await db().doc(`${C("discordPosts")}/${ref.id}`).set({ state: "new", at: nowIso(), repeat: !!opt("weekly"), tz });
     await ref.set(plan);
     const posted = await refresh(ref.id, "live", i.channel_id || (i.channel && i.channel.id));
     if (!posted) { await ref.delete(); await db().doc(`${C("discordPosts")}/${ref.id}`).delete(); say(res, "I couldn't post in this channel. Check the bot can see it and send messages here, then try again."); return; }
-    say(res, `Posted ${nightLabel({ ...plan, id: ref.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time). Wrong? Use /raidplan edit.${jump(i, posted)}`);
+    say(res, `Posted ${nightLabel({ ...plan, id: ref.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time).${opt("weekly") ? " Repeats every week." : ""} Wrong? Use /raidplan edit.${jump(i, posted)}`);
   }
 
   out.raidbotInteractions = onRequest({ region: REGION, maxInstances: 2, timeoutSeconds: 10, memory: "256MiB", secrets: [TOKEN] }, async (req, res) => {
@@ -471,8 +572,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       const sub = ((i.data && i.data.options) || [])[0] || {}, opt = k => ((sub.options || []).find(o => o.name === k) || {}).value;
       // Autocomplete for "night": raid nights coming up, in the person's own zone.
       // Autocomplete for /raid link's "character": roster names matching what's typed.
-      if (i.type === 4 && i.data && i.data.name === "raid") {
-        const q = nkey(((sub.options || []).find(o => o.focused) || {}).value);
+      if (i.type === 4 && i.data && (i.data.name === "raid" || i.data.name === "char")) {
+        const q = nkey(((i.data.options || []).flatMap(o => o.options ? o.options : [o]).find(o => o.focused) || {}).value);
         const choices = (await db().collection("members").get()).docs.map(d => ({ id: d.id, ...d.data() }))
           .filter(m => !q || nameKeys(m).some(k => k.includes(q))).map(m => ({ name: cut(`${nameOf(m)} · ${m.level || "?"} ${m.cls || ""}`.trim(), 100), value: m.id }))
           .sort((a, b) => a.name.localeCompare(b.name)).slice(0, 25);
@@ -481,7 +582,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       if (i.type === 4) {
         const tz = (await prefsOf(uid)).zone || "Australia/Perth", q = String(((sub.options || []).find(o => o.focused) || {}).value || "").toLowerCase();
         const plans = (await upcoming(sub.name === "post" ? "raidPlans" : C("raidPlans"))).slice(0, 25);
-        const counts = await Promise.all(plans.map(async p => (await answersFor(p)).going.length));
+        const counts = await Promise.all(plans.map(async p => { const w = await answersFor(p); return w.going.length + w.late.length; }));
         const choices = plans.map((p, j) => ({ name: nightLabel(p, tz, counts[j], true), value: p.id })).filter(c => c.name.toLowerCase().includes(q));
         res.json({ type: 8, data: { choices } }); return;
       }
@@ -492,6 +593,13 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
         if (kind === "link") { await onLink(i, res, planId, v === "yes", extra); return; }
         if (kind === "pick") { await onPick(i, res, planId, ((i.data && i.data.values) || [])[0]); return; }
         say(res, "That button's out of date."); return;
+      }
+      if (i.type === 2 && i.data && i.data.name === "char") {
+        const o = k => ((i.data.options || []).find(x => x.name === k) || {}).value;
+        const m = await memberOf(String(o("name") || "").replace(/[^\w-]/g, "").slice(0, 60) || "-");
+        if (!m) { say(res, "I can't find that character. Start typing its name and pick it from the list."); return; }
+        const data = { embeds: [charCard(m, SITE)], allowed_mentions: { parse: [] }, ...(o("share") ? {} : { flags: 64 }) };
+        res.json({ type: 4, data }); return;
       }
       if (i.type === 2 && i.data && i.data.name === "raidplan") { await onPlan(i, res, sub.name, opt); return; }
       if (i.type === 2 && i.data && i.data.name === "raid") {
@@ -599,6 +707,28 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       if (p.msg && !isNaN(t) && t < now - LIVE_MS) await refresh(d.id, "done");
     }
     for (const d of (await db().collection("discordPending").get()).docs) if (now - Date.parse(d.data().at) > 864e5) await d.ref.delete();
+    // Weekly raids: once one starts (or its time passes after being called off), next week's is planned and posted
+    // in the same channel, at the same time on the planner's clock.
+    for (const d of (await db().collection(C("discordPosts")).where("repeat", "==", true).get()).docs) {
+      const p = d.data(), t = Date.parse(p.plan && p.plan.at);
+      if (p.nextMade || isNaN(t) || t > now || !p.ch) continue;
+      const tz = p.tz || "Australia/Perth", [y, mo, dd, , hh, mm] = zoneParts(t, tz);
+      let at = zonedTime(y, mo, dd + 7, hh, mm, tz); while (at < now) at += 7 * 864e5; // catch up if it was missed
+      await d.ref.set({ nextMade: true }, { merge: true });
+      const ref = db().collection(C("raidPlans")).doc();
+      await db().doc(`${C("discordPosts")}/${ref.id}`).set({ state: "new", at: nowIso(), repeat: true, tz });
+      await ref.set({ raid: p.plan.raid, at: new Date(at).toISOString(), note: p.plan.note || "", by: p.plan.by || "", made: nowIso() });
+      await refresh(ref.id, "live", p.ch);
+    }
+    // Attendance: when a raid night ends, note who was in (Going or Late, not benched), for character pages.
+    for (const pd of (await db().collection(C("raidPlans")).get()).docs) {
+      const p = { id: pd.id, ...pd.data() }, t = Date.parse(p.at);
+      if (isNaN(t) || t > now - LIVE_MS || now - t > 30 * 864e5) continue;
+      const aref = db().doc(`${C("raidAttendance")}/${p.id}`);
+      if ((await aref.get()).exists) continue;
+      const L = lineUp(p, await answersFor(p)), ins = [...ROLES.flatMap(r => L.byRole[r]), ...L.noRole];
+      await aref.set({ raid: p.raid, at: p.at, ids: ins.filter(x => x.key.startsWith("m:")).map(x => x.key.slice(2)), names: ins.map(x => x.name).slice(0, 60), made: nowIso() });
+    }
   });
 
   return out;

@@ -223,6 +223,16 @@ The data the site uploads is unchanged, so 0.8.0 needs no server or site change.
 - **One answer per person.** A site answer and a Discord answer for the same character count once (the newer wins, keeping the older one's role if the newer has none). Same character means linked, or a Discord name that matches one roster character nobody is linked to.
 - **Linking (optional, no website needed):** when someone's Discord name matches one roster character, their first Going asks "Are you Clark Clark?" with That's me / Not me. `/raid link character:` links to any roster character picked from a list (for names that don't match), unless someone else already has it; `/raid unlink` undoes it. (The site's `#discord/<code>` page and `linkDiscord` are kept but no longer offered.) Linked people show as their character on the post and the site. Links are in `discordLinks/` (`test_discordLinks` in test mode), server-only.
 
+**Round 2 (12 Dec 2026):**
+- Answers are **Going / Late / Tentative / Bench / Can't**. Late counts as going (⏰ on the post, "late" on the site). Bench has its own list.
+- **Role limits:** once a role is full for the raid's size, later Going answers for it show under Bench "(tanks full)" until a spot frees up.
+- **Weekly raids:** `/raidplan new weekly:True` makes next week's night (and post) once this one starts. `/raidplan cancel stop_repeating:True` stops it.
+- `/raidplan groups` gives a balanced groups-of-5 list (private, or `share:True` to post it).
+- `/char name:` shows a character card (level, class, gear, professions), privately unless `share:True`.
+- Names on the post carry ✓ (ready), a level under 60, or ⚠ (Onyxia, no Drakefire Amulet seen).
+- **Attendance:** when a night starts, everyone Going or Late is saved in `raidAttendance/<plan id>`; character pages show "Raid nights: N signed up".
+- **Raid Helper events on the Raids page:** `raidHelperSync` copies upcoming Raid Helper events into `guild/raidhelper` every 30 minutes. It only exists once `RAIDHELPER.serverId` is set. To switch it on (try it in a test server first): 1) add Raid Helper to the server; 2) the server owner or an admin types `/apikey` there and copies the key; 3) save it as repo secret `RAIDHELPER_KEY`, then run **Set the Discord bot token**; 4) put the server's ID in `RAIDHELPER.serverId` in `raidbot.js`, push, **Deploy the server**.
+
 **No pings or mentions:** the Guild Master asked for a sign-up post only (11 Dec 2026), so there are no reminders or role pings, and every message the bot sends tells Discord not to notify anyone. Private replies are seen only by the person who tapped. Don't add pings back without asking him.
 
 **Switching it on** (anyone can make the bot; only the invite needs Manage Server on the server it joins):

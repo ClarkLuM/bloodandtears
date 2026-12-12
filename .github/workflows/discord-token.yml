@@ -21,10 +21,13 @@ jobs:
         env:
           SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOOT_GOBLINS_ROSTER }}
           BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          RH_KEY: ${{ secrets.RAIDHELPER_KEY }}
         run: |
-          if [ -z "$BOT_TOKEN" ]; then echo "Add DISCORD_BOT_TOKEN to the repo's Actions secrets first."; exit 1; fi
+          if [ -z "$BOT_TOKEN" ] && [ -z "$RH_KEY" ]; then echo "Add DISCORD_BOT_TOKEN (or RAIDHELPER_KEY) to the repo's Actions secrets first."; exit 1; fi
           KEY="$RUNNER_TEMP/sa.json"; printf '%s' "$SA_KEY" > "$KEY"
           export GOOGLE_APPLICATION_CREDENTIALS="$KEY"
-          printf '%s' "$BOT_TOKEN" | npx --yes firebase-tools@14 functions:secrets:set DISCORD_BOT_TOKEN --data-file - --project loot-goblins-roster --non-interactive --force
+          if [ -n "$BOT_TOKEN" ]; then printf '%s' "$BOT_TOKEN" | npx --yes firebase-tools@14 functions:secrets:set DISCORD_BOT_TOKEN --data-file - --project loot-goblins-roster --non-interactive --force; fi
+          # The Raid Helper API key (optional): a server admin types /apikey in Discord; save it as the RAIDHELPER_KEY repo secret.
+          if [ -n "$RH_KEY" ]; then printf '%s' "$RH_KEY" | npx --yes firebase-tools@14 functions:secrets:set RAIDHELPER_KEY --data-file - --project loot-goblins-roster --non-interactive --force; fi
           rm -f "$KEY"
-      - run: echo "Bot token saved. Now press Deploy the server." >> "$GITHUB_STEP_SUMMARY"
+      - run: echo "Saved. Now press Deploy the server." >> "$GITHUB_STEP_SUMMARY"
