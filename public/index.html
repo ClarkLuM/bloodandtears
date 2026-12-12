@@ -1261,6 +1261,14 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .cal-line b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font:400 .8125rem/1.25 var(--display)}
 .cal-line .cal-t{font-size:.6875rem;font-weight:600;opacity:.95;flex:none}.cal-line .cal-c{font-size:.6875rem;font-weight:700;flex:none;opacity:.95}
 .cal-d{min-height:4.5rem}.cal-pop .cal-roles,.cal-pop .cal-who{margin-top:.125rem}.cal-pop .cal-spots{align-self:center}
+.cal-view button{padding:.25rem .75rem;font-size:.8125rem}
+.cl{list-style:none;margin:0;padding:0;display:grid;gap:.375rem}
+.cl-row{position:relative;display:flex;align-items:center;gap:.75rem;padding:.5rem .625rem;border-radius:var(--r-lg);text-decoration:none;color:#f6e7c8;overflow:hidden;border:1px solid color-mix(in srgb,var(--gilt) 30%,var(--b-sub));
+  background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art,linear-gradient(135deg,#5a1a12,#160b0a)) center 35%/cover}
+.cl-row.mine{border-color:var(--gold-hi,#f0c674);box-shadow:inset 0 0 0 1px var(--gold-hi,#f0c674)}
+.cl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}.cl-t{font:400 1.125rem/1.2 var(--display);color:#fff}.cl-s{font-size:.75rem;opacity:.9}
+.cl-side{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem}.cl-row .rr-l-go{color:#f6e7c8}
+@media (hover:hover) and (pointer:fine){.cl-row:hover{border-color:var(--gold-hi,#f0c674)}.cl-row:hover .cl-t{color:var(--gold-hi,#f0c674)}}
 .cal-pop{display:none;position:absolute;z-index:30;left:0;top:calc(100% + 4px);width:15rem;flex-direction:column;gap:.25rem;padding:.625rem .75rem;border-radius:var(--r-md);background:var(--raised);border:1px solid color-mix(in srgb,var(--gilt) 50%,var(--b-sub));box-shadow:0 10px 28px rgb(0 0 0/.5);color:var(--text);white-space:normal;pointer-events:none}
 .cal-pop b{font:400 1rem/1.2 var(--display)}.cal-pop span{white-space:normal;overflow:visible;font-size:.75rem;opacity:1}.cal-pop-r{display:flex;gap:.375rem;align-items:flex-start}.cal-pop-r .ic{flex:none;width:.875rem;height:.875rem;margin-top:.125rem}
 @media (hover:hover) and (pointer:fine){.cal-ev:hover .cal-pop,.cal-ev:focus-visible .cal-pop{display:flex}}
@@ -5764,7 +5772,7 @@ const CAL_MOCK={gaps:true,spots:true};
 const startsIn=t=>{const d=t-Date.now();if(d<=0)return"Under way";if(d<36e5)return"Starts in "+Math.max(1,Math.round(d/6e4))+"m";if(d<48*36e5)return"Starts in "+Math.round(d/36e5)+"h";return""};
 document.addEventListener("pointerdown",e=>{if(!e.target.closest||!e.target.closest(".cal-ev.peek"))document.querySelectorAll(".cal-ev.peek").forEach(x=>x.classList.remove("peek"))});
 const calKey=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
-function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;const next=upcomingPlans().slice(0,4),myRsvp=(myRaider()||{}).rsvp||{};
+function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;const next=upcomingPlans().slice(0,4),myRsvp=(myRaider()||{}).rsvp||{},view=S.ui.calView||(matchMedia("(max-width:640px)").matches?"list":"cal");
   const first=new Date(now.getFullYear(),now.getMonth()+mo,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   const plans=(S.raidPlans||[]).filter(p=>!isNaN(Date.parse(p.at))).sort((a,b)=>a.at<b.at?-1:1),byDay={};
   for(const p of plans){const k=calKey(new Date(Date.parse(p.at)));(byDay[k]=byDay[k]||[]).push(p)}
@@ -5773,6 +5781,16 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
     cells.push(h("div",{class:"cal-d"+(d.getMonth()!==first.getMonth()?" out":"")+(k===calKey(now)?" today":"")+(past?" past":"")+(ps.length?" has":"")},
       h("span",{class:"cal-n"},String(d.getDate())),
       ps.map(calEv)))}
+  // List view: every upcoming raid as one compact row (picture, date, raid, time, roles, your answer). Suits phones.
+  function calList(){const ups=upcomingPlans();if(!ups.length)return h("p",{class:"small ter",style:"margin:0"},"No raid nights planned yet.");
+    return h("ul",{class:"cl"},ups.map(p=>{const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),d=new Date(t),g=planAnswers(p),n=g.going.length,a=myRsvp[p.id],art=dgArt(R[0],true),cd=p===ups[0]?startsIn(t):"";
+      const want=(RAIDS.find(r=>raidKey(r[0])===p.raid)||[])[2]||{},have=r=>g.going.filter(x=>(x.role||"DPS")===r).length;
+      return h("li",{},h("a",{class:"cl-row"+(["going","late"].includes(a)?" mine":""),href:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null},
+        h("span",{class:"rp-cal","aria-hidden":"true"},h("span",{},d.toLocaleDateString("en-AU",{weekday:"short"}).toUpperCase()),h("b",{},String(d.getDate()))),
+        h("span",{class:"cl-main"},h("b",{class:"cl-t"},R[0]),h("span",{class:"cl-s"},ownClock(t)+(inPerth()?"":" your time")+" · "+n+(R[1]?"/"+R[1]:"")+" going"),
+          h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok")},ic(r),h("b",{},have(r)+"/"+want[r]))))),
+        h("span",{class:"cl-side"},cd?h("span",{class:"cal-cd"},cd):null,a?h("span",{class:"tag"+(a==="going"||a==="late"?" rr-ok":"")},a==="going"?"Going":a==="late"?"Late":a==="maybe"?"Maybe":a==="bench"?"Bench":"Can't"):null),
+        h("span",{class:"rr-l-go","aria-hidden":"true"},"›")))}))}
   function calEv(p){const R=raidByKey(p.raid)||[p.raid,0],art=dgArt(R[0],true),t=Date.parse(p.at),g=planAnswers(p),n=g.going.length,gone=t<Date.now()-3*36e5;
     const mine=!gone&&["going","late"].includes(myRsvp[p.id]),cd=!gone&&p===next[0]?startsIn(t):"";
     const want=(RAIDS.find(r=>raidKey(r[0])===p.raid)||[])[2]||{},have=r=>g.going.filter(x=>(x.role||"DPS")===r).length;
@@ -5791,11 +5809,12 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
         g.maybe.length?h("span",{class:"small ter"},g.maybe.length+" maybe"):null));
     return el}
   return h("section",{class:"card cal-card","aria-labelledby":"raids-h",style:"gap:.75rem"},
-    h("div",{class:"spread",style:"align-items:center"},h("h2",{id:"raids-h"},"Raid Calendar"),
-      h("div",{class:"row cal-nav",style:"gap:.25rem;align-items:center"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Previous month",onclick:()=>setUi({calMo:mo-1})},"‹"),
+    h("div",{class:"spread",style:"align-items:center;gap:.5rem"},h("div",{class:"row",style:"gap:.75rem;align-items:center"},h("h2",{id:"raids-h"},"Raid Calendar"),
+        h("div",{class:"seg cal-view",role:"group","aria-label":"Show as"},[["cal","Calendar"],["list","List"]].map(([k,l])=>h("button",{type:"button","aria-pressed":String(view===k),onclick:()=>setUi({calView:k})},l)))),
+      view==="list"?null:h("div",{class:"row cal-nav",style:"gap:.25rem;align-items:center"},h("button",{type:"button",class:"btn ghost sm","aria-label":"Previous month",onclick:()=>setUi({calMo:mo-1})},"‹"),
         h("b",{class:"cal-mo"},first.toLocaleDateString("en-AU",{month:"long",year:"numeric"})),
         h("button",{type:"button",class:"btn ghost sm","aria-label":"Next month",onclick:()=>setUi({calMo:mo+1})},"›"))),
-    h("div",{class:"cal-wrap"},h("div",{class:"cal"},["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>h("span",{class:"cal-w"},w)),cells),
+    view==="list"?calList():h("div",{class:"cal-wrap"},h("div",{class:"cal"},["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(w=>h("span",{class:"cal-w"},w)),cells),
     next.length?h("div",{class:"cal-next"},h("span",{class:"rr-eyebrow"},"Coming up"),next.map(p=>{const R=raidByKey(p.raid)||[p.raid],t=Date.parse(p.at),my=(myRaider()||{}).rsvp,a=my&&my[p.id];
       return h("a",{class:"cal-row",href:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true}},h("span",{class:"cal-row-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})),
         h("b",{},R[0]),h("span",{class:"small ter"},ownClock(t)+" · "+planAnswers(p).going.length+" going"),p===next[0]&&startsIn(t)?h("span",{class:"cal-cd"},startsIn(t)):null,a?h("span",{class:"tag"+(a==="going"?" rr-ok":"")},a==="going"?"You're going":a==="maybe"?"Maybe":"Can't"):null,h("span",{class:"rr-l-go","aria-hidden":"true"},"›"))}))
