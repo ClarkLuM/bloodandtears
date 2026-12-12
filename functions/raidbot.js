@@ -29,7 +29,7 @@ const RAIDBOT = {
 // Raid Helper (the guild's current sign-up bot): its events can show on the site's Raids page. Works on its own,
 // with or without the raid bot. Needs the Discord server's ID here and a Raid Helper API key (a server admin types
 // /apikey in Discord; saved with the "Set the Discord bot token" button as RAIDHELPER_KEY). Empty: off.
-const RAIDHELPER = { serverId: "363258337736785921" };  // the guild's Discord server (12 Dec 2026)
+const RAIDHELPER = { serverId: "363258337736785921", channels: ["wowf-signup", "wowf-raidchat", "wowf-logs"] };  // the guild's Discord server (12 Dec 2026)
 // The bot token is a Firebase secret (never in the code): the "Set the Discord bot token" button in GitHub Actions sets it.
 
 const { onRequest, onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -308,14 +308,28 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       for (const v of ["v3", "v4"]) { res = await fetch(`https://raid-helper.dev/api/${v}/servers/${RAIDHELPER.serverId}/events`, { headers }); if (res.ok) break; }
       if (!res.ok) { logger.error(`Raid Helper said ${res.status}`, (await res.text()).slice(0, 300)); return; }
       const j = await res.json().catch(() => ({}));
-      const all = (Array.isArray(j.postedEvents) ? j.postedEvents : Array.isArray(j.events) ? j.events : Array.isArray(j) ? j : []).filter(e => e && +e.startTime);
+      const got = (Array.isArray(j.postedEvents) ? j.postedEvents : Array.isArray(j.events) ? j.events : Array.isArray(j) ? j : []).filter(e => e && +e.startTime);
+      // Only the WoW Forever channels count (Clark, 12 Dec 2026). If Raid Helper doesn't say the channel's name,
+      // the channel ids seen in those channels are remembered from the last good run.
+      const chName = e => String(e.channelName || (e.channel && e.channel.name) || "").toLowerCase().replace(/^#/, "");
+      const okName = n => RAIDHELPER.channels.includes(n);
+      const seenIds = new Set(((await db().doc("guild/raidhelper").get()).get("channelIds")) || []);
+      for (const e of got) if (okName(chName(e)) && e.channelId) seenIds.add(String(e.channelId));
+      const named = got.some(e => chName(e));
+      if (!named) logger.warn("Raid Helper gave no channel names; keeping every event");
+      const inWowf = got.filter(e => !named || okName(chName(e)) || seenIds.has(String(e.channelId || "")));
+      // The same raid posted in two of those channels shows once: same title and start, keep the one with most sign-ups.
+      const key = e => String(e.title || "").toLowerCase().replace(/[^a-z0-9]/g, "") + "@" + Math.round(+e.startTime / 1800);
+      const best = new Map();
+      for (const e of inWowf) { const k = key(e), o = best.get(k), n = x => (Array.isArray(x.signUps) ? x.signUps.length : 0); if (!o || n(e) > n(o)) best.set(k, e); }
+      const all = [...best.values()];
       const one = e => ({ id: String(e.id || ""), title: String(e.title || "Raid").slice(0, 100), start: +e.startTime || 0, leader: String(e.leaderName || "").slice(0, 40),
-        channel: String(e.channelId || ""), desc: String(e.description || "").slice(0, 300),
+        channel: String(e.channelId || ""), chName: chName(e).slice(0, 40), desc: String(e.description || "").slice(0, 300),
         signups: (Array.isArray(e.signUps) ? e.signUps : []).filter(u => u && u.name).slice(0, 80).map(u => ({ name: String(u.name).slice(0, 40), uid: String(u.userId || "").slice(0, 25),
           cls: String(u.className || "").slice(0, 20), spec: String(u.specName || "").slice(0, 30), status: String(u.status || "").slice(0, 20), pos: +u.position || 0, at: +u.entryTime || 0 })) });
       const upcoming = all.filter(e => +e.startTime > now - 6 * 3600).sort((a, b) => a.startTime - b.startTime).slice(0, 15).map(one);
       const past = all.filter(e => +e.startTime <= now - 3600).sort((a, b) => b.startTime - a.startTime).slice(0, 40).map(one);
-      await db().doc("guild/raidhelper").set({ server: RAIDHELPER.serverId, events: upcoming, at: new Date().toISOString() });
+      await db().doc("guild/raidhelper").set({ server: RAIDHELPER.serverId, events: upcoming, channelIds: [...seenIds].slice(0, 20), at: new Date().toISOString() });
       await db().doc("guild/raidhelperPast").set({ server: RAIDHELPER.serverId, events: past, at: new Date().toISOString() });
     });
   }
