@@ -5687,13 +5687,13 @@ const hasAmulet=m=>Object.values(m.gear||{}).some(g=>g&&(String(g.id)===AMULET_I
 // The Raids page shows one part at a time under the top card: Sign up, Times, Who's ready, Firsts, Loot.
 // Links from Discord (#raids/signup, #raids/times) open their tab.
 // Raid nights (top card) are the one place to answer; Raid Sign-ups and Best times were taken off the page (12 Dec 2026, Clark: too much).
-const RD_TABS=[["ready","Who's ready"],["firsts","Firsts"],["loot","Loot"]];
-function raidTabs(tab){const tabs=RD_TABS.filter(([k])=>k!=="loot"||RAIDS.some(r=>raidHasLoot(r[0])));
+const RD_TABS=[["firsts","Firsts"],["loot","Loot"]];
+function raidTabs(tab){const tabs=RD_TABS.filter(([k])=>k!=="loot"||RAIDS.some(r=>raidHasLoot(r[0])));if(tabs.length<2)return null;
   return h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Raids"},tabs.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===tab),"aria-pressed":String(k===tab),onclick:()=>setUi({rdTab:k})},l)))}
 function viewRaids(){
   {const nm=location.hash.match(/^#raids\/night\/([\w-]+)/);if(nm)return viewRaidNight(nm[1]);S.fromRaids=false}
   {const hm=location.hash.match(/^#raids\/(signup|times|ready|firsts|loot)/);if(hm&&S.rdTabHash!==location.hash){S.rdTabHash=location.hash;S.ui.rdTab=hm[1]}}
-  const tab=RD_TABS.some(([k])=>k===S.ui.rdTab)?S.ui.rdTab:"ready";
+  const tab=RD_TABS.some(([k])=>k===S.ui.rdTab)?S.ui.rdTab:"firsts";
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
   const ord=m=>ROLES.indexOf(m.role||"DPS");
   const sixty=chars.filter(m=>(+m.level||1)>=60).sort((a,b)=>(ord(a)-ord(b))||(isAway(a)-isAway(b))||nameOf(a).localeCompare(nameOf(b)));
@@ -6166,7 +6166,7 @@ function addPlan(){if(RAID_TEST){toast("Test raids are planned in Discord with /
   if(!d||!tm){toast("Pick a day and a start time.");return}
   const at=new Date(d+"T"+tm+":00");if(isNaN(at)){toast("That day or time doesn't look right.");return}
   if(at.getTime()<Date.now()){toast("That time has already gone.");return}
-  const by=me();$("#rp-note").value="";S.ui.planPre=null;
+  const by=me();$("#rp-note").value="";S.ui.planPre=null;S.ui.planOpen=false;
   write(addDoc(collection(db,"raidPlans"),{raid,at:at.toISOString(),note,by:by?nameOf(by).slice(0,60):"",made:nowIso()}),"Raid night added. Copy it for Discord to let everyone know.")}
 function removePlan(p){if(RAID_TEST){toast("Call test raids off in Discord with /raidplan cancel.");return}const{id,...data}=p;write(deleteDoc(doc(db,"raidPlans",id)));
   toast("Raid night removed",()=>write(setDoc(doc(db,"raidPlans",id),data),"Put back"),"Undo")}
@@ -6207,12 +6207,14 @@ function plansCard(){
       S.raidOff?null:mine?answerBtns(p,mine):h("span",{class:"small ter"},"Pick your character in Raid Sign-ups to answer."),
       off?h("div",{class:"rp-acts"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>removePlan(p)},"Remove")):null))};
   const pre=S.ui.planPre||{};
-  const form=off?h("details",{class:"rp-new",open:!!S.ui.planPre||!plans.length},h("summary",{},"Plan a raid night"),
+  // The page redraws whenever guild data changes, so the form keeps what's been typed (and whether it's open) in S.ui.
+  const keep=()=>{S.ui.planPre={raid:$("#rp-raid").value,date:$("#rp-date").value,time:$("#rp-time").value,note:$("#rp-note").value}};
+  const form=off?h("details",{class:"rp-new",open:S.ui.planOpen!=null?S.ui.planOpen:!!S.ui.planPre||!plans.length,oninput:keep,onchange:keep},h("summary",{onclick:e=>{S.ui.planOpen=!e.currentTarget.parentNode.open}},"Plan a raid night"),
     h("div",{class:"rp-form"},
       h("label",{},h("span",{class:"small"},"Raid"),h("select",{id:"rp-raid"},RAIDS.map(([n])=>h("option",{value:raidKey(n),selected:(pre.raid||S.ui.suRaid)===raidKey(n)?"":null},n)))),
       h("label",{},h("span",{class:"small"},"Day"),h("input",{type:"date",id:"rp-date",value:pre.date||new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10)})),
       h("label",{},h("span",{class:"small"},"Starts (your time)"),h("input",{type:"time",id:"rp-time",step:"900",value:pre.time||"19:30"})),
-      h("label",{class:"rp-note"},h("span",{class:"small"},"Note (optional)"),h("input",{type:"text",id:"rp-note",maxlength:"200",placeholder:"Bring flasks. Meet at the summoning stone."})),
+      h("label",{class:"rp-note"},h("span",{class:"small"},"Note (optional)"),h("input",{type:"text",id:"rp-note",maxlength:"200",value:pre.note||"",placeholder:"Bring flasks. Meet at the summoning stone."})),
       h("button",{type:"button",class:"btn primary",onclick:addPlan},"Add raid night"))):null;
   // Every raid night now shows in the top card's tabs (with Copy and Remove for officers), so this is just the planning form.
   return form}
