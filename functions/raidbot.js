@@ -72,11 +72,15 @@ const ZONES = [["Perth", "Australia/Perth"], ["Adelaide", "Australia/Adelaide"],
 // Raid nights count as coming up until six hours after they start (same as the site).
 const LIVE_MS = 6 * 36e5;
 // Discord commands: bump CMD_VERSION after changing them and the next tick registers them again.
-const CMD_VERSION = 6;
+const CMD_VERSION = 7;
 const MANAGE_EVENTS = String(1n << 33n);
+// Discord lists required options first, so on /raidplan new "repeat" sits right after date and time.
+const repeatOpt = req => ({ type: 3, name: "repeat", description: "Just this once, or every week at the same time", required: req,
+  choices: [{ name: "Just once", value: "once" }, { name: "Every week", value: "weekly" }] });
 const whenOpts = req => [
   { type: 3, name: "date", description: "e.g. Sat, tomorrow, 13 Dec or 13/12", required: req },
   { type: 3, name: "time", description: "Start time, e.g. 7:30pm or 19:30", required: req },
+  repeatOpt(req),
   { type: 3, name: "zone", description: "Your time zone (remembered after the first time)", choices: ZONES.map(([n, z]) => ({ name: n, value: z })) },
   { type: 3, name: "note", description: "Optional, e.g. Bring flasks", max_length: 200 }];
 const nightOpt = { type: 3, name: "night", description: "Which raid night", required: true, autocomplete: true };
@@ -98,9 +102,8 @@ const COMMANDS = [{
   name: "raidplan", description: "Plan, change or call off a raid night", type: 1, dm_permission: false, default_member_permissions: MANAGE_EVENTS,
   options: [
     { type: 1, name: "new", description: "Plan a raid night and post it here", options: [
-      { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }, ...whenOpts(true),
-      { type: 5, name: "weekly", description: "Repeat every week at the same time (next week's is posted when this one starts)" }] },
-    { type: 1, name: "edit", description: "Change a raid night's day, time or note", options: [nightOpt, ...whenOpts(false)] },
+      { type: 3, name: "raid", description: "Which raid", required: true, choices: RAIDS.map(([n]) => ({ name: n, value: raidKey(n) })) }, ...whenOpts(true)] },
+    { type: 1, name: "edit", description: "Change a raid night's day, time, repeat or note", options: [nightOpt, ...whenOpts(false)] },
     { type: 1, name: "cancel", description: "Call off a raid night", options: [nightOpt,
       { type: 5, name: "stop_repeating", description: "For a weekly raid: stop it for good, not just this week" }] },
     { type: 1, name: "groups", description: "Balanced groups of 5 from who's going", options: [nightOpt,
@@ -541,6 +544,7 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       const at = zonedTime(date[0], date[1], date[2], time[0], time[1], tz);
       if (at < Date.now()) { say(res, "That time has already gone."); return; }
       const next = { raid: p.raid, at: new Date(at).toISOString(), note: opt("note") != null ? String(opt("note")).slice(0, 200) : p.note || "", by: p.by || "", made: p.made || nowIso() };
+      if (opt("repeat")) await db().doc(`${C("discordPosts")}/${p.id}`).set({ repeat: opt("repeat") === "weekly" }, { merge: true });
       await db().doc(`${C("raidPlans")}/${p.id}`).set(next);
       const post = await refresh(p.id);
       say(res, `Changed: ${nightLabel({ ...next, id: p.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time).${jump(i, post)}`);
@@ -555,11 +559,11 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
     const ref = db().collection(C("raidPlans")).doc();
     const plan = { raid: raidKey(R[0]), at: new Date(at).toISOString(), note: String(opt("note") || "").slice(0, 200), by: dname(i).slice(0, 60), made: nowIso() };
     // Post first, then save, so the save's own trigger finds the post and only edits it.
-    await db().doc(`${C("discordPosts")}/${ref.id}`).set({ state: "new", at: nowIso(), repeat: !!opt("weekly"), tz });
+    await db().doc(`${C("discordPosts")}/${ref.id}`).set({ state: "new", at: nowIso(), repeat: opt("repeat") === "weekly", tz });
     await ref.set(plan);
     const posted = await refresh(ref.id, "live", i.channel_id || (i.channel && i.channel.id));
     if (!posted) { await ref.delete(); await db().doc(`${C("discordPosts")}/${ref.id}`).delete(); say(res, "I couldn't post in this channel. Check the bot can see it and send messages here, then try again."); return; }
-    say(res, `Posted ${nightLabel({ ...plan, id: ref.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time).${opt("weekly") ? " Repeats every week." : ""} Wrong? Use /raidplan edit.${jump(i, posted)}`);
+    say(res, `Posted ${nightLabel({ ...plan, id: ref.id }, tz)} (<t:${Math.floor(at / 1000)}:F> in your own time).${opt("repeat") === "weekly" ? " Repeats every week." : ""} Wrong? Use /raidplan edit.${jump(i, posted)}`);
   }
 
   out.raidbotInteractions = onRequest({ region: REGION, maxInstances: 2, timeoutSeconds: 10, memory: "256MiB", secrets: [TOKEN] }, async (req, res) => {

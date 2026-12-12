@@ -226,7 +226,7 @@ The data the site uploads is unchanged, so 0.8.0 needs no server or site change.
 **Round 2 (12 Dec 2026):**
 - Answers are **Going / Late / Tentative / Bench / Can't**. Late counts as going (⏰ on the post, "late" on the site). Bench has its own list.
 - **Role limits:** once a role is full for the raid's size, later Going answers for it show under Bench "(tanks full)" until a spot frees up.
-- **Weekly raids:** `/raidplan new weekly:True` makes next week's night (and post) once this one starts. `/raidplan cancel stop_repeating:True` stops it.
+- **Weekly raids:** `/raidplan new` asks **repeat: Just once / Every week** (right after date and time; `/raidplan edit` can change it). Every week makes next week's night (and post) once this one starts. `/raidplan cancel stop_repeating:True` stops it.
 - `/raidplan groups` gives a balanced groups-of-5 list (private, or `share:True` to post it).
 - `/char name:` shows a character card (level, class, gear, professions), privately unless `share:True`.
 - Names on the post carry ✓ (ready), a level under 60, or ⚠ (Onyxia, no Drakefire Amulet seen).
