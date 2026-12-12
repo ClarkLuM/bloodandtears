@@ -6370,7 +6370,8 @@ function pacePoints(m){const p=m&&m.played&&typeof m.played==="object"?m.played:
   const pts=(lv[0]===1?[]:[[1,0]]).concat(lv.map(l=>[l,+p[l]]));const out=[];
   for(let i=1;i<pts.length;i++){const[a,ta]=pts[i-1],[b,tb]=pts[i];if(tb>=ta)out.push({a,b,secs:tb-ta,per:(tb-ta)/(b-a)})}
   return out}
-function paceBlock(m){const parts=pacePoints(m);if(!parts.length)return null;
+// Hidden once a character is 60: the time played per level only matters while levelling.
+function paceBlock(m){if((+m.level||1)>=60)return null;const parts=pacePoints(m);if(!parts.length)return null;
   const reached=parts[parts.length-1].b,total=parts.reduce((n,x)=>n+x.secs,0),singles=parts.filter(x=>x.b-x.a===1);
   const slow=singles.length?singles.reduce((a,b)=>b.secs>a.secs?b:a):null,fast=singles.length>1?singles.reduce((a,b)=>b.secs<a.secs?b:a):null;
   const W=560,H=110,L=8,R=8,T=8,B=18,top=Math.max(...parts.map(x=>x.per)),span=Math.max(10,Math.ceil((reached-1)/10)*10),x=l=>L+(l-1)/span*(W-L-R),y=v=>T+(1-v/top)*(H-T-B);
