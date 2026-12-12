@@ -2628,6 +2628,15 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 
 /* Character page on computers: Professions can sit in the narrow column (one column of bars there). */
 .col-side .prof-cols{grid-template-columns:minmax(0,1fr)}
+
+/* Spellbook in the narrow column (computers): its two pages stack, so names aren't cut off. */
+.col-side .sb .pp-book{grid-template-columns:minmax(0,1fr)}
+.col-side .sb .pp-page+.pp-page{border-top:1px solid rgb(110 80 50/.25)}
+/* Journey: a fixed-height box with its own scroll bar. */
+.j-scroll{max-height:20rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gilt) 45%,transparent) transparent;padding-right:.375rem;
+  border:1px solid var(--sep);border-radius:var(--r-lg);padding:.25rem .625rem;margin-top:.25rem;background:var(--sunken)}
+.j-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (max-width:640px){.j-scroll{max-height:18rem}}
 </style>
 </head>
 <body>
@@ -6445,6 +6454,8 @@ function viewChar(coll,id){
       return h("details",{class:"hist-day",open:open||null,ontoggle:e=>{if(e.target.open!==(key in (S.ui.jOpen||{})?S.ui.jOpen[key]:open))S.ui.jOpen={...(S.ui.jOpen||{}),[key]:e.target.open}}},
         h("summary",{},h("h2",{},l),h("span",{class:"small ter"},list.length+(list.length===1?" thing":" things"))),
         h("div",{class:"journey"},list.map(journeyRow)))}):emptyArt("scroll","Nothing yet. Levels, loot and professions show up here."));
+  // The days sit in a box of fixed height that scrolls, so a long journey doesn't stretch the page.
+  if(jdays.length){const box=h("div",{class:"j-scroll",tabindex:"0","aria-label":"Journey"});box.append(...[...journeyCard.childNodes].slice(1));journeyCard.append(box)}
   const groups=[["Primary",PRIMARY],["Secondary",SECONDARY]].map(([t,l])=>[t,l.filter(p=>m.profs&&p in m.profs)]).filter(x=>x[1].length);
   const profCard=h("section",{class:"card",style:"gap:.75rem"},h("div",{class:"spread"},h("h2",{},"Professions"),groups.length?copyBtn(()=>copyPng(()=>profPng(m),pngName(m)+"-professions","professions"),"Copy "+nameOf(m)+"'s professions as a picture for Discord"):null),whereFrom("Skill levels from the armory. Known recipes from the guild scribe once it's seen their profession window; until then, the book shows what their skill allows."),
     groups.length?h("div",{class:"prof-cols"},groups.map(([t,l])=>h("div",{style:"display:flex;flex-direction:column;gap:.625rem;min-width:0"},h("span",{class:"small ter",style:"font-weight:600"},t),l.map(p=>h("div",{class:"pbar-wrap"},profBar(p,m.profs[p]),rankLine(profBoard(p)[2],m,PROF_NOUN[p]||p.toLowerCase())))))):emptyArt("hammer","No professions logged yet."),
@@ -6505,7 +6516,7 @@ function viewChar(coll,id){
     ach:mergeCards("Achievements","ach-h",[wide?null:trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
     tal:talentsCard(m),bud:buddiesCard(m),stats:stBox?h("section",{class:"card stats-side","aria-labelledby":"stats-h"},h("h2",{id:"stats-h"},"Stats"),stBox):null,
     troph:wide?trophyCard(m):null};
-  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.profs,4),o(C.ach,6),wide?null:o(C.spells,11)),
+  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.profs,4),o(C.ach,6),o(C.spells,11)),
     h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.stats,3),o(C.story,5),o(C.troph,6),o(C.bud,8))];
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
   const jumps=[["gear","Gear"],["tal","Talents"],["profs","Professions"],["story","Story"],["ach","Achievements"],["bud","Buddies"],["spells","Spellbook"]]
@@ -6521,18 +6532,16 @@ function viewChar(coll,id){
       for(const b of btns){const on=b.dataset.k===k;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}}},{rootMargin:"-25% 0px -65% 0px"});
     for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
   const goTo=(k,smooth)=>{const el=document.getElementById("sec-"+k);if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
-  // Computers: once the page is drawn, Professions moves to the narrow column if that brings the
-  // two columns closer to the same height (a level 60 has a short story, so the narrow column ran out early).
+  // Computers: once the page is drawn, the Spellbook and then Professions move to the narrow column, each only if that
+  // brings the two columns closer to the same height (moved back if not).
   requestAnimationFrame(()=>{if(matchMedia("(max-width:900px)").matches)return;const[mc,sc]=cells;if(!mc.isConnected)return;
-    for(const k of["profs"]){const el=C[k];if(!el||el.parentNode!==mc)continue;const before=Math.abs(mc.offsetHeight-sc.offsetHeight),at=el.nextSibling;
+    for(const k of["spells","profs"]){const el=C[k];if(!el||el.parentNode!==mc)continue;const before=Math.abs(mc.offsetHeight-sc.offsetHeight),at=el.nextSibling;
       sc.append(el);if(Math.abs(mc.offsetHeight-sc.offsetHeight)>=before)mc.insertBefore(el,at)}});
   if(jumps.length>2){const nav=h("nav",{class:"ch-jump","aria-label":"Jump to"},jumps.map(([k,l])=>h("button",{type:"button","data-k":k,onclick:()=>goTo(k,true)},l)));
     out.push(nav);requestAnimationFrame(()=>spy(nav))}
   // Nothing from the armory yet: say so once, where the gear would be.
   if(!C.gear&&!C.tal&&!m.isAlt)cells[0].prepend(o(h("section",{class:"card"},h("h2",{},"Gear"),emptyArt("chest","Nothing here yet. Gear and talents fill in once the armory finds this character.")),2));
   out.push(h("div",{class:"profile"},cells));
-  // On computers the Spellbook spans the full width under both columns, so the columns above it end together.
-  if(wide&&C.spells)out.push(C.spells);
   // Arriving from a roster shortcut (Gear, Talents, Professions): go straight to that section once the page is drawn.
   if(viewChar.jumpTo){const k=viewChar.jumpTo;viewChar.jumpTo=null;setTimeout(()=>goTo(k,false),350)}
   return out}
