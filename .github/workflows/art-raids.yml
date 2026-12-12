@@ -1,0 +1,16 @@
+name: Fetch raid art (one-off)
+on:
+  push:
+    branches: [art-raids]
+    paths: [tools/artfetch/**]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/artfetch/fetch.py
+      - run: |
+          git config user.email noreply@anthropic.com; git config user.name "art fetch"
+          git add rawart && git commit -qm "Fetched raid art" && git push -q origin art-raids
