@@ -1254,6 +1254,13 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .cal-role b{font:700 .6875rem/1.2 var(--body);white-space:nowrap}.cal-role .ic{width:.8125rem;height:.8125rem;color:#fff}
 .cal-role.short{background:rgb(120 20 14/.92);border-color:#ff8a7a}.cal-role.short .ic{color:#ffb3a8}.cal-role.ok{background:rgb(20 80 36/.9);border-color:#7bd88f}.cal-role.ok .ic{color:#bff3c9}
 .cal-spots{align-self:flex-start;margin-top:.125rem;font-size:.6875rem;font-weight:700;padding:0 .375rem;border-radius:var(--r-pill);background:rgb(20 80 36/.92);border:1px solid #7bd88f;color:#e3fbe8}.cal-spots.full{background:rgb(120 20 14/.92);border-color:#ff8a7a;color:#ffe2dd}
+.cal-ev{padding:.1875rem .375rem;gap:0;justify-content:center}
+.cal-name{font:400 .8125rem/1.2 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cal-sub{font-size:.6875rem;line-height:1.2;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-pop .cal-role b{font:700 .6875rem/1.2 var(--body)}
+.cal-line{display:flex;align-items:baseline;gap:.3125rem;min-width:0;white-space:nowrap}
+.cal-line b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font:400 .8125rem/1.25 var(--display)}
+.cal-line .cal-t{font-size:.6875rem;font-weight:600;opacity:.95;flex:none}.cal-line .cal-c{font-size:.6875rem;font-weight:700;flex:none;opacity:.95}
+.cal-d{min-height:4.5rem}.cal-pop .cal-roles,.cal-pop .cal-who{margin-top:.125rem}.cal-pop .cal-spots{align-self:center}
 .cal-pop{display:none;position:absolute;z-index:30;left:0;top:calc(100% + 4px);width:15rem;flex-direction:column;gap:.25rem;padding:.625rem .75rem;border-radius:var(--r-md);background:var(--raised);border:1px solid color-mix(in srgb,var(--gilt) 50%,var(--b-sub));box-shadow:0 10px 28px rgb(0 0 0/.5);color:var(--text);white-space:normal;pointer-events:none}
 .cal-pop b{font:400 1rem/1.2 var(--display)}.cal-pop span{white-space:normal;overflow:visible;font-size:.75rem;opacity:1}.cal-pop-r{display:flex;gap:.375rem;align-items:flex-start}.cal-pop-r .ic{flex:none;width:.875rem;height:.875rem;margin-top:.125rem}
 @media (hover:hover) and (pointer:fine){.cal-ev:hover .cal-pop,.cal-ev:focus-visible .cal-pop{display:flex}}
@@ -1263,7 +1270,7 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .cal-mo{min-width:9rem;text-align:center;font-weight:600}
 .cal-next{display:grid;gap:0;align-content:start}.cal-row{display:flex;align-items:center;gap:.5rem;padding:.4375rem .125rem;border-bottom:1px solid var(--b-sub);text-decoration:none;color:var(--text)}
 .cal-row-d{min-width:6.5rem;font-size:.8125rem;color:var(--gilt)}.cal-row b{font-weight:600}.cal-row .rr-l-go{margin-left:auto}
-@media (max-width:640px){.cal-d{min-height:2.875rem;padding:.1875rem}.cal-ev{padding:0;height:1.125rem;border-radius:var(--r-xs)}.cal-ev>b,.cal-ev>span:not(.cal-pop){display:none}.cal-pop{position:fixed;left:50%!important;right:auto!important;top:auto;bottom:5.5rem;transform:translateX(-50%);width:min(18rem,90vw)}.cal-mo{min-width:7.5rem}.cal-row{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:0}.cal-row>*{grid-column:1}.cal-row>.tag{grid-column:2;grid-row:1/span 3;align-self:center}.cal-row>.rr-l-go{display:none}.cal-row-d{min-width:0;font-size:.75rem}}
+@media (max-width:640px){.cal-d{min-height:2.875rem;padding:.1875rem}.cal-ev{padding:0;height:1.125rem;border-radius:var(--r-xs)}.cal-ev>b,.cal-ev>span:not(.cal-pop){display:none}.cal-ev{min-height:0}.cal-d{min-height:2.875rem}.cal-pop{position:fixed;left:50%!important;right:auto!important;top:auto;bottom:5.5rem;transform:translateX(-50%);width:min(18rem,90vw)}.cal-mo{min-width:7.5rem}.cal-row{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:0}.cal-row>*{grid-column:1}.cal-row>.tag{grid-column:2;grid-row:1/span 3;align-self:center}.cal-row>.rr-l-go{display:none}.cal-row-d{min-width:0;font-size:.75rem}}
 .rn-page{max-width:56rem;margin:0 auto;width:100%}.rn-card{padding:0;overflow:hidden;gap:0}
 .rn-who{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.25rem 1.25rem}.rn-who h2{margin:0}
 .rn-who .rsu-g{background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg);padding:.625rem .75rem}
@@ -5774,12 +5781,12 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
       onclick:e=>{if(held){e.preventDefault();held=0;return}S.fromRaids=true},
       onpointerdown:e=>{if(e.pointerType!=="touch")return;timer=setTimeout(()=>{held=1;document.querySelectorAll(".cal-ev.peek").forEach(x=>x.classList.remove("peek"));el.classList.add("peek")},450)},
       onpointerup:()=>clearTimeout(timer),onpointerleave:()=>clearTimeout(timer),oncontextmenu:e=>{if(held)e.preventDefault()}},
-      h("b",{},gone?h("span",{class:"cal-tick","aria-hidden":"true"},"✓ "):null,R[0]),h("span",{},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),
-      cd?h("span",{class:"cal-cd"},cd):null,
-      CAL_MOCK.gaps&&!gone?h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok"),title:have(r)+" of "+want[r]+" "+r},ic(r),h("b",{},have(r)+"/"+want[r])))):null,
-      CAL_MOCK.spots&&!gone?h("span",{class:"cal-spots"+(R[1]&&n>=R[1]?" full":"")},R[1]&&n>=R[1]?"Full":R[1]?(R[1]-n)+(R[1]-n===1?" spot":" spots"):""):null,
-      n?h("span",{class:"cal-who"},g.going.slice(0,5).map(x=>classIcon(x.m.cls)),n>5?h("span",{class:"cal-more"},"+"+(n-5)):null):null,
-      h("span",{class:"cal-pop",role:"tooltip"},h("b",{},R[0]),h("span",{class:"small"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)),
+      // One slim line in the calendar (time, raid, count); everything else lives in the preview.
+      h("b",{class:"cal-name"},gone?"✓ ":"",R[0]),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),
+      h("span",{class:"cal-pop",role:"tooltip"},h("b",{},R[0]),h("span",{class:"small"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(cd?" · "+cd:"")+(mine?" · you're going":"")),
+        !gone&&(CAL_MOCK.gaps||CAL_MOCK.spots)?h("span",{class:"cal-roles"},CAL_MOCK.gaps?ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok"),title:have(r)+" of "+want[r]+" "+r},ic(r),h("b",{},have(r)+"/"+want[r]))):null,
+          CAL_MOCK.spots&&R[1]?h("span",{class:"cal-spots"+(n>=R[1]?" full":"")},n>=R[1]?"Full":(R[1]-n)+(R[1]-n===1?" spot":" spots")):null):null,
+        n?h("span",{class:"cal-who"},g.going.slice(0,10).map(x=>classIcon(x.m.cls)),n>10?h("span",{class:"cal-more"},"+"+(n-10)):null):null,
         n?ROLES.map(r=>{const l=g.going.filter(x=>(x.role||"DPS")===r);return l.length?h("span",{class:"cal-pop-r"},ic(r),l.map(x=>x.m.char||nameOf(x.m)).join(", ")):null}):h("span",{class:"small ter"},"Nobody going yet"),
         g.maybe.length?h("span",{class:"small ter"},g.maybe.length+" maybe"):null));
     return el}
