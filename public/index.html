@@ -1265,6 +1265,8 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .cl{list-style:none;margin:0;padding:0;display:grid;gap:.375rem}
 .cl-row{position:relative;display:flex;align-items:center;gap:.75rem;padding:.5rem .625rem;border-radius:var(--r-lg);text-decoration:none;color:#f6e7c8;overflow:hidden;border:1px solid color-mix(in srgb,var(--gilt) 30%,var(--b-sub));
   background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art,linear-gradient(135deg,#5a1a12,#160b0a)) center 35%/cover}
+.cal-ev.rh{background:linear-gradient(180deg,rgb(30 34 80/.6),rgb(20 22 60/.92));border-color:#7c86ff}.cal-ev.rh .cal-pop{color:var(--text)}
+.cl-row.rh{background:linear-gradient(90deg,rgb(24 26 64/.96),rgb(36 40 96/.8));border-color:#7c86ff}.rh-tag{background:rgb(88 101 242/.35);color:#dfe2ff;border-color:#7c86ff}
 .cl-row.mine{border-color:var(--gold-hi,#f0c674);box-shadow:inset 0 0 0 1px var(--gold-hi,#f0c674)}
 .cl-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:.125rem}.cl-t{font:400 1.125rem/1.2 var(--display);color:#fff}.cl-s{font-size:.75rem;opacity:.9}
 .cl-side{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem}.cl-row .rr-l-go{color:#f6e7c8}
@@ -5776,21 +5778,34 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
   const first=new Date(now.getFullYear(),now.getMonth()+mo,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
   const plans=(S.raidPlans||[]).filter(p=>!isNaN(Date.parse(p.at))).sort((a,b)=>a.at<b.at?-1:1),byDay={};
   for(const p of plans){const k=calKey(new Date(Date.parse(p.at)));(byDay[k]=byDay[k]||[]).push(p)}
+  const rhD=S.raidHelper||{},rhUrl=e=>rhD.server&&e.channel&&e.id?"https://discord.com/channels/"+rhD.server+"/"+e.channel+"/"+e.id:null,rhDay={};
+  for(const e of rhD.events||[])if(e&&e.start){const k=calKey(new Date(e.start*1000));(rhDay[k]=rhDay[k]||[]).push(e)}
+  // Raid Helper events (copied from Discord every 30 minutes): their own blue chip, opening the event in Discord.
+  const rhEv=e=>{const t=e.start*1000,u=rhUrl(e);return h(u?"a":"span",{class:"cal-ev rh",href:u,target:u?"_blank":null,rel:u?"noopener":null,title:"Raid Helper event in Discord"},
+    h("b",{class:"cal-name"},e.title),h("span",{class:"cal-sub"},ownClock(t)+" · "+(e.count||0)+" signed up"),
+    h("span",{class:"cal-pop",role:"tooltip"},h("b",{},e.title),h("span",{class:"small"},"Raid Helper · "+new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)),
+      e.leader?h("span",{class:"small"},"Led by "+e.leader):null,h("span",{class:"small"},(e.count||0)+" signed up"+((e.signups||[]).length?": "+e.signups.slice(0,12).map(x=>x.name).join(", "):"")),
+      h("span",{class:"small ter"},u?"Opens in Discord":"")))};
   const weeks=Math.ceil(((first.getDay()+6)%7+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7),cells=[];
-  for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=calKey(d),ps=byDay[k]||[],past=d<new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=calKey(d),ps=byDay[k]||[],rhs=rhDay[k]||[],past=d<new Date(now.getFullYear(),now.getMonth(),now.getDate());
     cells.push(h("div",{class:"cal-d"+(d.getMonth()!==first.getMonth()?" out":"")+(k===calKey(now)?" today":"")+(past?" past":"")+(ps.length?" has":"")},
       h("span",{class:"cal-n"},String(d.getDate())),
-      ps.map(calEv)))}
+      ps.map(calEv),(rhDay[k]||[]).map(rhEv)))}
   // List view: every upcoming raid as one compact row (picture, date, raid, time, roles, your answer). Suits phones.
-  function calList(){const ups=upcomingPlans();if(!ups.length)return h("p",{class:"small ter",style:"margin:0"},"No raid nights planned yet.");
-    return h("ul",{class:"cl"},ups.map(p=>{const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),d=new Date(t),g=planAnswers(p),n=g.going.length,a=myRsvp[p.id],art=dgArt(R[0],true),cd=p===ups[0]?startsIn(t):"";
+  function calList(){const ups=upcomingPlans(),rhUp=(rhD.events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5);
+    if(!ups.length&&!rhUp.length)return h("p",{class:"small ter",style:"margin:0"},"No raid nights planned yet.");
+    const rhRows=rhUp.map(e=>{const t=e.start*1000,d=new Date(t),u=rhUrl(e);return h("li",{"data-t":t},h(u?"a":"div",{class:"cl-row rh",href:u,target:u?"_blank":null,rel:u?"noopener":null},
+      h("span",{class:"rp-cal","aria-hidden":"true"},h("span",{},d.toLocaleDateString("en-AU",{weekday:"short"}).toUpperCase()),h("b",{},String(d.getDate()))),
+      h("span",{class:"cl-main"},h("b",{class:"cl-t"},e.title),h("span",{class:"cl-s"},ownClock(t)+(inPerth()?"":" your time")+" · "+(e.count||0)+" signed up"+(e.leader?" · led by "+e.leader:""))),
+      h("span",{class:"cl-side"},h("span",{class:"tag rh-tag"},"Raid Helper")),u?h("span",{class:"rr-l-go","aria-hidden":"true"},"↗"):null))});
+    const ul=h("ul",{class:"cl"},rhRows,ups.map(p=>{const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),d=new Date(t),g=planAnswers(p),n=g.going.length,a=myRsvp[p.id],art=dgArt(R[0],true),cd=p===ups[0]?startsIn(t):"";
       const want=(RAIDS.find(r=>raidKey(r[0])===p.raid)||[])[2]||{},have=r=>g.going.filter(x=>(x.role||"DPS")===r).length;
-      return h("li",{},h("a",{class:"cl-row"+(["going","late"].includes(a)?" mine":""),href:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null},
+      return h("li",{"data-t":t},h("a",{class:"cl-row"+(["going","late"].includes(a)?" mine":""),href:"#raids/night/"+p.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null},
         h("span",{class:"rp-cal","aria-hidden":"true"},h("span",{},d.toLocaleDateString("en-AU",{weekday:"short"}).toUpperCase()),h("b",{},String(d.getDate()))),
         h("span",{class:"cl-main"},h("b",{class:"cl-t"},R[0]),h("span",{class:"cl-s"},ownClock(t)+(inPerth()?"":" your time")+" · "+n+(R[1]?"/"+R[1]:"")+" going"),
           h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok")},ic(r),h("b",{},have(r)+"/"+want[r]))))),
         h("span",{class:"cl-side"},cd?h("span",{class:"cal-cd"},cd):null,a?h("span",{class:"tag"+(a==="going"||a==="late"?" rr-ok":"")},a==="going"?"Going":a==="late"?"Late":a==="maybe"?"Maybe":a==="bench"?"Bench":"Can't"):null),
-        h("span",{class:"rr-l-go","aria-hidden":"true"},"›")))}))}
+        h("span",{class:"rr-l-go","aria-hidden":"true"},"›")))}));ul.append(...[...ul.children].sort((a,b)=>a.dataset.t-b.dataset.t));return ul}
   function calEv(p){const R=raidByKey(p.raid)||[p.raid,0],art=dgArt(R[0],true),t=Date.parse(p.at),g=planAnswers(p),n=g.going.length,gone=t<Date.now()-3*36e5;
     const mine=!gone&&["going","late"].includes(myRsvp[p.id]),cd=!gone&&p===next[0]?startsIn(t):"";
     const want=(RAIDS.find(r=>raidKey(r[0])===p.raid)||[])[2]||{},have=r=>g.going.filter(x=>(x.role||"DPS")===r).length;
