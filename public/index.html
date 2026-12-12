@@ -1234,6 +1234,15 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .nx-art{position:absolute;inset:0;background:radial-gradient(120% 140% at 85% 0%,color-mix(in srgb,var(--gilt) 20%,transparent),transparent 60%),linear-gradient(135deg,#3a1414,#140c0c);background-size:cover;background-position:center 35%;opacity:.55}
 .nx-art::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--raised) 15%,color-mix(in srgb,var(--raised) 60%,transparent))}
 .nx-in{position:relative;display:flex;flex-direction:column;gap:.25rem;padding:.875rem 1rem 1rem}
+.nr-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.nr{display:grid;gap:.5rem;padding:.5rem;border:1px solid var(--b-sub);border-radius:var(--r-lg);background:color-mix(in srgb,var(--raised) 60%,transparent)}
+.nr.open{border-color:color-mix(in srgb,var(--gilt) 55%,transparent)}
+.nr-head{display:flex;align-items:center;gap:.75rem;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.nr-main{flex:1;min-width:0;display:flex;flex-direction:column}.nr-t{font:400 1.1875rem/1.25 var(--display);color:var(--text)}
+.nr-n{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.nr-n b{font-size:1.25rem;color:var(--text)}
+.nr-chev{color:var(--ter);font-size:1.25rem;transition:transform .15s}.nr.open .nr-chev{transform:rotate(90deg)}
+.nr .rp-ans{margin:0}.nr-more{display:grid;gap:.5rem;padding:.25rem .25rem 0;border-top:1px solid var(--b-sub);padding-top:.5rem}
+@media (hover:hover) and (pointer:fine){.nr-head:hover .nr-t{color:var(--gold-hi)}}
 .nx-tabs{display:flex;gap:.375rem;overflow-x:auto;margin:-.125rem -.25rem .375rem;padding:.125rem .25rem .25rem;scrollbar-width:thin}
 .nx-tab{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:7.5rem;padding:.375rem .625rem;border-radius:var(--r-md);border:1px solid var(--b-sub);background:color-mix(in srgb,var(--raised) 75%,transparent);color:var(--sec);font:inherit;text-align:left;cursor:pointer}
 .nx-tab b{color:var(--text);font-weight:600;font-size:.9375rem;white-space:nowrap}.nx-tab-d{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;color:var(--gilt)}.nx-tab-n{font-size:.75rem;white-space:nowrap}
@@ -5618,6 +5627,7 @@ function raidsCard(){
         h("span",{class:"rr-l-n"},h("span",{class:"rr-l-t"},h("b",{},name),h("span",{class:"small ter"},size+" · "+(n?n+" signed up":"nobody signed up yet"))),
           groups?h("span",{class:"tag rr-ok",style:"align-self:flex-start"},groups===1?"Group ready":groups+" groups ready"):h("span",{class:"small rr-l-need"},"Ready now: need "+short.map(([r,k])=>roleCount(r,k)).join(", "))),
         h("span",{class:"rr-l-go","aria-hidden":"true"},"›")))};
+    return raidNightsCard();
     const nx=nextRaid();
     return h("section",{class:"card rr rr-open"+(nx?" has-nx":""),"aria-labelledby":"raids-h"},youStrip(),nx,
       h("div",{class:"spread",style:"align-items:baseline;gap:.25rem .75rem"},h("h2",{class:"rr-eyebrow",id:"raids-h"},"Raids are open"),
@@ -5692,7 +5702,6 @@ function viewRaids(){
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Sign up, pick the times that suit you, and see who's ready for each raid."))),dgTabs("raids")),
     raidsCard(),
-    plansCard(),
     raidTabs(tab),
     tab==="signup"?signupCard():null,
     tab==="times"?timesCard():null,
@@ -5703,6 +5712,29 @@ function viewRaids(){
     tab==="loot"?lootCard:null,
     raidJump()]}
 // The next planned raid night, first thing on the page: when, who's going, and your answer.
+// The top of the Raids page once raids are open: every planned raid night as one simple row (date, raid, time,
+// how many going, your answer). Tap a row for who's going and, for officers, Copy for Discord and Remove.
+function raidNightsCard(){const all=upcomingPlans(),off=isOfficer(),mine=myRaider(),hl=(location.hash.match(/^#raids\/night\/([\w-]+)/)||[])[1];
+  const openId=S.ui.nrOpen!==undefined?S.ui.nrOpen:hl||null;
+  const row=p=>{const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),d=new Date(t),g=planAnswers(p),gr=goingRoles(g),isOpen=openId===p.id;
+    const chips=g.going.length||g.maybe.length||g.bench.length?h("div",{class:"rsu-cls"},g.going.map(x=>h("span",{class:"rsu-chip"},classIcon(x.m.cls),ansName(x.m),x.late?h("span",{class:"ter"}," late"):null)),
+      g.maybe.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),ansName(x.m),h("span",{class:"ter"}," maybe"))),
+      g.bench.map(x=>h("span",{class:"rsu-chip maybe"},classIcon(x.m.cls),ansName(x.m),h("span",{class:"ter"}," bench")))):h("p",{class:"small ter",style:"margin:0"},"Nobody has answered yet.");
+    return h("li",{class:"nr"+(isOpen?" open":""),id:"rp-"+p.id},
+      h("button",{type:"button",class:"nr-head","aria-expanded":isOpen?"true":"false",onclick:()=>setUi({nrOpen:isOpen?"":p.id})},
+        h("span",{class:"rp-cal","aria-hidden":"true"},h("span",{},d.toLocaleDateString("en-AU",{weekday:"short"}).toUpperCase()),h("b",{},String(d.getDate()))),
+        h("span",{class:"nr-main"},h("b",{class:"nr-t"},R[0]),h("span",{class:"small"},d.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(inPerth()?"":" your time")+" · "+untilText(t))),
+        h("span",{class:"nr-n"},h("b",{},String(g.going.length)),h("span",{class:"small ter"},R[1]?"of "+R[1]:"going")),
+        h("span",{class:"nr-chev","aria-hidden":"true"},"›")),
+      S.raidOff||!mine?null:answerBtns(p,mine),
+      isOpen?h("div",{class:"nr-more"},p.note?h("p",{class:"small",style:"margin:0"},p.note):null,
+        h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},g.going.length+" going"),(gr?" ("+gr+")":"")+" · "+g.maybe.length+" maybe"+(g.bench.length?" · "+g.bench.length+" bench":"")+" · "+g.no.length+" can't"),
+        chips,readyWarn(p,g),
+        off?h("div",{class:"row",style:"gap:.375rem"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>copyText(planText(p))},"Copy for Discord"),h("button",{type:"button",class:"btn ghost sm",onclick:()=>removePlan(p)},"Remove")):null):null)};
+  return h("section",{class:"card rr-nights","aria-labelledby":"raids-h",style:"gap:.75rem"},
+    h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"raids-h"},"Raid Nights"),h("span",{class:"small ter"},all.length?all.length+" planned":"")),
+    all.length?h("ul",{class:"nr-list"},all.map(row)):h("p",{class:"small ter",style:"margin:0"},off?"No raid nights planned yet. Plan one below or with /raidplan new in Discord.":"No raid nights planned yet. Officers will post them here and in Discord."),
+    off?plansCard():null)}
 // With more than one planned, a row of day tabs across the top (soonest first) switches which one is shown.
 function nextRaid(){const all=upcomingPlans();if(!all.length)return null;const hl=(location.hash.match(/^#raids\/night\/([\w-]+)/)||[])[1],p=all.find(x=>x.id===S.ui.nxSel)||all.find(x=>x.id===hl)||all[0],first=p===all[0];
   const R=raidByKey(p.raid)||[p.raid,0],t=Date.parse(p.at),g=planAnswers(p),gr=goingRoles(g),mine=myRaider(),art=dgArt(R[0],true);
@@ -6102,8 +6134,7 @@ function plansCard(){
       h("label",{class:"rp-note"},h("span",{class:"small"},"Note (optional)"),h("input",{type:"text",id:"rp-note",maxlength:"200",placeholder:"Bring flasks. Meet at the summoning stone."})),
       h("button",{type:"button",class:"btn primary",onclick:addPlan},"Add raid night"))):null;
   // Every raid night now shows in the top card's tabs (with Copy and Remove for officers), so this is just the planning form.
-  return h("section",{class:"card rp-card","aria-labelledby":"rp-h",style:"gap:.5rem"},h("h2",{id:"rp-h",class:"visually-hidden"},"Plan a raid night"),
-    plans.length?null:h("p",{class:"small ter",style:"margin:0"},"No raid nights planned yet. Add one, then press Copy for Discord to share it."),form)}
+  return form}
 // Links from Discord (#raids/signup, #raids/times, #raids/night/<id>) scroll to their part of the page once it's there.
 function raidJump(){const m=location.hash.match(/^#raids\/(signup|times|night)(?:\/([\w-]+))?/);if(!m||S.rdJump===location.hash)return null;
   setTimeout(()=>{if(S.rdJump===location.hash)return;const el=document.getElementById(m[1]==="night"?"rp-"+m[2]:m[1]==="times"?"bt-h":"su-h");
