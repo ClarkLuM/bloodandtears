@@ -10,7 +10,7 @@
 // Finding the guild: the first report Clark shared (seed) names its guild, or if it wasn't logged under the guild,
 // the person who uploaded it. Every report from that guild (or uploader) is picked up from then on.
 const WCL = {
-  on: true,                       // switched on 13 Dec 2026; needs WCL_CLIENT_ID and WCL_CLIENT_SECRET are saved (README "Warcraft Logs")
+  on: true,                       // switched on 13 Dec 2026; needs WCL_CLIENT_ID and WCL_CLIENT_SECRET saved first (README "Warcraft Logs")
   seed: "nZBYPaQmjkWLTrzx",       // the guild's first raid log (Barrow Deeps, 13 Dec 2026)
   // WoW Forever logs live on titan.warcraftlogs.com. The API is asked there first, then on the main site.
   hosts: ["https://titan.warcraftlogs.com", "https://www.warcraftlogs.com"],
