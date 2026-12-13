@@ -49,11 +49,12 @@ module.exports = function wcl({ db, REGION, logger }) {
   }
 
   // Bump when readReport stores something new, so reports already saved are read once more.
-  const READ_V = 2;
+  const READ_V = 3;
   const PLAYER = new Set(["Warrior", "Rogue", "Paladin", "Hunter", "Mage", "Warlock", "Priest", "Druid", "Shaman"]);
   // A table's players: [name, class, total], biggest first, pets folded into their owner by Warcraft Logs already.
   const rows = t => ((t && t.data && t.data.entries) || []).filter(e => e && e.name && PLAYER.has(e.type))
-    .map(e => [String(e.name).slice(0, 30), e.type, Math.round(+e.total || 0)]).filter(e => e[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 40);
+    // The spec (from the icon, "Priest-Holy") helps the site work out who's who when the log hides names.
+    .map(e => [String(e.name).slice(0, 30), e.type, Math.round(+e.total || 0), String(e.icon || "").split("-")[1] || ""]).filter(e => e[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 40);
 
   async function readReport(tok, code) {
     const d = await ask(tok, `query($c:String!){reportData{report(code:$c){code title startTime endTime zone{name encounters{name}}

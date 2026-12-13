@@ -6079,9 +6079,10 @@ const perSec=(v,ms)=>ms>0?Math.round(v/(ms/1000)):0;
 // Everyone's numbers across every report, worked out once per copy of the logs: best damage and healing per second
 // on any boss kill (and on each boss), and deaths on every pull, wipes included.
 let _wcs=null,_wcsFor=null;
-function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcs)return _wcs;_wcsFor=d;const st=new Map();
-  const get=n=>{const k=String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,first:0,parse:null,parses:[],bosses:{}});return st.get(k)};
-  for(const r of wclReports())for(const f of r.fights||[]){
+let _wcsM=null;
+function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcsM===S.members&&_wcs)return _wcs;_wcsFor=d;_wcsM=S.members;const st=new Map();
+  let cur=null;const get=n=>{const m=cur&&wclMember(cur,n),k=m?"id:"+m.id:String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,first:0,parse:null,parses:[],bosses:{}});return st.get(k)};
+  for(const r of wclReports())for(const f of(cur=r,r.fights||[])){
     for(const n of f.dead||[])get(n).deaths++;
     if((f.dead||[]).length)get(f.dead[0]).first++;
     if(!f.kill||!f.ms)continue;
@@ -6103,16 +6104,36 @@ const pullNo=(r,f)=>(r.fights||[]).filter(x=>x.boss===f.boss&&x.id<=f.id).length
 // The fastest kill of each boss across every log.
 function wclFastest(){const best=new Map();for(const r of wclReports())for(const f of r.fights||[])if(f.kill&&f.ms&&(!best.has(f.boss)||f.ms<best.get(f.boss).ms))best.set(f.boss,{ms:f.ms,r,f});
   return[...best.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
-const wclOf=m=>{if(!m)return null;const st=wclStats();for(const k of wclKeys(m))if(st.has(k))return st.get(k);return null};
+const wclOf=m=>{if(!m)return null;const st=wclStats();if(st.has("id:"+m.id))return st.get("id:"+m.id);for(const k of wclKeys(m))if(st.has(k))return st.get(k);return null};
+// Logs that aren't public come with names hidden ("Player (3)"), but each player's class and spec are still there.
+// So each hidden player is matched to who was really in the raid that day (the guild scribe's note, else Raid Helper
+// sign-ups): one guildie of that class there, or one of that class and spec, or the one healer of that class.
+// Players it can't be sure of stay as "Player (3)". Real names are matched to the roster by name as before.
+let _wm=new WeakMap(),_wmFor=null;
+function wclMatch(r){if(_wmFor!==S.members){_wm=new WeakMap();_wmFor=S.members}if(_wm.has(r))return _wm.get(r);
+  const out=new Map(),day=perthDay(r.start),there=new Map();
+  for(const n of scribeRaids().filter(x=>x.day===day))for(const id of n.ids||[]){const m=memberById(id);if(m)there.set(m.id,m)}
+  if(!there.size)for(const e of rhPast().filter(e=>Math.abs(e.start*1000-r.start)<8*36e5))for(const x of rhCame(e).going)if(x.m&&x.m.id)there.set(x.m.id,x.m);
+  const pl=new Map();
+  for(const f of r.fights||[]){for(const[n,c,v,sp]of f.dmg||[]){const o=pl.get(n)||{c,sp,d:0,h:0};o.d+=v;if(sp)o.sp=sp;pl.set(n,o)}
+    for(const[n,c,v,sp]of f.heal||[]){const o=pl.get(n)||{c,sp,d:0,h:0};o.h+=v;if(sp)o.sp=sp;pl.set(n,o)}}
+  const left=new Map(there);
+  for(const n of pl.keys()){const m=wclWho(n);if(m){out.set(n,m);left.delete(m.id)}}
+  for(let pass=0;pass<3;pass++)for(const[n,o]of pl){if(out.has(n))continue;let c=[...left.values()].filter(m=>m.cls===o.c);
+    if(c.length>1&&o.sp)c=c.filter(m=>String(specOf(m)||"").toLowerCase().includes(o.sp.toLowerCase()));
+    if(c.length>1)c=c.filter(m=>(m.role==="Healer")===(o.h>o.d));
+    if(c.length===1){out.set(n,c[0]);left.delete(c[0].id)}}
+  _wm.set(r,out);return out}
+const wclMember=(r,n)=>wclMatch(r).get(n)||null;
 // Logs for one raid night: reports that started between three hours before and eight hours after it.
 const wclFor=t=>wclReports().filter(r=>r.start>t-3*36e5&&r.start<t+8*36e5);
 function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
-  const who=(n,v,ms,cls,f)=>{const m=wclWho(n),p=((f.parse||[]).find(x=>x[0]===n)||[])[1];return h("span",{class:"rsu-chip"},classIcon(m?m.cls:cls),m?charLink(m):n,h("span",{class:"ter"}," "+fmtN(perSec(v,ms))),parseTag(p))};
+  let r0=null;const who=(n,v,ms,cls,f)=>{const m=wclMember(r0,n),p=((f.parse||[]).find(x=>x[0]===n)||[])[1];return h("span",{class:"rsu-chip"},classIcon(m?m.cls:cls),m?charLink(m):n,h("span",{class:"ter"}," "+fmtN(perSec(v,ms))),parseTag(p))};
   return h("section",{class:"card wl-card","aria-labelledby":"wl-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wl-h"},"From the Logs"),
       h("span",{class:"small"},rs.map((r,i)=>[i?" · ":"",h("a",{href:wclUrl(r),target:"_blank",rel:"noopener"},rs.length>1?"Log "+(i+1)+" ↗":"Full log ↗")]))),
-    h("ul",{class:"wl-list"},rs.flatMap(r=>(r.fights||[]).map(f=>h("li",{class:"wl-boss"+(f.kill?" kill":"")},
+    h("ul",{class:"wl-list"},rs.flatMap(r=>(r0=r,r.fights||[]).map(f=>h("li",{class:"wl-boss"+(f.kill?" kill":"")},
       h("div",{class:"wl-top"},h("b",{},f.boss),f.kill?h("span",{class:"tag gold"},"Killed in "+mss(f.ms)+(pullNo(r,f)>1?" on pull "+pullNo(r,f):" first try")):h("span",{class:"tag"},"Pull "+pullNo(r,f)+": wipe"+(f.pct?" at "+f.pct+"%":"")),
-        (f.dead||[]).length?h("span",{class:"small ter"},(f.dead.length===1?"1 death":f.dead.length+" deaths")+" · first down: "+(wclWho(f.dead[0])?nameOf(wclWho(f.dead[0])):f.dead[0])):null),
+        (f.dead||[]).length?h("span",{class:"small ter"},(f.dead.length===1?"1 death":f.dead.length+" deaths")+" · first down: "+(wclMember(r,f.dead[0])?nameOf(wclMember(r,f.dead[0])):f.dead[0])):null),
       f.kill&&(f.dmg||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Damage:"),f.dmg.slice().sort((a,b)=>b[2]-a[2]).slice(0,3).map(([n,c,v])=>who(n,v,f.ms,c,f))):null,
       f.kill&&(f.heal||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Healing:"),f.heal.slice().sort((a,b)=>b[2]-a[2]).slice(0,2).map(([n,c,v])=>who(n,v,f.ms,c,f))):null)))),
     h("p",{class:"small ter",style:"margin:0"},"A second, from Warcraft Logs. The coloured number is their parse: how they did against everyone else on that boss."))}
