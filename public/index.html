@@ -6094,7 +6094,7 @@ function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcsM===S.members&&_wcs)return
   let cur=null;const get=n=>{const m=cur&&wclMember(cur,n),k=m?"id:"+m.id:String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,first:0,parse:null,parses:[],bosses:{}});return st.get(k)};
   for(const r of wclReports())for(const f of(cur=r,r.fights||[])){
     for(const n of f.dead||[])get(n).deaths++;
-    if((f.dead||[]).length)get(f.dead[0]).first++;
+    {const fd=(f.dead||[]).find(n=>wclMember(r,n));if(fd)get(fd).first++}
     if(!f.kill||!f.ms)continue;
     for(const[n,p]of f.parse||[]){const x=get(n),b=x.bosses[f.boss]||(x.bosses[f.boss]={});x.parses.push(p);
       if(x.parse==null||p>x.parse)x.parse=p;if(b.parse==null||p>b.parse)b.parse=p}
@@ -6151,20 +6151,21 @@ function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
   // One card per boss: a strip with a block per pull (how much health the boss had left, gold for the kill), then for
   // the kill the damage and healing as bars in class colour, with parse badges.
   const bosses=[];for(const r of rs)for(const f of r.fights||[]){let b=bosses.find(x=>x.r===r&&x.boss===f.boss);if(!b)bosses.push(b={r,boss:f.boss,pulls:[]});b.pulls.push(f)}
-  const bars=(r,f,list,n,kind)=>{const rows=list.slice().sort((a,b)=>b[2]-a[2]).slice(0,n),max=rows.length?rows[0][2]:1;
+  // Guildies only (Clark, 13 Dec 2026): pugs in the log are left off the bars and the first-to-the-floor line.
+  const bars=(r,f,list,n,kind)=>{const rows=list.filter(x=>wclMember(r,x[0])).sort((a,b)=>b[2]-a[2]).slice(0,n),max=rows.length?rows[0][2]:1;
     return h("ol",{class:"wl-bars"},rows.map(([nm,c,v],i)=>{const m=wclMember(r,nm),p=((f.parse||[]).find(x=>x[0]===nm)||[])[1],cc=CLASSES[m?m.cls:c]||"#bfaea9";
       return h("li",{style:`--w:${Math.max(4,Math.round(v/max*100))}%;--cc:${cc}`},h("span",{class:"wl-rank"},String(i+1)),h("span",{class:"wl-who"},classIcon(m?m.cls:c),m?charLink(m):h("span",{class:"ter"},nm)),
         h("span",{class:"wl-v"},fmtN(perSec(v,f.ms)),h("small",{}," "+kind)),parseTag(p))}))};
   const card=b=>{const kill=b.pulls.find(f=>f.kill),deaths=b.pulls.reduce((a,f)=>a+(f.dead||[]).length,0),art=dgArt(b.r.zone)||"";
-    const firsts=new Map();for(const f of b.pulls)if((f.dead||[]).length){const m=wclMember(b.r,f.dead[0]),k=m?nameOf(m):f.dead[0];firsts.set(k,(firsts.get(k)||0)+1)}
+    const firsts=new Map();for(const f of b.pulls){const m=(f.dead||[]).map(n=>wclMember(b.r,n)).find(Boolean);if(m)firsts.set(nameOf(m),(firsts.get(nameOf(m))||0)+1)}
     const floor=[...firsts.entries()].sort((a,c)=>c[1]-a[1])[0];
     return h("li",{class:"wl-b"+(kill?" kill":"")},
       h("div",{class:"wl-head"},h("div",{},h("h3",{},b.boss),h("p",{class:"small",style:"margin:0"},kill?[h("b",{class:"wl-gold"},"Killed in "+mss(kill.ms)),b.pulls.length>1?" on pull "+pullNo(b.r,kill):" first try"]:[h("b",{},"Not down yet"),", best try "+Math.min(...b.pulls.map(f=>f.pct||100))+"% left"],
           deaths?" · "+deaths+(deaths===1?" death":" deaths"):null)),
         h("div",{class:"wl-pulls",role:"img","aria-label":b.pulls.map((f,i)=>"Pull "+(i+1)+": "+(f.kill?"kill":"wipe at "+f.pct+"%")).join(", ")},
           b.pulls.map((f,i)=>h("span",{class:"wl-pull"+(f.kill?" k":""),style:"--hp:"+(f.kill?0:Math.min(100,f.pct||100))+"%",title:"Pull "+(i+1)+": "+(f.kill?"kill, "+mss(f.ms):"wipe at "+f.pct+"%")},h("i",{}),h("span",{},f.kill?"✓":String(Math.round(f.pct))))))),
-      kill&&(kill.dmg||[]).length?h("div",{class:"wl-cols"},h("div",{},h("h4",{class:"gt-eb"},"Damage"),bars(b.r,kill,kill.dmg,5,"dps")),
-        (kill.heal||[]).length?h("div",{},h("h4",{class:"gt-eb"},"Healing"),bars(b.r,kill,kill.heal,3,"hps")):null):null,
+      kill&&(kill.dmg||[]).some(x=>wclMember(b.r,x[0]))?h("div",{class:"wl-cols"},h("div",{},h("h4",{class:"gt-eb"},"Damage"),bars(b.r,kill,kill.dmg,5,"dps")),
+        (kill.heal||[]).some(x=>wclMember(b.r,x[0]))?h("div",{},h("h4",{class:"gt-eb"},"Healing"),bars(b.r,kill,kill.heal.filter(([n,,v])=>v>(((kill.dmg||[]).find(d=>d[0]===n)||[])[2]||0)),3,"hps")):null):null,
       floor?h("p",{class:"small ter",style:"margin:0"},"First to the floor: "+floor[0]+(floor[1]>1?" ("+floor[1]+" pulls)":"")):null)};
   return h("section",{class:"card wl-card","aria-labelledby":"wl-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wl-h"},"From the Logs"),
       h("span",{class:"small"},rs.map((r,i)=>[i?" · ":"",h("a",{href:wclUrl(r),target:"_blank",rel:"noopener"},rs.length>1?"Log "+(i+1)+" ↗":"Full log ↗")]))),
