@@ -6124,7 +6124,9 @@ let _wm=new WeakMap(),_wmFor=null;
 function wclMatch(r){if(_wmFor!==S.members){_wm=new WeakMap();_wmFor=S.members}if(_wm.has(r))return _wm.get(r);
   const out=new Map(),day=perthDay(r.start),there=new Map();
   for(const n of scribeRaids().filter(x=>x.day===day))for(const id of n.ids||[]){const m=memberById(id);if(m)there.set(m.id,m)}
-  if(!there.size)for(const e of rhPast().filter(e=>Math.abs(e.start*1000-r.start)<8*36e5))for(const x of rhCame(e).going)if(x.m&&x.m.id)there.set(x.m.id,x.m);
+  // Raid Helper sign-ups (Going) for that night are a second list, used for anyone the scribe's list can't settle.
+  const signed=new Map();for(const e of rhPast().filter(e=>Math.abs(e.start*1000-r.start)<8*36e5))for(const x of rhAnswers(e).going)if(x.m&&x.m.id&&!there.has(x.m.id))signed.set(x.m.id,x.m);
+  if(!there.size){for(const[k,m]of signed)there.set(k,m);signed.clear()}
   const pl=new Map();
   for(const f of r.fights||[]){for(const[n,c,v,sp]of f.dmg||[]){const o=pl.get(n)||{c,sp,d:0,h:0};o.d+=v;if(sp)o.sp=sp;pl.set(n,o)}
     for(const[n,c,v,sp]of f.heal||[]){const o=pl.get(n)||{c,sp,d:0,h:0};o.h+=v;if(sp)o.sp=sp;pl.set(n,o)}}
@@ -6134,6 +6136,13 @@ function wclMatch(r){if(_wmFor!==S.members){_wm=new WeakMap();_wmFor=S.members}i
     if(c.length>1&&o.sp)c=c.filter(m=>String(specOf(m)||"").toLowerCase().includes(o.sp.toLowerCase()));
     if(c.length>1)c=c.filter(m=>(m.role==="Healer")===(o.h>o.d));
     if(c.length===1){out.set(n,c[0]);left.delete(c[0].id)}}
+  // Still unsure: if the scribe saw fewer of that class than the log has, the missing one may be a sign-up it didn't see.
+  for(const[n,o]of pl){if(out.has(n))continue;const taken=new Set([...out.values()].map(m=>m.id));
+    let c=[...signed.values()].filter(m=>m.cls===o.c&&!taken.has(m.id));
+    const sameCls=[...pl.entries()].filter(([k,q])=>q.c===o.c&&!out.has(k)).length;
+    if(c.length>1&&o.sp)c=c.filter(m=>String(specOf(m)||"").toLowerCase().includes(o.sp.toLowerCase()));
+    if(c.length>1)c=c.filter(m=>(m.role==="Healer")===(o.h>o.d));
+    if(c.length===1&&sameCls===1)out.set(n,c[0])}
   _wm.set(r,out);return out}
 const wclMember=(r,n)=>wclMatch(r).get(n)||null;
 // Logs for one raid night: reports that started between three hours before and eight hours after it.
@@ -6175,8 +6184,11 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
       h("span",{class:"wlc-bar"},h("i",{})),h("span",{class:"wl-v"},fmtN(v[k]),h("small",{}," "+k)),parseTag(v.parse)))):null,
     h("p",{class:"small ter",style:"margin:0"},"Their best kill of each boss from the guild's Warcraft Logs. The bar is against the top "+(heal?"healer":"damage")+" that night."))}
 // Records: best damage, best healing and most deaths, on one card with a switch.
-const WCL_BOARDS=[["dps","Damage","Best damage a second on a raid boss",m=>{const x=wclOf(m);return x&&x.dps?x.dps.v:null},v=>fmtN(v)+" a second"],
-  ["hps","Healing","Best healing a second on a raid boss",m=>{const x=wclOf(m);return x&&x.hps?x.hps.v:null},v=>fmtN(v)+" a second"],
+// Each board only has people in that role: whichever of their damage or healing is bigger (so a bandage or a
+// lifesteal doesn't put a DPS on the healing board, nor a healer's wand on the damage board).
+const wclHealer=x=>!!(x&&x.hps&&(!x.dps||x.hps.v>x.dps.v));
+const WCL_BOARDS=[["dps","Damage","Best damage a second on a raid boss",m=>{const x=wclOf(m);return x&&x.dps&&!wclHealer(x)?x.dps.v:null},v=>fmtN(v)+" a second"],
+  ["hps","Healing","Best healing a second on a raid boss",m=>{const x=wclOf(m);return wclHealer(x)?x.hps.v:null},v=>fmtN(v)+" a second"],
   ["deaths","Deaths","Most deaths in raids",m=>{const x=wclOf(m);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")],
   ["first","First down","Most often the first to die",m=>{const x=wclOf(m);return x?x.first||null:null},v=>v+(v===1?" time":" times")]];
 // Officers only, while no raid logs show: what the server's last Warcraft Logs check found, or what went wrong.
