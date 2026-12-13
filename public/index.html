@@ -6002,7 +6002,8 @@ function classGap(g){const have=new Set(g.going.map(x=>x.m.cls).filter(Boolean))
 // The server copies the guild's newest Warcraft Logs reports into guild/wcl every hour (functions/wcl.js): each boss
 // pull with how long it took, and for kills everyone's damage and healing; deaths for every pull.
 // Names are matched to characters on the roster by name.
-const wclReports=()=>((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code);
+// Only the guild's raids: the logs follow whoever uploaded the first one (Rakruar), so their other logs are left out.
+const wclReports=()=>((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code&&knownRaid(r.zone));
 const wclUrl=r=>(r.host||"https://titan.warcraftlogs.com")+"/reports/"+r.code;
 // A character's in-game name is the log's name: their full site name, their character name, or its first word.
 const wclKeys=m=>[...new Set([nameOf(m),m.char,m.first].filter(Boolean).map(x=>String(x).trim().toLowerCase()))];
