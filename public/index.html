@@ -1301,7 +1301,8 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .cal-next{display:grid;gap:0;align-content:start}.cal-row{display:flex;align-items:center;gap:.5rem;padding:.4375rem .125rem;border-bottom:1px solid var(--b-sub);text-decoration:none;color:var(--text)}
 .cal-row-d{min-width:6.5rem;font-size:.8125rem;color:var(--gilt)}.cal-row b{font-weight:600}.cal-row .rr-l-go{margin-left:auto}
 @media (max-width:640px){.cal-d{min-height:2.875rem;padding:.1875rem}.cal-ev{padding:0;height:1.125rem;border-radius:var(--r-xs)}.cal-ev>b,.cal-ev>span:not(.cal-pop){display:none}.cal-ev{min-height:0}.cal-d{min-height:2.875rem}.cal-pop{position:fixed;left:50%!important;right:auto!important;top:auto;bottom:5.5rem;transform:translateX(-50%);width:min(18rem,90vw)}.cal-mo{min-width:7.5rem}.cal-row{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:0}.cal-row>*{grid-column:1}.cal-row>.tag{grid-column:2;grid-row:1/span 3;align-self:center}.cal-row>.rr-l-go{display:none}.cal-row-d{min-width:0;font-size:.75rem}}
-.wl-card{gap:.75rem}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.wl-card{gap:.75rem}.parse{display:inline-block;margin-left:.25rem;min-width:1.5rem;text-align:center;font-weight:700;font-size:var(--fs-caption);color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 14%,transparent);border-radius:var(--r-md);padding:0 .3125rem;line-height:1.125rem}
+.wl-parse-line{display:flex;align-items:center;flex-wrap:wrap;gap:.125rem}.wl-parse-line .parse{font-size:var(--fs-body-sm);margin-left:0}.wl-fast{display:grid;gap:.375rem}.wl-fast h3{margin:0}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
 .wl-boss{display:grid;gap:.375rem;padding:.625rem .75rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}
 .wl-top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.wl-mine li{display:flex;justify-content:space-between;gap:.75rem;font-size:var(--fs-body-sm);border-bottom:1px solid var(--b-sub);padding-bottom:.375rem}
 .rn-page{max-width:56rem;margin:0 auto;width:100%}.rn-card{padding:0;overflow:hidden;gap:0}
@@ -3078,6 +3079,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-13","Raid logs","The guild's Warcraft Logs now feed the site: each raid's page shows every boss pull, kill times, top damage and healing with parse colours, and who went down first. Character pages show their best on each boss, and Records has Raid Logs boards, fastest kills and three new titles. Raid Firsts only says Cleared once every boss is down.","#records"],
   ["2026-12-10","A little shine","Gear slots glow in their rarity colour, guild feed names and title holders show a small class icon, and dungeon pictures load faster.","#records"],
   ["2026-12-08","Raid sign-ups","Tap I'm in for Barrow Deeps, Hyjal Summit or Onyxia's Lair and pick your role. Your class and spec fill in by themselves. Tick the times that suit you, and answer Going, Maybe or Can't for planned raid nights. Copy for Discord shares the list.","#raids/signup"],
   ["2026-12-08","Character pages, tidied","The top of a character page is shorter on phones, the armory line is one quiet line, empty gear slots step back, and the spellbook shows six to a page on phones. On the roster, tapping a level shows their pace.","#roster"],
@@ -5646,7 +5648,7 @@ function titleSpecs(){
     ["oldest","Old Faithful","Longest on the site",daysOn,v=>pl(v,"day"),"Guild"],
     ...[...PRIMARY,...SECONDARY].map(p=>[p,TITLES[p],"Highest "+p,profBoard(p)[2],v=>v+" / 300","Professions"]),
     // From Warcraft Logs (only once there are logs).
-    ...(wclReports().length?WCL_BOARDS.map(([k,,how,get,fmt])=>[k,WCL_TITLES[k],how,get,fmt,"Raids"]):[])];
+    ...(wclReports().length?WCL_BOARDS.filter(b=>WCL_TITLES[b[0]]).map(([k,,how,get,fmt])=>[k,WCL_TITLES[k],how,get,fmt,"Raids"]):[])];
   for(const c of Object.keys(CLASSES).filter(c=>recPool().filter(m=>m.cls===c).length>=2).sort())
     out.push(["cls:"+c,"Top "+c,"Best-geared "+c,m=>m.cls===c?gearScore(m)||null:null,v=>fmtN(v)+" gear score","Classes"]);
   return out}
@@ -6011,10 +6013,13 @@ const perSec=(v,ms)=>ms>0?Math.round(v/(ms/1000)):0;
 // on any boss kill (and on each boss), and deaths on every pull, wipes included.
 let _wcs=null,_wcsFor=null;
 function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcs)return _wcs;_wcsFor=d;const st=new Map();
-  const get=n=>{const k=String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,bosses:{}});return st.get(k)};
+  const get=n=>{const k=String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,first:0,parse:null,parses:[],bosses:{}});return st.get(k)};
   for(const r of wclReports())for(const f of r.fights||[]){
     for(const n of f.dead||[])get(n).deaths++;
+    if((f.dead||[]).length)get(f.dead[0]).first++;
     if(!f.kill||!f.ms)continue;
+    for(const[n,p]of f.parse||[]){const x=get(n),b=x.bosses[f.boss]||(x.bosses[f.boss]={});x.parses.push(p);
+      if(x.parse==null||p>x.parse)x.parse=p;if(b.parse==null||p>b.parse)b.parse=p}
     for(const[kind,list]of[["dps",f.dmg],["hps",f.heal]])for(const[n,,v]of list||[]){const x=get(n),ps=perSec(v,f.ms),b=x.bosses[f.boss]||(x.bosses[f.boss]={});
       if(!x[kind]||ps>x[kind].v)x[kind]={v:ps,boss:f.boss};if(!b[kind]||ps>b[kind])b[kind]=ps}}
   return _wcs=st}
@@ -6023,30 +6028,41 @@ function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcs)return _wcs;_wcsFor=d;con
 function wclBosses(raid){const rs=wclReports().filter(r=>zoneKey(r.zone)===zoneKey(raid)),down=new Set(),all=new Set();
   for(const r of rs){for(const b of r.bosses||[])all.add(b);for(const f of r.fights||[])if(f.kill)down.add(f.boss)}
   return{down:down.size,total:all.size,cleared:all.size>0&&[...all].every(b=>down.has(b))}}
+// Warcraft Logs' parse colours: grey, green, blue, purple, orange, pink at 99, gold at 100.
+const parseCol=p=>p>=100?"#e5cc80":p>=99?"#e268a8":p>=95?"#ff8000":p>=75?"#a335ee":p>=50?"#0070ff":p>=25?"#1eff00":"#9d9d9d";
+const parseTag=(p,title)=>p==null?null:h("span",{class:"parse",style:"--pc:"+parseCol(p),title:title||"Warcraft Logs parse: better than "+p+"% of players"},String(p));
+// Pull number for a fight: how many times that boss had been pulled in the log, this one included.
+const pullNo=(r,f)=>(r.fights||[]).filter(x=>x.boss===f.boss&&x.id<=f.id).length;
+// The fastest kill of each boss across every log.
+function wclFastest(){const best=new Map();for(const r of wclReports())for(const f of r.fights||[])if(f.kill&&f.ms&&(!best.has(f.boss)||f.ms<best.get(f.boss).ms))best.set(f.boss,{ms:f.ms,r,f});
+  return[...best.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
 const wclOf=m=>{if(!m)return null;const st=wclStats();for(const k of wclKeys(m))if(st.has(k))return st.get(k);return null};
 // Logs for one raid night: reports that started between three hours before and eight hours after it.
 const wclFor=t=>wclReports().filter(r=>r.start>t-3*36e5&&r.start<t+8*36e5);
 function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
-  const who=(n,v,ms,cls)=>{const m=wclWho(n);return h("span",{class:"rsu-chip"},classIcon(m?m.cls:cls),m?charLink(m):n,h("span",{class:"ter"}," "+fmtN(perSec(v,ms))))};
+  const who=(n,v,ms,cls,f)=>{const m=wclWho(n),p=((f.parse||[]).find(x=>x[0]===n)||[])[1];return h("span",{class:"rsu-chip"},classIcon(m?m.cls:cls),m?charLink(m):n,h("span",{class:"ter"}," "+fmtN(perSec(v,ms))),parseTag(p))};
   return h("section",{class:"card wl-card","aria-labelledby":"wl-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wl-h"},"From the Logs"),
       h("span",{class:"small"},rs.map((r,i)=>[i?" · ":"",h("a",{href:wclUrl(r),target:"_blank",rel:"noopener"},rs.length>1?"Log "+(i+1)+" ↗":"Full log ↗")]))),
     h("ul",{class:"wl-list"},rs.flatMap(r=>(r.fights||[]).map(f=>h("li",{class:"wl-boss"+(f.kill?" kill":"")},
-      h("div",{class:"wl-top"},h("b",{},f.boss),f.kill?h("span",{class:"tag gold"},"Killed in "+mss(f.ms)):h("span",{class:"tag"},"Wipe"+(f.pct?" at "+f.pct+"%":"")),
-        (f.dead||[]).length?h("span",{class:"small ter"},(f.dead.length===1?"1 death":f.dead.length+" deaths")):null),
-      f.kill&&(f.dmg||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Damage:"),f.dmg.slice().sort((a,b)=>b[2]-a[2]).slice(0,3).map(([n,c,v])=>who(n,v,f.ms,c))):null,
-      f.kill&&(f.heal||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Healing:"),f.heal.slice().sort((a,b)=>b[2]-a[2]).slice(0,2).map(([n,c,v])=>who(n,v,f.ms,c))):null)))),
-    h("p",{class:"small ter",style:"margin:0"},"A second, from Warcraft Logs. Kills show the top damage and healing; deaths count every pull."))}
+      h("div",{class:"wl-top"},h("b",{},f.boss),f.kill?h("span",{class:"tag gold"},"Killed in "+mss(f.ms)+(pullNo(r,f)>1?" on pull "+pullNo(r,f):" first try")):h("span",{class:"tag"},"Pull "+pullNo(r,f)+": wipe"+(f.pct?" at "+f.pct+"%":"")),
+        (f.dead||[]).length?h("span",{class:"small ter"},(f.dead.length===1?"1 death":f.dead.length+" deaths")+" · first down: "+(wclWho(f.dead[0])?nameOf(wclWho(f.dead[0])):f.dead[0])):null),
+      f.kill&&(f.dmg||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Damage:"),f.dmg.slice().sort((a,b)=>b[2]-a[2]).slice(0,3).map(([n,c,v])=>who(n,v,f.ms,c,f))):null,
+      f.kill&&(f.heal||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Healing:"),f.heal.slice().sort((a,b)=>b[2]-a[2]).slice(0,2).map(([n,c,v])=>who(n,v,f.ms,c,f))):null)))),
+    h("p",{class:"small ter",style:"margin:0"},"A second, from Warcraft Logs. The coloured number is their parse: how they did against everyone else on that boss."))}
 // Character page: their best damage and healing a second on each boss.
 function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!x.deaths)return null;
   const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),rows=Object.entries(x.bosses).sort((a,b)=>((heal?b[1].hps:b[1].dps)||0)-((heal?a[1].hps:a[1].dps)||0));
+  const avg=x.parses.length?Math.round(x.parses.reduce((a,b)=>a+b,0)/x.parses.length):null;
   return h("section",{class:"card","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raid logs"),
+    avg!=null?h("p",{class:"wl-parse-line",style:"margin:0"},parseTag(x.parse,"Best parse"),h("span",{class:"small"}," best parse · "),parseTag(avg,"Average parse"),h("span",{class:"small"}," average")):null,
     h("p",{class:"small",style:"margin:0"},[x.dps?["Best damage ",h("b",{},fmtN(x.dps.v)+" a second")," on "+x.dps.boss]:null,x.dps&&x.hps?" · ":null,x.hps?[x.dps?"best healing ":"Best healing ",h("b",{},fmtN(x.hps.v)+" a second")," on "+x.hps.boss]:null,
       (x.dps||x.hps)&&x.deaths?" · ":null,x.deaths?(x.deaths===1?"1 death":x.deaths+" deaths"):null]),
-    rows.length?h("ul",{class:"wl-mine"},rows.map(([b,v])=>h("li",{},h("span",{},b),h("span",{class:"ter"},[v.dps?fmtN(v.dps)+" damage":null,v.hps?fmtN(v.hps)+" healing":null].filter(Boolean).join(" · ")+" a second")))):null)}
+    rows.length?h("ul",{class:"wl-mine"},rows.map(([b,v])=>h("li",{},h("span",{},b),h("span",{class:"ter"},[v.dps?fmtN(v.dps)+" damage":null,v.hps?fmtN(v.hps)+" healing":null].filter(Boolean).join(" · ")+" a second ",parseTag(v.parse))))):null)}
 // Records: best damage, best healing and most deaths, on one card with a switch.
 const WCL_BOARDS=[["dps","Damage","Best damage a second on a raid boss",m=>{const x=wclOf(m);return x&&x.dps?x.dps.v:null},v=>fmtN(v)+" a second"],
   ["hps","Healing","Best healing a second on a raid boss",m=>{const x=wclOf(m);return x&&x.hps?x.hps.v:null},v=>fmtN(v)+" a second"],
-  ["deaths","Deaths","Most deaths in raids",m=>{const x=wclOf(m);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")]];
+  ["deaths","Deaths","Most deaths in raids",m=>{const x=wclOf(m);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")],
+  ["first","First down","Most often the first to die",m=>{const x=wclOf(m);return x?x.first||null:null},v=>v+(v===1?" time":" times")]];
 function wclBoards(){if(!wclReports().length)return null;
   const k=WCL_BOARDS.some(b=>b[0]===S.ui.wclBoard)?S.ui.wclBoard:"dps",[,,title,get,fmt]=WCL_BOARDS.find(b=>b[0]===k),rows=ranked(get),last=wclReports()[0];
   return h("section",{class:"card rec-card lb","aria-labelledby":"wlb-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wlb-h"},"Raid Logs"),
@@ -6054,7 +6070,9 @@ function wclBoards(){if(!wclReports().length)return null;
     seg("Board",WCL_BOARDS.map(b=>[b[0],b[1]]),k,v=>setUi({wclBoard:v},true)),
     h("p",{class:"lb-title small ter"},title),youLine(rows,fmt),
     rows.length?recList("wcl-"+k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
-    h("p",{class:"small ter",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"?"Every pull counts, wipes too.":"Your best single boss kill counts.")))}
+    h("p",{class:"small ter",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")),
+    wclFastest().length?h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Fastest kills"),h("ul",{class:"wl-mine"},wclFastest().map(([b,x])=>h("li",{},h("span",{},b),
+      h("span",{},h("b",{},mss(x.ms))," ",h("a",{class:"ter small",href:wclUrl(x.r),target:"_blank",rel:"noopener"},new Date(x.r.start).toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" ↗")))))):null)}
 function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
   if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];

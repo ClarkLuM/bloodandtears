@@ -48,6 +48,8 @@ module.exports = function wcl({ db, REGION, logger }) {
     throw new Error(last);
   }
 
+  // Bump when readReport stores something new, so reports already saved are read once more.
+  const READ_V = 2;
   const PLAYER = new Set(["Warrior", "Rogue", "Paladin", "Hunter", "Mage", "Warlock", "Priest", "Druid", "Shaman"]);
   // A table's players: [name, class, total], biggest first, pets folded into their owner by Warcraft Logs already.
   const rows = t => ((t && t.data && t.data.entries) || []).filter(e => e && e.name && PLAYER.has(e.type))
@@ -58,14 +60,27 @@ module.exports = function wcl({ db, REGION, logger }) {
       fights(killType:Encounters){id encounterID name kill startTime endTime fightPercentage}}}}`, { c: code });
     const r = d.reportData.report;
     const fights = (r.fights || []).filter(f => f.encounterID);
-    const one = { code: r.code, title: String(r.title || "").slice(0, 100), start: +r.startTime, end: +r.endTime, zone: r.zone ? String(r.zone.name || "") : "", bosses: ((r.zone && r.zone.encounters) || []).map(e => String(e.name || "").slice(0, 60)).filter(Boolean), host, fights: [] };
+    const one = { v: READ_V, code: r.code, title: String(r.title || "").slice(0, 100), start: +r.startTime, end: +r.endTime, zone: r.zone ? String(r.zone.name || "") : "", bosses: ((r.zone && r.zone.encounters) || []).map(e => String(e.name || "").slice(0, 60)).filter(Boolean), host, fights: [] };
     if (!fights.length) return one;
     // Damage and healing for kills, deaths for every pull, in one question.
     const parts = fights.map(f => (f.kill ? `d${f.id}:table(dataType:DamageDone,fightIDs:[${f.id}]) h${f.id}:table(dataType:Healing,fightIDs:[${f.id}]) ` : "") + `x${f.id}:table(dataType:Deaths,fightIDs:[${f.id}])`).join(" ");
     const t = (await ask(tok, `query($c:String!){reportData{report(code:$c){${parts}}}}`, { c: code })).reportData.report;
+    // Parses: each player's Warcraft Logs ranking (0 to 100) on each kill, damage for DPS and tanks, healing for healers.
+    // Asked on its own, so a log that isn't ranked still shows everything else.
+    const parse = {};
+    const kills = fights.filter(f => f.kill).map(f => f.id);
+    if (kills.length) try {
+      const rk = (await ask(tok, `query($c:String!){reportData{report(code:$c){rankings(fightIDs:[${kills.join(",")}])}}}`, { c: code })).reportData.report.rankings;
+      for (const f of (rk && rk.data) || []) {
+        const p = parse[f.fightID] = {};
+        for (const role of Object.values(f.roles || {})) for (const c of (role && role.characters) || []) if (c && c.name && c.rankPercent != null) p[String(c.name).slice(0, 30)] = Math.floor(+c.rankPercent);
+      }
+    } catch (e) { logger.warn(`Warcraft Logs rankings for ${code}`, String(e).slice(0, 300)); }
     one.fights = fights.map(f => ({ id: f.id, boss: String(f.name || "").slice(0, 60), kill: !!f.kill, ms: Math.max(0, f.endTime - f.startTime), pct: f.kill ? 0 : Math.round((+f.fightPercentage || 0) * 10) / 10,
       dmg: f.kill ? rows(t["d" + f.id]) : [], heal: f.kill ? rows(t["h" + f.id]) : [],
-      dead: (((t["x" + f.id] || {}).data || {}).entries || []).filter(e => e && e.name && PLAYER.has(e.type)).map(e => String(e.name).slice(0, 30)) }));
+      // Deaths in the order they happened, so the first name is the first to die.
+      dead: (((t["x" + f.id] || {}).data || {}).entries || []).filter(e => e && e.name && PLAYER.has(e.type)).sort((a, b) => (+a.timestamp || 0) - (+b.timestamp || 0)).map(e => String(e.name).slice(0, 30)),
+      parse: Object.entries(parse[f.id] || {}) }));
     return one;
   }
 
@@ -86,7 +101,7 @@ module.exports = function wcl({ db, REGION, logger }) {
     const reports = [];
     for (const r of list.slice(0, WCL.keep)) {
       const o = have.get(r.code);
-      if (o && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3) { reports.push(o); continue; }
+      if (o && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3) { reports.push(o); continue; }
       try { reports.push(await readReport(tok, r.code)); } catch (e) { logger.error(`Warcraft Logs report ${r.code}`, String(e).slice(0, 400)); if (o) reports.push(o); }
     }
     reports.sort((a, b) => b.start - a.start);

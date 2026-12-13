@@ -53,7 +53,7 @@ if(store.members&&store.members.u2)store.members.u2.played={34:262000};
 {const st=(Math.floor(Date.now()/1000)-2*3600)*1000;store.guild=store.guild||{};
  if(!store.guild.wcl)store.guild.wcl={host:"https://titan.warcraftlogs.com",reports:[{code:"abc123",title:"Barrow Deeps",start:st+600e3,end:st+5400e3,zone:"The Barrow Deeps",bosses:["Barrow Warden","The Lich Below"],fights:[
   {id:1,boss:"Barrow Warden",kill:false,ms:142000,pct:34.5,dmg:[],heal:[],dead:["Clark Clark","Grimtusk Ironjaw","Clark Clark"]},
-  {id:2,boss:"Barrow Warden",kill:true,ms:151000,pct:0,dmg:[["Clark Clark","Rogue",61000],["Grimtusk Ironjaw","Warrior",40200],["Someone Else","Mage",52000]],heal:[["Moonhoof Stillwater","Druid",70500]],dead:["Grimtusk Ironjaw"]}]}]}}
+  {id:2,boss:"Barrow Warden",kill:true,ms:151000,pct:0,dmg:[["Clark Clark","Rogue",61000],["Grimtusk Ironjaw","Warrior",40200],["Someone Else","Mage",52000]],heal:[["Moonhoof Stillwater","Druid",70500]],dead:["Grimtusk Ironjaw"],parse:[["Clark Clark",96],["Grimtusk Ironjaw",41],["Moonhoof Stillwater",78],["Someone Else",62]]}]}]}}
 if(window.__seedPatch){store.guild=store.guild||{};store.guild.firsts=window.__seedPatch}
 if(window.__streaks){store.guild=store.guild||{};store.guild.streaks=window.__streaks}
 if(window.__officers){store.guild=store.guild||{};store.guild.officers=window.__officers}
