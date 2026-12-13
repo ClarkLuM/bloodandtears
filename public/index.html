@@ -1926,7 +1926,9 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 @media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr)}}
 /* Records top: This Week and the page links on the left, the leaderboards on the right */
 .rec-a{grid-template-columns:minmax(0,27rem) minmax(0,1fr);grid-template-areas:"lb week" "lb hist" "lb duos" "links links";grid-template-rows:auto auto 1fr auto;align-items:start;gap:1.25rem}.rec-a>.duos{grid-area:duos}.rec-a>.th-card{grid-area:hist}
-.rec-a>:nth-child(2){grid-area:week}.rec-a>.lb{grid-area:lb}.rec-a>.rec-links{grid-area:links;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
+.rec-a>:nth-child(2){grid-area:week}.rec-a>.lb,.rec-a>.rec-left{grid-area:lb}
+/* This Week sits under the Leaderboards in the left column (13 Dec 2026, Clark). */
+.rec-left{display:flex;flex-direction:column;gap:1.25rem;min-width:0}.rec-a>.rec-links{grid-area:links;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem}
 @media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr);grid-template-areas:"lb" "week" "hist" "duos" "links";grid-template-rows:auto}}
 @media (max-width:640px){.rec-a>.rec-links{grid-template-columns:minmax(0,1fr)}}
 .rec-a .rec-link{flex-direction:column;align-items:flex-start;gap:.25rem}
@@ -5358,10 +5360,11 @@ function raidRecaps(){const ev=rhPast().slice(0,3);if(!ev.length)return null;
           h("div",{class:"rrc-who"},by[r].map(x=>h("span",{class:"rrc-p",style:CLASSES[x.m.cls]?"--cc:"+CLASSES[x.m.cls]:null},classIcon(x.m.cls),ansName(x.m),x.late?h("span",{class:"rrc-late"},"late"):null)))))))}))}
 function viewRecords(){
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory. It moves every time someone syncs.")))),
-    // Who's top first: the Podium, then the Leaderboards (left on a computer, next on a phone), then This Week and the page links.
+    // Who's top first: the Podium, then the Leaderboards with This Week under them (left on a computer, first on a phone),
+    // then Raid Recaps, Title history, Best Duos and the page links.
     // The page order matches what you see, so keyboards and screen readers go the same way.
     podiumCard(),
-    h("div",{class:"rec-top rec-a"},recBoards(),raidRecaps(),raceCard(),duosCard(),
+    h("div",{class:"rec-top rec-a"},h("div",{class:"rec-left"},recBoards(),raceCard()),raidRecaps(),duosCard(),
     titleHistory(),h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
     h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →")))),
     h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
