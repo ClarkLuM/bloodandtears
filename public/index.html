@@ -1442,6 +1442,14 @@ button.r-lv{font:inherit;color:inherit;background:none;border:0;padding:0;border
 .rp-ans button.going[aria-pressed="true"]{background:#2e7d3a}.rp-ans button.maybe[aria-pressed="true"]{background:#a8741a}.rp-ans button.no[aria-pressed="true"]{background:#8f2318}
 @media (hover:hover) and (pointer:fine){.rp-ans button:hover{border-color:var(--b-def);color:var(--text)}}
 .rp-acts{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+/* Raid Firsts rows with the raid's loading-screen art faded in from the right, like the Dungeons list (13 Dec 2026). */
+.rf{gap:.5rem}.rf-row.art,.rf-row.art:first-child{position:relative;isolation:isolate;overflow:hidden;padding:.875rem 1rem;min-height:4.75rem;border:1px solid color-mix(in srgb,var(--sep) 70%,transparent);border-radius:var(--r-xl);background:var(--raised)}
+.rf-row.art::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--art) 50% 40%/cover no-repeat;opacity:.55}
+.rf-row.art::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--raised) 6%,color-mix(in srgb,var(--raised) 72%,transparent) 42%,color-mix(in srgb,var(--raised) 30%,transparent))}
+.rf-row.art .rf-body b{text-shadow:0 1px 8px rgb(0 0 0/.6)}:root[data-theme="light"] .rf-row.art .rf-body b{text-shadow:0 1px 6px rgb(255 255 255/.7)}
+.rf-row.art .rf-medal{background:rgb(12 6 6/.6)}.rf-row.art.done .rf-medal{background:color-mix(in srgb,var(--gilt) 22%,rgb(12 6 6/.6))}
+/* Professions page: the profession's icon before its name. */
+.pt-name .prof-ic{width:1.25rem;height:1.25rem;border-radius:4px;flex:none;margin-right:.125rem}
 /* Raid Firsts: one line per raid, a gold "1st" seal once the guild has been in, a dashed "?" while it's up for grabs. */
 .rf{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .rf-row{display:flex;gap:.875rem;align-items:flex-start;padding:.625rem 0;border-top:1px solid var(--sep)}.rf-row:first-child{border-top:0;padding-top:0}
@@ -3247,7 +3255,7 @@ const NAV_IC={
 const navIcon=k=>{const x=h("span",{class:"nb-ic","aria-hidden":"true"});x.innerHTML=`<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${NAV_IC[k]||""}</svg>`;return x};
 const chatIcon=()=>{const x=h("span",{class:"dc-ic","aria-hidden":"true"});x.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/></svg>';return x};
 const srchIcon=()=>{const x=h("span",{class:"srch-ic","aria-hidden":"true"});x.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';return x};
-const SRCH_PAGES=[["Roster","#roster"],["Dungeons and Raids","#lfg"],["Raids","#raids"],["Cards","#roster/cards"],["Professions","#professions"],["Records","#records"],["Guild History","#activity"],["Where and When","#activity/where"]];
+const SRCH_PAGES=[["Roster","#roster"],["Dungeons and Raids","#lfg"],["Raids","#raids"],["Cards","#roster/cards"],["Professions","#professions"],["Records","#records"],["Guild History","#activity/history"],["Where and When","#activity/where"]];
 function searchIndex(){
   const out=[],go=(hash,ui)=>()=>{if(ui)Object.assign(S.ui,ui);if(location.hash===hash)render();else location.hash=hash};
   for(const m of [...S.members,...S.alts])if(isMine(m)||memberState(m)!=="former")
@@ -3897,6 +3905,15 @@ function rosterLeaders(){
       h("b",{class:"rs-lb-v"},fmt(v)),
       mi?h("span",{class:"rs-lb-you small ter"},"You: "+ordinal(mi[2])+" of "+n+", "+nameOf(mi[0])):null))))}
 
+/* ---------- Mouse wheel on drop-downs ---------- */
+// With a mouse, rolling the wheel over a closed drop-down steps through its choices (Clark, 13 Dec 2026).
+// Touch screens are left alone.
+document.addEventListener("wheel",e=>{const s=e.target&&e.target.closest&&e.target.closest("select");
+  if(!s||s.disabled||s.multiple||s.size>1||!matchMedia("(pointer:fine)").matches||!e.deltaY)return;
+  const opts=[...s.options],cur=s.selectedIndex,dir=e.deltaY>0?1:-1;let i=cur+dir;
+  while(i>=0&&i<opts.length&&opts[i].disabled)i+=dir;
+  e.preventDefault();if(i<0||i>=opts.length||i===cur)return;
+  s.selectedIndex=i;s.dispatchEvent(new Event("input",{bubbles:true}));s.dispatchEvent(new Event("change",{bubbles:true}))},{passive:false});
 /* ---------- Guild totals ---------- */
 // Everyone's numbers added up, so the guild can watch them climb together. Items are what's equipped right now.
 // The thin line along the bottom of each tile is the way to the next guild milestone.
@@ -5289,11 +5306,12 @@ function hallOfTitles(inner){
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"hot-h"},"Every Title"),h("span",{class:"small ter"},held+" of "+l.length+" held")),body)}
 // Activity: when and where the guild plays, from the guild scribe (the in-game addon an officer uploads).
 // Activity has two tabs: Guild History (everything that's happened, newest first) and Where and When (the scribe's
-// notes on where the guild plays and at what hours). History opens first; #history is the same tab, so old links work.
+// notes on where the guild plays and at what hours). Where and When opens first (Clark, 13 Dec 2026); #history and
+// #activity/history open Guild History, and old #activity/where links still work.
 function actHead(tab){
   return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Activity"),
       h("p",{class:"sub"},tab==="history"?"Everything the site has seen, newest first. The smallest moments fade out over time; the Hall of Firsts keeps the big ones.":"Where the guild plays and when, from the guild scribe's notes in game.")))),
-    h("nav",{class:"seg act-tabs","aria-label":"Activity"},[["history","Guild History","#activity"],["where","Where and When","#activity/where"]].map(([k,l,href])=>h("a",{href,"aria-current":k===tab?"page":null},l)))]}
+    h("nav",{class:"seg act-tabs","aria-label":"Activity"},[["where","Where and When","#activity"],["history","Guild History","#activity/history"]].map(([k,l,href])=>h("a",{href,"aria-current":k===tab?"page":null},l)))]}
 function viewActivity(tab){
   if(tab!=="where")return viewHistory();
   const any=S.scribe&&(Object.keys(S.scribe.hours||{}).length||Object.keys(S.scribe.zones||{}).length||Object.keys(S.scribe.zonesOld||{}).length);
@@ -5502,7 +5520,7 @@ ${zmTex()?`<pattern id="${u}-tm" width="256" height="256" patternUnits="userSpac
 let zmTimer=null;
 const zmStop=()=>{if(zmTimer){clearInterval(zmTimer);zmTimer=null}};
 function zmPlay(days){if(zmTimer){zmStop();setUi({zmDay:null},true);return}let i=0;setUi({zmDay:days[0]},true);
-  zmTimer=setInterval(()=>{if(location.hash!=="#activity/where"){zmStop();S.ui.zmDay=null;return}i++;if(i>=days.length){zmStop();setUi({zmDay:null},true)}else setUi({zmDay:days[i]},true)},1100)}
+  zmTimer=setInterval(()=>{if(!/^#activity(\/where)?$/.test(location.hash)){zmStop();S.ui.zmDay=null;return}i++;if(i>=days.length){zmStop();setUi({zmDay:null},true)}else setUi({zmDay:days[i]},true)},1100)}
 function weekStrip(){const sc=S.scribe||{},days=[...Array(7)].map((_,i)=>new Date(Date.now()+8*36e5-(6-i)*864e5).toISOString().slice(0,10));
   const tot=d=>Object.values((sc.zones||{})[d]||{}).reduce((a,w)=>a+Object.values(w||{}).reduce((b,v)=>b+(+v||0),0),0),mins=days.map(tot),max=Math.max(1,...mins),cur=S.ui.zmDay;
   const nm=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{weekday:"short"});
@@ -5694,7 +5712,7 @@ function viewProfessions(){
   const row=p=>{const l=by[p]||[],open=openP===p,N=3,shown=open?l:l.slice(0,N);
     const toggle=()=>{if(!open)openAnim("p:"+p);setUi({pfOpen:open?null:p})};
     return h("div",{class:"pt-row"+(open?" open":"")},
-      h("button",{type:"button",class:"pt-name","aria-expanded":String(open),onclick:toggle,disabled:l.length<=N||null},h("b",{},p),h("span",{class:"pt-cnt"},l.length?String(l.length):"0")),
+      h("button",{type:"button",class:"pt-name","aria-expanded":String(open),onclick:toggle,disabled:l.length<=N||null},profIc(p),h("b",{},p),h("span",{class:"pt-cnt"},l.length?String(l.length):"0")),
       !l.length?h("p",{class:"pt-none"},"Nobody yet. Could be you."):null,
       h("ol",{class:"pt-ppl"+(open?anim("p:"+p):"")},shown.map((x,i)=>chip(x,p,open&&l.length>3&&i===l.length-1)),
         !open&&l.length>N?h("li",{class:"pt-more"},h("button",{type:"button",class:"linkish small",onclick:toggle},"+ "+(l.length-N)+" more")):null),
@@ -6062,7 +6080,8 @@ function raidFirsts(){const all=Object.values((S.scribe&&S.scribe.raids)||{}).fi
   const day=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"});
   return h("section",{class:"card","aria-labelledby":"rf-h",style:"gap:.75rem"},h("h2",{id:"rf-h"},"Raid Firsts"),
     h("ul",{class:"rf"},RAIDS.map(([name])=>{const r=firstIn(name),ppl=r?(r.ids||[]).map(memberById).filter(Boolean):[];
-      return h("li",{class:"rf-row"+(r?" done":"")},h("span",{class:"rf-medal","aria-hidden":"true"},r?"1st":"?"),
+      const art=dgArt(name);
+      return h("li",{class:"rf-row"+(r?" done":"")+(art?" art":""),style:art?`--art:url("${art}")`:null},h("span",{class:"rf-medal","aria-hidden":"true"},r?"1st":"?"),
         h("span",{class:"rf-body"},h("span",{class:"rf-line"},h("b",{},name),r?h("span",{class:"small"},day(r.day)+" · "+(r.ids||[]).length+" there"):h("span",{class:"small ter"},"Up for grabs")),
           ppl.length?h("span",{class:"rn-who"},ppl.map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m)))):null))})),
     h("p",{class:"small ter",style:"margin:0"},"From the guild scribe's raid notes."))}
@@ -7541,7 +7560,7 @@ function milestoneToast({badge,title,sub},after){
 /* ---------- render ---------- */
 function route(){const p=(location.hash||"#roster").slice(1).split("/");
   // The Cards page is now the Roster's Cards view: old links (and the old card games) land there.
-  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]!=="where"))return{page:"activity",tab:"history"};if(p[0]==="activity")return{page:"activity",tab:"where"};if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
+  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]==="history"))return{page:"activity",tab:"history"};if(p[0]==="activity")return{page:"activity",tab:"where"};if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
 // Saved pages: a copy of the last few pages seen goes on this device, a moment after each redraw, so the next visit
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
