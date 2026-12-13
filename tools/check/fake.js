@@ -42,6 +42,13 @@ const store=window.__seed||JSON.parse(JSON.stringify(seed));window.__store=store
 if(store.members&&store.members[ME])store.members[ME].played={10:14000,12:20500,13:24500,14:29800,18:52000,19:58400,20:65100,22:80300,24:99000};
 if(store.members&&store.members.u2)store.members.u2.played={34:262000};
 {const hrs=x=>new Date(Date.now()-x*36e5).toISOString();store.guild=store.guild||{};if(!store.guild.scribe)store.guild.scribe={clears:[{at:hrs(30),zone:"Ragefire Chasm",secs:1990,n:4,ids:[ME,"u3"]},{at:hrs(50),zone:"Ragefire Chasm",secs:1700,n:3,ids:[ME]},{at:hrs(5),zone:"Wailing Caverns",secs:4021,n:7,ids:["u2",ME]}]}}
+// A Raid Helper raid that's over, and the guild scribe's note of who was really there (u2 signed up but didn't come;
+// Moonhoof came without signing up), so the check opens Raid Recaps and the "Who Came" page.
+{const st=Math.floor(Date.now()/1000)-2*3600,day=new Date((st+8*3600)*1000).toISOString().slice(0,10);store.guild=store.guild||{};
+ if(!store.guild.raidhelper)store.guild.raidhelper={server:"s1",events:[]};
+ if(!store.guild.raidhelperPast)store.guild.raidhelperPast={server:"s1",events:[{id:"rh1",channel:"c1",title:"Barrow Deeps",start:st,leader:"Grimtusk",
+   signups:[{name:"Grimtusk",cls:"Tank",spec:"Protection",status:"primary",at:1},{name:"Clark",cls:"Melee",spec:"Combat",status:"primary",at:2}]}]};
+ store.guild.scribe.raids=store.guild.scribe.raids||{[day+" Winterspring"]:{day,zone:"Winterspring",ids:[ME,"u3"]},[day+" The Barrow Deeps"]:{day,zone:"The Barrow Deeps",ids:[ME,"u3"]}}}
 if(window.__seedPatch){store.guild=store.guild||{};store.guild.firsts=window.__seedPatch}
 if(window.__streaks){store.guild=store.guild||{};store.guild.streaks=window.__streaks}
 if(window.__officers){store.guild=store.guild||{};store.guild.officers=window.__officers}

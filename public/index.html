@@ -3879,7 +3879,7 @@ function rosterRaid(){
       R?h("span",{class:"cal-roles"},ROLES.filter(r=>R[2][r]).map(r=>{const n=g.going.filter(x=>x.role===r).length;return h("span",{class:"cal-role"+(n<R[2][r]?" short":" ok")},ic(r),h("b",{},n+"/"+R[2][r]))})):null):null,
     e&&u?h("a",{class:"btn sm rs-go",href:u,target:"_blank",rel:"noopener"},"Sign up in Discord ↗"):null,
     ups.length>1?h("ul",{class:"rs-later"},ups.slice(1,3).map(x=>{const xt=x.start*1000;return h("li",{},h("a",{href:"#raids/rh/"+x.id,onclick:()=>{S.fromRaids=false}},h("span",{},x.title),h("span",{class:"ter"},day(xt)+", "+ownClock(xt))))})):null,
-    last?h("a",{class:"rs-last small",href:"#raids/rh/"+last.id,onclick:()=>{S.fromRaids=false}},h("span",{class:"ter"},"Last raid: "),last.title+", "+day(last.start*1000)+" · "+rhAnswers(last).going.length+" came ›"):null)}
+    last?h("a",{class:"rs-last small",href:"#raids/rh/"+last.id,onclick:()=>{S.fromRaids=false}},h("span",{class:"ter"},"Last raid: "),last.title+", "+day(last.start*1000)+" · "+rhCame(last).going.length+" came ›"):null)}
 // The number one on three Records boards, and where your best character sits on each.
 function rosterLeaders(){
   const rows=["hk","gear","dungeons"].map(k=>{const[,title,get,fmt]=REC_BOARDS.find(b=>b[0]===k),r=ranked(get);if(!r.length)return null;
@@ -5338,15 +5338,16 @@ function podiumCard(){
           h("span",{class:"ap-q"},PODIUM_QUIP[x.k]||x.how),h("span",{class:"ap-v"},x.fmt(x.holder[1])),rg?h("span",{class:"ap-r"},rg.text):null))})),
     h("div",{class:"ap-floor","aria-hidden":"true"})),
     S.ui.apAll?h("div",{id:"ap-all",class:"ap-all hot"+anim("apAll")},hot.body):null)}
-// Raid recaps: the last few Raid Helper raids and who came (signed up Going or Late), matched to roster characters.
+// Raid recaps: the last few Raid Helper raids and who came (from the guild scribe's raid notes when it was there,
+// else signed up Going or Late), matched to roster characters.
 // Raids that really happened: past Raid Helper events on the guild's own server, from the guild's first raid
 // (Sun 13 Dec 2026) on. Older events in the server (and any left from Clark's test server) don't count.
 const RH_SINCE=Date.parse("2026-12-13T00:00:00+08:00")/1000;
 const rhPast=()=>{const p=S.raidHelperPast||{},cur=(S.raidHelper||{}).server||p.server;if(!p.server||p.server!==cur)return[];
-  return(p.events||[]).filter(e=>e&&e.start>=RH_SINCE&&e.start*1000<Date.now()-36e5&&rhAnswers(e).going.length)};
+  return(p.events||[]).filter(e=>e&&e.start>=RH_SINCE&&e.start*1000<Date.now()-36e5&&rhCame(e).going.length)};
 function raidRecaps(){const ev=rhPast().slice(0,3);if(!ev.length)return null;
   return h("section",{class:"card","aria-labelledby":"rrc-h",style:"gap:.625rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rrc-h"},"Raid Recaps"),h("a",{class:"small",href:"#raids"},"All raids ›")),
-    ev.map(e=>{const g=rhAnswers(e),R=rhRaid(e),art=R?dgArt(R[0],true):"",t=e.start*1000;
+    ev.map(e=>{const g=rhCame(e),R=rhRaid(e),art=R?dgArt(R[0],true):"",t=e.start*1000;
       const by={};for(const x of g.going)(by[x.role]=by[x.role]||[]).push(x);
       return h("a",{class:"rrc",href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=false}},
         h("div",{class:"rrc-hero"+(art?" art":""),style:art?`--art:url(${art})`:null},
@@ -5970,6 +5971,16 @@ function rhAnswers(e){const g={going:[],maybe:[],no:[],bench:[]};
     const who=m||{char:u.name,cls:CLASSES[u.cls]?u.cls:"",discord:true};
     const x={v,m:who,role:rhRoleOf(u,m),at:String(u.at||u.pos||0)};(v==="late"?g.going:g[v]).push(v==="late"?{...x,late:true}:x)}
   return g}
+// Who really came to a raid that's over: the guild scribe's raid note for that day and raid, when it has one (13 Dec 2026,
+// Clark: sign-ups showed a no-show as there and missed people who came without signing up). Role and "late" come from
+// their sign-up if they made one, else their roster role. No scribe note: the sign-ups, as before.
+function rhCame(e){const g=rhAnswers(e);if(!e||e.start*1000>Date.now())return g;
+  const R=rhRaid(e),day=perthDay(e.start*1000),note=scribeRaids().find(r=>r.day===day&&(!R||zoneKey(r.zone)===zoneKey(R[0])));
+  if(!note||!(note.ids||[]).length)return g;
+  const signed=[...g.going,...g.maybe,...g.bench,...g.no];
+  const going=note.ids.map(id=>{const m=memberById(id);if(!m)return null;const x=signed.find(y=>y.m&&y.m.id===id);
+    return{v:"going",m,role:x?x.role:ROLES.includes(m.role)?m.role:"DPS",at:x?x.at:"z",late:x&&x.late||undefined}}).filter(Boolean);
+  return{...g,going,maybe:[],no:[],bench:[],scribe:true}}
 const rhUrlOf=e=>{const d=S.raidHelper||{};return d.server&&e.channel&&e.id?"https://discord.com/channels/"+d.server+"/"+e.channel+"/"+e.id:null};
 // "short 1 healer, no Warlock yet": classes the guild has that nobody's bringing.
 function classGap(g){const have=new Set(g.going.map(x=>x.m.cls).filter(Boolean));if(!g.going.length)return"";
@@ -5978,7 +5989,7 @@ function classGap(g){const have=new Set(g.going.map(x=>x.m.cls).filter(Boolean))
 function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
   if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];
-  const R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),t=e.start*1000;
+  const R=rhRaid(e),g=rhCame(e),u=rhUrlOf(e),t=e.start*1000;
   return[raidPage({R,t,g,back,title:e.title,note:e.desc,sub:"Raid Helper"+(e.leader?" · led by "+e.leader:""),warn:R?readyWarn({raid:raidKey(R[0])},g):null,
     acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null]}),rhLinkCard(e)].flat()}
 // A raid night's page (ours or a Raid Helper event): picture header, when, actions, then Who's Coming in the sign-ups look.
@@ -5999,11 +6010,11 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub}){const art=R&&R[0]?dgArt
       h("span",{class:"rr-eyebrow"},(sub?sub+" · ":"")+untilText(t)),h("h1",{},title),
       h("p",{class:"rn-when"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)),h("span",{class:"small",style:"color:var(--sec)"},inPerth()?" Perth time":" your time ("+ownClockIn(t,"Australia/Perth")+" Perth)")),
       note?h("p",{class:"rn-note"},note):null,
-      h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},g.going.length+(R[1]?" of "+R[1]:"")+" going"),[g.maybe.length?" · "+g.maybe.length+" maybe":"",g.bench.length?" · "+g.bench.length+" bench":"",g.no.length?" · "+g.no.length+" can't":""].join("")),
+      h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},g.going.length+(R[1]?" of "+R[1]:"")+(g.scribe?" came":" going")),[g.maybe.length?" · "+g.maybe.length+" maybe":"",g.bench.length?" · "+g.bench.length+" bench":"",g.no.length?" · "+g.no.length+" can't":""].join("")),
       acts)),
-    h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},"Who's Coming"),
+    h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},g.scribe?"Who Came":"Who's Coming"),g.scribe?h("p",{class:"small ter",style:"margin:0"},"Taken from the guild scribe, so it's who was really in the raid."):null,
       h("div",{class:"rsu-fill"},h("p",{class:"rsu-fill-n"},h("b",{},inn.length+"/"+size),
-        h("span",{class:"small"},(inn.length?"going":"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":""))),fillBar(tl)),
+        h("span",{class:"small"},(inn.length?(g.scribe?"came":"going"):"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":""))),fillBar(tl)),
       classGap(g)?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Classes: "),classGap(g)):null,
       warn,
       h("div",{class:"rsu-groups"},groups),
@@ -6790,14 +6801,14 @@ function openCard(m){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;cons
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
-// Raid nights they were signed up Going (or Late) for, recorded by the Discord raid bot once each night started.
-function attendCard(m){const rh=rhPast().filter(e=>rhAnswers(e).going.some(x=>x.m===m)).map(e=>{const R=rhRaid(e);return{raid:R?raidKey(R[0]):e.title,at:new Date(e.start*1000).toISOString()}});
+// Raid nights they were at: the guild scribe's note when it has one, else signed up Going (or Late).
+function attendCard(m){const rh=rhPast().filter(e=>rhCame(e).going.some(x=>x.m===m||x.m.id===m.id)).map(e=>{const R=rhRaid(e);return{raid:R?raidKey(R[0]):e.title,at:new Date(e.start*1000).toISOString()}});
   const all=[...Object.values(S.raidAttendance||{}).filter(a=>a&&(a.ids||[]).includes(m.id)),...rh].sort((a,b)=>a.at<b.at?1:-1);
   if(!all.length)return null;
   const day=t=>new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
   return h("section",{class:"card","aria-labelledby":"att-h"},h("h2",{id:"att-h"},"Raid nights"),
     h("p",{class:"small",style:"margin:0"},h("b",{},all.length+(all.length===1?" raid night":" raid nights")),
-      " signed up · last: "+all.slice(0,3).map(a=>((raidByKey(a.raid)||[a.raid||"Raid"])[0])+" "+day(a.at)).join(", ")))}
+      " · last: "+all.slice(0,3).map(a=>((raidByKey(a.raid)||[a.raid||"Raid"])[0])+" "+day(a.at)).join(", ")))}
 function mergeCards(title,id,parts){parts=parts.filter(Boolean);if(!parts.length)return null;
   const box=h("section",{class:"card merged","aria-labelledby":id},h("h2",{id},title));
   for(const el of parts){const sec=h("div",{class:"merged-part "+el.className.replace(/\bcard\b/,"").trim()});
