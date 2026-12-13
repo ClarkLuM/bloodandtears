@@ -6205,7 +6205,7 @@ function wclRaidCard(t,inner){const rs=wclFor(t);if(!rs.length)return null;
 // with parse colours (up to 10 on damage, 6 on healing). Guildies only, like the card.
 function raidRecapPng(rs){const bosses=[];for(const r of rs)for(const f of r.fights||[]){let b=bosses.find(x=>x.r===r&&x.boss===f.boss);if(!b)bosses.push(b={r,boss:f.boss,pulls:[]});b.pulls.push(f)}
   const top=(r,f,list,n,heal)=>(list||[]).filter(x=>wclMember(r,x[0])&&(!heal||x[2]>(((f.dmg||[]).find(d=>d[0]===x[0])||[])[2]||0))).sort((a,b)=>b[2]-a[2]).slice(0,n);
-  for(const b of bosses){b.kill=b.pulls.find(f=>f.kill);b.dmg=b.kill?top(b.r,b.kill,b.kill.dmg,10):[];b.heal=b.kill?top(b.r,b.kill,b.kill.heal,6,1):[];b.rows=Math.max(b.dmg.length,b.heal.length)}
+  for(const b of bosses){b.kill=b.pulls.find(f=>f.kill);b.heal=b.kill?top(b.r,b.kill,b.kill.heal,6,1):[];b.dmg=b.kill?top(b.r,b.kill,b.kill.dmg,10).filter(d=>!b.heal.some(x=>x[0]===d[0])):[];b.rows=Math.max(b.dmg.length,b.heal.length)}
   const r0=rs[0],rowH=26,W=720,hOf=b=>44+(b.rows?b.rows*rowH+8:0)+10,H=104+bosses.reduce((a,b)=>a+hOf(b),0)+56;
   const down=new Set(bosses.filter(b=>b.kill).map(b=>b.boss)).size,total=Math.max(down,...rs.map(r=>(r.bosses||[]).length)),deaths=bosses.reduce((a,b)=>a+b.pulls.reduce((s,f)=>s+(f.dead||[]).filter(n=>wclMember(b.r,n)).length,0),0);
   const day=new Date(r0.start).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"});
