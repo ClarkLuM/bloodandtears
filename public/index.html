@@ -6063,8 +6063,24 @@ function youStrip(){const mine=myRaider();if(!mine)return null;
 
 // Raid Firsts: the guild's first night in each raid, from the guild scribe's raid notes (date and who was there).
 // Until someone's been in, the raid shows as up for grabs.
-function raidFirsts(){const all=Object.values((S.scribe&&S.scribe.raids)||{}).filter(r=>r&&r.day&&r.zone);
-  const firstIn=name=>all.filter(r=>String(r.zone).toLowerCase()===name.toLowerCase()).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0)[0];
+// The scribe's raid notes, one per raid per day. Older scribes (before 0.22.1) noted the outdoor zone a raid sits in
+// (Winterspring, Mount Hyjal) as raids of their own, so each day's notes that aren't a known raid are folded into
+// that day's real raid (or into one raid night if none is known). One raid night = one raid.
+const zoneKey=z=>String(z||"").toLowerCase().replace(/^the\s+/,"").replace(/[^a-z]/g,"");
+const knownRaid=z=>RAIDS.find(([n])=>zoneKey(n)===zoneKey(z));
+function scribeRaids(){const byDay=new Map();
+  for(const r of Object.values((S.scribe&&S.scribe.raids)||{})){if(!r||!r.day)continue;if(!byDay.has(r.day))byDay.set(r.day,[]);byDay.get(r.day).push(r)}
+  const out=[];
+  for(const [day,list] of byDay){const known=new Map(),other=[];
+    for(const r of list){const k=knownRaid(r.zone);if(!k){other.push(r);continue}
+      const o=known.get(k[0])||{day,zone:r.zone,ids:[]};o.ids=[...new Set([...o.ids,...(r.ids||[])])];known.set(k[0],o)}
+    const extra=[...new Set(other.flatMap(r=>r.ids||[]))];
+    if(!known.size){if(other.length)out.push({day,zone:other[0].zone||"Raid",ids:extra});continue}
+    if(known.size===1){const o=[...known.values()][0];o.ids=[...new Set([...o.ids,...extra])]}
+    out.push(...known.values())}
+  return out}
+function raidFirsts(){const all=scribeRaids().filter(r=>r.zone);
+  const firstIn=name=>all.filter(r=>zoneKey(r.zone)===zoneKey(name)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0)[0];
   const day=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"});
   return h("section",{class:"card","aria-labelledby":"rf-h",style:"gap:.75rem"},h("h2",{id:"rf-h"},"Raid Firsts"),
     h("ul",{class:"rf"},RAIDS.map(([name])=>{const r=firstIn(name),ppl=r?(r.ids||[]).map(memberById).filter(Boolean):[];
@@ -6074,10 +6090,10 @@ function raidFirsts(){const all=Object.values((S.scribe&&S.scribe.raids)||{}).fi
           ppl.length?h("span",{class:"rn-who"},ppl.map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m)))):null))})),
     h("p",{class:"small ter",style:"margin:0"},"From the guild scribe's raid notes."))}
 // Raid nights the guild scribe was in: who was there. Newest first.
-function raidNights(){const rs=Object.values((S.scribe&&S.scribe.raids)||{}).filter(r=>r&&r.day).sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:0).slice(0,8);
+function raidNights(){const allR=scribeRaids(),rs=allR.slice().sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:0).slice(0,8);
   if(!rs.length)return null;
-  const att=new Map();for(const r of Object.values(S.scribe.raids))for(const id of r.ids||[])att.set(id,(att.get(id)||0)+1);
-  const total=Object.keys(S.scribe.raids).length,top=[...att.entries()].map(([id,n])=>[memberById(id),n]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const att=new Map();for(const r of allR)for(const id of r.ids||[])att.set(id,(att.get(id)||0)+1);
+  const total=allR.length,top=[...att.entries()].map(([id,n])=>[memberById(id),n]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
   return h("section",{class:"card","aria-labelledby":"rn-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rn-h"},"Raid Nights"),h("span",{class:"small ter"},total+(total===1?" raid":" raids")+" noted")),
     h("ul",{class:"rn"},rs.map(r=>h("li",{},h("span",{class:"rn-when"},h("b",{},r.zone),h("span",{class:"small ter"},new Date(r.day+"T00:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+" · "+(r.ids||[]).length+" there")),
       h("span",{class:"rn-who"},(r.ids||[]).map(memberById).filter(Boolean).map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m))))))),

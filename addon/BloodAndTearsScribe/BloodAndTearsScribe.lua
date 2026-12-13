@@ -264,11 +264,13 @@ local function readRoster()
 end
 
 -- Raid nights: who was in the raid group inside a raid, once per raid per day.
+-- The raid's own name comes from the instance (0.22.1): some raids report the outdoor zone they sit in
+-- (Winterspring, Mount Hyjal) as the zone text, which made one raid night look like three.
 local function readRaid()
   if not db or not IsInRaid or not IsInRaid() then return end
-  local _, instanceType = GetInstanceInfo()
+  local instanceName, instanceType = GetInstanceInfo()
   if instanceType ~= "raid" then return end
-  local zone = GetRealZoneText() or "Raid"
+  local zone = (instanceName and instanceName ~= "" and instanceName) or GetRealZoneText() or "Raid"
   local key = dayOf(now()) .. " " .. zone
   local r = db.raids[key] or { zone = zone, day = dayOf(now()), who = {} }
   for i = 1, (GetNumGroupMembers and GetNumGroupMembers() or 0) do
