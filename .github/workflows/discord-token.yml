@@ -1,10 +1,11 @@
-# Saves the Discord raid bot's token where the server can use it: GitHub, Actions, "Set the Discord bot token", Run workflow.
+# Saves the server's keys (Discord bot token, Raid Helper key, Warcraft Logs client) where the server can use them:
+# GitHub, Actions, "Set the server keys", Run workflow.
 # First put the token in the repo's GitHub secrets as DISCORD_BOT_TOKEN (Settings → Secrets and variables → Actions →
 # New repository secret). This copies it into Firebase's secret store (Secret Manager) as DISCORD_BOT_TOKEN, so it never
 # sits in the code. Press "Deploy the server" afterwards. Run it again whenever the token is reset in Discord.
 # Uses the same service account as the deploys; if it says permission denied, give that account "Secret Manager Admin"
 # in Google Cloud (IAM) once.
-name: Set the Discord bot token
+name: Set the server keys
 on:
   workflow_dispatch:
 permissions:
@@ -22,12 +23,19 @@ jobs:
           SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_LOOT_GOBLINS_ROSTER }}
           BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           RH_KEY: ${{ secrets.RAIDHELPER_KEY }}
+          WCL_ID: ${{ secrets.WCL_CLIENT_ID }}
+          WCL_SECRET: ${{ secrets.WCL_CLIENT_SECRET }}
         run: |
-          if [ -z "$BOT_TOKEN" ] && [ -z "$RH_KEY" ]; then echo "Add DISCORD_BOT_TOKEN (or RAIDHELPER_KEY) to the repo's Actions secrets first."; exit 1; fi
+          if [ -z "$BOT_TOKEN" ] && [ -z "$RH_KEY" ] && [ -z "$WCL_ID" ]; then echo "Add DISCORD_BOT_TOKEN, RAIDHELPER_KEY or WCL_CLIENT_ID to the repo's Actions secrets first."; exit 1; fi
           KEY="$RUNNER_TEMP/sa.json"; printf '%s' "$SA_KEY" > "$KEY"
           export GOOGLE_APPLICATION_CREDENTIALS="$KEY"
           if [ -n "$BOT_TOKEN" ]; then printf '%s' "$BOT_TOKEN" | npx --yes firebase-tools@14 functions:secrets:set DISCORD_BOT_TOKEN --data-file - --project loot-goblins-roster --non-interactive --force; fi
           # The Raid Helper API key (optional): a server admin types /apikey in Discord; save it as the RAIDHELPER_KEY repo secret.
           if [ -n "$RH_KEY" ]; then printf '%s' "$RH_KEY" | npx --yes firebase-tools@14 functions:secrets:set RAIDHELPER_KEY --data-file - --project loot-goblins-roster --non-interactive --force; fi
+          # Warcraft Logs (optional): the Client ID and Secret from https://www.warcraftlogs.com/api/clients/
+          if [ -n "$WCL_ID" ] && [ -n "$WCL_SECRET" ]; then
+            printf '%s' "$WCL_ID" | npx --yes firebase-tools@14 functions:secrets:set WCL_CLIENT_ID --data-file - --project loot-goblins-roster --non-interactive --force
+            printf '%s' "$WCL_SECRET" | npx --yes firebase-tools@14 functions:secrets:set WCL_CLIENT_SECRET --data-file - --project loot-goblins-roster --non-interactive --force
+          fi
           rm -f "$KEY"
       - run: echo "Saved. Now press Deploy the server." >> "$GITHUB_STEP_SUMMARY"

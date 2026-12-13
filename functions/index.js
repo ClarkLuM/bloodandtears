@@ -1342,6 +1342,10 @@ if (!DISCORD_ON) for (const k of ["newMember", "memberChanged", "altChanged", "d
 const raidbot = require("./raidbot")({ db, REGION, SITE, logger });
 for (const k of ["raidbotInteractions", "linkDiscord", "raidbotPlan", "raidbotAnswer", "raidbotTick", "raidHelperSync"]) if (raidbot[k]) exports[k] = raidbot[k];
 
+// Warcraft Logs (functions/wcl.js): boss damage, healing and deaths for the site. Off until WCL.on there.
+const wclMod = require("./wcl")({ db, REGION, logger });
+if (wclMod.wclSync) exports.wclSync = wclMod.wclSync;
+
 // Guild summary (bloodandtears.web.app/guild): a plain page with no JavaScript, so AI chats and other simple readers
 // can see the guild. The main site builds itself with JavaScript and reads the database after a silent sign-in,
 // which a plain fetch can't do. Only the public basics go here: names, levels, classes, races, roles, specs, guild

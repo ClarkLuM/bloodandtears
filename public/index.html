@@ -1301,6 +1301,9 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .cal-next{display:grid;gap:0;align-content:start}.cal-row{display:flex;align-items:center;gap:.5rem;padding:.4375rem .125rem;border-bottom:1px solid var(--b-sub);text-decoration:none;color:var(--text)}
 .cal-row-d{min-width:6.5rem;font-size:.8125rem;color:var(--gilt)}.cal-row b{font-weight:600}.cal-row .rr-l-go{margin-left:auto}
 @media (max-width:640px){.cal-d{min-height:2.875rem;padding:.1875rem}.cal-ev{padding:0;height:1.125rem;border-radius:var(--r-xs)}.cal-ev>b,.cal-ev>span:not(.cal-pop){display:none}.cal-ev{min-height:0}.cal-d{min-height:2.875rem}.cal-pop{position:fixed;left:50%!important;right:auto!important;top:auto;bottom:5.5rem;transform:translateX(-50%);width:min(18rem,90vw)}.cal-mo{min-width:7.5rem}.cal-row{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:0}.cal-row>*{grid-column:1}.cal-row>.tag{grid-column:2;grid-row:1/span 3;align-self:center}.cal-row>.rr-l-go{display:none}.cal-row-d{min-width:0;font-size:.75rem}}
+.wl-card{gap:.75rem}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.wl-boss{display:grid;gap:.375rem;padding:.625rem .75rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}
+.wl-top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.wl-mine li{display:flex;justify-content:space-between;gap:.75rem;font-size:var(--fs-body-sm);border-bottom:1px solid var(--b-sub);padding-bottom:.375rem}
 .rn-page{max-width:56rem;margin:0 auto;width:100%}.rn-card{padding:0;overflow:hidden;gap:0}
 .rn-who{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.25rem 1.25rem}.rn-who h2{margin:0}
 .rn-who .rsu-g{background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg);padding:.625rem .75rem}
@@ -4094,8 +4097,9 @@ const FRAMES={pvp:["Warlord frame",["#e36a78","#5c0a18","#f39aa3","#3d0610"]],cr
   dressed:["Royal frame",["#c79bf2","#4b2a7a","#e3c9ff","#331a57"]],collector:["Amethyst frame",["#f08fd8","#6e1f5c","#ffc4f0","#4a123d"]],
   speed:["Lightning frame",["#7fc4ff","#1d4f8a","#bfe2ff","#123560"]],faithful:["Oak frame",["#b9a06a","#4f3f1f","#d9c594","#362a12"]],
   gatherer:["Wild frame",["#9bd66f","#35601c","#c6efa5","#234312"]],crafter:["Forge frame",["#ff9d4d","#7a3306","#ffc08a","#532103"]],
-  hearth:["Hearth frame",["#f4b8a0","#7d3b28","#ffd9c9","#56261a"]]};
-const FRAME_OF={hk:"pvp",dungeons:"crawler",gear:"dressed",epics:"collector",speed:"speed",oldest:"faithful"};
+  hearth:["Hearth frame",["#f4b8a0","#7d3b28","#ffd9c9","#56261a"]],blood:["Blood frame",["#ff6b6b","#6e0f1c","#ffb3b3","#45060f"]],
+  life:["Spring frame",["#8ff0c8","#11604a","#c9fbe6","#0a3f31"]]};
+const FRAME_OF={hk:"pvp",dungeons:"crawler",gear:"dressed",epics:"collector",speed:"speed",oldest:"faithful",dps:"blood",hps:"life"};
 function frameFor(key){const k=String(key||"");
   if(k.startsWith("cls:")){const cc=CLASSES[k.slice(4)]||"#bfaea9";return{name:"Champion frame",f:[mix(cc,"#ffffff",.3),mix(cc,"#000000",.55),mix(cc,"#ffffff",.55),mix(cc,"#000000",.7)]}}
   const kind=FRAME_OF[k]||(GATHERING.includes(k)?"gatherer":PRIMARY.includes(k)?"crafter":SECONDARY.includes(k)?"hearth":null);
@@ -5273,7 +5277,7 @@ function youLine(rows,fmt){const i=rows.findIndex(r=>isMine(r[0]));if(i<0)return
 // Hall of Titles: a grid of frame tiles, one per title. Tap one for how it's won, its frame, the reign and who's next.
 // Professions and classes show only the held titles until "Show every title".
 function hallOfTitles(inner){
-  const l=titleList(),groups=["Guild","Professions","Classes"],cur=S.ui.hotOpen;
+  const l=titleList(),groups=["Guild","Raids","Professions","Classes"],cur=S.ui.hotOpen;
   const first=m=>String(nameOf(m)).split(" ")[0];
   const tile=x=>{const fr=frameFor(x.k),rg=x.holder?reignOf(x.k,x.holder[0].id):null,open=cur===x.k;
     const sw=fr?h("span",{class:"hot-fr",style:`background:linear-gradient(135deg,${fr.f[0]},${fr.f[1]} 35%,${fr.f[2]} 55%,${fr.f[3]})`,"aria-hidden":"true"}):h("span",{class:"hot-fr none","aria-hidden":"true"});
@@ -5364,7 +5368,7 @@ function viewRecords(){
     // then Raid Recaps, Title history, Best Duos and the page links.
     // The page order matches what you see, so keyboards and screen readers go the same way.
     podiumCard(),
-    h("div",{class:"rec-top rec-a"},h("div",{class:"rec-left"},recBoards(),raceCard()),raidRecaps(),duosCard(),
+    h("div",{class:"rec-top rec-a"},h("div",{class:"rec-left"},recBoards(),wclBoards(),raceCard()),raidRecaps(),duosCard(),
     titleHistory(),h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
     h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →")))),
     h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
@@ -5624,6 +5628,7 @@ function weekCard(){
 
 /* ---------- Titles ---------- */
 // Whoever is on their own at the top of a board holds its title, until someone overtakes them. Needs two or more on the board.
+const WCL_TITLES={dps:"Bloodletter",hps:"Lifebinder",deaths:"Floor Inspector"};
 const TITLES={hk:"Most Wanted",dungeons:"Dungeon Crawler",gear:"Best Dressed",Mining:"Master Miner",Herbalism:"Green Thumb",Skinning:"Master Skinner",
   Alchemy:"Master Alchemist",Blacksmithing:"Master Smith",Enchanting:"Master Enchanter",Engineering:"Chief Engineer",Leatherworking:"Master Leatherworker",
   Tailoring:"Master Tailor",Cooking:"Head Chef","First Aid":"Field Medic",Fishing:"Master Angler"};
@@ -5639,7 +5644,9 @@ function titleSpecs(){
     ["epics","Collector","Most epics on",m=>epicsOf(m)||null,v=>pl(v,"epic"),"Guild"],
     ["speed","Speed Demon","Most levels gained this week",m=>weekGained(m)||null,v=>"+"+pl(v,"level"),"Guild"],
     ["oldest","Old Faithful","Longest on the site",daysOn,v=>pl(v,"day"),"Guild"],
-    ...[...PRIMARY,...SECONDARY].map(p=>[p,TITLES[p],"Highest "+p,profBoard(p)[2],v=>v+" / 300","Professions"])];
+    ...[...PRIMARY,...SECONDARY].map(p=>[p,TITLES[p],"Highest "+p,profBoard(p)[2],v=>v+" / 300","Professions"]),
+    // From Warcraft Logs (only once there are logs).
+    ...(wclReports().length?WCL_BOARDS.map(([k,,how,get,fmt])=>[k,WCL_TITLES[k],how,get,fmt,"Raids"]):[])];
   for(const c of Object.keys(CLASSES).filter(c=>recPool().filter(m=>m.cls===c).length>=2).sort())
     out.push(["cls:"+c,"Top "+c,"Best-geared "+c,m=>m.cls===c?gearScore(m)||null:null,v=>fmtN(v)+" gear score","Classes"]);
   return out}
@@ -5989,12 +5996,71 @@ const rhUrlOf=e=>{const d=S.raidHelper||{};return d.server&&e.channel&&e.id?"htt
 function classGap(g){const have=new Set(g.going.map(x=>x.m.cls).filter(Boolean));if(!g.going.length)return"";
   const guild=[...new Set(S.members.filter(m=>memberState(m)==="current"&&(+m.level||0)>=55).map(m=>m.cls).filter(c=>CLASSES[c]))];
   const miss=guild.filter(c=>!have.has(c)).sort();return miss.length?"no "+miss.join(", ")+" yet":"every class covered"}
+/* ---------- Warcraft Logs ---------- */
+// The server copies the guild's newest Warcraft Logs reports into guild/wcl every hour (functions/wcl.js): each boss
+// pull with how long it took, and for kills everyone's damage and healing; deaths for every pull.
+// Names are matched to characters on the roster by name.
+const wclReports=()=>((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code);
+const wclUrl=r=>(r.host||"https://titan.warcraftlogs.com")+"/reports/"+r.code;
+// A character's in-game name is the log's name: their full site name, their character name, or its first word.
+const wclKeys=m=>[...new Set([nameOf(m),m.char,m.first].filter(Boolean).map(x=>String(x).trim().toLowerCase()))];
+const wclWho=n=>{const k=String(n||"").toLowerCase();return k?[...S.members,...S.alts].find(m=>wclKeys(m).includes(k))||null:null};
+const mss=ms=>{const s=Math.round((+ms||0)/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const perSec=(v,ms)=>ms>0?Math.round(v/(ms/1000)):0;
+// Everyone's numbers across every report, worked out once per copy of the logs: best damage and healing per second
+// on any boss kill (and on each boss), and deaths on every pull, wipes included.
+let _wcs=null,_wcsFor=null;
+function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcs)return _wcs;_wcsFor=d;const st=new Map();
+  const get=n=>{const k=String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,bosses:{}});return st.get(k)};
+  for(const r of wclReports())for(const f of r.fights||[]){
+    for(const n of f.dead||[])get(n).deaths++;
+    if(!f.kill||!f.ms)continue;
+    for(const[kind,list]of[["dps",f.dmg],["hps",f.heal]])for(const[n,,v]of list||[]){const x=get(n),ps=perSec(v,f.ms),b=x.bosses[f.boss]||(x.bosses[f.boss]={});
+      if(!x[kind]||ps>x[kind].v)x[kind]={v:ps,boss:f.boss};if(!b[kind]||ps>b[kind])b[kind]=ps}}
+  return _wcs=st}
+// How far the guild has got in a raid, from the logs: bosses killed, out of the raid's bosses when the logs list them.
+// Going in isn't clearing it (Clark, 13 Dec 2026): it only counts as cleared once every boss is down.
+function wclBosses(raid){const rs=wclReports().filter(r=>zoneKey(r.zone)===zoneKey(raid)),down=new Set(),all=new Set();
+  for(const r of rs){for(const b of r.bosses||[])all.add(b);for(const f of r.fights||[])if(f.kill)down.add(f.boss)}
+  return{down:down.size,total:all.size,cleared:all.size>0&&[...all].every(b=>down.has(b))}}
+const wclOf=m=>{if(!m)return null;const st=wclStats();for(const k of wclKeys(m))if(st.has(k))return st.get(k);return null};
+// Logs for one raid night: reports that started between three hours before and eight hours after it.
+const wclFor=t=>wclReports().filter(r=>r.start>t-3*36e5&&r.start<t+8*36e5);
+function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
+  const who=(n,v,ms,cls)=>{const m=wclWho(n);return h("span",{class:"rsu-chip"},classIcon(m?m.cls:cls),m?charLink(m):n,h("span",{class:"ter"}," "+fmtN(perSec(v,ms))))};
+  return h("section",{class:"card wl-card","aria-labelledby":"wl-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wl-h"},"From the Logs"),
+      h("span",{class:"small"},rs.map((r,i)=>[i?" · ":"",h("a",{href:wclUrl(r),target:"_blank",rel:"noopener"},rs.length>1?"Log "+(i+1)+" ↗":"Full log ↗")]))),
+    h("ul",{class:"wl-list"},rs.flatMap(r=>(r.fights||[]).map(f=>h("li",{class:"wl-boss"+(f.kill?" kill":"")},
+      h("div",{class:"wl-top"},h("b",{},f.boss),f.kill?h("span",{class:"tag gold"},"Killed in "+mss(f.ms)):h("span",{class:"tag"},"Wipe"+(f.pct?" at "+f.pct+"%":"")),
+        (f.dead||[]).length?h("span",{class:"small ter"},(f.dead.length===1?"1 death":f.dead.length+" deaths")):null),
+      f.kill&&(f.dmg||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Damage:"),f.dmg.slice().sort((a,b)=>b[2]-a[2]).slice(0,3).map(([n,c,v])=>who(n,v,f.ms,c))):null,
+      f.kill&&(f.heal||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Healing:"),f.heal.slice().sort((a,b)=>b[2]-a[2]).slice(0,2).map(([n,c,v])=>who(n,v,f.ms,c))):null)))),
+    h("p",{class:"small ter",style:"margin:0"},"A second, from Warcraft Logs. Kills show the top damage and healing; deaths count every pull."))}
+// Character page: their best damage and healing a second on each boss.
+function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!x.deaths)return null;
+  const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),rows=Object.entries(x.bosses).sort((a,b)=>((heal?b[1].hps:b[1].dps)||0)-((heal?a[1].hps:a[1].dps)||0));
+  return h("section",{class:"card","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raid logs"),
+    h("p",{class:"small",style:"margin:0"},[x.dps?["Best damage ",h("b",{},fmtN(x.dps.v)+" a second")," on "+x.dps.boss]:null,x.dps&&x.hps?" · ":null,x.hps?[x.dps?"best healing ":"Best healing ",h("b",{},fmtN(x.hps.v)+" a second")," on "+x.hps.boss]:null,
+      (x.dps||x.hps)&&x.deaths?" · ":null,x.deaths?(x.deaths===1?"1 death":x.deaths+" deaths"):null]),
+    rows.length?h("ul",{class:"wl-mine"},rows.map(([b,v])=>h("li",{},h("span",{},b),h("span",{class:"ter"},[v.dps?fmtN(v.dps)+" damage":null,v.hps?fmtN(v.hps)+" healing":null].filter(Boolean).join(" · ")+" a second")))):null)}
+// Records: best damage, best healing and most deaths, on one card with a switch.
+const WCL_BOARDS=[["dps","Damage","Best damage a second on a raid boss",m=>{const x=wclOf(m);return x&&x.dps?x.dps.v:null},v=>fmtN(v)+" a second"],
+  ["hps","Healing","Best healing a second on a raid boss",m=>{const x=wclOf(m);return x&&x.hps?x.hps.v:null},v=>fmtN(v)+" a second"],
+  ["deaths","Deaths","Most deaths in raids",m=>{const x=wclOf(m);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")]];
+function wclBoards(){if(!wclReports().length)return null;
+  const k=WCL_BOARDS.some(b=>b[0]===S.ui.wclBoard)?S.ui.wclBoard:"dps",[,,title,get,fmt]=WCL_BOARDS.find(b=>b[0]===k),rows=ranked(get),last=wclReports()[0];
+  return h("section",{class:"card rec-card lb","aria-labelledby":"wlb-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wlb-h"},"Raid Logs"),
+      h("a",{class:"small",href:wclUrl(last),target:"_blank",rel:"noopener"},"Latest log ↗")),
+    seg("Board",WCL_BOARDS.map(b=>[b[0],b[1]]),k,v=>setUi({wclBoard:v},true)),
+    h("p",{class:"lb-title small ter"},title),youLine(rows,fmt),
+    rows.length?recList("wcl-"+k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
+    h("p",{class:"small ter",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"?"Every pull counts, wipes too.":"Your best single boss kill counts.")))}
 function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
   if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];
   const R=rhRaid(e),g=rhCame(e),u=rhUrlOf(e),t=e.start*1000;
   return[raidPage({R,t,g,back,title:e.title,note:e.desc,sub:"Raid Helper"+(e.leader?" · led by "+e.leader:""),warn:R?readyWarn({raid:raidKey(R[0])},g):null,
-    acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null]}),rhLinkCard(e)].flat()}
+    acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null]}),wclRaidCard(t),rhLinkCard(e)].flat().filter(Boolean)}
 // A raid night's page (ours or a Raid Helper event): picture header, when, actions, then Who's Coming in the sign-ups look.
 function raidPage({R,t,g,back,title,note,warn,acts,sub}){const art=R&&R[0]?dgArt(R[0]):"",want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
   // Who's coming, in the Raid Sign-ups look: the N/size counter with role slots, then each role's list, Maybe, Bench and the class mix.
@@ -6100,7 +6166,8 @@ function raidFirsts(){const all=scribeRaids().filter(r=>r.zone);
     h("ul",{class:"rf"},RAIDS.map(([name])=>{const r=firstIn(name),ppl=r?(r.ids||[]).map(memberById).filter(Boolean):[];
       const art=dgArt(name);
       return h("li",{class:"rf-row"+(r?" done":"")+(art?" art":""),style:art?`--art:url("${art}")`:null},h("span",{class:"rf-medal","aria-hidden":"true"},r?"1st":"?"),
-        h("span",{class:"rf-body"},h("span",{class:"rf-line"},h("b",{},name),r?h("span",{class:"small"},day(r.day)+" · "+(r.ids||[]).length+" there"):h("span",{class:"small ter"},"Up for grabs")),
+        h("span",{class:"rf-body"},h("span",{class:"rf-line"},h("b",{},name),r?h("span",{class:"small"},"First in "+day(r.day)+" · "+(r.ids||[]).length+" there"):h("span",{class:"small ter"},"Up for grabs"),
+            r?(()=>{const b=wclBosses(name);return h("span",{class:"tag"+(b.cleared?" gold":"")},b.cleared?"Cleared":b.down?b.down+(b.total?" of "+b.total:"")+(b.down===1&&!b.total?" boss":" bosses")+" down":"Not cleared yet")})():null),
           ppl.length?h("span",{class:"rn-who"},ppl.map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m)))):null))})),
     h("p",{class:"small ter",style:"margin:0"},"From the guild scribe's raid notes."))}
 // Raid nights the guild scribe was in: who was there. Newest first.
@@ -6656,7 +6723,7 @@ function viewChar(coll,id){
   // The card itself opens from the "Show card" button by their name.
   // On computers the Stats table and the Trophy Shelf move into the narrow column, so both columns end near each other.
   const wide=!matchMedia("(max-width:900px)").matches,stBox=wide?statsBox(m):null;
-  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),attendCard(m),journeyCard]),
+  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),attendCard(m),wclCharCard(m),journeyCard]),
     ach:mergeCards("Achievements","ach-h",[wide?null:trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
     tal:talentsCard(m),bud:buddiesCard(m),stats:stBox?h("section",{class:"card stats-side","aria-labelledby":"stats-h"},h("h2",{id:"stats-h"},"Stats"),stBox):null,
     troph:wide?trophyCard(m):null};
@@ -7696,6 +7763,7 @@ function subscribe(){
   S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","discordLinks"),snap=>{S.discordLinks=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","raidhelperPast"),snap=>{S.raidHelperPast=snap.exists()?snap.data():{};schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","wcl"),snap=>{S.wcl=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidDiscord":"raidDiscord"),snap=>{S.raidDiscord=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","streaks"),snap=>{S.streaks=snap.exists()?snap.data():null;schedule()},()=>{}));

@@ -1,0 +1,97 @@
+// ---------- Warcraft Logs ----------
+// Every hour: find the guild's newest Warcraft Logs reports and copy each boss fight's damage, healing and deaths
+// into guild/wcl for the site (raid pages, character pages, Records). Read-only: nothing is ever posted anywhere.
+//
+// Uses the free Warcraft Logs API (v2, a "client" made at https://www.warcraftlogs.com/api/clients/). The Client ID
+// and Client Secret go in the repo's GitHub secrets as WCL_CLIENT_ID and WCL_CLIENT_SECRET, then GitHub, Actions,
+// "Set the server keys" copies them into Firebase. Nothing here is deployed until WCL.on is true, so the server can
+// be deployed before the keys exist.
+//
+// Finding the guild: the first report Clark shared (seed) names its guild, or if it wasn't logged under the guild,
+// the person who uploaded it. Every report from that guild (or uploader) is picked up from then on.
+const WCL = {
+  on: false,                      // switch on once WCL_CLIENT_ID and WCL_CLIENT_SECRET are saved (README "Warcraft Logs")
+  seed: "nZBYPaQmjkWLTrzx",       // the guild's first raid log (Barrow Deeps, 13 Dec 2026)
+  // WoW Forever logs live on titan.warcraftlogs.com. The API is asked there first, then on the main site.
+  hosts: ["https://titan.warcraftlogs.com", "https://www.warcraftlogs.com"],
+  keep: 15,                       // reports kept on the site, newest first
+};
+
+const { onSchedule } = require("firebase-functions/v2/scheduler");
+const { defineSecret } = require("firebase-functions/params");
+
+module.exports = function wcl({ db, REGION, logger }) {
+  const out = { WCL };
+  if (!WCL.on) return out;
+  const ID = defineSecret("WCL_CLIENT_ID"), SECRET = defineSecret("WCL_CLIENT_SECRET");
+
+  async function token() {
+    const res = await fetch("https://www.warcraftlogs.com/oauth/token", {
+      method: "POST",
+      headers: { authorization: "Basic " + Buffer.from(ID.value().trim() + ":" + SECRET.value().trim()).toString("base64"), "content-type": "application/x-www-form-urlencoded" },
+      body: "grant_type=client_credentials",
+    });
+    if (!res.ok) throw new Error(`Warcraft Logs sign-in said ${res.status}: ${(await res.text()).slice(0, 200)}`);
+    return (await res.json()).access_token;
+  }
+  // One GraphQL question. Tries each host until one answers without errors.
+  let host = null;
+  async function ask(tok, query, variables) {
+    const tries = host ? [host] : WCL.hosts;
+    let last = "";
+    for (const h of tries) {
+      const res = await fetch(h + "/api/v2/client", { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
+      const j = await res.json().catch(() => null);
+      if (res.ok && j && j.data && !j.errors) { host = h; return j.data; }
+      last = `${h} said ${res.status} ${JSON.stringify(j && j.errors || "").slice(0, 300)}`;
+    }
+    throw new Error(last);
+  }
+
+  const PLAYER = new Set(["Warrior", "Rogue", "Paladin", "Hunter", "Mage", "Warlock", "Priest", "Druid", "Shaman"]);
+  // A table's players: [name, class, total], biggest first, pets folded into their owner by Warcraft Logs already.
+  const rows = t => ((t && t.data && t.data.entries) || []).filter(e => e && e.name && PLAYER.has(e.type))
+    .map(e => [String(e.name).slice(0, 30), e.type, Math.round(+e.total || 0)]).filter(e => e[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 40);
+
+  async function readReport(tok, code) {
+    const d = await ask(tok, `query($c:String!){reportData{report(code:$c){code title startTime endTime zone{name encounters{name}}
+      fights(killType:Encounters){id encounterID name kill startTime endTime fightPercentage}}}}`, { c: code });
+    const r = d.reportData.report;
+    const fights = (r.fights || []).filter(f => f.encounterID);
+    const one = { code: r.code, title: String(r.title || "").slice(0, 100), start: +r.startTime, end: +r.endTime, zone: r.zone ? String(r.zone.name || "") : "", bosses: ((r.zone && r.zone.encounters) || []).map(e => String(e.name || "").slice(0, 60)).filter(Boolean), host, fights: [] };
+    if (!fights.length) return one;
+    // Damage and healing for kills, deaths for every pull, in one question.
+    const parts = fights.map(f => (f.kill ? `d${f.id}:table(dataType:DamageDone,fightIDs:[${f.id}]) h${f.id}:table(dataType:Healing,fightIDs:[${f.id}]) ` : "") + `x${f.id}:table(dataType:Deaths,fightIDs:[${f.id}])`).join(" ");
+    const t = (await ask(tok, `query($c:String!){reportData{report(code:$c){${parts}}}}`, { c: code })).reportData.report;
+    one.fights = fights.map(f => ({ id: f.id, boss: String(f.name || "").slice(0, 60), kill: !!f.kill, ms: Math.max(0, f.endTime - f.startTime), pct: f.kill ? 0 : Math.round((+f.fightPercentage || 0) * 10) / 10,
+      dmg: f.kill ? rows(t["d" + f.id]) : [], heal: f.kill ? rows(t["h" + f.id]) : [],
+      dead: (((t["x" + f.id] || {}).data || {}).entries || []).filter(e => e && e.name && PLAYER.has(e.type)).map(e => String(e.name).slice(0, 30)) }));
+    return one;
+  }
+
+  out.wclSync = onSchedule({ schedule: "every 1 hours", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 120, secrets: [ID, SECRET] }, async () => {
+    const tok = await token();
+    const ref = db().doc("guild/wcl"), old = (await ref.get()).data() || {};
+    // Whose reports to look for: the guild the seed report was logged under, else whoever uploaded it.
+    let who = old.who;
+    if (!who) {
+      const s = (await ask(tok, `query($c:String!){reportData{report(code:$c){guild{id name} owner{id name}}}}`, { c: WCL.seed })).reportData.report;
+      who = s.guild ? { guild: s.guild.id, name: s.guild.name } : { user: s.owner.id, name: s.owner.name };
+    }
+    const by = who.guild ? `guildID:${+who.guild}` : `userID:${+who.user}`;
+    const list = (await ask(tok, `{reportData{reports(${by},limit:${WCL.keep}){data{code startTime endTime}}}}`)).reportData.reports.data || [];
+    if (!list.some(r => r.code === WCL.seed) && !(old.reports || []).length) list.push({ code: WCL.seed, endTime: 0 });
+    // Only reports that are new, or still changing (live logging, or finished in the last six hours), are read again.
+    const have = new Map((old.reports || []).map(r => [r.code, r]));
+    const reports = [];
+    for (const r of list.slice(0, WCL.keep)) {
+      const o = have.get(r.code);
+      if (o && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3) { reports.push(o); continue; }
+      try { reports.push(await readReport(tok, r.code)); } catch (e) { logger.error(`Warcraft Logs report ${r.code}`, String(e).slice(0, 400)); if (o) reports.push(o); }
+    }
+    reports.sort((a, b) => b.start - a.start);
+    await ref.set({ who, host, reports, at: new Date().toISOString() });
+    logger.info(`Warcraft Logs: ${reports.length} reports for ${who.name}`);
+  });
+  return out;
+};
