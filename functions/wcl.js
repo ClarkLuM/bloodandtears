@@ -85,8 +85,14 @@ module.exports = function wcl({ db, REGION, logger }) {
   }
 
   out.wclSync = onSchedule({ schedule: "every 1 hours", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 120, secrets: [ID, SECRET] }, async () => {
+    const ref = db().doc("guild/wcl");
+    // Anything that goes wrong is saved on guild/wcl too, so officers can see it on Records without the console.
+    try { await sync(ref); }
+    catch (e) { logger.error("Warcraft Logs", String(e).slice(0, 500)); await ref.set({ error: String(e && e.message || e).slice(0, 500), errorAt: new Date().toISOString() }, { merge: true }); }
+  });
+  async function sync(ref) {
     const tok = await token();
-    const ref = db().doc("guild/wcl"), old = (await ref.get()).data() || {};
+    const old = (await ref.get()).data() || {};
     // Whose reports to look for: the guild the seed report was logged under, else whoever uploaded it.
     let who = old.who;
     if (!who) {
@@ -105,8 +111,8 @@ module.exports = function wcl({ db, REGION, logger }) {
       try { reports.push(await readReport(tok, r.code)); } catch (e) { logger.error(`Warcraft Logs report ${r.code}`, String(e).slice(0, 400)); if (o) reports.push(o); }
     }
     reports.sort((a, b) => b.start - a.start);
-    await ref.set({ who, host, reports, at: new Date().toISOString() });
+    await ref.set({ who, host, reports, found: list.length, at: new Date().toISOString(), error: null });
     logger.info(`Warcraft Logs: ${reports.length} reports for ${who.name}`);
-  });
+  }
   return out;
 };

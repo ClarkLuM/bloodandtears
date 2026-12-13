@@ -6130,7 +6130,14 @@ const WCL_BOARDS=[["dps","Damage","Best damage a second on a raid boss",m=>{cons
   ["hps","Healing","Best healing a second on a raid boss",m=>{const x=wclOf(m);return x&&x.hps?x.hps.v:null},v=>fmtN(v)+" a second"],
   ["deaths","Deaths","Most deaths in raids",m=>{const x=wclOf(m);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")],
   ["first","First down","Most often the first to die",m=>{const x=wclOf(m);return x?x.first||null:null},v=>v+(v===1?" time":" times")]];
-function wclBoards(){if(!wclReports().length)return null;
+// Officers only, while no raid logs show: what the server's last Warcraft Logs check found, or what went wrong.
+function wclStatus(){if(!isOfficer())return null;const d=S.wcl,when=t=>t?new Date(t).toLocaleString("en-AU",{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
+  const all=(d&&d.reports)||[],zones=[...new Set(all.map(r=>r.zone||"no zone"))];
+  const msg=!d?"The server hasn't checked Warcraft Logs yet. It checks every hour."
+    :d.error&&(!d.at||d.errorAt>d.at)?"Last check ("+when(d.errorAt)+") went wrong: "+d.error
+    :"Checked "+when(d.at)+(d.who?" · following "+(d.who.guild?"guild ":"")+d.who.name:"")+" · "+all.length+(all.length===1?" log":" logs")+(zones.length?" ("+zones.join(", ")+")":"")+", none from the guild's raids yet.";
+  return h("section",{class:"card rec-card"},h("h2",{},"Raid Logs"),h("p",{class:"small",style:"margin:0"},h("span",{class:"tag"},"Officers"),"  "+msg))}
+function wclBoards(){if(!wclReports().length)return wclStatus();
   const k=WCL_BOARDS.some(b=>b[0]===S.ui.wclBoard)?S.ui.wclBoard:"dps",[,,title,get,fmt]=WCL_BOARDS.find(b=>b[0]===k),rows=ranked(get),last=wclReports()[0];
   return h("section",{class:"card rec-card lb","aria-labelledby":"wlb-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wlb-h"},"Raid Logs"),
       h("a",{class:"small",href:wclUrl(last),target:"_blank",rel:"noopener"},"Latest log ↗")),
