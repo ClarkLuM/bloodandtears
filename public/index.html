@@ -1306,7 +1306,14 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .gg-mark{stroke:var(--gilt,#c9a45c);stroke-dasharray:3 3}.gg-mk{fill:var(--accent-text);font-size:11px}.gg-dot{fill:#f3e2c0;stroke:#1b1512;stroke-width:2}.gg-hit{fill:transparent;cursor:pointer;outline:none}.gg-hit:focus-visible{fill:color-mix(in srgb,#f3e2c0 10%,transparent)}
 .gg-tip{margin:0}.gg-key{display:flex;gap:1rem;flex-wrap:wrap;color:var(--sec)}.gg-key em{display:inline-block;width:.625rem;height:.625rem;border-radius:2px;margin-right:.375rem}
 @media (max-width:640px){.gg-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.gg-n b{font-size:1.375rem}.gg-n span,.gg-n i{font-size:var(--fs-caption);display:block;margin:0}.gg .seg{width:100%}.gg .seg button{flex:1}}
-.wl-card{gap:.75rem}.parse{display:inline-block;margin-left:.25rem;min-width:1.5rem;text-align:center;font-weight:700;font-size:var(--fs-caption);color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 14%,transparent);border-radius:var(--r-md);padding:0 .3125rem;line-height:1.125rem}
+.wl-card{gap:.75rem}.wl-b{display:grid;gap:.75rem;padding:.875rem 1rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}.wl-b.kill{border-color:color-mix(in srgb,var(--gilt,#c9a45c) 45%,var(--b-sub))}
+.wl-head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}.wl-head h3{margin:0;font-size:1.125rem}.wl-gold{color:var(--accent-text)}
+.wl-pulls{display:flex;gap:.25rem;flex-wrap:wrap}.wl-pull{position:relative;width:2.25rem;height:1.75rem;border-radius:var(--r-sm,4px);background:color-mix(in srgb,#b3262e 20%,var(--raised));border:1px solid var(--b-sub);overflow:hidden;display:grid;place-items:center;font-size:.6875rem;font-weight:700;color:var(--text)}
+.wl-pull i{position:absolute;left:0;bottom:0;top:0;width:var(--hp);background:color-mix(in srgb,#d0414a 55%,transparent)}.wl-pull span{position:relative}.wl-pull.k{background:color-mix(in srgb,#e6c35c 30%,var(--raised));border-color:#e6c35c;color:#f3d48a}
+.wl-cols{display:grid;grid-template-columns:3fr 2fr;gap:1rem}.wl-cols h4{margin:0 0 .375rem}@media (max-width:700px){.wl-cols{grid-template-columns:1fr}}
+.wl-bars{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}.wl-bars li{position:relative;display:flex;align-items:center;gap:.5rem;padding:.3125rem .5rem;border-radius:var(--r-md);font-size:var(--fs-body-sm);isolation:isolate}
+.wl-bars li::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:inherit;background:color-mix(in srgb,var(--cc) 22%,transparent);border-left:2px solid var(--cc);z-index:-1}
+.wl-rank{width:1rem;color:var(--sec);font-size:var(--fs-caption);text-align:center}.wl-who{display:flex;align-items:center;gap:.375rem;min-width:0;flex:1}.wl-v{font-weight:700;font-variant-numeric:tabular-nums}.wl-v small{font-weight:400;color:var(--sec)}.parse{display:inline-block;margin-left:.25rem;min-width:1.5rem;text-align:center;font-weight:700;font-size:var(--fs-caption);color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 14%,transparent);border-radius:var(--r-md);padding:0 .3125rem;line-height:1.125rem}
 .wl-parse-line{display:flex;align-items:center;flex-wrap:wrap;gap:.125rem}.wl-parse-line .parse{font-size:var(--fs-body-sm);margin-left:0}.wl-fast{display:grid;gap:.375rem}.wl-fast h3{margin:0}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
 .wl-boss{display:grid;gap:.375rem;padding:.625rem .75rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}
 .wl-top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.wl-mine li{display:flex;justify-content:space-between;gap:.75rem;font-size:var(--fs-body-sm);border-bottom:1px solid var(--b-sub);padding-bottom:.375rem}
@@ -6128,15 +6135,28 @@ const wclMember=(r,n)=>wclMatch(r).get(n)||null;
 // Logs for one raid night: reports that started between three hours before and eight hours after it.
 const wclFor=t=>wclReports().filter(r=>r.start>t-3*36e5&&r.start<t+8*36e5);
 function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
-  let r0=null;const who=(n,v,ms,cls,f)=>{const m=wclMember(r0,n),p=((f.parse||[]).find(x=>x[0]===n)||[])[1];return h("span",{class:"rsu-chip"},classIcon(m?m.cls:cls),m?charLink(m):n,h("span",{class:"ter"}," "+fmtN(perSec(v,ms))),parseTag(p))};
+  // One card per boss: a strip with a block per pull (how much health the boss had left, gold for the kill), then for
+  // the kill the damage and healing as bars in class colour, with parse badges.
+  const bosses=[];for(const r of rs)for(const f of r.fights||[]){let b=bosses.find(x=>x.r===r&&x.boss===f.boss);if(!b)bosses.push(b={r,boss:f.boss,pulls:[]});b.pulls.push(f)}
+  const bars=(r,f,list,n,kind)=>{const rows=list.slice().sort((a,b)=>b[2]-a[2]).slice(0,n),max=rows.length?rows[0][2]:1;
+    return h("ol",{class:"wl-bars"},rows.map(([nm,c,v],i)=>{const m=wclMember(r,nm),p=((f.parse||[]).find(x=>x[0]===nm)||[])[1],cc=CLASSES[m?m.cls:c]||"#bfaea9";
+      return h("li",{style:`--w:${Math.max(4,Math.round(v/max*100))}%;--cc:${cc}`},h("span",{class:"wl-rank"},String(i+1)),h("span",{class:"wl-who"},classIcon(m?m.cls:c),m?charLink(m):h("span",{class:"ter"},nm)),
+        h("span",{class:"wl-v"},fmtN(perSec(v,f.ms)),h("small",{}," "+kind)),parseTag(p))}))};
+  const card=b=>{const kill=b.pulls.find(f=>f.kill),deaths=b.pulls.reduce((a,f)=>a+(f.dead||[]).length,0),art=dgArt(b.r.zone)||"";
+    const firsts=new Map();for(const f of b.pulls)if((f.dead||[]).length){const m=wclMember(b.r,f.dead[0]),k=m?nameOf(m):f.dead[0];firsts.set(k,(firsts.get(k)||0)+1)}
+    const floor=[...firsts.entries()].sort((a,c)=>c[1]-a[1])[0];
+    return h("li",{class:"wl-b"+(kill?" kill":"")},
+      h("div",{class:"wl-head"},h("div",{},h("h3",{},b.boss),h("p",{class:"small",style:"margin:0"},kill?[h("b",{class:"wl-gold"},"Killed in "+mss(kill.ms)),b.pulls.length>1?" on pull "+pullNo(b.r,kill):" first try"]:[h("b",{},"Not down yet"),", best try "+Math.min(...b.pulls.map(f=>f.pct||100))+"% left"],
+          deaths?" · "+deaths+(deaths===1?" death":" deaths"):null)),
+        h("div",{class:"wl-pulls",role:"img","aria-label":b.pulls.map((f,i)=>"Pull "+(i+1)+": "+(f.kill?"kill":"wipe at "+f.pct+"%")).join(", ")},
+          b.pulls.map((f,i)=>h("span",{class:"wl-pull"+(f.kill?" k":""),style:"--hp:"+(f.kill?0:Math.min(100,f.pct||100))+"%",title:"Pull "+(i+1)+": "+(f.kill?"kill, "+mss(f.ms):"wipe at "+f.pct+"%")},h("i",{}),h("span",{},f.kill?"✓":String(Math.round(f.pct))))))),
+      kill&&(kill.dmg||[]).length?h("div",{class:"wl-cols"},h("div",{},h("h4",{class:"gt-eb"},"Damage"),bars(b.r,kill,kill.dmg,5,"dps")),
+        (kill.heal||[]).length?h("div",{},h("h4",{class:"gt-eb"},"Healing"),bars(b.r,kill,kill.heal,3,"hps")):null):null,
+      floor?h("p",{class:"small ter",style:"margin:0"},"First to the floor: "+floor[0]+(floor[1]>1?" ("+floor[1]+" pulls)":"")):null)};
   return h("section",{class:"card wl-card","aria-labelledby":"wl-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wl-h"},"From the Logs"),
       h("span",{class:"small"},rs.map((r,i)=>[i?" · ":"",h("a",{href:wclUrl(r),target:"_blank",rel:"noopener"},rs.length>1?"Log "+(i+1)+" ↗":"Full log ↗")]))),
-    h("ul",{class:"wl-list"},rs.flatMap(r=>(r0=r,r.fights||[]).map(f=>h("li",{class:"wl-boss"+(f.kill?" kill":"")},
-      h("div",{class:"wl-top"},h("b",{},f.boss),f.kill?h("span",{class:"tag gold"},"Killed in "+mss(f.ms)+(pullNo(r,f)>1?" on pull "+pullNo(r,f):" first try")):h("span",{class:"tag"},"Pull "+pullNo(r,f)+": wipe"+(f.pct?" at "+f.pct+"%":"")),
-        (f.dead||[]).length?h("span",{class:"small ter"},(f.dead.length===1?"1 death":f.dead.length+" deaths")+" · first down: "+(wclMember(r,f.dead[0])?nameOf(wclMember(r,f.dead[0])):f.dead[0])):null),
-      f.kill&&(f.dmg||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Damage:"),f.dmg.slice().sort((a,b)=>b[2]-a[2]).slice(0,3).map(([n,c,v])=>who(n,v,f.ms,c,f))):null,
-      f.kill&&(f.heal||[]).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Healing:"),f.heal.slice().sort((a,b)=>b[2]-a[2]).slice(0,2).map(([n,c,v])=>who(n,v,f.ms,c,f))):null)))),
-    h("p",{class:"small ter",style:"margin:0"},"A second, from Warcraft Logs. The coloured number is their parse: how they did against everyone else on that boss."))}
+    h("ul",{class:"wl-list"},bosses.map(card)),
+    h("p",{class:"small ter",style:"margin:0"},"From Warcraft Logs. Each block is a pull and how much health the boss had left; the coloured number is a parse."))}
 // Character page: their best damage and healing a second on each boss.
 function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!x.deaths)return null;
   const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),rows=Object.entries(x.bosses).sort((a,b)=>((heal?b[1].hps:b[1].dps)||0)-((heal?a[1].hps:a[1].dps)||0));
