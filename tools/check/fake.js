@@ -52,7 +52,7 @@ if(store.members&&store.members.u2)store.members.u2.played={34:262000};
 // A Warcraft Logs report for that raid (functions/wcl.js writes guild/wcl): one kill and one wipe.
 {const st=(Math.floor(Date.now()/1000)-2*3600)*1000;store.guild=store.guild||{};
  if(!store.guild.wcl)store.guild.wcl={host:"https://titan.warcraftlogs.com",reports:[{code:"old1",title:"Barrow Deeps",start:st-7*864e5,end:st-7*864e5+3600e3,zone:"The Barrow Deeps",bosses:["Barrow Warden","The Lich Below"],fights:[{id:1,boss:"Barrow Warden",kill:true,ms:200000,pct:0,dmg:[["Clark Clark","Rogue",70000,"Combat"]],heal:[],dead:[],parse:[["Clark Clark",70]]}]},{code:"abc123",title:"Barrow Deeps",start:st+600e3,end:st+5400e3,zone:"The Barrow Deeps",bosses:["Barrow Warden","The Lich Below"],fights:[
-  {id:1,boss:"Barrow Warden",kill:false,ms:142000,pct:34.5,dmg:[],heal:[],dead:["Player (1)","Player (2)","Player (1)"]},
+  {id:1,boss:"Barrow Warden",kill:false,ms:142000,pct:34.5,dmg:[["Player (1)","Rogue",48000,"Combat"],["Player (2)","Warrior",30100,"Protection"]],heal:[["Player (3)","Druid",52000,"Restoration"]],dead:["Player (1)","Player (2)","Player (1)"]},
   {id:3,boss:"Chillhowl",kill:false,ms:90000,pct:62.4,dmg:[],heal:[],dead:["Player (2)"]},{id:2,boss:"Barrow Warden",kill:true,ms:151000,pct:0,dmg:[["Player (1)","Rogue",61000,"Combat"],["Player (2)","Warrior",40200,"Protection"],["Someone Else","Mage",52000,"Fire"]],heal:[["Player (3)","Druid",70500,"Restoration"]],dead:["Player (2)"],parse:[["Player (1)",96],["Player (2)",41],["Player (3)",78],["Someone Else",62]]}]}]}}
 if(window.__seedPatch){store.guild=store.guild||{};store.guild.firsts=window.__seedPatch}
 if(window.__streaks){store.guild=store.guild||{};store.guild.streaks=window.__streaks}
