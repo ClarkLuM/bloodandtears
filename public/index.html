@@ -1306,7 +1306,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .gg-mark{stroke:var(--gilt,#c9a45c);stroke-dasharray:3 3}.gg-mk{fill:var(--accent-text);font-size:11px}.gg-dot{fill:#f3e2c0;stroke:#1b1512;stroke-width:2}.gg-hit{fill:transparent;cursor:pointer;outline:none}.gg-hit:focus-visible{fill:color-mix(in srgb,#f3e2c0 10%,transparent)}
 .gg-tip{margin:0}.gg-key{display:flex;gap:1rem;flex-wrap:wrap;color:var(--sec)}.gg-key em{display:inline-block;width:.625rem;height:.625rem;border-radius:2px;margin-right:.375rem}
 @media (max-width:640px){.gg-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.gg-n b{font-size:1.375rem}.gg-n span,.gg-n i{font-size:var(--fs-caption);display:block;margin:0}.gg .seg{width:100%}.gg .seg button{flex:1}}
-.wl-card{gap:.75rem}.wlc{gap:.75rem}.wlc-tiles{display:flex;gap:1.5rem;flex-wrap:wrap}.wlc-t b{display:block;font-size:1.5rem;line-height:1.1;color:var(--accent-text);font-variant-numeric:tabular-nums}.wlc-t span{font-size:var(--fs-caption);color:var(--sec)}
+.wl-card{gap:.75rem}.wl-tr{display:block;font-size:var(--fs-caption);font-weight:600}.wl-tr.up{color:var(--success-text,#8fc98a)}.wl-tr.down{color:#e98a8a}.wlc{gap:.75rem}.wlc-tiles{display:flex;gap:1.5rem;flex-wrap:wrap}.wlc-t b{display:block;font-size:1.5rem;line-height:1.1;color:var(--accent-text);font-variant-numeric:tabular-nums}.wlc-t span{font-size:var(--fs-caption);color:var(--sec)}
 .wlc-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.wlc-list li{display:grid;grid-template-columns:minmax(7rem,1.2fr) 2fr auto auto;align-items:center;gap:.625rem;font-size:var(--fs-body-sm)}
 .wlc-b{display:grid;min-width:0}.wlc-bar{height:.5rem;border-radius:999px;background:var(--sunken);overflow:hidden}.wlc-bar i{display:block;height:100%;width:var(--w);background:var(--cc);border-radius:inherit}
 @media (max-width:640px){.wlc-list li{grid-template-columns:1fr auto auto}.wlc-bar{grid-column:1/-1;grid-row:2}}.wl-b{display:grid;gap:.75rem;padding:.875rem 1rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}.wl-b.kill{border-color:color-mix(in srgb,var(--gilt,#c9a45c) 45%,var(--b-sub))}
@@ -4310,11 +4310,13 @@ function stampsOf(m){const out=[],a=m.armory||{};
   const been=new Set(passportOf(m).map(x=>x.name)),done=g=>(g[2]||DUNGEONS.map(d=>d[0]).filter(n=>!DG_GROUPS.some(x=>x[2]&&x[2].includes(n)))).filter(n=>!DG_ALLIANCE.includes(n)).every(n=>been.has(n));
   for(const[g,ab]of[[DG_GROUPS[0],"NS"],[DG_GROUPS[1],"ES"],[DG_GROUPS[2],"MS"]])if(done(g))out.push([ab,g[3]+": every "+g[1]+" dungeon cleared","#7fd69a"]);
   const sp=spoonsOf(m);if(sp.length)out.push(["Spoon","Wooden spoon in "+sp.join(", "),"#b98a5a"]);
+  // Their best Warcraft Logs parse, in its colour, from blue (50) up.
+  const wx=wclOf(m);if(wx&&wx.parse!=null&&wx.parse>=50)out.push([String(wx.parse),"Best raid parse: "+wx.parse+" on "+wx.parseBoss,parseCol(wx.parse),"parse"]);
   return out}
 // The card's picture has room for three seals beside the level: the biggest three, then "+2" for the rest
 // (pointing at it lists them; the card's page explains every seal).
 const STAMP_ORDER=["1st","60","Epic","No.1","300"];
-function trimStamps(list){const rank=s=>{const i=STAMP_ORDER.indexOf(s[0]);return i<0?STAMP_ORDER.length:i};
+function trimStamps(list){const rank=s=>{if(s[3]==="parse")return+s[0]>=95?1.5:4.5;const i=STAMP_ORDER.indexOf(s[0]);return i<0?STAMP_ORDER.length:i};
   const l=list.map((s,i)=>[s,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
   if(l.length<=4)return l;const rest=l.slice(3);return[...l.slice(0,3),["+"+rest.length,rest.map(s=>s[1]).join(" · "),"#bfaea9"]]}
 // Boards where this character is last (three or more on the board).
@@ -4576,6 +4578,10 @@ function feedItems(){
   // Each line has a kind, so Guild History can filter: level, loot, title, guild (joins and leaves), prof, pvp, dungeon, other.
   const out=[],push=(at,parts,k="other",m=null,bit)=>{const t=Date.parse(at||"");if(t)out.push({t,parts,k,who:m?nameOf(m).toLowerCase():"",m,bit})};
   const who=feedWho;
+  // From the guild's Warcraft Logs: first kills of each raid boss, and parses of 95 or more.
+  for(const e of wclEvents()){const at=new Date(e.t).toISOString();
+    if(e.k==="first")push(at,["Blood and Tears killed ",h("b",{},e.boss)," for the first time"],"dungeon");
+    else push(at,[who(e.m)," pulled a ",parseTag(e.p)," parse on ",h("b",{},e.boss)],"dungeon",e.m)}
   // Boss kills the guild scribe saw: one line per group per dungeon per day, naming the bosses in the order they fell.
   const sc=S.scribe||{},kb=new Map();
   for(const k of Array.isArray(sc.kills)?sc.kills:[]){const day=String(k.at).slice(0,10),key=day+"|"+k.zone+"|"+[...(k.ids||[])].sort().join(",");
@@ -4642,6 +4648,9 @@ function newsItems(){
     const big=k==="epic"||k==="lv60";
     add(t,big?"Guild first":"First",big?"n-big":"n-first",[feedWho(m),k==="epic"?[" found the guild's first epic",f.item&&f.item.id?[": ",qLink(f.item)]:""]:k==="blue"?[" found the guild's first blue",f.item&&f.item.id?[": ",qLink(f.item)]:""]
       :k.startsWith("lv")?" is the guild's first level "+k.slice(2):" is the guild's "+FIRST_WORDS[k]],(k==="epic"&&f.item?"loot|"+f.id+"|"+String(f.item.name||"").toLowerCase():k.startsWith("lv")?"lv|"+f.id+"|"+k.slice(2):""))}
+  for(const e of wclEvents()){if(now-e.t>NEWS_DAYS*864e5)continue;
+    if(e.k==="first")add(e.t,"Boss down","n-big",["Blood and Tears killed ",h("b",{},e.boss)," for the first time"],"wclf|"+e.boss);
+    else add(e.t,"Parse","n-epic",[feedWho(e.m)," pulled a ",parseTag(e.p)," on ",h("b",{},e.boss)],"wclp|"+e.m.id+"|"+e.boss)}
   for(const x of feedItems()){if(now-x.t>NEWS_DAYS*864e5)continue;
     const q=x.k==="loot"&&x.bit&&x.bit.getAttribute?+((/--q(\d)/.exec(x.bit.getAttribute("style")||"")||[])[1]||0):0;
     if(x.k==="loot"&&q>=4)add(x.t,q>=5?"Legendary":"Epic loot","n-epic",x.parts,"loot|"+(x.m&&x.m.id)+"|"+String(x.bit.textContent||"").replace(/^\[|\]$/g,"").toLowerCase());
@@ -6097,10 +6106,12 @@ function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcsM===S.members&&_wcs)return
     {const fd=(f.dead||[]).find(n=>wclMember(r,n));if(fd)get(fd).first++}
     if(!f.kill||!f.ms)continue;
     for(const[n,p]of f.parse||[]){const x=get(n),b=x.bosses[f.boss]||(x.bosses[f.boss]={});x.parses.push(p);
-      if(x.parse==null||p>x.parse)x.parse=p;if(b.parse==null||p>b.parse)b.parse=p}
+      if(x.parse==null||p>x.parse){x.parse=p;x.parseBoss=f.boss}if(b.parse==null||p>b.parse)b.parse=p}
     for(const[kind,list]of[["dps",f.dmg],["hps",f.heal]]){const srt=(list||[]).slice().sort((a,c)=>c[2]-a[2]),top=srt.length?perSec(srt[0][2],f.ms):0;
       srt.forEach(([n,,v],i)=>{const x=get(n),ps=perSec(v,f.ms),b=x.bosses[f.boss]||(x.bosses[f.boss]={});
-        if(!x[kind]||ps>x[kind].v)x[kind]={v:ps,boss:f.boss};if(!b[kind]||ps>b[kind]){b[kind]=ps;b[kind+"R"]=i+1;b[kind+"Of"]=srt.length;b[kind+"Top"]=top}})}}
+        if(!x[kind]||ps>x[kind].v)x[kind]={v:ps,boss:f.boss};if(!b[kind]||ps>b[kind]){b[kind]=ps;b[kind+"R"]=i+1;b[kind+"Of"]=srt.length;b[kind+"Top"]=top}
+        // Every kill, for "getting better": their number each time, oldest first once sorted.
+        (b[kind+"H"]||(b[kind+"H"]=[])).push({t:r.start,v:ps})})}}
   return _wcs=st}
 // How far the guild has got in a raid, from the logs: bosses killed, out of the raid's bosses when the logs list them.
 // Going in isn't clearing it (Clark, 13 Dec 2026): it only counts as cleared once every boss is down.
@@ -6115,6 +6126,12 @@ const pullNo=(r,f)=>(r.fights||[]).filter(x=>x.boss===f.boss&&x.id<=f.id).length
 // The fastest kill of each boss across every log.
 function wclFastest(){const best=new Map();for(const r of wclReports())for(const f of r.fights||[])if(f.kill&&f.ms&&(!best.has(f.boss)||f.ms<best.get(f.boss).ms))best.set(f.boss,{ms:f.ms,r,f});
   return[...best.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
+// Raid moments for the news strip and the Guild Feed: each boss's first kill, and any guildie's parse of 95 or more.
+function wclEvents(){const out=[],firstKill=new Map();
+  for(const r of wclReports().slice().sort((a,b)=>a.start-b.start))for(const f of r.fights||[]){if(!f.kill)continue;
+    if(!firstKill.has(f.boss)){firstKill.set(f.boss,1);out.push({t:r.end||r.start,k:"first",boss:f.boss,r})}
+    for(const[n,p]of f.parse||[]){const m=wclMember(r,n);if(m&&p>=95)out.push({t:r.end||r.start,k:"parse",boss:f.boss,m,p,r})}}
+  return out}
 const wclOf=m=>{if(!m)return null;const st=wclStats();if(st.has("id:"+m.id))return st.get("id:"+m.id);for(const k of wclKeys(m))if(st.has(k))return st.get(k);return null};
 // Logs that aren't public come with names hidden ("Player (3)"), but each player's class and spec are still there.
 // So each hidden player is matched to who was really in the raid that day (the guild scribe's note, else Raid Helper
@@ -6171,6 +6188,10 @@ function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
       h("span",{class:"small"},rs.map((r,i)=>[i?" · ":"",h("a",{href:wclUrl(r),target:"_blank",rel:"noopener"},rs.length>1?"Log "+(i+1)+" ↗":"Full log ↗")]))),
     h("ul",{class:"wl-list"},bosses.map(card)),
     h("p",{class:"small ter",style:"margin:0"},"From Warcraft Logs. Each block is a pull and how much health the boss had left; the coloured number is a parse."))}
+// Getting better: their last kill of a boss against the one before, as a green or red arrow and a percentage.
+function wclTrend(hist){const l=(hist||[]).slice().sort((a,b)=>a.t-b.t);if(l.length<2)return null;const a=l[l.length-2].v,b=l[l.length-1].v;if(!a)return null;
+  const d=Math.round((b-a)/a*100);if(!d)return h("span",{class:"wl-tr"},"Same as last kill");
+  return h("span",{class:"wl-tr "+(d>0?"up":"down"),title:"Last kill against the one before"},(d>0?"▲ "+d:"▼ "+(-d))+"% on last kill")}
 // Character page: a row of headline numbers (best and average parse, best damage or healing, deaths), then each boss
 // they've killed with their best that night as a bar against the raid's top, where they placed, and the parse.
 function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!x.deaths)return null;
@@ -6181,7 +6202,7 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
     h("div",{class:"wlc-tiles"},x.parse!=null?tile(String(x.parse),"best parse",parseCol(x.parse)):null,avg!=null&&x.parses.length>1?tile(String(avg),"average parse",parseCol(avg)):null,
       x[k]?tile(fmtN(x[k].v),"best "+(heal?"healing":"damage")+" a second"):null,tile(String(x.deaths),x.deaths===1?"death":"deaths")),
     rows.length?h("ul",{class:"wlc-list"},rows.map(([b,v])=>h("li",{style:`--w:${Math.max(4,Math.round(v[k]/(v[k+"Top"]||v[k])*100))}%;--cc:${cc}`},
-      h("span",{class:"wlc-b"},h("b",{},b),h("span",{class:"small ter"},ordinal(v[k+"R"])+" of "+v[k+"Of"]+" on the night")),
+      h("span",{class:"wlc-b"},h("b",{},b),h("span",{class:"small ter"},ordinal(v[k+"R"])+" of "+v[k+"Of"]+" on the night",wclTrend(v[k+"H"]))),
       h("span",{class:"wlc-bar"},h("i",{})),h("span",{class:"wl-v"},fmtN(v[k]),h("small",{}," "+k)),parseTag(v.parse)))):null,
     h("p",{class:"small ter",style:"margin:0"},"Their best kill of each boss from the guild's Warcraft Logs. The bar is against the top "+(heal?"healer":"damage")+" that night."))}
 // Records: best damage, best healing and most deaths, on one card with a switch.
