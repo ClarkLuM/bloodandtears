@@ -102,7 +102,13 @@ module.exports = function wcl({ db, REGION, logger }) {
     }
     const by = who.guild ? `guildID:${+who.guild}` : `userID:${+who.user}`;
     const list = (await ask(tok, `{reportData{reports(${by},limit:${WCL.keep}){data{code startTime endTime}}}}`)).reportData.reports.data || [];
-    if (!list.some(r => r.code === WCL.seed) && !(old.reports || []).length) list.push({ code: WCL.seed, endTime: 0 });
+    // The listing can leave out logs that aren't public, so the first log and every log already saved are always
+    // checked too: a log only leaves the site if Warcraft Logs says it's gone, never because a listing skipped it.
+    for (const c of [WCL.seed, ...(old.reports || []).map(r => r.code)]) if (!list.some(r => r.code === c)) {
+      const o = (old.reports || []).find(r => r.code === c);
+      list.push({ code: c, startTime: o ? o.start : 0, endTime: o ? o.end : 0 });
+    }
+    list.sort((a, b) => (+b.startTime || 0) - (+a.startTime || 0));
     // Only reports that are new, or still changing (live logging, or finished in the last six hours), are read again.
     const have = new Map((old.reports || []).map(r => [r.code, r]));
     const reports = [];
@@ -112,6 +118,7 @@ module.exports = function wcl({ db, REGION, logger }) {
       try { reports.push(await readReport(tok, r.code)); } catch (e) { logger.error(`Warcraft Logs report ${r.code}`, String(e).slice(0, 400)); if (o) reports.push(o); }
     }
     reports.sort((a, b) => b.start - a.start);
+    if (!reports.length && (old.reports || []).length) throw new Error("Warcraft Logs gave back no logs this time; keeping the ones already saved");
     await ref.set({ who, host, reports, found: list.length, at: new Date().toISOString(), error: null });
     logger.info(`Warcraft Logs: ${reports.length} reports for ${who.name}`);
   }
