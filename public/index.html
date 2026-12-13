@@ -1306,7 +1306,9 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .gg-mark{stroke:var(--gilt,#c9a45c);stroke-dasharray:3 3}.gg-mk{fill:var(--accent-text);font-size:11px}.gg-dot{fill:#f3e2c0;stroke:#1b1512;stroke-width:2}.gg-hit{fill:transparent;cursor:pointer;outline:none}.gg-hit:focus-visible{fill:color-mix(in srgb,#f3e2c0 10%,transparent)}
 .gg-tip{margin:0}.gg-key{display:flex;gap:1rem;flex-wrap:wrap;color:var(--sec)}.gg-key em{display:inline-block;width:.625rem;height:.625rem;border-radius:2px;margin-right:.375rem}
 @media (max-width:640px){.gg-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.gg-n b{font-size:1.375rem}.gg-n span,.gg-n i{font-size:var(--fs-caption);display:block;margin:0}.gg .seg{width:100%}.gg .seg button{flex:1}}
-.wl-card{gap:.75rem}.wl-tr{display:block;font-size:var(--fs-caption);font-weight:600}.wl-tr.up{color:var(--success-text,#8fc98a)}.wl-tr.down{color:#e98a8a}.wlc{gap:.75rem}.wlc-tiles{display:flex;gap:1.5rem;flex-wrap:wrap}.wlc-t b{display:block;font-size:1.5rem;line-height:1.1;color:var(--accent-text);font-variant-numeric:tabular-nums}.wlc-t span{font-size:var(--fs-caption);color:var(--sec)}
+.wl-card{gap:.75rem}.rn-logs{display:flex;flex-direction:column;padding:1rem 1.25rem;border-bottom:1px solid var(--b-sub)}.rn-logs h2{margin:0}
+.wl-b.art{position:relative;isolation:isolate;overflow:hidden}.wl-b.art::before{content:"";position:absolute;inset:0 0 0 35%;background:var(--art) center/cover;opacity:.22;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
+.wl-range{align-items:center;gap:.5rem}.wl-range .seg{width:auto!important}.wl-range .seg button{flex:none!important;padding-inline:.75rem}.wl-tr{display:block;font-size:var(--fs-caption);font-weight:600}.wl-tr.up{color:var(--success-text,#8fc98a)}.wl-tr.down{color:#e98a8a}.wlc{gap:.75rem}.wlc-tiles{display:flex;gap:1.5rem;flex-wrap:wrap}.wlc-t b{display:block;font-size:1.5rem;line-height:1.1;color:var(--accent-text);font-variant-numeric:tabular-nums}.wlc-t span{font-size:var(--fs-caption);color:var(--sec)}
 .wlc-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.wlc-list li{display:grid;grid-template-columns:minmax(7rem,1.2fr) 2fr auto auto;align-items:center;gap:.625rem;font-size:var(--fs-body-sm)}
 .wlc-b{display:grid;min-width:0}.wlc-bar{height:.5rem;border-radius:999px;background:var(--sunken);overflow:hidden}.wlc-bar i{display:block;height:100%;width:var(--w);background:var(--cc);border-radius:inherit}
 @media (max-width:640px){.wlc-list li{grid-template-columns:1fr auto auto}.wlc-bar{grid-column:1/-1;grid-row:2}}.wl-b{display:grid;gap:.75rem;padding:.875rem 1rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}.wl-b.kill{border-color:color-mix(in srgb,var(--gilt,#c9a45c) 45%,var(--b-sub))}
@@ -5358,15 +5360,18 @@ function guildGrowth(){const wk=growthData();if(wk.length<2||!wk[wk.length-1].n)
   const phone=matchMedia("(max-width:640px)").matches,W=phone?340:Math.max(600,Math.min(1080,innerWidth-120)),H=phone?190:230,P={l:30,r:12,t:26,b:24};
   const val=w=>mode==="members"?w.n:mode==="levels"?w.avg:w.s60,max=Math.max(mode==="levels"?10:5,...wk.map(val))*1.12;
   const x=i=>P.l+i*(W-P.l-P.r)/(wk.length-1),y=v=>H-P.b-v*(H-P.t-P.b)/max,NS="http://www.w3.org/2000/svg";
+  // Smooth curves through each week's point (Catmull-Rom, kept from overshooting below zero).
+  const curve=(pts,move=true)=>pts.map((q,i)=>{if(!i)return(move?"M":"L")+q[0]+","+q[1];const a=pts[i-2]||pts[i-1],b=pts[i-1],c=q,d=pts[i+1]||q;
+    const c1=[b[0]+(c[0]-a[0])/6,Math.min(y(0),b[1]+(c[1]-a[1])/6)],c2=[c[0]-(d[0]-b[0])/6,Math.min(y(0),c[1]-(d[1]-b[1])/6)];return"C"+c1+" "+c2+" "+c[0]+","+c[1]}).join("");
   const sv=(tag,a,...kids)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);for(const c of kids)if(c!=null)e.append(c);return e};
   const g=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:"gg-svg",role:"img","aria-label":"Guild growth week by week"});
   const step=max>40?25:max>12?10:max>6?5:2;
   for(let v=0;v<=max;v+=step){g.append(sv("line",{x1:P.l,x2:W-P.r,y1:y(v),y2:y(v),class:"gg-grid"}),sv("text",{x:P.l-7,y:y(v)+4,"text-anchor":"end",class:"gg-ax"},String(v)))}
   if(mode==="members"){let base=wk.map(()=>0);
     GG_BANDS.forEach(([,,,c],k)=>{const top=wk.map((w,i)=>base[i]+w.bands[k]);
-      g.append(sv("path",{d:"M"+top.map((v,i)=>x(i)+","+y(v)).join("L")+"L"+base.map((v,i)=>[i,v]).reverse().map(([i,v])=>x(i)+","+y(v)).join("L")+"Z",fill:c,opacity:".9"}));base=top})}
-  else g.append(sv("path",{d:"M"+wk.map((w,i)=>x(i)+","+y(val(w))).join("L")+`L${x(wk.length-1)},${y(0)}L${x(0)},${y(0)}Z`,class:"gg-fill"}));
-  g.append(sv("polyline",{points:wk.map((w,i)=>x(i)+","+y(val(w))).join(" "),class:"gg-line"}));
+      g.append(sv("path",{d:curve(top.map((v,i)=>[x(i),y(v)]))+curve(base.map((v,i)=>[x(i),y(v)]).reverse(),false)+"Z",fill:c,opacity:".9"}));base=top})}
+  else g.append(sv("path",{d:curve(wk.map((w,i)=>[x(i),y(val(w))]))+`L${x(wk.length-1)},${y(0)}L${x(0)},${y(0)}Z`,class:"gg-fill"}));
+  g.append(sv("path",{d:curve(wk.map((w,i)=>[x(i),y(val(w))])),class:"gg-line"}));
   const label=(w,i)=>i===wk.length-1?"Now":new Date(w.t).toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"Australia/Perth"});
   wk.forEach((w,i)=>{if(phone&&wk.length>5&&i%2&&i!==wk.length-1)return;if(i===wk.length-2&&w.t>Date.now()-3*864e5)return;
     g.append(sv("text",{x:x(i),y:H-6,"text-anchor":i===0?"start":i===wk.length-1?"end":"middle",class:"gg-ax"},label(w,i)))});
@@ -5733,7 +5738,7 @@ function titleSpecs(){
     ["oldest","Old Faithful","Longest on the site",daysOn,v=>pl(v,"day"),"Guild"],
     ...[...PRIMARY,...SECONDARY].map(p=>[p,TITLES[p],"Highest "+p,profBoard(p)[2],v=>v+" / 300","Professions"]),
     // From Warcraft Logs (only once there are logs).
-    ...(wclReports().length?WCL_BOARDS.filter(b=>WCL_TITLES[b[0]]).map(([k,,how,get,fmt])=>[k,WCL_TITLES[k],how,get,fmt,"Raids"]):[])];
+    ...(wclReports().length?WCL_BOARDS.filter(b=>WCL_TITLES[b[0]]).map(([k,,how,get,fmt])=>[k,WCL_TITLES[k],how,m=>get(m,"all"),fmt,"Raids"]):[])];
   for(const c of Object.keys(CLASSES).filter(c=>recPool().filter(m=>m.cls===c).length>=2).sort())
     out.push(["cls:"+c,"Top "+c,"Best-geared "+c,m=>m.cls===c?gearScore(m)||null:null,v=>fmtN(v)+" gear score","Classes"]);
   return out}
@@ -6098,10 +6103,16 @@ const perSec=(v,ms)=>ms>0?Math.round(v/(ms/1000)):0;
 // Everyone's numbers across every report, worked out once per copy of the logs: best damage and healing per second
 // on any boss kill (and on each boss), and deaths on every pull, wipes included.
 let _wcs=null,_wcsFor=null;
-let _wcsM=null;
-function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcsM===S.members&&_wcs)return _wcs;_wcsFor=d;_wcsM=S.members;const st=new Map();
+let _wcsM=null,_wcsR=null;
+// The newest raid night's reports (every log that started on the same Perth day as the newest one).
+const wclLastNight=()=>{const l=wclReports();if(!l.length)return[];const d=perthDay(Math.max(...l.map(r=>r.start)));return l.filter(r=>perthDay(r.start)===d)};
+// range "last": only the newest raid night (Records' Last raid switch). Everything else is all time.
+function wclStats(range){const d=S.wcl,rg=range==="last"?"last":"all";if(_wcsFor===d&&_wcsM===S.members&&_wcsR===rg&&_wcs)return _wcs;
+  if(rg==="last"){const keep=[_wcs,_wcsFor,_wcsM,_wcsR];_wcs=null;_wcsR="last";const st=wclStatsOf(wclLastNight());[_wcs,_wcsFor,_wcsM,_wcsR]=keep;return st}
+  _wcsFor=d;_wcsM=S.members;_wcsR="all";return _wcs=wclStatsOf(wclReports())}
+function wclStatsOf(reps){const st=new Map();
   let cur=null;const get=n=>{const m=cur&&wclMember(cur,n),k=m?"id:"+m.id:String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,first:0,parse:null,parses:[],bosses:{}});return st.get(k)};
-  for(const r of wclReports())for(const f of(cur=r,r.fights||[])){
+  for(const r of reps)for(const f of(cur=r,r.fights||[])){
     for(const n of f.dead||[])get(n).deaths++;
     {const fd=(f.dead||[]).find(n=>wclMember(r,n));if(fd)get(fd).first++}
     if(!f.kill||!f.ms)continue;
@@ -6112,7 +6123,7 @@ function wclStats(){const d=S.wcl;if(_wcsFor===d&&_wcsM===S.members&&_wcs)return
         if(!x[kind]||ps>x[kind].v)x[kind]={v:ps,boss:f.boss};if(!b[kind]||ps>b[kind]){b[kind]=ps;b[kind+"R"]=i+1;b[kind+"Of"]=srt.length;b[kind+"Top"]=top}
         // Every kill, for "getting better": their number each time, oldest first once sorted.
         (b[kind+"H"]||(b[kind+"H"]=[])).push({t:r.start,v:ps})})}}
-  return _wcs=st}
+  return st}
 // How far the guild has got in a raid, from the logs: bosses killed, out of the raid's bosses when the logs list them.
 // Going in isn't clearing it (Clark, 13 Dec 2026): it only counts as cleared once every boss is down.
 function wclBosses(raid){const rs=wclReports().filter(r=>zoneKey(r.zone)===zoneKey(raid)),down=new Set(),all=new Set();
@@ -6132,7 +6143,7 @@ function wclEvents(){const out=[],firstKill=new Map();
     if(!firstKill.has(f.boss)){firstKill.set(f.boss,1);out.push({t:r.end||r.start,k:"first",boss:f.boss,r})}
     for(const[n,p]of f.parse||[]){const m=wclMember(r,n);if(m&&p>=95)out.push({t:r.end||r.start,k:"parse",boss:f.boss,m,p,r})}}
   return out}
-const wclOf=m=>{if(!m)return null;const st=wclStats();if(st.has("id:"+m.id))return st.get("id:"+m.id);for(const k of wclKeys(m))if(st.has(k))return st.get(k);return null};
+const wclOf=(m,range)=>{if(!m)return null;const st=wclStats(range);if(st.has("id:"+m.id))return st.get("id:"+m.id);for(const k of wclKeys(m))if(st.has(k))return st.get(k);return null};
 // Logs that aren't public come with names hidden ("Player (3)"), but each player's class and spec are still there.
 // So each hidden player is matched to who was really in the raid that day (the guild scribe's note, else Raid Helper
 // sign-ups): one guildie of that class there, or one of that class and spec, or the one healer of that class.
@@ -6164,7 +6175,7 @@ function wclMatch(r){if(_wmFor!==S.members){_wm=new WeakMap();_wmFor=S.members}i
 const wclMember=(r,n)=>wclMatch(r).get(n)||null;
 // Logs for one raid night: reports that started between three hours before and eight hours after it.
 const wclFor=t=>wclReports().filter(r=>r.start>t-3*36e5&&r.start<t+8*36e5);
-function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
+function wclRaidCard(t,inner){const rs=wclFor(t);if(!rs.length)return null;
   // One card per boss: a strip with a block per pull (how much health the boss had left, gold for the kill), then for
   // the kill the damage and healing as bars in class colour, with parse badges.
   const bosses=[];for(const r of rs)for(const f of r.fights||[]){let b=bosses.find(x=>x.r===r&&x.boss===f.boss);if(!b)bosses.push(b={r,boss:f.boss,pulls:[]});b.pulls.push(f)}
@@ -6173,10 +6184,11 @@ function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
     return h("ol",{class:"wl-bars"},rows.map(([nm,c,v],i)=>{const m=wclMember(r,nm),p=((f.parse||[]).find(x=>x[0]===nm)||[])[1],cc=CLASSES[m?m.cls:c]||"#bfaea9";
       return h("li",{style:`--w:${Math.max(4,Math.round(v/max*100))}%;--cc:${cc}`},h("span",{class:"wl-rank"},String(i+1)),h("span",{class:"wl-who"},classIcon(m?m.cls:c),m?charLink(m):h("span",{class:"ter"},nm)),
         h("span",{class:"wl-v"},fmtN(perSec(v,f.ms)),h("small",{}," "+kind)),parseTag(p))}))};
-  const card=b=>{const kill=b.pulls.find(f=>f.kill),deaths=b.pulls.reduce((a,f)=>a+(f.dead||[]).length,0),art=dgArt(b.r.zone)||"";
+  const card=b=>{const kill=b.pulls.find(f=>f.kill),deaths=b.pulls.reduce((a,f)=>a+(f.dead||[]).length,0),art=(knownRaid(b.r.zone)&&dgArt(knownRaid(b.r.zone)[0]))||"";
     const firsts=new Map();for(const f of b.pulls){const m=(f.dead||[]).map(n=>wclMember(b.r,n)).find(Boolean);if(m)firsts.set(nameOf(m),(firsts.get(nameOf(m))||0)+1)}
     const floor=[...firsts.entries()].sort((a,c)=>c[1]-a[1])[0];
-    return h("li",{class:"wl-b"+(kill?" kill":"")},
+    // The raid's loading-screen art, faded in from the right like Raid Firsts (WoW Forever's bosses have no portraits).
+    return h("li",{class:"wl-b"+(kill?" kill":"")+(art?" art":""),style:art?`--art:url("${art}")`:null},
       h("div",{class:"wl-head"},h("div",{},h("h3",{},b.boss),h("p",{class:"small",style:"margin:0"},kill?[h("b",{class:"wl-gold"},"Killed in "+mss(kill.ms)),b.pulls.length>1?" on pull "+pullNo(b.r,kill):" first try"]:[h("b",{},"Not down yet"),", best try "+Math.min(...b.pulls.map(f=>f.pct||100))+"% left"],
           deaths?" · "+deaths+(deaths===1?" death":" deaths"):null)),
         h("div",{class:"wl-pulls",role:"img","aria-label":b.pulls.map((f,i)=>"Pull "+(i+1)+": "+(f.kill?"kill":"wipe at "+f.pct+"%")).join(", ")},
@@ -6184,7 +6196,7 @@ function wclRaidCard(t){const rs=wclFor(t);if(!rs.length)return null;
       kill&&(kill.dmg||[]).some(x=>wclMember(b.r,x[0]))?h("div",{class:"wl-cols"},h("div",{},h("h4",{class:"gt-eb"},"Damage"),bars(b.r,kill,kill.dmg,5,"dps")),
         (kill.heal||[]).some(x=>wclMember(b.r,x[0]))?h("div",{},h("h4",{class:"gt-eb"},"Healing"),bars(b.r,kill,kill.heal.filter(([n,,v])=>v>(((kill.dmg||[]).find(d=>d[0]===n)||[])[2]||0)),3,"hps")):null):null,
       floor?h("p",{class:"small ter",style:"margin:0"},"First to the floor: "+floor[0]+(floor[1]>1?" ("+floor[1]+" pulls)":"")):null)};
-  return h("section",{class:"card wl-card","aria-labelledby":"wl-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wl-h"},"From the Logs"),
+  return h(inner?"div":"section",{class:(inner?"rn-logs ":"card ")+"wl-card","aria-labelledby":"wl-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wl-h"},"From the Logs"),
       h("span",{class:"small"},rs.map((r,i)=>[i?" · ":"",h("a",{href:wclUrl(r),target:"_blank",rel:"noopener"},rs.length>1?"Log "+(i+1)+" ↗":"Full log ↗")]))),
     h("ul",{class:"wl-list"},bosses.map(card)),
     h("p",{class:"small ter",style:"margin:0"},"From Warcraft Logs. Each block is a pull and how much health the boss had left; the coloured number is a parse."))}
@@ -6200,7 +6212,7 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
   const tile=(v,l,col)=>h("div",{class:"wlc-t"},h("b",{style:col?"color:"+col:null},v),h("span",{},l));
   return h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raid logs"),
     h("div",{class:"wlc-tiles"},x.parse!=null?tile(String(x.parse),"best parse",parseCol(x.parse)):null,avg!=null&&x.parses.length>1?tile(String(avg),"average parse",parseCol(avg)):null,
-      x[k]?tile(fmtN(x[k].v),"best "+(heal?"healing":"damage")+" a second"):null,tile(String(x.deaths),x.deaths===1?"death":"deaths")),
+      x[k]?tile(fmtN(x[k].v),"best "+k):null,tile(String(x.deaths),x.deaths===1?"death":"deaths")),
     rows.length?h("ul",{class:"wlc-list"},rows.map(([b,v])=>h("li",{style:`--w:${Math.max(4,Math.round(v[k]/(v[k+"Top"]||v[k])*100))}%;--cc:${cc}`},
       h("span",{class:"wlc-b"},h("b",{},b),h("span",{class:"small ter"},ordinal(v[k+"R"])+" of "+v[k+"Of"]+" on the night",wclTrend(v[k+"H"]))),
       h("span",{class:"wlc-bar"},h("i",{})),h("span",{class:"wl-v"},fmtN(v[k]),h("small",{}," "+k)),parseTag(v.parse)))):null,
@@ -6209,10 +6221,10 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
 // Each board only has people in that role: whichever of their damage or healing is bigger (so a bandage or a
 // lifesteal doesn't put a DPS on the healing board, nor a healer's wand on the damage board).
 const wclHealer=x=>!!(x&&x.hps&&(!x.dps||x.hps.v>x.dps.v));
-const WCL_BOARDS=[["dps","Damage","Best damage a second on a raid boss",m=>{const x=wclOf(m);return x&&x.dps&&!wclHealer(x)?x.dps.v:null},v=>fmtN(v)+" a second"],
-  ["hps","Healing","Best healing a second on a raid boss",m=>{const x=wclOf(m);return wclHealer(x)?x.hps.v:null},v=>fmtN(v)+" a second"],
-  ["deaths","Deaths","Most deaths in raids",m=>{const x=wclOf(m);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")],
-  ["first","First down","Most often the first to die",m=>{const x=wclOf(m);return x?x.first||null:null},v=>v+(v===1?" time":" times")]];
+const WCL_BOARDS=[["dps","Damage","Best dps on a raid boss",(m,rg)=>{const x=wclOf(m,rg);return x&&x.dps&&!wclHealer(x)?x.dps.v:null},v=>fmtN(v)+" dps"],
+  ["hps","Healing","Best hps on a raid boss",(m,rg)=>{const x=wclOf(m,rg);return wclHealer(x)?x.hps.v:null},v=>fmtN(v)+" hps"],
+  ["deaths","Deaths","Most deaths in raids",(m,rg)=>{const x=wclOf(m,rg);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")],
+  ["first","First down","Most often the first to die",(m,rg)=>{const x=wclOf(m,rg);return x?x.first||null:null},v=>v+(v===1?" time":" times")]];
 // Officers only, while no raid logs show: what the server's last Warcraft Logs check found, or what went wrong.
 function wclStatus(){if(!isOfficer())return null;const d=S.wcl,when=t=>t?new Date(t).toLocaleString("en-AU",{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
   const all=(d&&d.reports)||[],zones=[...new Set(all.map(r=>r.zone||"no zone"))];
@@ -6221,23 +6233,26 @@ function wclStatus(){if(!isOfficer())return null;const d=S.wcl,when=t=>t?new Dat
     :"Checked "+when(d.at)+(d.who?" · following "+(d.who.guild?"guild ":"")+d.who.name:"")+" · "+all.length+(all.length===1?" log":" logs")+(zones.length?" ("+zones.join(", ")+")":"")+", none from the guild's raids yet.";
   return h("section",{class:"card rec-card"},h("h2",{},"Raid Logs"),h("p",{class:"small",style:"margin:0"},h("span",{class:"tag"},"Officers"),"  "+msg))}
 function wclBoards(){if(!wclReports().length)return wclStatus();
-  const k=WCL_BOARDS.some(b=>b[0]===S.ui.wclBoard)?S.ui.wclBoard:"dps",[,,title,get,fmt]=WCL_BOARDS.find(b=>b[0]===k),rows=ranked(get),last=wclReports()[0];
+  const k=WCL_BOARDS.some(b=>b[0]===S.ui.wclBoard)?S.ui.wclBoard:"dps",rg=S.ui.wclRange==="last"?"last":"all",[,,title0,get,fmt]=WCL_BOARDS.find(b=>b[0]===k),rows=ranked(m=>get(m,rg)),last=wclReports()[0];
+  const night=wclLastNight(),nightDay=night.length?new Date(night[0].start).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}):"",title=rg==="last"?title0.replace(/^Best |^Most /,m=>m)+" · "+nightDay:title0;
   return h("section",{class:"card rec-card lb","aria-labelledby":"wlb-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wlb-h"},"Raid Logs"),
       h("a",{class:"small",href:wclUrl(last),target:"_blank",rel:"noopener"},"Latest log ↗")),
     seg("Board",WCL_BOARDS.map(b=>[b[0],b[1]]),k,v=>setUi({wclBoard:v},true)),
-    h("p",{class:"lb-title small ter"},title),youLine(rows,fmt),
-    rows.length?recList("wcl-"+k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
-    h("p",{class:"small ter",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")),
+    h("div",{class:"spread wl-range"},h("p",{class:"lb-title small ter"},title),seg("When",[["last","Last raid"],["all","All time"]],rg,v=>setUi({wclRange:v},true))),youLine(rows,fmt),
+    rows.length?recList("wcl-"+rg+k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
+    h("p",{class:"small ter",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")+(rg==="all"?" Titles go by all time.":"")),
     wclFastest().length?h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Fastest kills"),h("ul",{class:"wl-mine"},wclFastest().map(([b,x])=>h("li",{},h("span",{},b),
       h("span",{},h("b",{},mss(x.ms))," ",h("a",{class:"ter small",href:wclUrl(x.r),target:"_blank",rel:"noopener"},new Date(x.r.start).toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" ↗")))))):null)}
 function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
   if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];
   const R=rhRaid(e),g=rhCame(e),u=rhUrlOf(e),t=e.start*1000;
-  return[raidPage({R,t,g,back,title:e.title,note:e.desc,sub:"Raid Helper"+(e.leader?" · led by "+e.leader:""),warn:R?readyWarn({raid:raidKey(R[0])},g):null,
-    acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null]}),wclRaidCard(t),rhLinkCard(e)].flat().filter(Boolean)}
+  // Once it's over, the logs (when there are any) sit between the picture header and Who Came.
+  const logs=t<Date.now()?wclRaidCard(t,true):null;
+  return[raidPage({R,t,g,back,logs,title:e.title,note:e.desc,sub:"Raid Helper"+(e.leader?" · led by "+e.leader:""),warn:R?readyWarn({raid:raidKey(R[0])},g):null,
+    acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null]}),logs?null:wclRaidCard(t),rhLinkCard(e)].flat().filter(Boolean)}
 // A raid night's page (ours or a Raid Helper event): picture header, when, actions, then Who's Coming in the sign-ups look.
-function raidPage({R,t,g,back,title,note,warn,acts,sub}){const art=R&&R[0]?dgArt(R[0]):"",want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
+function raidPage({R,t,g,back,title,note,warn,acts,sub,logs}){const art=R&&R[0]?dgArt(R[0]):"",want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
   // Who's coming, in the Raid Sign-ups look: the N/size counter with role slots, then each role's list, Maybe, Bench and the class mix.
   const size=R[1]||10,have={},inn=[],over=[];for(const r of ROLES)have[r]=0;
   for(const x of g.going){const r=ROLES.includes(x.role)?x.role:"DPS";if(want[r]&&have[r]>=want[r]){over.push(x);continue}have[r]++;inn.push({...x,role:r,r:{id:x.m.id||x.m.char},reach:r==="DPS"&&!x.m.discord?reachOf(x.m):null})}
@@ -6256,6 +6271,7 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub}){const art=R&&R[0]?dgArt
       note?h("p",{class:"rn-note"},note):null,
       h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},g.going.length+(R[1]?" of "+R[1]:"")+(g.scribe?" came":" going")),[g.maybe.length?" · "+g.maybe.length+" maybe":"",g.bench.length?" · "+g.bench.length+" bench":"",g.no.length?" · "+g.no.length+" can't":""].join("")),
       acts)),
+    logs||null,
     h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},g.scribe?"Who Came":"Who's Coming"),g.scribe?h("p",{class:"small ter",style:"margin:0"},"Taken from the guild scribe, so it's who was really in the raid."):null,
       h("div",{class:"rsu-fill"},h("p",{class:"rsu-fill-n"},h("b",{},inn.length+"/"+size),
         h("span",{class:"small"},(inn.length?(g.scribe?"came":"going"):"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":""))),fillBar(tl)),
@@ -6898,14 +6914,14 @@ function viewChar(coll,id){
   // The card itself opens from the "Show card" button by their name.
   // On computers the Stats table and the Trophy Shelf move into the narrow column, so both columns end near each other.
   const wide=!matchMedia("(max-width:900px)").matches,stBox=wide?statsBox(m):null;
-  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),attendCard(m),wclCharCard(m),journeyCard]),
+  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),attendCard(m),journeyCard]),raid:wclCharCard(m),
     ach:mergeCards("Achievements","ach-h",[wide?null:trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
     tal:talentsCard(m),bud:buddiesCard(m),stats:stBox?h("section",{class:"card stats-side","aria-labelledby":"stats-h"},h("h2",{id:"stats-h"},"Stats"),stBox):null,
     troph:wide?trophyCard(m):null};
-  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.profs,4),o(C.ach,6),o(C.spells,11)),
+  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.raid,2),o(C.profs,4),o(C.ach,6),o(C.spells,11)),
     h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.stats,3),o(C.story,5),o(C.troph,6),o(C.bud,8))];
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
-  const jumps=[["gear","Gear"],["tal","Talents"],["profs","Professions"],["story","Story"],["ach","Achievements"],["bud","Buddies"],["spells","Spellbook"]]
+  const jumps=[["gear","Gear"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["ach","Achievements"],["bud","Buddies"],["spells","Spellbook"]]
     .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l]});
   // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
   // The pills follow the page as it's laid out on this screen: top to bottom (two columns on a computer, one on a
