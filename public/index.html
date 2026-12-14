@@ -2524,6 +2524,8 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .lb-you{display:flex;align-items:baseline;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem;border:1px solid var(--sep);border-radius:var(--r-lg,.75rem);background:var(--sunken);text-decoration:none;color:var(--text);font-size:var(--fs-body-sm)}
 .lb-you-k{font:600 var(--fs-eyebrow)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
 .lb-you-n{margin-left:auto;color:var(--sec)}
+.sh-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.sh-row{display:flex;gap:.625rem;align-items:flex-start}.sh-n{display:flex;flex-direction:column;min-width:0}.sh-n .small{overflow-wrap:anywhere}
+.sh-dot{flex:none;width:.625rem;height:.625rem;border-radius:50%;margin-top:.4rem;background:#5fbf6a;box-shadow:0 0 0 3px rgba(95,191,106,.18)}.sh-dot.warn{background:#e0a33a;box-shadow:0 0 0 3px rgba(224,163,58,.2)}.sh-dot.bad{background:#e0533a;box-shadow:0 0 0 3px rgba(224,83,58,.22)}
 .card-dlg{display:flex;flex-direction:column;align-items:center;gap:.75rem}.card-dlg>.spread{width:100%}
 .ch-jump button[aria-current]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 28%,var(--raised))}
 .gslot.new{position:relative;overflow:visible}
@@ -3532,7 +3534,7 @@ function viewRoster(){
   return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),wideR?null:at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4)),
     // The feed sits in the side column on computers, filling the space beside the list; phones keep it after the list.
     // On computers Character of the Day is a small card at the top of that column, so the list starts higher up.
-    h("div",{class:"rl-col"},at(rosterRaid(),2),wideR?at(spotlight(false),5):null,at(rosterLeaders(),5),at(guildToday(),6),at(guildFeed(),4),at(siteUse(),12),at(discordBox(),13)))]}
+    h("div",{class:"rl-col"},at(rosterRaid(),2),wideR?at(spotlight(false),5):null,at(rosterLeaders(),5),at(guildToday(),6),at(guildFeed(),4),at(siteUse(),12),at(siteHealth(),12),at(discordBox(),13)))]}
 
 // Phone roster rows: the line under the name stays one line. When it doesn't fit, the class word goes first (the
 // colours already say it), then the second profession.
@@ -3852,6 +3854,31 @@ async function copyClaimNudge(free){
   const msg="Hey guild! These characters aren't claimed on the guild site yet:\n"+names.join(", ")+
     "\n\nIf one's yours, open https://bloodandtears.web.app, tap \"Claim my character\" on the Roster and pick yours. It takes a few seconds, and then your page shows your gear, professions and records.";
   try{await navigator.clipboard.writeText(msg);toast("Copied. Paste it into Discord.")}catch(e){toast("Couldn't copy that. Try again.")}}
+// Officers: is everything the site reads from still coming in? Each source with a dot (green fine, amber late,
+// red broken), when it last worked, and guildies whose armory page hasn't been read for three days.
+function siteHealth(){
+  if(!isOfficer()||!S.members.length)return null;
+  const now=Date.now(),age=t=>t?(now-Date.parse(t))/36e5:Infinity,when=t=>t?ago(t):"never";
+  const row=(name,lvl,msg,link)=>h("li",{class:"sh-row"},h("i",{class:"sh-dot "+lvl,"aria-label":lvl==="ok"?"Fine":lvl==="warn"?"Late":"Not working"}),
+    h("span",{class:"sh-n"},h("b",{},name),h("span",{class:"small ter"},msg)),link||null);
+  const rows=[],A=S.armoryAll||{},rs=A.roster||{};
+  {const late=age(A.at),broken=rs.error&&(!rs.at||rs.error>rs.at);
+    rows.push(row("Armory (Blizzard)",broken?"bad":A.running&&late<1?"ok":late<2.5?"ok":late<8?"warn":"bad",
+      (broken?"Couldn't read the guild list "+when(rs.error)+". Blizzard may have changed their site.":"Checked everyone "+when(A.at)+".")+(A.missingN?" "+A.missingN+" had no armory page.":"")))}
+  {const R=S.raidHelper||{},late=age(R.at);
+    rows.push(row("Raid Helper",late<1.5?"ok":late<6?"warn":"bad",R.at?"Read the Discord raids "+when(R.at)+".":"Hasn't read any Discord raids yet."))}
+  {const W=S.wcl,late=W&&age(W.at),broken=W&&W.error&&(!W.at||W.errorAt>W.at);
+    rows.push(row("Warcraft Logs",!W?"warn":broken?"bad":late<2.5?"ok":late<8?"warn":"bad",!W?"Not checked yet.":broken?"Went wrong "+when(W.errorAt)+": "+String(W.error).slice(0,120):"Checked "+when(W.at)+" · "+((W.reports||[]).length)+((W.reports||[]).length===1?" log":" logs")+"."))}
+  {const sc=S.scribe,late=sc&&age(sc.at);
+    rows.push(row("Guild scribe",!sc?"warn":late<72?"ok":"warn",!sc?"No uploads yet.":"Last upload "+when(sc.at)+(sc.by?" from "+sc.by:"")+". It only updates when someone with the addon plays and syncs."))}
+  const stale=S.members.filter(m=>memberState(m)!=="former"&&age(m.armory&&m.armory.at)>72).sort((a,b)=>Date.parse((a.armory||{}).at||0)-Date.parse((b.armory||{}).at||0));
+  rows.push(row("Characters",stale.length?"warn":"ok",stale.length?stale.length+(stale.length===1?" hasn't":" haven't")+" updated from the armory in three days:":"Everyone has updated in the last three days."));
+  const bad=rows.filter(r=>r.querySelector(".sh-dot.bad")).length,warn=rows.filter(r=>r.querySelector(".sh-dot.warn")).length;
+  return h("aside",{class:"card sh","aria-labelledby":"sh-h",style:"gap:.5rem"},h("div",{class:"spread"},h("h2",{id:"sh-h"},"Site Health"),h("span",{class:"tag"},"Officers only")),
+    h("p",{class:"small",style:"margin:0"},bad?h("b",{},bad+(bad===1?" thing needs":" things need")+" a look."):warn?"Mostly fine. "+warn+(warn===1?" thing is":" things are")+" running late.":"Everything's coming in."),
+    h("ul",{class:"sh-list"},rows),
+    stale.length?h("p",{class:"small ter",style:"margin:0"},stale.slice(0,8).map((m,i)=>[i?", ":"",charLink(m),h("span",{class:"ter"}," ("+(m.armory&&m.armory.at?agoShort(m.armory.at):"never")+")")]),stale.length>8?" and "+(stale.length-8)+" more":"",
+      ". Usually they just haven't logged out since. If it's someone who quit, they drop off once they leave the guild."):null)}
 function siteUse(){
   if(!isOfficer()||!S.members.length)return null;
   const mains=S.members,claimed=mains.filter(m=>Array.isArray(m.owners)&&m.owners.length),week=Date.now()-7*864e5;
