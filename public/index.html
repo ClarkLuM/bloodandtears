@@ -1327,7 +1327,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .wlc-sec{display:grid;gap:.375rem}.wlc-sec h3{margin:0}.wlc-chart{color:var(--sec);max-width:26rem}.wlc-chart svg{display:block;width:100%;height:auto}
 .wlc-gridw{overflow-x:auto}.wlc-grid{border-collapse:collapse;font-size:var(--fs-body-sm)}.wlc-grid th,.wlc-grid td{padding:.3125rem .5rem;text-align:center;border-bottom:1px solid var(--b-sub);white-space:nowrap}
 .wlc-grid th[scope=row]{text-align:left;font-weight:600}.wlc-grid thead th:first-child{text-align:left}.wlc-grid thead th{font-size:var(--fs-caption);color:var(--sec);font-weight:600}.wlc-grid .parse{margin-left:0}
-.wl-parse-line{display:flex;align-items:center;flex-wrap:wrap;gap:.125rem}.wl-parse-line .parse{font-size:var(--fs-body-sm);margin-left:0}.wl-fast{display:grid;gap:.375rem}.wl-fast h3{margin:0}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.wl-parse-line{display:flex;align-items:center;flex-wrap:wrap;gap:.125rem}.wl-parse-line .parse{font-size:var(--fs-body-sm);margin-left:0}.wl-fast{display:grid;gap:.375rem}.wl-kt li{align-items:center}.wl-kt-b{display:flex;flex-direction:column;min-width:0;flex:1}.wl-kt-t{white-space:nowrap}.kt-spark{flex:none;width:72px;height:22px;color:var(--sec)}.kt-spark.up{color:#5fbf6a}.kt-spark.down{color:#d9775f}.kt-spark svg{display:block;overflow:visible}.wl-fast h3{margin:0}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
 .wl-boss{display:grid;gap:.375rem;padding:.625rem .75rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}
 .wl-top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.wl-mine li{display:flex;justify-content:space-between;gap:.75rem;font-size:var(--fs-body-sm);border-bottom:1px solid var(--b-sub);padding-bottom:.375rem}
 .rn-page{max-width:56rem;margin:0 auto;width:100%}.rn-card{padding:0;overflow:hidden;gap:0}
@@ -4868,9 +4868,9 @@ function raceCard(){
   const head=h("div",{class:"spread",style:"gap:.5rem 1rem"},h("h2",{id:"race-h"},"This Week"),seg("Show",tabs,tab,k=>setUi({raceTab:k},true)));
   if(tab==="moves"){const c=weekCard();c.replaceChild(head,c.firstChild);c.setAttribute("aria-labelledby","race-h");return c}
   if(tab==="firsts")return h("section",{class:"card","aria-labelledby":"race-h"},head,...firstsList());
-  const rows=(tab==="week"&&gearMode?S.members.filter(m=>base.row[m.id]).map(m=>[m,lootPts(m)-(+base.row[m.id][2]||0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])))
+  const all=(tab==="week"&&gearMode?S.members.filter(m=>base.row[m.id]).map(m=>[m,lootPts(m)-(+base.row[m.id][2]||0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])))
     :tab==="week"?S.members.map(m=>[m,weekGained(m,since)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||(+b[0].level||0)-(+a[0].level||0))
-    :withHk.map(m=>[m,+m.armory.hk||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])))).slice(0,5);
+    :withHk.map(m=>[m,+m.armory.hk||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])))),rows=all.slice(0,5);
   const top=rows.length?rows[0][1]:1;
   const label=(m,v)=>tab==="week"&&gearMode?"+"+v+(v===1?" loot point":" loot points"):tab==="week"?"+"+v+(v===1?" level":" levels"):v.toLocaleString("en-AU")+(v===1?" kill":" kills")+(hkWeekOf(m)?" · +"+hkWeekOf(m)+" this week":"");
   return h("section",{class:"card","aria-labelledby":"race-h"},head,
@@ -4879,6 +4879,7 @@ function raceCard(){
         h("span",{class:"small",title:tab==="hk"?pvpRank(+m.armory.rank||0):null,style:"white-space:nowrap;color:"+(i===0?"var(--accent-text)":"var(--sec)")},label(m,v))),
       h("span",{class:"track","aria-hidden":"true"},h("i",{class:i===0?"max":"",style:`width:${Math.max(4,v/top*100).toFixed(0)}%`}))))
     :emptyArt(tab==="week"&&gearMode?"chest":tab==="week"?"hourglass":"swords",tab==="week"&&gearMode?"No new loot this week yet.":tab==="week"?"Nobody's levelled this week yet.":"Nobody has an honourable kill yet. Go gank something."),
+    youLine(all,(v,m)=>label(m,v),"",5),
     tab==="hk"?h("p",{class:"small ter",style:"margin:0"},"From the armory, so it's only as up to date as the last logout."):null)}
 // The roster's side box: just the week's top three moves, and a way to the rest on Records.
 // Where everyone is: the world map with each guildie's face in the zone the guild scribe last saw them in.
@@ -5310,11 +5311,12 @@ function recBoards(){
     rows.length?recList(k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
     recGaps(k,rows),REC_PREV[k]&&rows.length?h("p",{class:"small ter",style:"margin:0"},"Arrows show the change since Monday."):null)}finally{recMove=null}}
 // "You: 4th of 23": where your best character sits on this board, even when they're below the top five.
-function youLine(rows,fmt){const i=rows.findIndex(r=>isMine(r[0]));if(i<0)return null;const[m,v]=rows[i];
+// of: what they're counted among ("of 4 Shamans"); skipTop: say nothing when you're already in the first skipTop rows.
+function youLine(rows,fmt,of,skipTop){const i=rows.findIndex(r=>isMine(r[0]));if(i<0||skipTop&&i<skipTop)return null;const[m,v]=rows[i];
   const place=1+rows.filter(r=>r[1]>v).length,tied=rows.filter(r=>r[1]===v).length>1;
   return h("a",{class:"lb-you",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},h("span",{class:"lb-you-k"},"You"),
-    h("b",{},(tied?"Joint ":"")+ordinal(place)),h("span",{class:"ter"}," of "+rows.length),
-    h("span",{class:"lb-you-n"},nameOf(m)+" · "+fmt(v)))}
+    h("b",{},(tied?"Joint ":"")+ordinal(place)),h("span",{class:"ter"}," of "+rows.length+(of?" "+of:"")),
+    h("span",{class:"lb-you-n"},nameOf(m)+" · "+fmt(v,m)))}
 // Profession rankings by value, for the Professions page table (members and alts; former members left off).
 // Hall of Titles: a grid of frame tiles, one per title. Tap one for how it's won, its frame, the reign and who's next.
 // Professions and classes show only the held titles until "Show every title".
@@ -6147,6 +6149,16 @@ const parseCol=p=>p>=100?"#e5cc80":p>=99?"#e268a8":p>=95?"#ff8000":p>=75?"#a335e
 const parseTag=(p,title)=>p==null?null:h("span",{class:"parse",style:"--pc:"+parseCol(p),title:title||"Warcraft Logs parse: better than "+p+"% of players"},String(p));
 // Pull number for a fight: how many times that boss had been pulled in the log, this one included.
 const pullNo=(r,f)=>(r.fights||[]).filter(x=>x.boss===f.boss&&x.id<=f.id).length;
+// A boss's kill time each raid night (the quickest that night), oldest first: [[Perth day, ms]].
+function wclKillTimes(boss){const by=new Map();for(const r of wclReports())for(const f of r.fights||[])if(f.kill&&f.ms&&f.boss===boss){const d=perthDay(r.start);if(!by.has(d)||f.ms<by.get(d))by.set(d,f.ms)}
+  return[...by.entries()].sort((a,b)=>a[0]<b[0]?-1:1)}
+// A small line of kill times, the last eight nights. Faster sits higher, so a line going up is the guild getting quicker.
+function killSpark(tr){tr=tr.slice(-8);if(tr.length<2)return h("span",{class:"kt-spark"});const W=72,H=22,lo=Math.min(...tr.map(x=>x[1])),hi=Math.max(...tr.map(x=>x[1])),sp=Math.max(1,hi-lo);
+  const X=i=>3+i*(W-6)/(tr.length-1),Y=ms=>3+(ms-lo)/sp*(H-6),day=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
+  const up=tr[tr.length-1][1]<=tr[0][1],box=h("span",{class:"kt-spark"+(up?" up":" down"),role:"img","aria-label":"Kill times: "+tr.map(([d,ms])=>day(d)+" "+mss(ms)).join(", ")});
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" points="'+tr.map(([,ms],i)=>X(i).toFixed(1)+","+Y(ms).toFixed(1)).join(" ")+'"/>'+
+    tr.map(([d,ms],i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(ms).toFixed(1)+'" r="'+(i===tr.length-1?2.75:1.75)+'" fill="currentColor"><title>'+day(d)+': '+mss(ms)+'</title></circle>').join("")+'</svg>';
+  return box}
 // The fastest kill of each boss across every log.
 function wclFastest(){const best=new Map();for(const r of wclReports())for(const f of r.fights||[])if(f.kill&&f.ms&&(!best.has(f.boss)||f.ms<best.get(f.boss).ms))best.set(f.boss,{ms:f.ms,r,f});
   return[...best.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
@@ -6344,21 +6356,29 @@ function wclBoards(){if(!wclReports().length)return wclStatus();
     h("div",{class:"spread wl-range"},h("p",{class:"lb-title small ter"},title),seg("When",[["last","Last raid"],["all","All time"]],rg,v=>setUi({wclRange:v},true))),youLine(rows,fmt),
     rows.length?recList("wcl-"+rg+k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
     h("p",{class:"small ter",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")+(rg==="all"?" Titles go by all time.":"")),
-    wclFastest().length?h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Fastest kills"),h("ul",{class:"wl-mine"},wclFastest().map(([b,x])=>h("li",{},h("span",{},b),
-      h("span",{},h("b",{},mss(x.ms))," ",h("a",{class:"ter small",href:wclUrl(x.r),target:"_blank",rel:"noopener"},new Date(x.r.start).toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" ↗")))))):null,
+    wclFastest().length?h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Fastest kills"),h("ul",{class:"wl-mine wl-kt"},wclFastest().map(([b,x])=>{const tr=wclKillTimes(b),gain=tr.length>1?tr[0][1]-tr[tr.length-1][1]:0;
+        return h("li",{},h("span",{class:"wl-kt-b"},h("span",{},b),tr.length>1?h("span",{class:"small ter"},tr.length+" nights"+(Math.abs(gain)>=1000?" · "+mss(Math.abs(gain))+(gain>0?" faster":" slower"):"")):null),
+          killSpark(tr),h("span",{class:"wl-kt-t"},h("b",{},mss(x.ms))," ",h("a",{class:"ter small",href:wclUrl(x.r),target:"_blank",rel:"noopener"},new Date(x.r.start).toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" ↗")))})),
+      wclFastest().some(([b])=>wclKillTimes(b).length>1)?h("p",{class:"small ter",style:"margin:0"},"The line is the guild's kill time each raid night. Going up means getting faster."):null):null,
     wclByClass(rg),wclImproved())}
 // Records: the best average parse in each class.
-function wclByClass(rg){const best=new Map();for(const[m,v]of ranked(m=>wclAvg(wclOf(m,rg))))if(m.cls&&!best.has(m.cls))best.set(m.cls,[m,v]);
+function wclByClass(rg){const best=new Map(),all=ranked(m=>wclAvg(wclOf(m,rg)));for(const[m,v]of all)if(m.cls&&!best.has(m.cls))best.set(m.cls,[m,v]);
   if(!best.size)return null;
+  // You, when you're not the best of your class: where you sit among your class.
+  const me=all.find(r=>isMine(r[0])&&r[0].cls&&best.get(r[0].cls)[0]!==r[0]),mine=me?all.filter(r=>r[0].cls===me[0].cls):null;
   return h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Best parse by class"),h("ul",{class:"wl-mine"},[...best.entries()].sort((a,b)=>b[1][1]-a[1][1]).map(([c,[m,v]])=>
-    h("li",{},h("span",{class:"wl-who"},classIcon(c),charLink(m)),h("span",{},parseTag(v,"Average parse: "+v),h("span",{class:"small ter"}," "+c))))))}
+    h("li",{},h("span",{class:"wl-who"},classIcon(c),charLink(m)),h("span",{},parseTag(v,"Average parse: "+v),h("span",{class:"small ter"}," "+c))))),
+    mine?youLine(mine,v=>v+" average parse",me[0].cls+"s"):null)}
 // Records: most improved this week, their average parse from the last seven days against everything before.
 function wclImproved(){const wk=Date.now()-7*864e5,avg=l=>l.reduce((a,e)=>a+e.p,0)/l.length;
-  const rows=recPool().map(m=>{const x=wclOf(m),ph=(x&&x.ph)||[],nw=ph.filter(e=>e.t>=wk),old=ph.filter(e=>e.t<wk);return nw.length&&old.length?[m,Math.round(avg(nw)-avg(old)),Math.round(avg(nw))]:null})
-    .filter(r=>r&&r[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const all=recPool().map(m=>{const x=wclOf(m),ph=(x&&x.ph)||[],nw=ph.filter(e=>e.t>=wk),old=ph.filter(e=>e.t<wk);return nw.length&&old.length?[m,Math.round(avg(nw)-avg(old)),Math.round(avg(nw))]:null})
+    .filter(Boolean).sort((a,b)=>b[1]-a[1]),rows=all.filter(r=>r[1]>0).slice(0,3);
   if(!rows.length)return null;
+  // You, when you're not in the top three: your change this week, up or down.
+  const me=all.find(r=>isMine(r[0])&&!rows.includes(r));
   return h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Most improved this week"),h("ul",{class:"wl-mine"},rows.map(([m,d,now])=>
-    h("li",{},h("span",{class:"wl-who"},classIcon(m.cls),charLink(m)),h("span",{},h("span",{class:"wl-tr up",style:"display:inline"},"▲ "+d)," ",parseTag(now,"Average parse this week: "+now))))))}
+    h("li",{},h("span",{class:"wl-who"},classIcon(m.cls),charLink(m)),h("span",{},h("span",{class:"wl-tr up",style:"display:inline"},"▲ "+d)," ",parseTag(now,"Average parse this week: "+now))))),
+    me?youLine(all,v=>(v>0?"▲ "+v:v<0?"▼ "+(-v):"no change")+" this week"):null)}
 function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
   if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];
