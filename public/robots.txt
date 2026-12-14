@@ -1,4 +1,8 @@
 # Blood and Tears is a guild site, not for search engines.
+# Discord may read the site, so a pasted link (a /c/ character link especially) shows a preview card.
+User-agent: Discordbot
+Allow: /
+
 # Claude chats (Claude-User, which only fetches a page when someone asks it to) may read the plain guild summary at /guild.
 User-agent: Claude-User
 Allow: /guild

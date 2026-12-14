@@ -2512,6 +2512,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .merged-part+.merged-part{margin-top:1rem;border-top:1px solid var(--sep)}
 .merged-part .spread>h3.gt-eb{margin:0}
 .ch-cardbtn{align-self:flex-start;margin-top:.375rem}
+.ch-cardrow{gap:.5rem;align-self:flex-start}.ch-cardrow .ch-cardbtn{margin-top:.375rem}
 .gc{display:flex;flex-direction:column;gap:.5rem}.gc-open{display:flex}
 .gc-t{display:flex;flex-direction:column;font-size:var(--fs-small);border:1px solid var(--sep);border-radius:var(--r-lg,.75rem);overflow:hidden}
 .gc-r{display:grid;grid-template-columns:5rem minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--sep)}.gc-r:first-child{border-top:0}
@@ -6998,6 +6999,11 @@ function levelCard(m){const pts=levelPoints(m),pace=paceBlock(m);
       others.length?h("label",{class:"f lv-cmp"},"Compare with",h("select",{onchange:e=>setUi({lvCmp:e.target.value||null},true)},h("option",{value:""},"Nobody"),others.map(o=>h("option",{value:o.id,selected:cmp&&cmp.id===o.id},nameOf(o)+" ("+(+o.level||1)+")")))):null))}
 
 /* ---------- Profile ---------- */
+// A character's link for Discord: bloodandtears.web.app/c/<name> shows their card as the preview and opens their page
+// (charCard in functions/card.js). Same name rule as the server's.
+const charLinkUrl=m=>"https://bloodandtears.web.app/c/"+nameOf(m).trim().toLowerCase().replace(/\s+/g," ").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+async function copyCharLink(m){const u=charLinkUrl(m);try{await navigator.clipboard.writeText(u);toast("Link copied. Paste it in Discord and "+nameOf(m)+"'s card shows up.")}
+  catch(e){if(navigator.share)navigator.share({title:nameOf(m),url:u}).catch(()=>{});else toast(u)}}
 function viewChar(coll,id){
   const m=coll==="alts"?altById(id):memberById(id);
   if(!m)return[h("div",{class:"card"},h("h3",{},"Character not found"),h("p",{class:"sub"},"They may have been removed. ",h("a",{href:"#roster"},"Back to the roster")))];
@@ -7047,7 +7053,8 @@ function viewChar(coll,id){
         h("div",{style:"display:flex;flex-direction:column;gap:.25rem;min-width:0"},h("h1",{},h("span",{class:"ch-nm"},nameOf(m)),streakOf(m)?flameEl(streakOf(m),"big"):null),
           h("p",{class:"sub ch-sub"},m.cls?classIcon(m.cls):null,[classLine(m),roleText(m)].filter(Boolean).join(" · ")),
           h("span",{class:"ch-lvbar",style:`--cc:${cc}`,"aria-hidden":"true"},h("i",{style:`width:${Math.min(100,Math.round((+m.level||1)/60*100))}%`})),
-          h("button",{type:"button",class:"btn sm ch-cardbtn",onclick:()=>openCard(m)},"Show card"),(()=>{const t=shownTitle(m);return t&&t.past?h("div",{class:"titles"},h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t)):null})(),titleTags(m),titleChooser(m),firstTags(m),
+          h("span",{class:"row ch-cardrow"},h("button",{type:"button",class:"btn sm ch-cardbtn",onclick:()=>openCard(m)},"Show card"),
+            h("button",{type:"button",class:"btn sm ghost ch-cardbtn",title:"A link that shows "+nameOf(m)+"'s card when you paste it in Discord",onclick:()=>copyCharLink(m)},"Copy link")),(()=>{const t=shownTitle(m);return t&&t.past?h("div",{class:"titles"},h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t)):null})(),titleTags(m),titleChooser(m),firstTags(m),
           (()=>{const t=seenOf(m),sc=scribeOf(m);return t?h("p",{class:"ch-seen small ter"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Last seen "+ago(t))+(sc&&sc.zone?", in "+sc.zone:"")):null})()))),
     can||isOfficer()?h("div",{class:"row"},moreMenu([
         ["",null,"This character"],

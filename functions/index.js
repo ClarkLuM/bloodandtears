@@ -1346,6 +1346,9 @@ for (const k of ["raidbotInteractions", "linkDiscord", "raidbotPlan", "raidbotAn
 const wclMod = require("./wcl")({ db, REGION, logger });
 if (wclMod.wclSync) exports.wclSync = wclMod.wclSync;
 
+// Character link previews for Discord (functions/card.js): bloodandtears.web.app/c/<name> and its card picture.
+exports.charCard = require("./card")({ db, REGION, SITE, logger, onRequest, keyOf, plainName, gearScore, SITE_CLASS_SKILLS, pvpRankName }).charCard;
+
 // Guild summary (bloodandtears.web.app/guild): a plain page with no JavaScript, so AI chats and other simple readers
 // can see the guild. The main site builds itself with JavaScript and reads the database after a silent sign-in,
 // which a plain fetch can't do. Only the public basics go here: names, levels, classes, races, roles, specs, guild

@@ -74,6 +74,13 @@
       ],
       "rewrites": [
         {
+          "source": "/c/**",
+          "function": {
+            "functionId": "charCard",
+            "region": "australia-southeast1"
+          }
+        },
+        {
           "source": "/guild",
           "function": {
             "functionId": "guildSummary",
