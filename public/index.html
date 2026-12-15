@@ -131,6 +131,7 @@ p{margin:0}
 .ter{color:var(--ter)}
 .small{font-size:var(--fs-caption);line-height:1rem}
 .page-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1rem}
+.page-head.ph-art{position:relative;isolation:isolate;padding:1rem 1.25rem;border-radius:var(--r-xl);overflow:hidden}.page-head.ph-art::after{content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(90deg,var(--base) 22%,color-mix(in srgb,var(--base) 55%,transparent) 60%,color-mix(in srgb,var(--base) 25%,transparent)),var(--art) center 35%/cover;opacity:.95}:root[data-theme="light"] .page-head.ph-art::after{opacity:.55}@media (max-width:640px){.page-head.ph-art{padding:.875rem 1rem}.page-head.ph-art::after{background:linear-gradient(90deg,var(--base) 10%,color-mix(in srgb,var(--base) 60%,transparent)),var(--art) 70% 35%/cover}}
 /* Option I: the logo leads each page title, on a soft blood-red glow; panels get a touch of depth */
 .ph-logo{position:relative;isolation:isolate}
 .ph-logo::before{content:"";position:absolute;z-index:-1;pointer-events:none;left:-3rem;top:-3rem;bottom:-3rem;width:min(30rem,calc(100% + 3rem));background:radial-gradient(closest-side,rgb(165 13 44 / .3),transparent)}
@@ -1198,6 +1199,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rsu-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
 .rsu-g{display:flex;flex-direction:column;gap:.375rem;min-width:0}.rsu-g h3{margin:0;display:flex;align-items:center;gap:.375rem;flex-wrap:wrap}
 .rsu-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.rsu-row .crew-f{width:1.75rem;height:1.75rem;margin:0 .125rem}
 .rsu-row{display:flex;align-items:center;gap:.5rem;padding:.375rem 0;border-top:1px solid var(--sep);min-width:0}.rsu-row:first-child{border-top:0}
 .rsu-row.me .rsu-n>a{color:var(--gold-hi)}
 .rsu-n{display:flex;flex-direction:column;min-width:0;flex:1}.rsu-n>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -3432,6 +3434,7 @@ function charPeek(m){const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),t
     h("div",{class:"hd"},h("span",{class:"pk-av"},av?h("img",{src:av,alt:"",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(ini)}):ini),
       h("div",{},h("b",{class:"pk-nm"},nameOf(m)),t&&!t.past?h("div",{class:"pk-t"},t.t):null,
         h("div",{class:"pk-l"},["Level "+(m.level||1),classLine(m),roleText(m)].filter(Boolean).join(" \u00b7 ")),
+        (p=>p!=null?h("div",{class:"pk-s",style:"display:flex;align-items:center;gap:.375rem"},parseTag(p),"average raid parse"):null)((()=>{try{return wclAvg(wclOf(m))}catch(x){return null}})()),
         seen?h("div",{class:"pk-s"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Seen "+ago(seen))+(sc&&sc.zone?", "+sc.zone:"")):null)))}
 function rosterDetail(m){
   const st=syncState(m),a=m.armory||{},trees=(a.talents||[]).filter(t=>t&&t.points),prof=Object.entries(m.profs||{}).filter(([p])=>!CLASS_SKILLS[p]).sort((x,y)=>+y[1]-+x[1]);
@@ -5409,7 +5412,7 @@ function hallOfTitles(inner){
 // notes on where the guild plays and at what hours). Where and When opens first (Clark, 13 Dec 2026); #history and
 // #activity/history open Guild History, and old #activity/where links still work.
 function actHead(tab){
-  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Activity"),
+  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/lordaeron.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Activity"),
       h("p",{class:"sub"},tab==="history"?"Everything the site has seen, newest first. The smallest moments fade out over time; the Hall of Firsts keeps the big ones.":"Where the guild plays and when, from the guild scribe's notes in game.")))),
     h("nav",{class:"seg act-tabs","aria-label":"Activity"},[["where","Where and When","#activity"],["history","Guild History","#activity/history"]].map(([k,l,href])=>h("a",{href,"aria-current":k===tab?"page":null},l)))]}
 /* ---------- Guild Growth ---------- */
@@ -5532,7 +5535,7 @@ function raidRecaps(){const ev=rhPast().slice(0,3);if(!ev.length)return null;
         h("div",{class:"rrc-roles"},ROLES.filter(r=>by[r]).map(r=>h("div",{class:"rrc-r",style:"--rc:"+ROLE_COL[r]},h("span",{class:"rrc-rl"},ic(r),h("span",{},by[r].length)),
           h("div",{class:"rrc-who"},by[r].map(x=>h("span",{class:"rrc-p",style:CLASSES[x.m.cls]?"--cc:"+CLASSES[x.m.cls]:null},classIcon(x.m.cls),ansName(x.m),x.late?h("span",{class:"rrc-late"},"late"):null)))))))}))}
 function viewRecords(){
-  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory. It moves every time someone syncs.")))),
+  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/spire.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory. It moves every time someone syncs.")))),
     // Who's top first: the Podium, then the Leaderboards with This Week under them (left on a computer, first on a phone),
     // then Raid Recaps, Title history, Best Duos and the page links.
     // The page order matches what you see, so keyboards and screen readers go the same way.
@@ -5892,7 +5895,7 @@ function viewProfessions(){
   if(t!=="Primary")body.push(grp("Secondary",SECONDARY));
   if(S.ui.profJump){S.ui.profJump=0;requestAnimationFrame(()=>{const e=document.getElementById("pt-h");if(e)e.scrollIntoView({block:"start"})})}
   // The finder first; the All / Primary / Secondary switch sits with the table it filters.
-  return[h("div",{class:"page-head ph-logo"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Professions"),h("p",{class:"sub"},"Who to whisper for crafts and mats.")))),recipeFinder(),
+  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/dalaran.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Professions"),h("p",{class:"sub"},"Who to whisper for crafts and mats.")))),recipeFinder(),
     h("div",{class:"spread",style:"gap:.5rem 1rem;margin-top:.5rem"},h("h2",{class:"big",id:"pt-h"},"Who Has What"),seg("Show",[["All","All"],["Primary","Primary"],["Secondary","Secondary"]],t,k=>setUi({profTab:k},true))),
     h("section",{class:"card pt","aria-labelledby":"pt-h"},body),
     h("p",{class:"small ter"},(missing.length&&t!=="Secondary"?"Nobody has "+missing.join(", ")+" yet. ":"")+"Medals go to the top three; the wooden spoon to the lowest, once there are four. Open a profession to see everyone.")]}
@@ -6476,7 +6479,7 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
   const size=R[1]||10,have={},inn=[],over=[];for(const r of ROLES)have[r]=0;
   for(const x of g.going){const r=ROLES.includes(x.role)?x.role:"DPS";if(want[r]&&have[r]>=want[r]){over.push(x);continue}have[r]++;inn.push({...x,role:r,r:{id:x.m.id||x.m.char},reach:r==="DPS"&&!x.m.discord?reachOf(x.m):null})}
   const tl={name:R[0],size,want:Object.fromEntries(ROLES.map(r=>[r,want[r]||0])),have,inn},short=ROLES.filter(r=>tl.want[r]>have[r]).map(r=>[r,tl.want[r]-have[r]]);
-  const row=x=>{const m=x.m;return h("li",{class:"rsu-row"+(!m.discord&&isMine(m)?" me":""),style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},classIcon(m.cls),
+  const row=x=>{const m=x.m;return h("li",{class:"rsu-row"+(!m.discord&&isMine(m)?" me":""),style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},!m.discord&&charPic(m,"avatar")?crewFace(m):classIcon(m.cls),
     h("span",{class:"rsu-n"},ansName(m),h("span",{class:"small ter"},m.discord?"Answered in Discord"+(m.cls?" · "+m.cls:""):[specOf(m),m.cls,"level "+(m.level||"?")].filter(Boolean).join(" · "))),
     h("span",{class:"rsu-t"},x.late?h("span",{class:"tag gold"},"Late"):null,x.reach?h("span",{class:"tag"},x.reach):null))};
   const groups=ROLES.map(r=>{const l=inn.filter(x=>x.role===r);
