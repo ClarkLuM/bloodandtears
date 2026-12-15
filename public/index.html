@@ -2525,6 +2525,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .lb-you{display:flex;align-items:baseline;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem;border:1px solid var(--sep);border-radius:var(--r-lg,.75rem);background:var(--sunken);text-decoration:none;color:var(--text);font-size:var(--fs-body-sm)}
 .lb-you-k{font:600 var(--fs-eyebrow)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
 .lb-you-n{margin-left:auto;color:var(--sec)}
+.vw-sec{display:grid;gap:.375rem}.vw-pg{display:grid;gap:.25rem;margin-top:.375rem}.vw-cards{list-style:none;margin:0;padding:0;display:grid;gap:.125rem;font-size:var(--fs-body-sm)}.vw-cards li{display:flex;justify-content:space-between;gap:.75rem;border-bottom:1px solid var(--b-sub);padding:.125rem 0}.vw-cards li.low span:first-child{color:#e98a8a}
 .sh-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.sh-row{display:flex;gap:.625rem;align-items:flex-start}.sh-n{display:flex;flex-direction:column;min-width:0}.sh-n .small{overflow-wrap:anywhere}
 .sh-dot{flex:none;width:.625rem;height:.625rem;border-radius:50%;margin-top:.4rem;background:#5fbf6a;box-shadow:0 0 0 3px rgba(95,191,106,.18)}.sh-dot.warn{background:#e0a33a;box-shadow:0 0 0 3px rgba(224,163,58,.2)}.sh-dot.bad{background:#e0533a;box-shadow:0 0 0 3px rgba(224,83,58,.22)}
 .card-dlg{display:flex;flex-direction:column;align-items:center;gap:.75rem}.card-dlg>.spread{width:100%}
@@ -3836,19 +3837,51 @@ function countView(page){
   if(seen.d!==day)seen={d:day,p:[]};if(seen.p.includes(page))return;seen.p.push(page);
   try{localStorage.setItem("lg-vw",JSON.stringify(seen))}catch(e){}
   setDoc(doc(db,"views",day+"_"+page),{n:increment(1)},{merge:true}).catch(()=>{})}
+// Sections (Clark, 14 Dec 2026, for two weeks before a trim): each device counts once a day per card that was on screen
+// for a second ("seen", views/<day>_s-<page>-<card>) and once a day per card it pressed something in ("used", t-).
+// The card is named from its heading. Nothing about who is kept, same as page opens.
+const SEC_PAGES={roster:1,lfg:1,raids:1,professions:1,records:1,activity:1,char:1};
+const secSlug=t=>String(t||"").toLowerCase().replace(/'s\b/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30).replace(/-$/,"");
+let secSeen=null,secObs=null,secPage="";
+function secMark(kind,key){if(!S.user||IS_PREVIEW||!key)return;const day=perthDay();
+  if(!secSeen){try{secSeen=JSON.parse(localStorage.getItem("bt-sec")||"{}")}catch(e){secSeen={}}}
+  if(secSeen.d!==day)secSeen={d:day,k:[]};const id=kind+"-"+key;if(secSeen.k.includes(id))return;secSeen.k.push(id);
+  try{localStorage.setItem("bt-sec",JSON.stringify(secSeen))}catch(e){}
+  setDoc(doc(db,"views",day+"_"+id),{n:increment(1)},{merge:true}).catch(()=>{})}
+const secKey=el=>{const c=el&&el.closest&&el.closest("main section.card,main aside.card");if(!c||!secPage)return"";
+  const hd=c.querySelector("h2");const sl=secSlug(hd&&hd.textContent);return sl?secPage+"-"+sl:""};
+function watchSections(page){secPage=SEC_PAGES[page]?page:"";if(!secPage||!window.IntersectionObserver)return;
+  // Redraws replace the cards, so the watcher starts over on the new ones; the card's name is taken when it comes on screen.
+  if(!secObs)secObs=new IntersectionObserver(es=>{for(const e of es){const el=e.target;clearTimeout(el._secT);
+    if(e.isIntersecting){const k=secKey(el);el._secT=setTimeout(()=>secMark("s",k),1000)}}},{threshold:.4});
+  secObs.disconnect();for(const c of document.querySelectorAll("main section.card,main aside.card"))secObs.observe(c)}
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("button,a,summary,input,select,label");if(t)secMark("t",secKey(t))},true);
 let viewsLoad=0;
 function loadViews(){if(viewsLoad&&Date.now()-viewsLoad<10*60e3)return;viewsLoad=Date.now();
-  const from=perthDay(Date.now()-6*864e5);
+  const from=perthDay(Date.now()-13*864e5);
   getDocs(query(collection(db,"views"),where(documentId(),">=",from+"_"),where(documentId(),"<=",perthDay()+"_~"))).then(snap=>{
     S.views=snap.docs.map(d=>[d.id.slice(0,10),d.id.slice(11),+d.data().n||0]);schedule()}).catch(()=>{S.views=S.views||[]})}
 function viewsTable(){
   loadViews();if(!S.views)return h("p",{class:"small ter",style:"margin:0"},"Loading page opens…");
-  const today=perthDay(),by=new Map();for(const[d,p,n]of S.views){const o=by.get(p)||{t:0,w:0};o.w+=n;if(d===today)o.t+=n;by.set(p,o)}
+  const today=perthDay(),wk=perthDay(Date.now()-6*864e5),by=new Map();for(const[d,p,n]of S.views){if(d<wk)continue;const o=by.get(p)||{t:0,w:0};o.w+=n;if(d===today)o.t+=n;by.set(p,o)}
   const rows=Object.keys(VIEW_PAGES).map(k=>[k,by.get(k)||{t:0,w:0}]).sort((a,b)=>b[1].w-a[1].w),top=Math.max(1,...rows.map(r=>r[1].w));
   // One number per page (the last 7 days); today's opens show as a small "+2" after it.
   return h("div",{class:"vw"},h("div",{class:"vw-row vw-hd"},h("span",{},"Page"),h("span",{},"Last 7 days")),
     rows.map(([k,o])=>h("div",{class:"vw-row"+(o.w?"":" zero")},h("span",{},VIEW_PAGES[k]),h("span",{class:"vw-bar"},h("i",{style:"width:"+Math.round(o.w/top*100)+"%"}),h("b",{},String(o.w)),o.t?h("small",{class:"vw-t",title:o.t+" today"},"+"+o.t+" today"):null))),
-    h("p",{class:"small ter",style:"margin:0"},"Each device counts once per page per day. Counting started "+(S.views.length?new Date(S.views.map(v=>v[0]).sort()[0]+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"}):"today")+"."))}
+    h("p",{class:"small ter",style:"margin:0"},"Each device counts once per page per day. Counting started "+(S.views.length?new Date(S.views.map(v=>v[0]).sort()[0]+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"}):"today")+"."),
+    sectionsTable())}
+// Officers: every card, by page, with how many times it was on screen and how many times something in it was pressed
+// (each device once a day), since section counting started. Cards nobody looks at sink to the bottom of each page.
+function sectionsTable(){const by=new Map(),days=new Set();
+  for(const[d,k,n]of S.views||[]){const m=/^([st])-([a-z]+)-(.+)$/.exec(k);if(!m||!SEC_PAGES[m[2]])continue;days.add(d);
+    const id=m[2]+"|"+m[3],o=by.get(id)||{p:m[2],c:m[3],s:0,t:0};o[m[1]]+=n;by.set(id,o)}
+  const open=!!S.ui.secOpen,head=h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(open),onclick:()=>setUi({secOpen:!open})},open?"Hide cards":"Show every card");
+  if(!by.size)return h("p",{class:"small ter",style:"margin:.25rem 0 0"},"Card counts start now: which cards get looked at and pressed. Check back in a week or two.");
+  const label=c=>c.replace(/-/g," ").replace(/^./,x=>x.toUpperCase());
+  return h("div",{class:"vw-sec"},h("div",{class:"spread",style:"align-items:baseline"},h("h3",{class:"gt-eb",style:"margin:.5rem 0 0"},"Cards"),head),
+    h("p",{class:"small ter",style:"margin:0"},"Over the last "+days.size+(days.size===1?" day":" days")+": how often each card was on screen, and how often someone pressed something in it."),
+    open?Object.entries(VIEW_PAGES).map(([p,name])=>{const l=[...by.values()].filter(o=>o.p===p).sort((a,b)=>b.s-a.s||b.t-a.t);if(!l.length)return null;
+      return h("div",{class:"vw-pg"},h("b",{class:"small"},name),h("ul",{class:"vw-cards"},l.map(o=>h("li",{class:o.s<=1?"low":""},h("span",{},label(o.c)),h("span",{class:"ter"},o.s+" seen · "+o.t+" pressed")))))}):null)}
 // A ready-made Discord message asking the people who haven't claimed their characters yet to do it.
 async function copyClaimNudge(free){
   const names=free.map(nameOf).sort((a,b)=>a.localeCompare(b));
@@ -8032,7 +8065,7 @@ function render(){
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
   const r=route();
   keepSiteData();
-  countView(r.page);
+  countView(r.page);requestAnimationFrame(()=>watchSections(r.page));
   const views={discord:viewDiscord,roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
   const body=r.page==="char"?viewChar(r.coll,r.id):r.page==="activity"?viewActivity(r.tab):views[r.page]();
   document.documentElement.classList.add("gl-ember");
