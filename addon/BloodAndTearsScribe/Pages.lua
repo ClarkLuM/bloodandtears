@@ -40,7 +40,7 @@ end
 -- raid countdown and the newest guild news (hover for all of it), and the Scribe tab says when this scribe's notes last
 -- reached the site and what they added.
 do
-  local function site() return type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil end
+  local function site() return ui.siteData and ui.siteData() or nil end
   local function ago(t)
     local s = now() - t
     if s < 3600 then local m = math.max(1, math.floor(s / 60)); return m .. (m == 1 and " minute ago" or " minutes ago") end

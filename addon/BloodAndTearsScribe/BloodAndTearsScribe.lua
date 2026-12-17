@@ -74,9 +74,8 @@ end
 -- From 0.10.0 copies of the addon in the guild share their notes with each other over the game's hidden addon channel
 -- (never outside the game; the Scribe tab can turn it off): hours online, zone time, dungeon runs and boss kills,
 -- last-seen times, and each player's own professions and recipes. So one upload carries what every scribe saw.
--- From 0.8.0 it keeps out of your chat: a small window (the addons menu by the
--- minimap, or /scribe) shows who's online and where, today's runs, drops and dings, the week's busiest zones
--- and hours, and what's in the notes file. When you log out it shows a summary of your session (/scribe summary any time).
+-- It keeps out of your chat: a small window (the addons menu by the minimap) shows who's online and where, today's
+-- runs, drops and dings, the site's news, your recipes and what's in the notes file. Settings are on Options > AddOns.
 
 local ADDON, NS = ...
 NS = NS or {}
@@ -129,6 +128,22 @@ local function init()
   if db.ui.share == nil then db.ui.share = true end
   if db.ui.summary == nil then db.ui.summary = true end
   db.quiet = nil
+  -- The site's file (SiteData.lua) is replaced by every addon update, so keep a copy in the saved notes (0.23.0).
+  local file = BloodAndTearsSiteData
+  if type(file) == "table" and tonumber(file.t) and (type(db.site) ~= "table" or tonumber(file.t) > (tonumber(db.site.t) or 0)) then db.site = file end
+end
+-- What the site last sent: the newest of the file, the saved copy, and the news another scribe passed on (0.23.0).
+-- Shared news only carries the news and the raid countdown; everything else comes from this player's own copy.
+local function siteData()
+  if not db then return type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil end
+  local file = type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil
+  local base = file
+  if type(db.site) == "table" and (not file or (tonumber(db.site.t) or 0) > (tonumber(file.t) or 0)) then base = db.site end
+  local sn = db.siteNews
+  if type(sn) == "table" and (tonumber(sn.t) or 0) > (base and tonumber(base.t) or 0) then
+    return setmetatable({ t = sn.t, news = sn.news, raidsOpen = sn.raidsOpen, fromScribe = sn.from }, { __index = base or {} })
+  end
+  return base
 end
 
 -- Who's online right now, from the latest guild list read (not saved).
@@ -537,6 +552,7 @@ readCraft = function()
 end
 
 local ui = {}   -- the window, the addons menu entry and the session summary fill this in below
+ui.siteData = siteData
 f:SetScript("OnEvent", function(_, event, ...)
   -- Never pop a Lua error at the player: anything that goes wrong is kept (the last 10) in the saved notes instead.
   local ok, err = pcall(function(a1, a2, a3, a4, a5)
@@ -601,7 +617,7 @@ end
 
 
 ---------------------------------------------------------------------------------------------------------------------
--- The window: the addons menu by the minimap (or /scribe) opens it, with its tabs. Built in code with the game's own
+-- The window: the addons menu by the minimap opens it, with its tabs. Built in code with the game's own
 -- fonts and plain coloured textures, so it needs no other files except the gingerbread logo (logo.tga).
 ---------------------------------------------------------------------------------------------------------------------
 local LOGO = "Interface\\AddOns\\" .. (ADDON or "BloodAndTearsScribe") .. "\\logo"
@@ -647,7 +663,7 @@ local function memberName(n) local m, full = guildie(n); return nameIn(full or n
 -- Whose alt a character is: one of your own characters (you pick your main on the Scribe tab), what another scribe
 -- shared for theirs, or a guild note that says "alt" and names a guildie. Returns the main's full name, or nil.
 -- The site's snapshot (SiteData.lua, from the site's "Download for the addon"): passports, professions, recipes, alts.
-local function site() return type(BloodAndTearsSiteData) == "table" and type(BloodAndTearsSiteData.chars) == "table" and BloodAndTearsSiteData or nil end
+local function site() local sd = siteData(); return sd and type(sd.chars) == "table" and sd or nil end
 local function siteChar(name)
   local sd = site(); if not sd or not name then return nil end
   if sd.chars[name] then return sd.chars[name], name end
@@ -1001,14 +1017,32 @@ local scribeInfo = text(pScribe, "GameFontHighlightSmall"); scribeInfo:SetPoint(
 if scribeInfo.SetWordWrap then scribeInfo:SetWordWrap(true) end
 scribeInfo:SetHeight(58); scribeInfo:SetJustifyV("TOP")
 ui.pScribe = pScribe
--- Settings have their own small window (the Settings button in the header, or Shift-click in the addons menu).
-ui.setWin = panel("BloodAndTearsScribeSettings", W, 236)
-ui.setWin:SetPoint("CENTER", 0, 40)
-ui.setWin.title:SetText("Blood and Tears Scribe Settings")
-ui.setWin.sub:SetText("Blood and Tears guild scribe")
-ui.grip(ui.setWin, "setScale")
-ui.popup(ui.setWin)
-ui.setPage = CreateFrame("Frame", nil, ui.setWin); ui.setPage:SetPoint("TOPLEFT", 4, -26); ui.setPage:SetPoint("BOTTOMRIGHT", -4, 4)
+-- Settings live on the game's Options > AddOns page (0.23.0), like Clark's Simple addons. The Settings button in the
+-- header and Shift-click in the addons menu open it.
+do
+  local pg = CreateFrame("Frame"); pg:Hide(); pg.name = "Blood and Tears Scribe"
+  local t = pg:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge"); t:SetPoint("TOPLEFT", 16, -16); t:SetText("Blood and Tears Scribe")
+  local s = pg:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"); s:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8)
+  s:SetWidth(560); s:SetJustifyH("LEFT")
+  s:SetText("Notes who in the guild is online and when, for the Blood and Tears guild site, and shares them with other scribes in the guild.")
+  local open = CreateFrame("Button", nil, pg, "UIPanelButtonTemplate"); open:SetSize(180, 24); open:SetPoint("TOPLEFT", s, "BOTTOMLEFT", 0, -12)
+  open:SetText("Open the scribe")
+  open:SetScript("OnClick", function()
+    if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then HideUIPanel(SettingsPanel) end
+    win:Show()
+  end)
+  if Settings and Settings.RegisterCanvasLayoutCategory then
+    local cat = Settings.RegisterCanvasLayoutCategory(pg, pg.name); Settings.RegisterAddOnCategory(cat); pg.category = cat
+  elseif InterfaceOptions_AddCategory then InterfaceOptions_AddCategory(pg) end
+  ui.setWin = pg
+  ui.setPage = CreateFrame("Frame", nil, pg); ui.setPage:SetPoint("TOPLEFT", 0, -64); ui.setPage:SetSize(W, 210)
+  ui.openSettings = function()
+    if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then HideUIPanel(SettingsPanel); return end
+    if Settings and Settings.OpenToCategory and pg.category then
+      pcall(Settings.OpenToCategory, pg.category.GetID and pg.category:GetID() or pg.category.ID or pg.name)
+    elseif InterfaceOptionsFrame_OpenToCategory then InterfaceOptionsFrame_OpenToCategory(pg); InterfaceOptionsFrame_OpenToCategory(pg) end
+  end
+end
 local checks = {}
 local function check(key, s, y, after)
   local c = CreateFrame("CheckButton", nil, ui.setPage, "UICheckButtonTemplate")
@@ -1204,7 +1238,7 @@ for i, t in ipairs(TABS) do
 end
 do
   local b = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 84, 24, "Settings"); b:SetPoint("TOPRIGHT", -14, -30)
-  b:SetScript("OnClick", function() if ui.setWin:IsShown() then ui.setWin:Hide() else ui.setWin:Show() end end)
+  b:SetScript("OnClick", function() ui.openSettings() end)
 end
 
 
@@ -1299,7 +1333,7 @@ ui.compartment = function()
     icon = LOGO,
     notCheckable = true,
     func = function()
-      if IsShiftKeyDown() then if ui.setWin:IsShown() then ui.setWin:Hide() else ui.setWin:Show() end
+      if IsShiftKeyDown() then ui.openSettings()
       elseif win:IsShown() then win:Hide() else win:Show() end
     end,
     funcOnEnter = function(button)
@@ -1379,11 +1413,10 @@ do
   t:SetJustifyV("TOP"); t:SetHeight(136)
   if t.SetSpacing then t:SetSpacing(3) end
   head:SetText("What's new in " .. ui.ver)
-  t:SetText(GOLD .. "Slimmer|r  Week, Dungeons, Loot, Alts, the logout summary and the away panel are gone (the site has them). It still notes everything.\n"
-    .. GOLD .. "New look|r  The game's own window frame, like Clark's Simple addons.\n"
-    .. GOLD .. "From the site|r  News and the raid countdown at the top of Today.\n"
-    .. GOLD .. "Upload check|r  Above: when your notes last reached the site.\n"
-    .. GOLD .. "Addons menu|r  Replaces the minimap button. Shift-click it for settings.")
+  t:SetText(GOLD .. "Settings|r  Now on Options > AddOns > Blood and Tears Scribe (Shift-click in the addons menu).\n"
+    .. GOLD .. "Site news for all|r  Scribes pass the site's news and raid countdown to each other, so you don't need the site's file.\n"
+    .. GOLD .. "Kept through updates|r  The site's data is saved with your notes, so updating the addon doesn't lose it.\n"
+    .. GOLD .. "Sharing|r  Above: which guildies' scribes yours is sharing notes with.")
 end
 
 -------------------------------------------------------------------- logging in
@@ -1400,16 +1433,22 @@ ui.login = function()
 end
 
 -------------------------------------------------------------------- /scribe
+-- No commands for players (0.23.0): everything is in the window and on Options > AddOns. "/scribe debug" is only for
+-- checking a problem: it prints the version, the main settings and the last caught errors.
 SLASH_BTSCRIBE1 = "/scribe"
 SlashCmdList.BTSCRIBE = function(arg)
-  if not db then return end
-  arg = (arg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-  if arg == "settings" or arg == "options" then ui.setWin:Show(); return end
-  if arg == "reset" then win:ClearAllPoints(); win:SetPoint("CENTER", 0, 60); win:Show(); return end
-  if arg == "recipes" then show("recipes") elseif arg == "files" or arg == "file" then show("scribe") end
-  if win:IsShown() and arg == "" then win:Hide() else win:Show() end
+  local head = "|cffffd100Blood and Tears Scribe|r: "
+  if not (arg or ""):lower():match("^%s*debug%s*$") then print(head .. "settings are in Options > AddOns > Blood and Tears Scribe"); return end
+  if not db then print(head .. "not loaded yet"); return end
+  print(head .. "v" .. tostring(ui.ver) .. " debug")
+  local hs = ui.heard and ui.heard() or {}
+  print(("  share=%s, lock=%s, scale=%s, heard=%s"):format(tostring(db.ui.share), tostring(db.ui.lock), tostring(db.ui.scale), #hs > 0 and table.concat(hs, ",") or "none"))
+  local sd = ui.siteData and ui.siteData()
+  print("  site data: " .. (sd and (date("%Y-%m-%d %H:%M", tonumber(sd.t) or 0) .. (sd.fromScribe and (" from " .. tostring(sd.fromScribe)) or "")) or "none"))
+  local errs = db.errs or {}
+  print(("  %d caught error%s"):format(#errs, #errs == 1 and "" or "s"))
+  for i = math.max(1, #errs - 4), #errs do print("  |cffff8040" .. tostring(errs[i]) .. "|r") end
 end
-
 ---------------------------------------------------------------------------------------------------------------------
 -- Sharing between scribes. Every copy in the guild talks over the game's hidden addon channel (prefix BTScribe1), so
 -- whatever one scribe saw reaches the others, and any one upload carries it all. Nothing leaves the game.
@@ -1539,7 +1578,27 @@ local function sendRecipes(me, prof)
   end
   if #cur2 > 0 then send("I~" .. table.concat(cur2, "^")) end
 end
+-- The site's news and raid countdown (0.23.0), so guildies who never download the site's file still see them. Only
+-- sent by a copy that has the site's file (or its saved copy), never passed on second-hand. "(you)" in the news is
+-- the sender's own wording from the site, so it's taken out.
+local function sendSiteNews()
+  local file = type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil
+  local sd = file
+  if type(db.site) == "table" and (not file or (tonumber(db.site.t) or 0) > (tonumber(file.t) or 0)) then sd = db.site end
+  local t = sd and tonumber(sd.t)
+  if not t or t < 1e9 or now() - t > 3 * 86400 then return end
+  local items = {}
+  for _, n in ipairs(type(sd.news) == "table" and sd.news or {}) do
+    if type(n) == "table" and n.text and n.text ~= "" and #items < 6 then
+      items[#items + 1] = clean(n.tag, 20) .. "^" .. clean((tostring(n.text):gsub("%s*%(you%)", "")), 150)
+    end
+  end
+  local raids = math.floor(tonumber(sd.raidsOpen) or 0)
+  if #items == 0 then send("N~" .. t .. "~" .. raids .. "~1~1~"); return end
+  for i, it in ipairs(items) do send("N~" .. t .. "~" .. raids .. "~" .. i .. "~" .. #items .. "~" .. it) end
+end
 local function sendMine()
+  sendSiteNews()
   local me = UnitName("player")
   local line = myProfLine(); if line then send(line) end
   local pl = me and db.played[me]
@@ -1639,6 +1698,23 @@ ui.addonMsg = function(prefix, msg, channel, sender)
     for name, r in (f[4] or ""):gmatch("([^:,]+):(%d+)") do p.ranks[clean(name, 30)] = num(r, 0, 300) end
     p.main = f[5] and clean(f[5], 40) or nil
     db.profs[clean(f[2], 40)] = p
+  elseif kind == "N" then
+    local t, raids, i, total = num(f[2], 1e9, now() + 600), num(f[3], 0, 4e9), num(f[4], 1, 6), num(f[5], 1, 6)
+    if not t or not i or not total then return end
+    local cur = siteData()
+    if cur and (tonumber(cur.t) or 0) >= t then return end
+    local key = "news|" .. t
+    local b = pieces[key] or { n = 0, parts = {} }; pieces[key] = b
+    if not b.parts[i] then b.parts[i] = f[6] or ""; b.n = b.n + 1 end
+    if b.n >= total then
+      local news = {}
+      for j = 1, total do
+        local tag, txt = (b.parts[j] or ""):match("^([^%^]*)%^(.+)$")
+        if txt then news[#news + 1] = { tag = tag, text = txt } end
+      end
+      db.siteNews = { t = t, raidsOpen = raids > 0 and raids or nil, news = news, from = from }
+      pieces[key] = nil
+    end
   elseif kind == "I" then
     for id, n in (f[2] or ""):gmatch("(%d+)=([^%^]+)") do
       local v = num(id, 1, 9999999); if v then db.itemIds[clean(n, 80)] = v end
