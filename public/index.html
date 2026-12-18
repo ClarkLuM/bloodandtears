@@ -6696,7 +6696,7 @@ function recentRaids(){const past=pastRaids();if(!past.length)return null;
           (ppl=>ppl.length?h("span",{class:"rr-who"},ppl.slice(0,10).map(m=>h("span",{class:"rrc-p",style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},classIcon(m.cls),nameOf(m))),
             ppl.length>10?h("span",{class:"small ter"},"+"+(ppl.length-10)+" more"):null):null)(r.ids.map(memberById).filter(Boolean)),
           isOfficer()&&r.key?h("button",{type:"button",class:"btn ghost sm rr-hide",title:"Officers: take this night off the raid lists (a dungeon run, or a raid that didn't happen)",
-            onclick:ev=>{ev.preventDefault();ev.stopPropagation();rdHide(r.key,true,r.name+" on "+rdDay(r.day))}},"Not a raid")):null)})),
+            onclick:ev=>{ev.preventDefault();ev.stopPropagation();rdHide(r.key,true,r.name+" on "+rdDay(r.day))}},"Not a raid"):null))})),
     top.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most raids: "),top.map(([m,n],i)=>[i?", ":"",nameOf(m)+" ("+n+")"])):null)}
 /* ---------- Raid sign-ups, best times and raid nights ---------- */
 // One doc per player in raiders/, named after one of their claimed characters: which character they bring to each raid
