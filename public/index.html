@@ -1303,7 +1303,7 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .rp-tag.gold{color:#1a1208;background:var(--gold-hi,#e8c987);border-color:transparent}
 .rr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.rr-c{display:flex!important;flex-direction:column}
 .rr-foot{display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem .625rem;border-top:1px solid var(--b-sub);color:var(--sec);margin-top:auto}.rr-foot b{color:var(--text)}
-.rr-who{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}.rr-mvp{display:flex;align-items:center;gap:.375rem;width:100%}.rr-foot{flex-direction:column;align-items:flex-start;gap:.5rem}
+.rr-who{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}.rr-hide{align-self:flex-end;margin-top:-.25rem}.rr-mvp{display:flex;align-items:center;gap:.375rem;width:100%}.rr-foot{flex-direction:column;align-items:flex-start;gap:.5rem}
 @media (max-width:760px){.rp-tiles,.rr-grid{grid-template-columns:minmax(0,1fr)}.rp-t{min-height:7.5rem}}
 @media (max-width:640px){.rd-nums{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.75rem}.rd-num:nth-child(3){border-left:0;padding-left:0}.rd-num b{font-size:1.5rem}}
 .rrc-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:.6rem .75rem;min-height:96px;background:linear-gradient(135deg,#3a1418,#1a0b0d)}
@@ -5570,7 +5570,10 @@ function podiumCard(){
 // (Sun 13 Dec 2026) on. Older events in the server (and any left from Clark's test server) don't count.
 const RH_SINCE=Date.parse("2026-12-13T00:00:00+08:00")/1000;
 const rhPast=()=>{const p=S.raidHelperPast||{},cur=(S.raidHelper||{}).server||p.server;if(!p.server||p.server!==cur)return[];
-  return(p.events||[]).filter(e=>e&&e.start>=RH_SINCE&&e.start*1000<Date.now()-36e5&&!rhDungeon(e)&&!rhSkipped(e)&&rhCame(e).going.length)};
+  return(p.events||[]).filter(e=>e&&e.start>=RH_SINCE&&e.start*1000<Date.now()-36e5&&!rhDungeon(e)&&!rhSkipped(e)&&!rdHidden(e.id)&&rhCame(e).going.length)};
+// Officers can take a raid night off the raid lists ("Not a raid"), saved in guild/rhArt.skip (no rules change).
+const rdHidden=k=>!!(((S.rhArt||{}).skip||{})[k]);
+const rdHide=(k,on,label)=>write(setDoc(doc(db,"guild","rhArt"),{skip:{[k]:on?true:deleteField()}},{merge:true}),on?label+" taken off the raid lists":label+" is back on the raid lists");
 function raidRecaps(){const ev=rhPast().slice(0,3);if(!ev.length)return null;
   return h("section",{class:"card rrc-card","aria-labelledby":"rrc-h",style:"gap:.625rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rrc-h"},"Raid Recaps"),h("a",{class:"small",href:"#raids"},"All raids ›")),
     ev.map(e=>{const g=rhCame(e),R=rhRaid(e),art=rhArt(e,true),t=e.start*1000;
@@ -6647,10 +6650,11 @@ const rdDay=(d,o)=>new Date(d+"T00:00:00Z").toLocaleDateString("en-AU",{weekday:
 // Every finished raid night the site knows of, newest first: Raid Helper events, plus scribe notes Raid Helper didn't have.
 function pastRaids(){const out=[],days=new Set();
   for(const e of rhPast()){const t=e.start*1000,R=rhRaid(e),g=rhCame(e),day=perthDay(t);days.add(day+"|"+zoneKey(R?R[0]:e.title));
-    out.push({t,day,name:R?R[0]:e.title||"Raid",art:rhArt(e,true),ids:g.going.map(x=>x.m&&x.m.id).filter(Boolean),n:g.going.length,href:"#raids/rh/"+e.id,logs:wclFor(t)})}
+    out.push({t,day,key:e.id,name:R?R[0]:e.title||"Raid",art:rhArt(e,true),ids:g.going.map(x=>x.m&&x.m.id).filter(Boolean),n:g.going.length,href:"#raids/rh/"+e.id,logs:wclFor(t)})}
   for(const r of scribeRaids()){const k=knownRaid(r.zone);if(!k)continue;const name=k[0];if(days.has(r.day+"|"+zoneKey(name)))continue;
     const t=Date.parse(r.day+"T12:00:00Z")-8*36e5;
-    out.push({t,day:r.day,name,art:dgArt(name,true),ids:r.ids||[],n:(r.ids||[]).length,href:null,logs:wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name))})}
+    const key="s-"+r.day+"-"+zoneKey(name);if(rdHidden(key))continue;
+    out.push({t,day:r.day,name,key,art:dgArt(name,true),ids:r.ids||[],n:(r.ids||[]).length,href:null,logs:wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name))})}
   return out.sort((a,b)=>b.t-a.t)}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
   const ppl=new Set(past.flatMap(r=>r.ids)),kills=wclReports().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
@@ -6690,7 +6694,9 @@ function recentRaids(){const past=pastRaids();if(!past.length)return null;
           h("span",{class:"rrc-c"},h("b",{},r.n)," came",bs.size?" · "+dn.size+" of "+bs.size+(bs.size===1?" boss":" bosses"):"")),
         h("div",{class:"rr-foot small"},v?h("span",{class:"rr-mvp"},h("span",{class:"ter"},"MVP "),classIcon(v.m.cls),h("b",{},nameOf(v.m)),parseTag(v.p,"Average parse over "+v.n+" boss kills")):null,
           (ppl=>ppl.length?h("span",{class:"rr-who"},ppl.slice(0,10).map(m=>h("span",{class:"rrc-p",style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},classIcon(m.cls),nameOf(m))),
-            ppl.length>10?h("span",{class:"small ter"},"+"+(ppl.length-10)+" more"):null):null)(r.ids.map(memberById).filter(Boolean))))})),
+            ppl.length>10?h("span",{class:"small ter"},"+"+(ppl.length-10)+" more"):null):null)(r.ids.map(memberById).filter(Boolean)),
+          isOfficer()&&r.key?h("button",{type:"button",class:"btn ghost sm rr-hide",title:"Officers: take this night off the raid lists (a dungeon run, or a raid that didn't happen)",
+            onclick:ev=>{ev.preventDefault();ev.stopPropagation();rdHide(r.key,true,r.name+" on "+rdDay(r.day))}},"Not a raid")):null)})),
     top.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most raids: "),top.map(([m,n],i)=>[i?", ":"",nameOf(m)+" ("+n+")"])):null)}
 /* ---------- Raid sign-ups, best times and raid nights ---------- */
 // One doc per player in raiders/, named after one of their claimed characters: which character they bring to each raid
