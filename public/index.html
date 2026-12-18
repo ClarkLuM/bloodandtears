@@ -1289,6 +1289,23 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .cl-row.rh{background:linear-gradient(90deg,rgb(24 26 64/.96),rgb(36 40 96/.8));border-color:#7c86ff}.cl-row.rh.art{background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art) center 35%/cover}.rh-tag{background:rgb(88 101 242/.35);color:#dfe2ff;border-color:#7c86ff}
 .rrc{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--text);background:rgba(0,0,0,.18);transition:border-color .15s}
 .rrc:hover{border-color:var(--gold,#c9a45c)}
+/* Raids page: numbers strip, Raid Progress tiles, Recent Raids cards (18 Dec 2026) */
+.rd-nums{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));padding:.875rem 1.25rem}
+.rd-num{display:flex;flex-direction:column;gap:.125rem;padding:0 1rem;border-left:1px solid var(--sep);min-width:0}.rd-num:first-child{border-left:0;padding-left:0}
+.rd-num b{font:400 1.75rem/1.1 var(--display);color:var(--gold-hi)}.rd-num span{font-size:var(--fs-caption);color:var(--sec);letter-spacing:.06em;text-transform:uppercase}
+.rp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.rp-t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.25rem;min-height:9.5rem;padding:.875rem 1rem;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;color:#fff;text-decoration:none;
+  background:linear-gradient(0deg,rgb(10 6 6/.92),rgb(10 6 6/.35) 70%),var(--art,linear-gradient(135deg,#3a1418,#1a0b0d)) center/cover;transition:border-color .15s}
+a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
+.rp-t b{font:400 1.375rem/1.2 var(--display);color:#fff}.rp-s{font-size:var(--fs-caption);color:#e6d9c8}
+.rp-pips{display:flex;gap:.3rem;margin:.125rem 0}.rp-pips i{flex:1;height:.375rem;border-radius:3px;background:rgb(255 255 255/.2)}.rp-pips i.on{background:var(--gold-hi,#e8c987)}
+.rp-tag{position:absolute;top:.75rem;right:.75rem;font-size:var(--fs-caption);font-weight:600;padding:.125rem .5rem;border-radius:999px;background:rgb(0 0 0/.55);color:#e6d9c8;border:1px solid rgb(255 255 255/.2)}
+.rp-tag.gold{color:#1a1208;background:var(--gold-hi,#e8c987);border-color:transparent}
+.rr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.rr-c{display:flex!important;flex-direction:column}
+.rr-foot{display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem .625rem;border-top:1px solid var(--b-sub);color:var(--sec);margin-top:auto}.rr-foot b{color:var(--text)}
+.rr-who{display:flex;flex-wrap:wrap;gap:.25rem}
+@media (max-width:760px){.rp-tiles,.rr-grid{grid-template-columns:minmax(0,1fr)}.rp-t{min-height:7.5rem}}
+@media (max-width:640px){.rd-nums{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.75rem}.rd-num:nth-child(3){border-left:0;padding-left:0}.rd-num b{font-size:1.5rem}}
 .rrc-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:.6rem .75rem;min-height:96px;background:linear-gradient(135deg,#3a1418,#1a0b0d)}
 .rrc-hero.art{background:linear-gradient(to top,rgba(10,4,5,.92) 15%,rgba(10,4,5,.35) 70%),var(--art) center/cover}
 .rrc-d{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold,#c9a45c);font-weight:600}
@@ -6060,12 +6077,13 @@ function viewRaids(){
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
   return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/onyxia.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Raids posted with Raid Helper in Discord, and who's coming."))),dgTabs("raids")),
+    raidNumbers(),
     raidsCard(),
     raidTabs(tab),
     tab==="ready"?h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
       short?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({rdFull:!full})},full?"Show less":"Show details (gear, attuned, last seen)"):null,
       full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. Once the armory sees someone wearing it, they're marked attuned for good, even after they take it off. A blank cell just means it hasn't been seen on them yet."):null):null,
-    tab==="firsts"?[raidFirsts(),raidNights()]:null,
+    tab==="firsts"?[raidProgress(),recentRaids()]:null,
     tab==="loot"?lootCard:null,
     raidJump()]}
 // The next planned raid night, first thing on the page: when, who's going, and your answer.
@@ -6607,27 +6625,56 @@ function scribeRaids(){const byDay=new Map();
     if(known.size===1){const o=[...known.values()][0];o.ids=[...new Set([...o.ids,...extra])]}
     out.push(...known.values())}
   return out}
-function raidFirsts(){const all=scribeRaids().filter(r=>r.zone);
-  const firstIn=name=>all.filter(r=>zoneKey(r.zone)===zoneKey(name)).sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0)[0];
-  const day=d=>new Date(d+"T00:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"long",timeZone:"UTC"});
-  return h("section",{class:"card","aria-labelledby":"rf-h",style:"gap:.75rem"},h("h2",{id:"rf-h"},"Raid Firsts"),
-    h("ul",{class:"rf"},RAIDS.map(([name])=>{const r=firstIn(name),ppl=r?(r.ids||[]).map(memberById).filter(Boolean):[];
-      const art=dgArt(name);
-      return h("li",{class:"rf-row"+(r?" done":"")+(art?" art":""),style:art?`--art:url("${art}")`:null},h("span",{class:"rf-medal","aria-hidden":"true"},r?"1st":"?"),
-        h("span",{class:"rf-body"},h("span",{class:"rf-line"},h("b",{},name),r?h("span",{class:"small"},"First in "+day(r.day)+" · "+(r.ids||[]).length+" there"):h("span",{class:"small ter"},"Up for grabs"),
-            r?(()=>{const b=wclBosses(name);return h("span",{class:"tag"+(b.cleared?" gold":"")},b.cleared?"Cleared":b.down?b.down+(b.total?" of "+b.total:"")+(b.down===1&&!b.total?" boss":" bosses")+" down":"Not cleared yet")})():null),
-          ppl.length?h("span",{class:"rn-who"},ppl.map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m)))):null))})),
-    h("p",{class:"small ter fn",style:"margin:0"},"From the guild scribe's raid notes."))}
-// Raid nights the guild scribe was in: who was there. Newest first.
-function raidNights(){const allR=scribeRaids(),rs=allR.slice().sort((a,b)=>a.day<b.day?1:a.day>b.day?-1:0).slice(0,8);
-  if(!rs.length)return null;
-  const att=new Map();for(const r of allR)for(const id of r.ids||[])att.set(id,(att.get(id)||0)+1);
-  const total=allR.length,top=[...att.entries()].map(([id,n])=>[memberById(id),n]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  return h("section",{class:"card","aria-labelledby":"rn-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rn-h"},"Raid Nights"),h("span",{class:"small ter"},total+(total===1?" raid":" raids")+" noted")),
-    h("ul",{class:"rn"},rs.map(r=>h("li",{},h("span",{class:"rn-when"},h("b",{},r.zone),h("span",{class:"small ter"},new Date(r.day+"T00:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"})+" · "+(r.ids||[]).length+" there")),
-      h("span",{class:"rn-who"},(r.ids||[]).map(memberById).filter(Boolean).map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m))))))),
-    top.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most raids: "),top.map(([m,n],i)=>[i?", ":"",nameOf(m)+" ("+n+")"])):null,
-    h("p",{class:"small ter fn",style:"margin:0"},"Noted by the guild scribe, so only raids it was in."))}
+// The Raids page (18 Dec 2026, Clark picked from a mock-up): a numbers strip, Raid Progress tiles (one per raid,
+// a bar per boss from the logs) and Recent Raids as picture cards. Replaces Raid Firsts and the plain Raid Nights list.
+const rdDay=(d,o)=>new Date(d+"T00:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:o||"short",timeZone:"UTC"});
+// Every finished raid night the site knows of, newest first: Raid Helper events, plus scribe notes Raid Helper didn't have.
+function pastRaids(){const out=[],days=new Set();
+  for(const e of rhPast()){const t=e.start*1000,R=rhRaid(e),g=rhCame(e),day=perthDay(t);days.add(day+"|"+zoneKey(R?R[0]:e.title));
+    out.push({t,day,name:R?R[0]:e.title||"Raid",art:rhArt(e,true),ids:g.going.map(x=>x.m&&x.m.id).filter(Boolean),n:g.going.length,href:"#raids/rh/"+e.id,logs:wclFor(t)})}
+  for(const r of scribeRaids()){const k=knownRaid(r.zone),name=k?k[0]:r.zone;if(days.has(r.day+"|"+zoneKey(name)))continue;
+    const t=Date.parse(r.day+"T12:00:00Z")-8*36e5;
+    out.push({t,day:r.day,name,art:dgArt(name,true),ids:r.ids||[],n:(r.ids||[]).length,href:null,logs:wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name))})}
+  return out.sort((a,b)=>b.t-a.t)}
+function raidNumbers(){const past=pastRaids();if(!past.length)return null;
+  const ppl=new Set(past.flatMap(r=>r.ids)),kills=wclReports().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
+  const bs=RAIDS.map(([n])=>wclBosses(n)),down=bs.reduce((n,b)=>n+b.down,0),total=bs.reduce((n,b)=>n+b.total,0);
+  const cell=(v,l,t)=>h("div",{class:"rd-num",title:t||null},h("b",{},String(v)),h("span",{},l));
+  return h("section",{class:"card rd-nums","aria-label":"The guild's raiding so far"},
+    cell(past.length,past.length===1?"Raid run":"Raids run"),
+    cell(down+(total>down?" of "+total:""),"Bosses down","Different raid bosses the guild has killed, from Warcraft Logs"),
+    cell(ppl.size,ppl.size===1?"Raider":"Raiders","Guildies who've been on at least one raid"),
+    cell(kills,kills===1?"Boss kill":"Boss kills","Every boss kill in the guild's logs, repeats included"))}
+function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids();
+  const firstIn=name=>past.filter(r=>zoneKey(r.name)===zoneKey(name)).sort((a,b)=>a.t-b.t)[0];
+  // The night the last boss of a raid first went down (when every boss in its logs had been killed by then).
+  const clearDay=name=>{const rs=wclReports().filter(r=>zoneKey(r.zone)===zoneKey(name)).sort((a,b)=>a.start-b.start),all=new Set(),down=new Set();
+    for(const r of rs)for(const b of r.bosses||[])all.add(b);
+    for(const r of rs){for(const f of r.fights||[])if(f.kill)down.add(f.boss);if(all.size&&[...all].every(b=>down.has(b)))return perthDay(r.start)}return null};
+  const started=RAIDS.filter(([n])=>firstIn(n)).length;
+  return h("section",{class:"card","aria-labelledby":"rf-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rf-h"},"Raid Progress"),
+      h("span",{class:"small ter"},started+" of "+RAIDS.length+" raids started")),
+    h("div",{class:"rp-tiles"},RAIDS.map(([name])=>{const f=firstIn(name),b=wclBosses(name),art=dgArt(name),cd=b.cleared?clearDay(name):null;
+      const tag=b.cleared?h("span",{class:"rp-tag gold"},"Cleared"):b.total?h("span",{class:"rp-tag"},b.down+" of "+b.total):f?h("span",{class:"rp-tag"},"Started"):h("span",{class:"rp-tag"},"Up for grabs");
+      const line=!f?"Not started yet":[cd?"Cleared "+rdDay(cd):"First in "+rdDay(f.day),f.n+" there the first night",!b.total?"no logs yet":null].filter(Boolean).join(" · ");
+      return h(f&&f.href?"a":"div",{class:"rp-t"+(f?"":" todo"),href:f&&f.href||null,style:art?`--art:url("${art}")`:null},tag,h("b",{},name),
+        b.total?h("span",{class:"rp-pips",role:"img","aria-label":b.down+" of "+b.total+" bosses down"},Array.from({length:b.total},(_,i)=>h("i",{class:i<b.down?"on":""}))):null,
+        h("span",{class:"rp-s"},line))})),
+    all.length||wclReports().length?h("p",{class:"small ter fn",style:"margin:0"},"From the guild scribe's raid notes and Warcraft Logs. A bar fills in for each boss the guild has killed; Cleared means every boss is down."):null)}
+function recentRaids(){const past=pastRaids();if(!past.length)return null;
+  const more=!!S.ui.rrAll,list=past.slice(0,more?12:3);
+  const att=new Map();for(const r of past)for(const id of r.ids)att.set(id,(att.get(id)||0)+1);
+  const top=[...att.entries()].map(([id,n])=>[memberById(id),n]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  return h("section",{class:"card","aria-labelledby":"rn-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rn-h"},"Recent Raids"),
+      past.length>3?h("button",{type:"button",class:"linkish small",onclick:()=>setUi({rrAll:!more},true)},more?"Show fewer":"All "+past.length+" raids ›"):null),
+    h("div",{class:"rr-grid"},list.map(r=>{const bs=new Set(),dn=new Set();for(const x of r.logs){for(const b of x.bosses||[])bs.add(b);for(const f of x.fights||[])if(f.kill)dn.add(f.boss)}
+      const v=r.logs.length?wclMvp(r.logs):null;
+      return h(r.href?"a":"div",{class:"rrc rr-c",href:r.href},
+        h("div",{class:"rrc-hero"+(r.art?" art":""),style:r.art?`--art:url(${r.art})`:null},h("span",{class:"rrc-d"},rdDay(r.day)),h("b",{class:"rrc-n"},r.name),
+          h("span",{class:"rrc-c"},h("b",{},r.n)," came",bs.size?" · "+dn.size+" of "+bs.size+(bs.size===1?" boss":" bosses"):"")),
+        h("div",{class:"rr-foot small"},v?[h("span",{class:"ter"},"MVP "),classIcon(v.m.cls),h("b",{},nameOf(v.m)),parseTag(v.p,"Average parse over "+v.n+" boss kills")]
+          :h("span",{class:"rr-who"},r.ids.map(memberById).filter(Boolean).slice(0,6).map(m=>h("span",{class:"rrc-p",style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},classIcon(m.cls),nameOf(m))))))})),
+    top.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most raids: "),top.map(([m,n],i)=>[i?", ":"",nameOf(m)+" ("+n+")"])):null)}
 /* ---------- Raid sign-ups, best times and raid nights ---------- */
 // One doc per player in raiders/, named after one of their claimed characters: which character they bring to each raid
 // and as what (raids: { <raid key>: {c:"members/<id>", role, role2, at} }), the Perth hours that suit them
