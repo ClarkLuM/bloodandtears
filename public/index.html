@@ -6654,6 +6654,11 @@ function pastRaids(){const out=[],days=new Set();
   for(const r of scribeRaids()){const k=knownRaid(r.zone);if(!k)continue;const name=k[0];if(days.has(r.day+"|"+zoneKey(name)))continue;
     const t=Date.parse(r.day+"T12:00:00Z")-8*36e5;
     const key="s-"+r.day+"-"+zoneKey(name);if(rdHidden(key))continue;
+    // A night only the scribe saw counts when it looks like a real raid: a boss kill there (scribe or logs), or most of
+    // a full raid group. Five people popping into Barrow Deeps on a dungeon night isn't a raid (18 Dec 2026).
+    const lg=wclReports().some(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name)),
+      kill=((S.scribe&&S.scribe.kills)||[]).some(x=>x&&x.at&&perthDay(Date.parse(x.at))===r.day&&zoneKey(x.zone)===zoneKey(name));
+    if(!lg&&!kill&&(r.ids||[]).length<Math.ceil(k[1]*.7))continue;
     out.push({t,day:r.day,name,key,art:dgArt(name,true),ids:r.ids||[],n:(r.ids||[]).length,href:null,logs:wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name))})}
   return out.sort((a,b)=>b.t-a.t)}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
