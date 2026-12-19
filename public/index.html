@@ -2769,6 +2769,12 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 @keyframes apGlow{to{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ap-art:has(>img.fade:not(.in))::before{animation:none}}
 
+
+/* Crafted headings (Dec 2026): card titles in small capitals with a gold line fading out under them. */
+main .card h2:not(.rr-eyebrow){font-family:"Marcellus SC",var(--display);font-weight:400;letter-spacing:.035em;padding-bottom:.3125rem;
+  background:linear-gradient(90deg,var(--gilt),transparent) left bottom/100% 1px no-repeat}
+main .card :is(.cow-info,.pv,.hist-day>summary) h2,main .card .hist-day>summary h2,main .card .pv h2{background:none;padding-bottom:0;letter-spacing:normal}
+main .card .hist-day>summary h2,main .card .pv h2{font-family:inherit}
 /* ---------- Small page motions (Dec 2026) ---------- */
 nav.main a{position:relative}
 nav.main a[aria-current="page"]{box-shadow:none}
