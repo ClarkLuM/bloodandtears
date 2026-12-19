@@ -2778,7 +2778,12 @@ main .card :is(.cow-info,.pv,.hist-day>summary) h2,main .card .hist-day>summary 
 main .card .hist-day>summary h2,main .card .pv h2{font-family:inherit}
 
 /* Roster: average raid parse as a small ring at the right of the row */
-.r-seen:has(.r-ring){flex-wrap:nowrap;justify-content:flex-end;gap:.375rem}.r-seen:has(.r-ring) .sync{white-space:nowrap}
+.seen-md{display:none}
+/* With a parse ring: short time over the streak, the ring beside both */
+.r-seen:has(.r-ring){display:inline-grid;grid-template-columns:auto auto;grid-template-areas:"t r" "f r";column-gap:.625rem;row-gap:.125rem;justify-items:end;align-items:center}
+.r-seen:has(.r-ring)>.r-ring{grid-area:r}
+.r-seen:has(.r-ring) .sync{white-space:nowrap}
+.roster-t .r-seen:has(.r-ring) .seen-lg,.roster-t .r-seen:has(.r-ring) .seen-sm{display:none}.roster-t .r-seen:has(.r-ring) .seen-md{display:inline}
 .r-ring{display:inline-flex;flex-direction:column;align-items:center;gap:.0625rem;flex:none}
 .r-ring-c{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--p) calc(var(--v)*1%),color-mix(in srgb,var(--sep) 80%,transparent) 0)}
 .r-ring-c b{width:1.5625rem;height:1.5625rem;border-radius:50%;display:grid;place-items:center;background:var(--raised);color:var(--p);font-size:var(--fs-caption);font-weight:700;font-variant-numeric:tabular-nums}
@@ -3602,7 +3607,9 @@ function viewRoster(){
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof"},profIc(p),p,h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       h("td",{"data-label":"Best loot",class:"r-loot"+(loot?"":" none")},loot?qLink(loot):h("span",{class:"ter"},"—")),
       // Not on the armory yet is left blank here; the reason is in the details and on their page.
-      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
+      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))),
+          // Beside a parse ring there's less room: "13h ago" on one line.
+          h("span",{class:"seen-md"},(x=>/\d[mhd]$/.test(x)?x+" ago":x)(agoShort(seenOf(m)))))
         :st.k==="wait"||st.k==="none"?h("span",{class:"ter seen-none",title:st.t},h("span",{class:"seen-lg"},"Not seen yet"),h("span",{class:"seen-sm"},"—")):syncChip(m),
         // The streak sits beside when they were last on, since that's what it counts.
         sk?flameEl(sk):null,
