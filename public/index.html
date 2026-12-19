@@ -3161,8 +3161,8 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-13","Guild Growth","Activity opens with a chart of the guild week by week since 4 November: members by level band, average level or level 60s. Tap a week for its numbers and top climber.","#activity"],
   ["2026-12-14","Parses everywhere","Raiders' average parse now sits beside their level on the roster. Character pages chart their parse each raid night and show a boss-by-night grid. Each raid names a Raid MVP (best average parse), also on the recap picture and in the news. Records has the best parse in each class and the most improved this week.","#records"],
+  ["2026-12-13","Guild Growth","Activity opens with a chart of the guild week by week since 4 November: members by level band, average level or level 60s. Tap a week for its numbers and top climber.","#activity"],
   ["2026-12-13","Raid logs","The guild's Warcraft Logs now feed the site: each raid's page shows every boss pull, kill times, top damage and healing with parse colours, and who went down first. Character pages show their best on each boss, and Records has Raid Logs boards, fastest kills and three new titles. Raid Firsts only says Cleared once every boss is down.","#records"],
   ["2026-12-10","A little shine","Gear slots glow in their rarity colour, guild feed names and title holders show a small class icon, and dungeon pictures load faster.","#records"],
   ["2026-12-08","Raid sign-ups","Tap I'm in for Barrow Deeps, Hyjal Summit or Onyxia's Lair and pick your role. Your class and spec fill in by themselves. Tick the times that suit you, and answer Going, Maybe or Can't for planned raid nights. Copy for Discord shares the list.","#raids/signup"],
@@ -3206,11 +3206,13 @@ const WHATS_NEW=[
   ["2026-11-20","Best Dressed is fairer","Best Dressed now goes by gear score: every slot's item level, weighted by quality, so an epic beats a rare and a rare beats a green, and a higher-level outfit beats a lower one. Character pages show each character's gear score.","#records"],
   ["2026-11-20","Talent trees","Character pages now show the full WoW Forever talent trees, like Wowhead's calculator: what's taken, what's maxed, what's open next and what's still locked. Hover or tap any talent to read it.",null],
   ["2026-11-20","Guild news, and bragging rights","Big moments from the last few days scroll along the top of every page: epics, guild firsts, level 50s and 60s, titles and milestones. The guild's first epic and first level 60 also get a gold spot on the Roster for a week, and a gold ribbon on their character page for good.",null]];
+// The newest date in the list, wherever it sits (the list isn't always in date order), so "seen" covers every entry.
+const WN_LATEST=WHATS_NEW.reduce((a,x)=>x[0]>a?x[0]:a,"");
 const wnSeen=()=>{try{return localStorage.getItem("wnSeen")||""}catch(e){return""}};
 const wnFresh=()=>WHATS_NEW.filter(x=>x[0]>wnSeen());
 function openWhatsNew(){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const seen=wnSeen(),fresh=wnFresh().length;
   const fmt=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
-  const done=()=>{try{localStorage.setItem("wnSeen",WHATS_NEW[0][0])}catch(e){}dlg.close();render()};
+  const done=()=>{try{localStorage.setItem("wnSeen",WN_LATEST)}catch(e){}dlg.close();render()};
   f.replaceChildren(h("div",{class:"wn"},h("div",{class:"spread"},h("h2",{style:"margin:0"},"What's new on the site"),h("span",{class:"small ter"},fresh?fresh+(fresh===1?" since you last looked":" since you last looked"):"You're up to date")),
     h("ul",{class:"wn-list"},WHATS_NEW.filter(([d])=>Date.now()-Date.parse(d+"T00:00:00+08:00")<30*864e5).map(([d,t,p,href])=>h("li",{},h("time",{datetime:d},fmt(d)),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
       href?h("a",{href,onclick:()=>done()},"Take a look →"):null)))),
@@ -3272,10 +3274,10 @@ function feedbackList(){loadFeedback();if(!S.feedback)return h("p",{class:"small
 const WN_PAGE=href=>{const k=String(href||"").replace(/^#/,"").split("/")[0];return!k?null:["today","recap","guild","char"].includes(k)?"roster":k==="history"?"activity":k==="raids"?"lfg":k};
 let WC=null;
 function wcRead(){if(WC)return WC;try{WC=JSON.parse(localStorage.getItem("lg-wn-pg")||"null")}catch(e){WC=null}
-  if(!WC||typeof WC!=="object"){WC={};for(const[k]of PAGES)WC[k]=WHATS_NEW[0]?WHATS_NEW[0][0]:"";wcSave()}return WC}
+  if(!WC||typeof WC!=="object"){WC={};for(const[k]of PAGES)WC[k]=WN_LATEST;wcSave()}return WC}
 function wcSave(){try{localStorage.setItem("lg-wn-pg",JSON.stringify(WC))}catch(e){}}
 function wcDots(page){const seen=wcRead(),dots={};
-  if(page&&WHATS_NEW[0]&&seen[page]!==WHATS_NEW[0][0]){seen[page]=WHATS_NEW[0][0];wcSave()}
+  if(page&&WN_LATEST&&seen[page]!==WN_LATEST){seen[page]=WN_LATEST;wcSave()}
   for(const[d,title,,href]of WHATS_NEW){const k=WN_PAGE(href);if(k&&k!==page&&d>(seen[k]||"")){(dots[k]=dots[k]||[]).push(title)}}
   return dots}
 
