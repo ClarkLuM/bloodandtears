@@ -3951,10 +3951,20 @@ function sectionsTable(){const by=new Map(),days=new Set();
   const open=!!S.ui.secOpen,head=h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(open),onclick:()=>setUi({secOpen:!open})},open?"Hide cards":"Show every card");
   if(!by.size)return h("p",{class:"small ter",style:"margin:.25rem 0 0"},"Card counts start now: which cards get looked at and pressed. Check back in a week or two.");
   const label=c=>c.replace(/-/g," ").replace(/^./,x=>x.toUpperCase());
-  return h("div",{class:"vw-sec"},h("div",{class:"spread",style:"align-items:baseline"},h("h3",{class:"gt-eb",style:"margin:.5rem 0 0"},"Cards"),head),
+  const copy=open?h("button",{type:"button",class:"btn ghost sm",onclick:()=>copySiteUse(by,days,label)},"Copy"):null;
+  return h("div",{class:"vw-sec"},h("div",{class:"spread",style:"align-items:baseline"},h("h3",{class:"gt-eb",style:"margin:.5rem 0 0"},"Cards"),h("span",{class:"row",style:"gap:.375rem"},copy,head)),
     h("p",{class:"small ter",style:"margin:0"},"Over the last "+days.size+(days.size===1?" day":" days")+": how often each card was on screen, and how often someone pressed something in it."),
     open?Object.entries(VIEW_PAGES).map(([p,name])=>{const l=[...by.values()].filter(o=>o.p===p).sort((a,b)=>b.s-a.s||b.t-a.t);if(!l.length)return null;
       return h("div",{class:"vw-pg"},h("b",{class:"small"},name),h("ul",{class:"vw-cards"},l.map(o=>h("li",{class:o.s<=1?"low":""},h("span",{},label(o.c)),h("span",{class:"ter"},o.s+" seen · "+o.t+" pressed")))))}):null)}
+// Officers: the page opens and every card as plain text, to paste into a chat instead of a screenshot (Clark, 19 Dec 2026).
+async function copySiteUse(by,days,label){
+  const wk=perthDay(Date.now()-6*864e5),pg=new Map();for(const[d,p,n]of S.views||[])if(d>=wk&&VIEW_PAGES[p])pg.set(p,(pg.get(p)||0)+n);
+  const L=["Blood and Tears site use, copied "+perthDay()+" (each device counts once a day)","","Page opens, last 7 days:"];
+  for(const[k,n]of Object.keys(VIEW_PAGES).map(k=>[k,pg.get(k)||0]).sort((a,b)=>b[1]-a[1]))L.push("- "+VIEW_PAGES[k]+": "+n);
+  L.push("","Cards, last "+days.size+(days.size===1?" day":" days")+" (seen = on screen 1s, pressed = something in it tapped):");
+  for(const[p,name]of Object.entries(VIEW_PAGES)){const l=[...by.values()].filter(o=>o.p===p).sort((a,b)=>b.s-a.s||b.t-a.t);if(!l.length)continue;
+    L.push("",name+":");for(const o of l)L.push("- "+label(o.c)+": "+o.s+" seen, "+o.t+" pressed")}
+  try{await navigator.clipboard.writeText(L.join("\n"));toast("Copied. Paste it into the chat.")}catch(e){toast("Couldn't copy that. Try again.")}}
 // A ready-made Discord message asking the people who haven't claimed their characters yet to do it.
 async function copyClaimNudge(free){
   const names=free.map(nameOf).sort((a,b)=>a.localeCompare(b));
