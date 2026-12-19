@@ -105,9 +105,12 @@ module.exports = function wcl({ db, REGION, logger }) {
     const list = (await ask(tok, `{reportData{reports(${by},limit:${WCL.keep}){data{code startTime endTime}}}}`)).reportData.reports.data || [];
     // The listing can leave out logs that aren't public, so the first log and every log already saved are always
     // checked too: a log only leaves the site if Warcraft Logs says it's gone, never because a listing skipped it.
-    for (const c of [WCL.seed, ...(old.reports || []).map(r => r.code)]) if (!list.some(r => r.code === c)) {
+    // Logs officers added by hand on the Raids page (guild/rhArt.logs), for raids someone else uploaded, like a pug
+    // night (19 Dec 2026). A new one counts as newest until it's read, so it isn't cut off by the keep limit.
+    const added = Object.keys(((await db().doc("guild/rhArt").get()).data() || {}).logs || {}).filter(c => /^[A-Za-z0-9]{8,40}$/.test(c));
+    for (const c of [WCL.seed, ...(old.reports || []).map(r => r.code), ...added]) if (!list.some(r => r.code === c)) {
       const o = (old.reports || []).find(r => r.code === c);
-      list.push({ code: c, startTime: o ? o.start : 0, endTime: o ? o.end : 0 });
+      list.push({ code: c, startTime: o ? o.start : Date.now(), endTime: o ? o.end : 0 });
     }
     list.sort((a, b) => (+b.startTime || 0) - (+a.startTime || 0));
     // Only reports that are new, or still changing (live logging, or finished in the last six hours), are read again.

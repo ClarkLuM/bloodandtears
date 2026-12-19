@@ -6762,7 +6762,15 @@ function pastRaids(){const out=[],days=new Set();
     const lg=wclReports().some(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name)),
       kill=((S.scribe&&S.scribe.kills)||[]).some(x=>x&&x.at&&perthDay(Date.parse(x.at))===r.day&&zoneKey(x.zone)===zoneKey(name));
     if(!lg&&!kill&&(r.ids||[]).length<Math.ceil(k[1]*.7))continue;
+    days.add(r.day+"|"+zoneKey(name));
     out.push({t,day:r.day,name,key,art:dgArt(name,true),ids:r.ids||[],n:(r.ids||[]).length,href:null,logs:wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name))})}
+  // A night only Warcraft Logs saw (no Raid Helper event, no scribe note yet), like a pug raid someone else logged
+  // (19 Dec 2026). Who came = the guildies in the log.
+  for(const x of wclReports()){const k=knownRaid(x.zone),day=perthDay(x.start);if(!k||days.has(day+"|"+zoneKey(k[0])))continue;
+    const key="w-"+day+"-"+zoneKey(k[0]);if(rdHidden(key))continue;days.add(day+"|"+zoneKey(k[0]));
+    const logs=wclReports().filter(y=>perthDay(y.start)===day&&zoneKey(y.zone)===zoneKey(k[0])),ids=new Set();
+    for(const y of logs)for(const f of y.fights||[])for(const row of [...(f.dmg||[]),...(f.heal||[])]){const m=wclMember(y,row[0]);if(m&&!m.isAlt)ids.add(m.id)}
+    out.push({t:Math.min(...logs.map(y=>y.start)),day,name:k[0],key,art:dgArt(k[0],true),ids:[...ids],n:ids.size,href:null,logs})}
   return out.sort((a,b)=>b.t-a.t)}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
   const ppl=new Set(past.flatMap(r=>r.ids)),kills=wclReports().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
@@ -6805,7 +6813,23 @@ function recentRaids(){const past=pastRaids();if(!past.length)return null;
             ppl.length>10?h("span",{class:"small ter"},"+"+(ppl.length-10)+" more"):null):null)(r.ids.map(memberById).filter(Boolean)),
           isOfficer()&&r.key?h("button",{type:"button",class:"btn ghost sm rr-hide",title:"Officers: take this night off the raid lists (a dungeon run, or a raid that didn't happen)",
             onclick:ev=>{ev.preventDefault();ev.stopPropagation();rdHide(r.key,true,r.name+" on "+rdDay(r.day))}},"Not a raid"):null))})),
-    top.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most raids: "),top.map(([m,n],i)=>[i?", ":"",nameOf(m)+" ("+n+")"])):null)}
+    top.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most raids: "),top.map(([m,n],i)=>[i?", ":"",nameOf(m)+" ("+n+")"])):null,
+    isOfficer()?rdAddLog():null)}
+// Officers can add a Warcraft Logs report by hand (19 Dec 2026): the server only finds logs Rakruar uploads, so a pug
+// raid someone else logged needs its link pasted here. Saved in guild/rhArt.logs (no rules change); the hourly
+// Warcraft Logs check reads it, and the night then counts like any other logged raid.
+function rdAddLog(){const added=Object.keys((S.rhArt||{}).logs||{}),have=new Set(((S.wcl&&S.wcl.reports)||[]).map(r=>r.code));
+  const waiting=added.filter(c=>!have.has(c));
+  const save=ev=>{ev.preventDefault();const f=ev.target,v=f.elements.log.value.trim(),m=v.match(/reports\/([A-Za-z0-9]{8,40})/)||v.match(/^([A-Za-z0-9]{8,40})$/);
+    if(!m){toast("That doesn't look like a Warcraft Logs link");return}
+    if(have.has(m[1])||added.includes(m[1])){toast("That log is already on the site");return}
+    write(setDoc(doc(db,"guild","rhArt"),{logs:{[m[1]]:new Date().toISOString()}},{merge:true}),"Log added. It shows within the hour");f.reset()};
+  return h("details",{class:"rr-addlog small"},h("summary",{class:"ter"},"Officers: add a Warcraft Logs link"+(waiting.length?" ("+waiting.length+" waiting)":"")),
+    h("p",{class:"ter",style:"margin:.4rem 0"},"For raids the site didn't find, like a pug night someone else logged. Only guildies show in the numbers."),
+    h("form",{class:"row",style:"gap:.4rem;flex-wrap:wrap",onsubmit:save},
+      h("input",{name:"log",type:"text",inputmode:"url",autocomplete:"off",placeholder:"https://…warcraftlogs.com/reports/…","aria-label":"Warcraft Logs link",style:"flex:1;min-width:12rem"}),
+      h("button",{type:"submit",class:"btn sm"},"Add log")),
+    waiting.length?h("p",{class:"ter",style:"margin:.4rem 0 0"},"Waiting for the next check: "+waiting.join(", ")):null)}
 /* ---------- Raid sign-ups, best times and raid nights ---------- */
 // One doc per player in raiders/, named after one of their claimed characters: which character they bring to each raid
 // and as what (raids: { <raid key>: {c:"members/<id>", role, role2, at} }), the Perth hours that suit them
