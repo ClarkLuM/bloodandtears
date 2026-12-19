@@ -2773,6 +2773,7 @@ main .card .hist-day>summary h2,main .card .pv h2{font-family:inherit}
 /* With a parse ring: short time over the streak, the ring beside both */
 .r-seen:has(.r-ring){display:inline-grid;grid-template-columns:auto auto;grid-template-areas:"t r" "f r";column-gap:.625rem;row-gap:.125rem;justify-items:end;align-items:center}
 .r-seen:has(.r-ring)>.r-ring{grid-area:r}
+.roster-t tr.r-row>td:has(.r-ring){padding-right:.75rem}
 .r-seen:has(.r-ring) .sync{white-space:nowrap}
 .roster-t .r-seen:has(.r-ring) .seen-lg,.roster-t .r-seen:has(.r-ring) .seen-sm{display:none}.roster-t .r-seen:has(.r-ring) .seen-md{display:inline}
 .r-ring{display:inline-flex;flex-direction:column;align-items:center;gap:.0625rem;flex:none}
