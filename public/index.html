@@ -20,7 +20,7 @@
 <meta property="og:image:alt" content="Blood and Tears, a Horde guild on WoW Forever">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bloodandtears.web.app/og-gingerbread.png">
-<script>try{const t=localStorage.getItem("lg-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;if(localStorage.getItem("bt-side")==="mini")document.documentElement.classList.add("side-mini")}catch(e){}</script>
+<script>try{const t=localStorage.getItem("lg-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -2769,56 +2769,14 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 @keyframes apGlow{to{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.ap-art:has(>img.fade:not(.in))::before{animation:none}}
 
-/* ---------- Fresh look (Dec 2026): the guild banner menu and small page motions ---------- */
-.hdr-side{display:contents}.sm-me{display:none}:root[data-theme="light"] .sm-me-t b{color:var(--text)}
-nav.main .nb-ic{display:none}
+/* ---------- Small page motions (Dec 2026) ---------- */
 nav.main a{position:relative}
 nav.main a[aria-current="page"]{box-shadow:none}
 .nav-pill{position:absolute;left:.75rem;right:.75rem;bottom:0;height:2px;border-radius:2px;background:var(--accent);view-transition-name:nav-pill;pointer-events:none}
 nav.bottom a{position:relative}nav.bottom a[aria-current="page"]{border-top-color:transparent}
 .nb-pill{position:absolute;left:18%;right:18%;top:-3px;height:3px;border-radius:0 0 3px 3px;background:var(--accent);view-transition-name:nb-pill;pointer-events:none}
-/* Big computer screens: brand and menu move into a side menu down the left, full height. Only from 1440px wide, so
-   the page beside it still gets its full 75rem and every other layout rule sees the same widths as before.
-   The brand row is exactly as tall as the top bar, so the bar's bottom line runs straight on into the menu. */
-.sm-fold{display:none}
-@media (min-width:1440px){
-  :root{--sm-w:14rem;--hdr-h:4rem}
-  html.side-mini{--sm-w:4.5rem}
-  #app{padding-left:var(--sm-w);transition:padding-left var(--dur-3) cubic-bezier(.23,1,.32,1)}
-  .hdr-side{display:flex;flex-direction:column;align-items:stretch;position:fixed;z-index:19;left:0;top:0;bottom:0;width:var(--sm-w);
-    padding:0 .75rem 1rem;background:var(--sunken);border-right:1px solid var(--sep);overflow:hidden auto;scrollbar-width:none;view-transition-name:side-banner;
-    transition:width var(--dur-3) cubic-bezier(.23,1,.32,1)}
-  header.top{border-bottom:1px solid var(--sep);box-shadow:none;padding-top:0}
-  header.top .wrap{height:var(--hdr-h);padding-block:0;justify-content:flex-end;align-items:center}
-  .hdr-side .brand{display:flex;align-items:center;gap:.625rem;height:var(--hdr-h);flex:none;margin:0 -.75rem .75rem;padding:0 1rem;border-bottom:1px solid var(--sep);white-space:nowrap}
-  .hdr-side .brand b{font-size:1.1875rem;line-height:1.5rem;white-space:nowrap}
-  .hdr-side .brand span{display:none}
-  .hdr-side .brand-logo{width:2.25rem;height:2.25rem}
-  .hdr-side nav.main{flex-direction:column;flex-wrap:nowrap;gap:.125rem;margin:0;padding:0;overflow:visible;width:auto;order:0}
-  .hdr-side nav.main a{display:flex;align-items:center;gap:.75rem;padding:.625rem .8125rem;border-radius:var(--r-md);background:none;white-space:nowrap;line-height:1.25}
-  .hdr-side nav.main a .nb-ic,.hdr-side nav.main a .nm-l{display:flex;position:relative;z-index:1;flex:none}
-  .hdr-side nav.main a[aria-current="page"]{color:var(--text);background:none}
-  .hdr-side nav.main a[aria-current="page"] .nb-ic{color:var(--accent-text)}
-  .hdr-side .nav-pill{left:0;right:0;top:0;bottom:0;height:auto;border-radius:var(--r-md);background:var(--accent-subtle);box-shadow:inset 3px 0 0 var(--accent)}
-  .hdr-side nav.main a[data-wc]::after{top:50%;right:.625rem;margin-top:-.25rem}
-  .sm-fold{display:flex;align-items:center;gap:.75rem;margin-top:auto;padding:.625rem .8125rem;border:0;border-radius:var(--r-md);background:none;color:var(--ter);font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
-  .sm-fold-ic{width:22px;text-align:center;font-size:1.25rem;line-height:1;transition:transform var(--dur-3) cubic-bezier(.23,1,.32,1)}
-  .sm-me{display:flex;align-items:center;gap:.625rem;margin-top:.5rem;padding:.5rem;border:1px solid var(--sep);border-radius:var(--r-lg);background:var(--raised);text-decoration:none;color:var(--text);white-space:nowrap}
-  .sm-me-av{width:2rem;height:2rem;border-radius:50%;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--cc) 22%,transparent);box-shadow:inset 0 0 0 2px var(--cc);color:var(--cc);font-weight:700}
-  .sm-me-t{display:flex;flex-direction:column;min-width:0}.sm-me-t b{color:var(--cc);overflow:hidden;text-overflow:ellipsis}.sm-me-t span{font-size:var(--fs-caption);color:var(--ter)}
-  /* Folded: icons only (labels are still read out, and show on hover) */
-  html.side-mini .hdr-side .brand{justify-content:center;padding:0}
-  html.side-mini .hdr-side .brand b,html.side-mini .hdr-side nav.main a .nm-l,html.side-mini .hdr-side .sm-fold-l,html.side-mini .hdr-side .sm-me-t{display:none}
-  html.side-mini .hdr-side nav.main a,html.side-mini .hdr-side .sm-fold{justify-content:center;padding-inline:0}
-  html.side-mini .sm-fold-ic{transform:rotate(180deg)}
-  html.side-mini .sm-me{justify-content:center;padding:.375rem;border-color:transparent;background:none}
-  html.side-mini .hdr-side nav.main a[data-wc]::after{top:.375rem;right:.375rem;margin-top:0}
-}
-@media (min-width:1440px) and (hover:hover) and (pointer:fine){.hdr-side nav.main a:hover,.sm-fold:hover{color:var(--text);background:var(--subtle)}}
-@media (prefers-reduced-motion:reduce){#app,.hdr-side,.sm-fold-ic{transition:none!important}}
-/* The menu marker slides between tabs, and the banner stays put while the page beside it changes. */
+/* The menu marker slides between tabs. */
 ::view-transition-group(nav-pill),::view-transition-group(nb-pill){animation-duration:var(--dur-4);animation-timing-function:cubic-bezier(.32,.72,0,1)}
-::view-transition-group(side-banner){animation:none}::view-transition-old(side-banner){display:none}::view-transition-new(side-banner){animation:none}
 ::view-transition-group(vt-face){animation-duration:var(--dur-5);animation-timing-function:cubic-bezier(.32,.72,0,1)}
 ::view-transition-old(vt-face),::view-transition-new(vt-face){height:100%;object-fit:cover}
 /* Page changes: on computers the old page fades out and the new one rises 6px into place (about a fifth of a second).
@@ -3373,21 +3331,9 @@ function header(page){
   const dc=S.guild.discord&&DISCORD_RE.test(S.guild.discord)?S.guild.discord:"";
   return h("header",{class:"top"},h("div",{class:"wrap"},
     h("a",{class:"skip",href:"#",onclick:e=>{e.preventDefault();const m=document.querySelector("main");if(m){m.setAttribute("tabindex","-1");m.focus()}}},"Skip to content"),
-    // Brand and menu share a box: on big computer screens it hangs down the left as the guild banner; elsewhere it
-    // takes no room of its own (display:contents) and the header looks as it always has.
-    h("div",{class:"hdr-side"},
     h("a",{class:"brand gl-ring",href:"#roster","aria-label":"Blood and Tears, back to the Roster"},h("i",{class:"brand-mk"},h("img",{class:"brand-logo",src:"logo.svg",alt:"",width:"40",height:"40"})),h("b",{},"Blood and Tears"),h("span",{},"Horde · WoW Forever")),
     // The marker under the current page is its own element, so a page change can slide it to the new tab.
-    h("nav",{class:"main","aria-label":"Main"},PAGES.map(([k,l])=>h("a",{href:"#"+k,"aria-current":page===k?"page":null,"aria-label":navLabel(k,l),title:l,...dotted(k)},navIcon(k),h("span",{class:"nm-l"},l),page===k?h("i",{class:"nav-pill","aria-hidden":"true"}):null))),
-      // Side menu only: fold it down to icons and back (remembered on this device).
-      h("button",{type:"button",class:"sm-fold",onclick:toggleSideMenu,"aria-label":sideMini()?"Open the menu out":"Fold the menu in",title:sideMini()?"Open the menu out":"Fold the menu in"},
-        h("span",{class:"sm-fold-ic","aria-hidden":"true"},"\u00AB"),h("span",{class:"sm-fold-l"},"Fold menu")),
-      // Side menu only: your own character at the bottom, one click to your page.
-      (()=>{const m=me();if(!m)return null;const cc=CLASSES[m.cls]||"var(--sec)";
-        return h("a",{class:"sm-me",href:"#char/members/"+m.id,style:`--cc:${cc}`},h("span",{class:"sm-me-av","aria-hidden":"true"},(nameOf(m)[0]||"?").toUpperCase()),
-          h("span",{class:"sm-me-t"},h("b",{},nameOf(m)),h("span",{},[m.cls,m.level?"Level "+m.level:""].filter(Boolean).join(" · "))))})()),
-    // On phones the menu moves to a bar along the bottom.
-    h("nav",{class:"bottom","aria-label":"Main"},PAGES.map(([k,l])=>h("a",{href:"#"+k,"aria-current":page===k||(k==="lfg"&&page==="raids")?"page":null,"aria-label":navLabel(k,l),...dotted(k)},(page===k||(k==="lfg"&&page==="raids"))?h("i",{class:"nb-pill","aria-hidden":"true"}):null,navIcon(k),...(k==="lfg"?[h("span",{class:"nb-l"},"Dungeons"),h("span",{class:"nb-s","aria-hidden":"true"},"Dungeons")]:[h("span",{class:"nb-l"},l),h("span",{class:"nb-s","aria-hidden":"true"},NAV_SHORT[k]||l)])))),
+    h("nav",{class:"main","aria-label":"Main"},PAGES.map(([k,l])=>h("a",{href:"#"+k,"aria-current":page===k?"page":null,"aria-label":navLabel(k,l),...dotted(k)},l,page===k?h("i",{class:"nav-pill","aria-hidden":"true"}):null))),
     h("div",{class:"hdr-tools"},
       h("button",{class:"btn quiet srch-btn",type:"button",onclick:openSearch,"aria-label":"Search the site",title:"Search (press /)"},
         srchIcon(),h("span",{class:"srch-l"},"Search"),h("span",{class:"srch-ph","aria-hidden":"true"},h("span",{class:"sp-long"},"Search guildies, items, recipes"),h("span",{class:"sp-short"},"Search")),h("kbd",{class:"srch-k"},"/")),
@@ -8197,9 +8143,6 @@ function openGuild(){
 
 /* ---------- theme ---------- */
 const isDark=()=>document.documentElement.dataset.theme!=="light";
-// The side menu (big screens) can fold down to icons. html.side-mini is set before the page draws (see the top of the page).
-const sideMini=()=>document.documentElement.classList.contains("side-mini");
-function toggleSideMenu(){const on=!sideMini();document.documentElement.classList.toggle("side-mini",on);try{localStorage.setItem("bt-side",on?"mini":"")}catch(e){}render()}
 function toggleTheme(e){const next=isDark()?"light":"dark",de=document.documentElement;
   const apply=()=>{de.dataset.theme=next;try{localStorage.setItem("lg-theme",next)}catch(e){}setThemeColor(next);render()};
   // The new colours spread out in a circle from the button you pressed (0.4s), instead of the whole page flashing.
