@@ -958,6 +958,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .oo-off{list-style:none;margin:0;padding:0}.oo-off li{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--sep)}
 .site-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.5rem 1rem;padding-top:1.5rem;padding-bottom:6rem;color:var(--ter);font-size:var(--fs-caption);border-top:1px solid var(--sep);margin-top:2rem}
 .foot-link{font:inherit;color:var(--accent-text);background:none;border:0;padding:.5rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.site-foot .foot-legal{flex-basis:100%;font-size:.75rem;line-height:1.125rem;opacity:.8}
 .pv{display:flex;flex-direction:column;gap:.5rem;color:var(--sec)}.pv h2{font-size:var(--fs-body);line-height:1.5rem;margin:.5rem 0 0;color:var(--text)}.pv p{margin:0}
 .pv-out ul{margin:.375rem 0;padding-left:1.25rem}.pv-out{display:flex;flex-direction:column;gap:.375rem;align-items:flex-start}
 .rank-l{display:inline-flex;align-items:center;gap:.375rem;margin-top:.25rem;font-size:var(--fs-caption);color:var(--sec);text-decoration:none}
@@ -7935,11 +7936,19 @@ function openPrivacy(){
       h("h2",{},"What the site keeps"),
       h("p",{},"Character names, class, race, level, professions, gear, talents, honourable kills and when each character was last seen in game. All of it comes from Blizzard's public armory, the same pages anyone can look up. On top of that: dungeon stamps and flavour text people add themselves."),
       h("p",{},"An officer, or a guild scribe an officer has trusted with it, can also upload notes from the guild scribe, an in-game addon that reads the guild list while they play: when each guildie was last online and in which zone, how many are online each hour, how long people spend in each zone (the map on Records), joins and leaves, who was in a raid, and recipes. It's what anyone in the guild can see in the guild window. Guildies who run the addon too share these notes with each other inside the game, along with their own professions and recipes, so one upload can carry what several scribes saw. Anyone can switch that sharing off in the addon."),
+      h("p",{},"Raids: the guild's Raid Helper sign-ups from Discord (Discord display names, the role and class picked, and the answer), raid logs and parses from Warcraft Logs, and the times and raid answers people add on the Raids page. Officers can link a Discord name to a character so sign-ups show on the right page."),
+      h("p",{},"Site use: a count of how many devices opened each page each day. It's only a number per page; it doesn't record who. Notes sent with Send feedback are kept until an officer reads and removes them."),
       h("p",{},"No real names, email addresses, passwords or payment details. There's no sign-up: each browser gets an anonymous ID, used only to remember which characters it can edit."),
+      h("h2",{},"Saved in your browser"),
+      h("p",{},"Your settings (light or dark mode, your last character, pinned items, what you've already seen) are saved in your own browser and never sent anywhere. Clearing your browser data removes them. The site itself has no ads, tracking cookies or analytics. Item pictures and tooltips load from Wowhead and character pictures from Blizzard, so those sites see the visit like any web page."),
       h("h2",{},"Who can see it"),
       h("p",{},"Anyone with the link. Treat it like a public notice board. The site asks search engines not to list it, so it won't turn up when someone searches a character's name."),
       h("h2",{},"Opting out"),
       h("p",{},"Don't want your character on here? Ask "+(officerNames()==="an officer"?"an officer":"an officer ("+officerNames()+")")+", or if you've claimed it, open your character page and choose More, then Take off the site. It's removed for good and won't come back from the guild list. Pictures already shared in Discord stay where they were posted."),
+      h("h2",{},"Contact and takedown"),
+      h("p",{},"Want something changed or taken down, such as your name, a picture or a note? Message an officer in the guild Discord, or use Send feedback at the bottom of any page (officers read it). It's usually sorted within a few days."),
+      h("h2",{},"Blizzard"),
+      h("p",{},"This is a fan site made by guildies for fun. World of Warcraft, its names and its art belong to Blizzard Entertainment. The site isn't made, endorsed or supported by Blizzard. Character details come from Blizzard's public armory."),
       isOfficer()?[h("h2",{},"Old data (officers)"),h("p",{},"Features that were removed can leave old fields and records behind. Check for them, then remove them if you like."),
         h("button",{class:"btn sm",type:"button",onclick:e=>run(false,e.currentTarget)},"Check for old data"),out]:null),
     h("div",{class:"dlg-actions"},h("span",{}),h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Close")));
@@ -8234,7 +8243,7 @@ function render(){
     S.saveErr?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.saveErr),h("button",{class:"btn sm",onclick:()=>{S.saveErr="";render()}},"OK")):null,
     !S.loaded&&!S.error?h("div",{class:"note"},"Loading the roster…"):null,
     body)})(),
-    h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("span",{class:"foot-links"},h("button",{type:"button",class:"foot-link",onclick:()=>openFeedback(false)},"Send feedback"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out")))].filter(Boolean));
+    h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("span",{class:"foot-links"},h("button",{type:"button",class:"foot-link",onclick:()=>openFeedback(false)},"Send feedback"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out")),h("span",{class:"foot-legal"},"Fan site, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and its art are trademarks of Blizzard Entertainment, Inc."))].filter(Boolean));
   for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||el.closest("dialog"))continue;el.value=v}
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
