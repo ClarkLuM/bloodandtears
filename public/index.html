@@ -6147,7 +6147,7 @@ const RD_TABS=[["firsts","Firsts"],["loot","Loot"]];
 function raidTabs(tab){const tabs=RD_TABS.filter(([k])=>k!=="loot"||RAIDS.some(r=>raidHasLoot(r[0])));if(tabs.length<2)return null;
   return h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Raids"},tabs.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===tab),"aria-pressed":String(k===tab),onclick:()=>setUi({rdTab:k})},l)))}
 function viewRaids(){
-  {const nm=location.hash.match(/^#raids\/night\/([\w-]+)/);if(nm)return viewRaidNight(nm[1]);const rm=location.hash.match(/^#raids\/rh\/(\w+)/);if(rm)return viewRhEvent(rm[1]);S.fromRaids=false}
+  {const nm=location.hash.match(/^#raids\/night\/([\w-]+)/);if(nm)return viewRaidNight(nm[1]);const rm=location.hash.match(/^#raids\/rh\/(\w+)/);if(rm)return viewRhEvent(rm[1]);const dm=location.hash.match(/^#raids\/day\/([\w-]+)/);if(dm)return viewDayRaid(dm[1]);S.fromRaids=false}
   {const hm=location.hash.match(/^#raids\/(signup|times|ready|firsts|loot)/);if(hm&&S.rdTabHash!==location.hash){S.rdTabHash=location.hash;S.ui.rdTab=hm[1]}}
   const tab=RD_TABS.some(([k])=>k===S.ui.rdTab)?S.ui.rdTab:"firsts";
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
@@ -6649,6 +6649,14 @@ function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#
     acts:[u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null,
       isOfficer()?h("button",{type:"button",class:"btn ghost sm",style:"width:fit-content",onclick:()=>openRhArt(e)},"🖼 Change picture"):null]}),logs?null:wclRaidCard(t),rhLinkCard(e)].flat().filter(Boolean)}
 // A raid night's page (ours or a Raid Helper event): picture header, when, actions, then Who's Coming in the sign-ups look.
+// A raid night with no Raid Helper event (19 Dec 2026, the Hyjal pug): only the scribe or the logs saw it. Same page
+// as a Raid Helper raid, with who came from the scribe (or the guildies in the log) and the logs under the header.
+function viewDayRaid(key){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
+  const r=pastRaids().find(x=>x.key===key);
+  if(!r)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.scribe||S.wcl?"This raid night isn't on the list any more.":"Loading…"))];
+  const R=knownRaid(r.name),t=r.logs.length?Math.min(...r.logs.map(x=>x.start)):r.t,going=r.ids.map(memberById).filter(Boolean).map(m=>({m,role:ROLES.includes(m.role)?m.role:"DPS"}));
+  const logs=r.logs.length?wclRaidCard(t,true):null;
+  return[raidPage({R,t,g:{going,maybe:[],bench:[],no:[],scribe:true},back,logs,art:dgArt(r.name),title:r.name,sub:"No Raid Helper event"})].filter(Boolean)}
 function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=pic||(R&&R[0]?dgArt(R[0]):""),want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
   // Who's coming, in the Raid Sign-ups look: the N/size counter with role slots, then each role's list, Maybe, Bench and the class mix.
   const size=R[1]||10,have={},inn=[],over=[];for(const r of ROLES)have[r]=0;
@@ -6763,14 +6771,14 @@ function pastRaids(){const out=[],days=new Set();
       kill=((S.scribe&&S.scribe.kills)||[]).some(x=>x&&x.at&&perthDay(Date.parse(x.at))===r.day&&zoneKey(x.zone)===zoneKey(name));
     if(!lg&&!kill&&(r.ids||[]).length<Math.ceil(k[1]*.7))continue;
     days.add(r.day+"|"+zoneKey(name));
-    out.push({t,day:r.day,name,key,art:dgArt(name,true),ids:r.ids||[],n:(r.ids||[]).length,href:null,logs:wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name))})}
+    out.push({t,day:r.day,name,key,art:dgArt(name,true),ids:r.ids||[],n:(r.ids||[]).length,href:"#raids/day/"+key,logs:wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name))})}
   // A night only Warcraft Logs saw (no Raid Helper event, no scribe note yet), like a pug raid someone else logged
   // (19 Dec 2026). Who came = the guildies in the log.
   for(const x of wclReports()){const k=knownRaid(x.zone),day=perthDay(x.start);if(!k||days.has(day+"|"+zoneKey(k[0])))continue;
     const key="w-"+day+"-"+zoneKey(k[0]);if(rdHidden(key))continue;days.add(day+"|"+zoneKey(k[0]));
     const logs=wclReports().filter(y=>perthDay(y.start)===day&&zoneKey(y.zone)===zoneKey(k[0])),ids=new Set();
     for(const y of logs)for(const f of y.fights||[])for(const row of [...(f.dmg||[]),...(f.heal||[])]){const m=wclMember(y,row[0]);if(m&&!m.isAlt)ids.add(m.id)}
-    out.push({t:Math.min(...logs.map(y=>y.start)),day,name:k[0],key,art:dgArt(k[0],true),ids:[...ids],n:ids.size,href:null,logs})}
+    out.push({t:Math.min(...logs.map(y=>y.start)),day,name:k[0],key,art:dgArt(k[0],true),ids:[...ids],n:ids.size,href:"#raids/day/"+key,logs})}
   return out.sort((a,b)=>b.t-a.t)}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
   const ppl=new Set(past.flatMap(r=>r.ids)),kills=wclReports().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
