@@ -118,7 +118,10 @@ module.exports = function wcl({ db, REGION, logger }) {
     const reports = [];
     for (const r of list.slice(0, WCL.keep)) {
       const o = have.get(r.code);
-      if (o && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3) { reports.push(o); continue; }
+      // Warcraft Logs can take a while to rank a log (or rank it only once it's public), so a log with kills but no
+      // parses yet keeps being checked for three days (19 Dec 2026, the Hyjal pug had none on the night).
+      const noParses = o && (o.fights || []).some(f => f.kill) && !(o.fights || []).some(f => f.kill && (f.parse || []).length);
+      if (o && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3 && !(noParses && Date.now() - o.end < 72 * 3600e3)) { reports.push(o); continue; }
       try { reports.push(await readReport(tok, r.code)); } catch (e) { logger.error(`Warcraft Logs report ${r.code}`, String(e).slice(0, 400)); if (o) reports.push(o); }
     }
     reports.sort((a, b) => b.start - a.start);
