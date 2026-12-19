@@ -1353,7 +1353,7 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .wl-bars{list-style:none;margin:0;padding:0;display:grid;gap:.25rem;min-width:0}.wl-bars li{min-width:0}.wl-cols>div{min-width:0}.wl-bars li{position:relative;display:flex;align-items:center;gap:.5rem;padding:.3125rem .5rem;border-radius:var(--r-md);font-size:var(--fs-body-sm);isolation:isolate}
 .wl-bars li::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:inherit;background:color-mix(in srgb,var(--cc) 22%,transparent);border-left:2px solid var(--cc);z-index:-1}
 .wl-rank{width:1rem;color:var(--sec);font-size:var(--fs-caption);text-align:center}.wl-who{display:flex;align-items:center;gap:.375rem;min-width:0;flex:1}.wl-v{font-weight:700;font-variant-numeric:tabular-nums}.wl-v small{font-weight:400;color:var(--sec)}.parse{display:inline-block;margin-left:.25rem;min-width:1.5rem;text-align:center;font-weight:700;font-size:var(--fs-caption);color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 14%,transparent);border-radius:var(--r-md);padding:0 .3125rem;line-height:1.125rem}
-@media (max-width:640px){.r-up~.r-parse{display:none}}
+
 .wl-mvp{display:flex;align-items:center;flex-wrap:wrap;gap:.375rem;margin:0;font-weight:600}.wl-mvp .parse{margin-left:0}
 .wlc-sec{display:grid;gap:.375rem}.wlc-sec h3{margin:0}.wlc-chart{color:var(--sec);max-width:26rem}.wlc-chart svg{display:block;width:100%;height:auto}
 .wlc-gridw{overflow-x:auto}.wlc-grid{border-collapse:collapse;font-size:var(--fs-body-sm)}.wlc-grid th,.wlc-grid td{padding:.3125rem .5rem;text-align:center;border-bottom:1px solid var(--b-sub);white-space:nowrap}
@@ -2609,7 +2609,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .roster-t .l2.l2-ph{display:none}
 .roster-t td:last-child:has(>.r-x){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);padding:0!important}
 .roster-t tr.r-row:has(.r-x:focus-visible){outline:2px solid var(--focus);outline-offset:2px}
-@media (min-width:701px){.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 8rem 7.5rem}}
+@media (min-width:701px){.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 8rem 8.75rem}}
 @media (max-width:700px){
   /* Controls: search, then Filters, Sort and View as small square buttons on the same row */
   .r-top{display:flex;flex-wrap:nowrap;gap:.5rem;align-items:center}
@@ -2713,7 +2713,7 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 /* Roster on computers: small column headings over the list. */
 @media (min-width:761px){
   .roster-t thead{position:static;display:block;width:auto;height:auto;overflow:visible;clip:auto}
-  .roster-t thead tr,.roster-t tr.r-row{display:grid;grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 10.5rem 7rem}
+  .roster-t thead tr,.roster-t tr.r-row{display:grid;grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 10.5rem 8.25rem}
   .roster-t thead th{position:static;width:auto!important;background:none;box-shadow:none;padding:0 .5rem .375rem;font:600 var(--fs-eyebrow)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ter);text-align:left;border:0;border-left:1px solid transparent}
   .roster-t thead th:first-child{padding-left:calc(1.25rem + 3px)}.roster-t thead th:nth-child(6){display:none}}
 /* Talent tabs on phones: the tree's name over its points, so long names like Assassination fit. */
@@ -2757,7 +2757,7 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 /* Roster on in-between screens (iPad sideways, small laptops): the side cards go under the list, so names have room. */
 @media (min-width:981px) and (max-width:1199px){.roster-layout{grid-template-columns:minmax(0,1fr);gap:1.25rem}.rl-col{display:contents}.rl-col>*{order:var(--o,50)}.rl-col>.r-tools-wrap{margin-bottom:-.5rem}}
 /* When the list is a little narrow, Best loot is hidden: four columns, not five, so the rest stays in line under its heading. */
-@container (min-width:641px) and (max-width:780px){.roster-t thead tr,.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 7rem}}
+@container (min-width:641px) and (max-width:780px){.roster-t thead tr,.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 8.25rem}}
 /* Light mode: parse numbers in a darker shade of their colour, and white text on the purple Epic loot tag. */
 :root[data-theme="light"] .parse{color:color-mix(in oklab,var(--pc) 45%,#2a1d1a);background:color-mix(in srgb,var(--pc) 16%,#fff);border-color:color-mix(in oklab,var(--pc) 60%,#2a1d1a);font-weight:700}
 :root[data-theme="light"] .nt-tag.n-epic{color:#fff}
@@ -2776,6 +2776,14 @@ main .card h2:not(.rr-eyebrow){font-family:"Marcellus SC",var(--display);font-we
   background:linear-gradient(90deg,var(--gilt),transparent) left bottom/100% 1px no-repeat}
 main .card :is(.cow-info,.pv,.hist-day>summary) h2,main .card .hist-day>summary h2,main .card .pv h2{background:none;padding-bottom:0;letter-spacing:normal}
 main .card .hist-day>summary h2,main .card .pv h2{font-family:inherit}
+
+/* Roster: average raid parse as a small ring at the right of the row */
+.r-seen:has(.r-ring){flex-wrap:nowrap;justify-content:flex-end;gap:.375rem}.r-seen:has(.r-ring) .sync{white-space:nowrap}
+.r-ring{display:inline-flex;flex-direction:column;align-items:center;gap:.0625rem;flex:none}
+.r-ring-c{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--p) calc(var(--v)*1%),color-mix(in srgb,var(--sep) 80%,transparent) 0)}
+.r-ring-c b{width:1.5625rem;height:1.5625rem;border-radius:50%;display:grid;place-items:center;background:var(--raised);color:var(--p);font-size:var(--fs-caption);font-weight:700;font-variant-numeric:tabular-nums}
+:root[data-theme="light"] .r-ring-c b{color:color-mix(in srgb,var(--p) 55%,#000)}
+.r-ring-l{font-size:.625rem;line-height:.75rem;color:var(--ter)}
 /* ---------- Small page motions (Dec 2026) ---------- */
 nav.main a{position:relative}
 nav.main a[aria-current="page"]{box-shadow:none}
@@ -3590,8 +3598,6 @@ function viewRoster(){
         // pace quick look kept getting in the way). Levelling pace is on the character page.
         h("span",{class:"r-lv"},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} lately`},"+"+gain):null,
-        // Raiders only: their average Warcraft Logs parse as one small coloured number.
-        (a=>a==null?null:h("span",{class:"r-parse"},parseTag(a,"Average raid parse: "+a)))(wclReports().length?wclAvg(wclOf(m)):null),
         stt?h("span",{class:"r-st st-"+stt[2],title:stt[1]},stt[0]):null),
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof"},profIc(p),p,h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       h("td",{"data-label":"Best loot",class:"r-loot"+(loot?"":" none")},loot?qLink(loot):h("span",{class:"ter"},"—")),
@@ -3599,7 +3605,11 @@ function viewRoster(){
       h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))))
         :st.k==="wait"||st.k==="none"?h("span",{class:"ter seen-none",title:st.t},h("span",{class:"seen-lg"},"Not seen yet"),h("span",{class:"seen-sm"},"—")):syncChip(m),
         // The streak sits beside when they were last on, since that's what it counts.
-        sk?flameEl(sk):null)),
+        sk?flameEl(sk):null,
+        // Raiders only: their average Warcraft Logs parse as a small ring filled to the parse, in its colour
+        // (it used to sit by the level, where it looked like the "+4 levels" chip).
+        (a=>a==null?null:h("span",{class:"r-ring",style:`--p:${parseCol(a)};--v:${Math.max(0,Math.min(100,a))}`,title:"Average raid parse: better than "+a+"% of players"},
+          h("span",{class:"r-ring-c","aria-hidden":"true"},h("b",{},String(a))),h("span",{class:"r-ring-l"},"parse")))(wclReports().length?wclAvg(wclOf(m)):null))),
       h("td",{},h("button",{class:"r-x",type:"button","aria-expanded":String(open),"aria-label":(open?"Hide details for ":"More about ")+nameOf(m),onclick:toggle})));
     return open?[tr,h("tr",{class:"r-more"+anim("r:"+m.id)},h("td",{colspan:"6"},rosterDetail(m)))]:[tr]};
   let body;
