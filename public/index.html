@@ -517,7 +517,7 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .ap-n{display:flex;align-items:center;justify-content:center;gap:.375rem;padding:.3125rem .375rem .375rem;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--c-ap-1);font-weight:600;font-size:var(--fs-body-sm);line-height:1.125rem;min-width:0}
 .ap-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ap-ns{display:none}
 /* Long names shrink to fit the card instead of cutting off ("Iron Judgm..."); --nl is the name's length. */
-.ap-n{container-type:inline-size}.ap-nl,.ap-ns{font-size:max(.6875rem,min(1em,calc((100cqi - 1.75rem) / (var(--nl,8) * .56))))}
+.ap-n{container-type:inline-size}.ap-nl,.ap-ns{font-size:max(.6875rem,min(1em,calc((100cqi - 1.375rem) / (var(--nl,8) * .55))))}
 .ap-plate{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.1875rem;min-height:8.75rem;padding:.875rem .625rem .625rem;border-radius:var(--r-lg) var(--r-lg) 0 0;border:1px solid color-mix(in srgb,var(--p1) 40%,transparent);border-bottom:0;background:linear-gradient(color-mix(in srgb,var(--p2) 50%,var(--sunken)),var(--sunken) 92%)}
 .ap-p.top .ap-plate{min-height:10.5rem;border-color:rgb(212 162 76 / .55);background:linear-gradient(rgb(212 162 76 / .38),var(--sunken) 92%)}
 .ap-pl{position:absolute;right:.375rem;bottom:-.75rem;font:700 4.5rem/1 var(--display);color:rgb(255 255 255 / .06);pointer-events:none}.ap-p.top .ap-pl{color:rgb(255 226 160 / .12)}
@@ -2095,7 +2095,7 @@ html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 1
 .hub{display:grid;grid-template-columns:minmax(0,24rem);gap:.5rem}.hub-go{display:none}
 /* Computers: one slim strip across the page instead of a half-width tile with a gap beside it. */
 @media (min-width:641px){.hub{grid-template-columns:minmax(0,1fr)}
-  .hub-t{grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:.875rem;padding:.5rem 1rem;align-items:center}
+  .hub .hub-t{grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:.875rem;padding:.5rem 1rem;align-items:center}
   .hub-t>*{grid-row:1!important;grid-column:auto!important}.hub-s{align-self:center;overflow:hidden;text-overflow:ellipsis}
   .hub-go{display:inline;font-size:var(--fs-caption);font-weight:600;color:var(--accent-text);white-space:nowrap}}
 .hub-t{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:.5rem;row-gap:.125rem;padding:.5rem .75rem;border-radius:var(--r-xl);border:1px solid var(--sep);background:var(--raised);color:var(--text);text-decoration:none;min-width:0;transition:border-color var(--dur-2)}
@@ -2825,8 +2825,9 @@ main .card .hist-day>summary h2,main .card .pv h2{font-family:inherit}
 .r-seen:has(.r-ring)>.r-ring{grid-area:r}
 .roster-t tr.r-row>td:has(.r-ring){padding-right:.75rem}
 .r-seen:has(.r-ring) .sync{white-space:nowrap}
-/* Every roster row says last seen the same way ("3h ago"), with or without a parse ring, on computers and phones. */
+/* Every roster row says last seen the same way, with or without a parse ring: "3h ago" on computers, "3h" on phones (where the name needs the room). */
 .roster-t .r-seen .sync .seen-lg,.roster-t .r-seen .sync .seen-sm{display:none}.roster-t .r-seen .sync .seen-md{display:inline}
+@media (max-width:760px){.roster-t .r-seen .sync .seen-md{display:none}.roster-t .r-seen .sync .seen-sm{display:inline}}
 .r-ring{display:inline-flex;flex-direction:column;align-items:center;gap:.0625rem;flex:none}
 .r-ring-c{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--p) calc(var(--v)*1%),color-mix(in srgb,var(--sep) 80%,transparent) 0)}
 .r-ring-c b{width:1.5625rem;height:1.5625rem;border-radius:50%;display:grid;place-items:center;background:var(--raised);color:var(--p);font-size:var(--fs-caption);font-weight:700;font-variant-numeric:tabular-nums}
