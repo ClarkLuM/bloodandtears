@@ -344,6 +344,9 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
 /* Items and coins */
 .item-plain{font-weight:600}
 .item-link{font-weight:600;text-decoration:none;color:var(--accent-text);overflow-wrap:anywhere}
+.item-link.q4 .item-ic,.item-link.q5 .item-ic,.item-link.q6 .item-ic{box-shadow:0 0 0 1px color-mix(in srgb,currentColor 70%,transparent),0 0 7px 0 color-mix(in srgb,currentColor 55%,transparent)}
+.item-link.q4,.item-link.q5{text-shadow:0 0 10px color-mix(in srgb,currentColor 35%,transparent)}:root[data-theme="light"] .item-link.q4,:root[data-theme="light"] .item-link.q5{text-shadow:none}
+/* Epic and legendary loot glows softly in its colour (icon ring and a faint halo on the name), so it stands out from blues. */
 .item-ic{display:inline-block;width:1.125em;height:1.125em;margin-right:.3em;vertical-align:-.2em;border-radius:var(--r-sm);background:var(--sunken);box-shadow:0 0 0 1px color-mix(in srgb,currentColor 45%,transparent);object-fit:cover}
 .item-link.q0{color:var(--q0)!important}.item-link.q1{color:var(--q1)!important}.item-link.q2{color:var(--q2)!important}.item-link.q3{color:var(--q3)!important}.item-link.q4{color:var(--q4)!important}.item-link.q5{color:var(--q5)!important}.item-link.q6,.item-link.q7{color:var(--q6)!important}
 
@@ -513,6 +516,8 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .ap-lv{position:absolute;top:.375rem;right:.375rem;min-width:1.75rem;height:1.75rem;padding:0 .25rem;border-radius:var(--r-pill);display:grid;place-items:center;font-weight:700;font-size:var(--fs-small);color:var(--c-ap-2);background:linear-gradient(135deg,var(--p3),var(--p1));box-shadow:0 0 0 2px var(--c-ap-1)}
 .ap-n{display:flex;align-items:center;justify-content:center;gap:.375rem;padding:.3125rem .375rem .375rem;border-radius:0 0 var(--r-lg) var(--r-lg);background:var(--c-ap-1);font-weight:600;font-size:var(--fs-body-sm);line-height:1.125rem;min-width:0}
 .ap-n>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ap-ns{display:none}
+/* Long names shrink to fit the card instead of cutting off ("Iron Judgm..."); --nl is the name's length. */
+.ap-n{container-type:inline-size}.ap-nl,.ap-ns{font-size:max(.6875rem,min(1em,calc((100cqi - 1.75rem) / (var(--nl,8) * .56))))}
 .ap-plate{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.1875rem;min-height:8.75rem;padding:.875rem .625rem .625rem;border-radius:var(--r-lg) var(--r-lg) 0 0;border:1px solid color-mix(in srgb,var(--p1) 40%,transparent);border-bottom:0;background:linear-gradient(color-mix(in srgb,var(--p2) 50%,var(--sunken)),var(--sunken) 92%)}
 .ap-p.top .ap-plate{min-height:10.5rem;border-color:rgb(212 162 76 / .55);background:linear-gradient(rgb(212 162 76 / .38),var(--sunken) 92%)}
 .ap-pl{position:absolute;right:.375rem;bottom:-.75rem;font:700 4.5rem/1 var(--display);color:rgb(255 255 255 / .06);pointer-events:none}.ap-p.top .ap-pl{color:rgb(255 226 160 / .12)}
@@ -745,7 +750,7 @@ nav.bottom{display:none}
 .total{position:relative}
 a.total-open{text-decoration:none;align-items:baseline}a.total-open b{font-size:var(--fs-body);color:var(--accent-text)}@media (hover:hover) and (pointer:fine){a.total-open:hover b{text-decoration:underline}}
 .r-loot .item-link{white-space:normal;overflow-wrap:break-word}
-@media (min-width:761px){.roster-t td.r-loot{max-width:10.5rem}.r-loot .item-link{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}}
+@media (min-width:761px){.r-loot .item-link.q4,.r-loot .item-link.q5,.r-loot .item-link.q6{padding:4px 0 4px 5px;margin:-4px 0 -4px -5px}.roster-t td.r-loot{max-width:10.5rem}.r-loot .item-link{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}}
 main:focus{outline:none}
 .mk-about{display:flex;flex-direction:column;padding-top:.75rem;margin-top:.25rem;border-top:1px solid var(--sep)}.mk-about h3{margin:0;font-size:var(--fs-body)}
 .mk-about>div:not(.spread){border-top:0!important;padding:.375rem 0 0!important}
@@ -1092,7 +1097,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .gs-row{display:flex;align-items:center;gap:.75rem;min-width:0}.gs-row.l{flex-direction:row-reverse;text-align:right}
 .gs-row .gslot{flex:none}
 .gs-t{display:flex;flex-direction:column;min-width:0;line-height:1.25}
-.gs-name{font-size:var(--fs-body-sm);font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgb(0 0 0 / .8)}
+.gs-name{font-size:var(--fs-body-sm);font-weight:600;text-decoration:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:break-word;text-wrap:balance;text-shadow:0 1px 2px rgb(0 0 0 / .8)}
 @media (hover:hover) and (pointer:fine){a.gs-name:hover{text-decoration:underline}}
 .gs-name.ter{color:var(--frame-text-3)}
 .gs-slot{font-size:var(--fs-eyebrow);color:var(--frame-text-3)}
@@ -2087,7 +2092,12 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 150 60 / .26),rgb(165 13 44 / .2) 55%,transparent)}
 :root[data-theme="light"].gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 150 60 / .16),rgb(165 13 44 / .08) 55%,transparent)}
 @media (min-width:1321px){.brand-mk{grid-row:1/3}}
-.hub{display:grid;grid-template-columns:minmax(0,24rem);gap:.5rem}
+.hub{display:grid;grid-template-columns:minmax(0,24rem);gap:.5rem}.hub-go{display:none}
+/* Computers: one slim strip across the page instead of a half-width tile with a gap beside it. */
+@media (min-width:641px){.hub{grid-template-columns:minmax(0,1fr)}
+  .hub-t{grid-template-columns:auto auto minmax(0,1fr) auto;column-gap:.875rem;padding:.5rem 1rem;align-items:center}
+  .hub-t>*{grid-row:1!important;grid-column:auto!important}.hub-s{align-self:center;overflow:hidden;text-overflow:ellipsis}
+  .hub-go{display:inline;font-size:var(--fs-caption);font-weight:600;color:var(--accent-text);white-space:nowrap}}
 .hub-t{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:.5rem;row-gap:.125rem;padding:.5rem .75rem;border-radius:var(--r-xl);border:1px solid var(--sep);background:var(--raised);color:var(--text);text-decoration:none;min-width:0;transition:border-color var(--dur-2)}
 @media (hover:hover) and (pointer:fine){.hub-t:hover{border-color:var(--accent-text);color:var(--text)}}
 .hub-eb{font-size:var(--fs-eyebrow);letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--accent-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2357,7 +2367,7 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .jm-list li{display:grid;grid-template-columns:1.75rem minmax(0,1fr) auto;gap:.5rem;align-items:baseline;padding:.25rem 0;border-top:1px solid var(--sep)}
 .jm-list b{color:var(--gilt);font-weight:600;text-align:right}
 /* Audit fixes, 29 Nov */
-a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75rem 0;margin:-.75rem 0}
+a.back-link{align-self:flex-start;margin:0}
 .total span,.ap-k,.hub-eb{font-size:var(--fs-eyebrow)}
 /* The style page */
 .st-sec{padding:var(--ds-space-24) 0;border-top:1px solid var(--sep)}.st-sec h2{margin:0 0 var(--ds-space-8)}
@@ -2815,7 +2825,8 @@ main .card .hist-day>summary h2,main .card .pv h2{font-family:inherit}
 .r-seen:has(.r-ring)>.r-ring{grid-area:r}
 .roster-t tr.r-row>td:has(.r-ring){padding-right:.75rem}
 .r-seen:has(.r-ring) .sync{white-space:nowrap}
-.roster-t .r-seen:has(.r-ring) .seen-lg,.roster-t .r-seen:has(.r-ring) .seen-sm{display:none}.roster-t .r-seen:has(.r-ring) .seen-md{display:inline}
+/* Every roster row says last seen the same way ("3h ago"), with or without a parse ring, on computers and phones. */
+.roster-t .r-seen .sync .seen-lg,.roster-t .r-seen .sync .seen-sm{display:none}.roster-t .r-seen .sync .seen-md{display:inline}
 .r-ring{display:inline-flex;flex-direction:column;align-items:center;gap:.0625rem;flex:none}
 .r-ring-c{width:2rem;height:2rem;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--p) calc(var(--v)*1%),color-mix(in srgb,var(--sep) 80%,transparent) 0)}
 .r-ring-c b{width:1.5625rem;height:1.5625rem;border-radius:50%;display:grid;place-items:center;background:var(--raised);color:var(--p);font-size:var(--fs-caption);font-weight:700;font-variant-numeric:tabular-nums}
@@ -3167,7 +3178,7 @@ function itemIcon(id){const k=String(id);let src=iconSrc(k);
   if(!src){img.dataset.icon=k;queueMicrotask(()=>iconWatch(img))}
   img.addEventListener("error",()=>{if(!/questionmark/.test(img.src))img.src=WH_ICON("inv_misc_questionmark","small")},{once:true});
   return img}
-const qLink=g=>h("a",{class:"item-link",href:whItemUrl(g.id),target:"_blank",rel:"noopener",style:`color:var(--q${Math.max(0,Math.min(6,+g.q||1))})`},itemIcon(g.id),"["+g.name+"]");
+const qLink=g=>h("a",{class:"item-link q"+Math.max(0,Math.min(6,+g.q||1)),href:whItemUrl(g.id),target:"_blank",rel:"noopener",style:`color:var(--q${Math.max(0,Math.min(6,+g.q||1))})`},itemIcon(g.id),"["+g.name+"]");
 // Any item by name. With a known ID (saved with it, in the dungeon loot list or in the recipe list) it links to Wowhead
 // and shows the tooltip on hover. WoW Forever's own new items are looked up on Wowhead by the server (askItemId below);
 // until an answer arrives, or if Wowhead doesn't have it, the name stays plain text rather than wear a made-up colour.
@@ -4984,7 +4995,7 @@ const clock=t=>new Date(t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-
 // "Since you were here": one tile under the Roster heading when something's happened since your last visit.
 function hubTiles(){if(!S.members.length)return null;const since=sinceLast();if(!since||!since.items.length)return null;
   return h("nav",{class:"hub","aria-label":"Since you were here"},h("a",{class:"hub-t",href:"#history"},h("span",{class:"hub-eb"},"Since you were here"),
-    h("b",{},fmtN(since.items[0][0])+" "+since.items[0][1]),h("span",{class:"hub-s"},since.items.slice(1,3).map(([k,l])=>fmtN(k)+" "+l).join(" · ")||ago(new Date(lastHere).toISOString()))))}
+    h("b",{},fmtN(since.items[0][0])+" "+since.items[0][1]),h("span",{class:"hub-s"},since.items.slice(1,3).map(([k,l])=>fmtN(k)+" "+l).join(" · ")||ago(new Date(lastHere).toISOString())),h("span",{class:"hub-go","aria-hidden":"true"},"See what's new ›")))}
 /* ---------- History ---------- */
 // Everything the feed knows, grouped by day. Each character keeps its last 40 moments, so the oldest small ones
 // drop off over time; the Hall of Firsts keeps the big ones for good.
@@ -5662,7 +5673,7 @@ function podiumCard(){
     h("div",{class:"ap-row"},row.map(x=>{const m=x.holder[0],fr=frameFor(x.k),f=fr?fr.f:["#bfaea9","#312625","#e0d4d0","#1a1312"],isTop=x===top,src=pic(m),rg=reignOf(x.k,m.id),pl=rank(x);
       const card=h("div",{class:"ap-card"},h("div",{class:"ap-art",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`+(genericBg(m)?`;background-image:url("${genericBg(m)}")`:"")},src?fadeImg({src,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null,
           h("span",{class:"ap-lv"},String(m.level||"?"))),
-        h("div",{class:"ap-n"},classIcon(m.cls),h("span",{class:"ap-nl"},nameOf(m)),h("span",{class:"ap-ns","aria-hidden":"true"},nameOf(m).split(/\s+/)[0])));
+        h("div",{class:"ap-n"},classIcon(m.cls),h("span",{class:"ap-nl",style:"--nl:"+nameOf(m).length},nameOf(m)),h("span",{class:"ap-ns","aria-hidden":"true",style:"--nl:"+nameOf(m).split(/\s+/)[0].length},nameOf(m).split(/\s+/)[0])));
       addTilt(card);
       return h("a",{class:"ap-p rk"+pl+(isTop?" top":""),href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,style:`--p1:${f[0]};--p2:${f[1]};--p3:${f[2]}`,"aria-label":x.t+": "+nameOf(m)+", "+x.fmt(x.holder[1])},
         card,
@@ -6280,6 +6291,20 @@ function rhRoleOf(u,m){const c=String(u.cls||"").toLowerCase(),sp=String(u.spec|
   if(RH_ROLE[c])return RH_ROLE[c];if(/protection|guardian|bear|tank/.test(sp))return"Tank";if(/holy|discipline|restoration|resto|heal/.test(sp))return"Healer";
   if(sp||CLASSES[u.cls])return"DPS";return(m&&ROLES.includes(m.role))?m.role:"DPS"}
 // Officers can pick a raid's picture on the site (guild/rhArt): by event, and remembered by title so repeat raids get it too.
+// Raid Helper titles as people type them ("SUNDAY raid", "Sunday - week 2") read tidier on the site: shouted words
+// calm down, each word starts with a capital (small words like "of" stay small, MC/BWL/ZG/UBRS stay as they are),
+// and a spaced dash becomes a dot. Matching (rhTitleKey, raid guesses) ignores case and punctuation, so it's unchanged.
+const RH_ABBR=/^(mc|bwl|zg|aq\d*|ony|naxx|ubrs|lbrs|brd|dm|ud|strat|scholo?|gdkp|sr|ms|os|wcl)$/;
+const RH_SMALL=new Set(["of","the","and","a","an","in","on","at","to","for","vs"]);
+function rhTidyTitle(t){t=String(t||"").trim();if(!t)return t;
+  return t.replace(/\s+[-–—]\s+/g," · ").split(/(\s+)/).map((w,i)=>{if(/^\s+$/.test(w)||!/[a-z]/i.test(w))return w;
+    const lo=w.toLowerCase();
+    if(i>0&&RH_SMALL.has(lo))return lo;
+    if(RH_ABBR.test(lo))return lo.toUpperCase();
+    if(w===w.toUpperCase()&&w.length<=4)return w; // other short capitals are left as typed
+    if(w===w.toUpperCase())return lo.charAt(0).toUpperCase()+lo.slice(1);
+    return w.charAt(0).toUpperCase()+w.slice(1)}).join("")}
+const rhTidyDoc=d=>{for(const e of(d&&d.events)||[])if(e&&e.title)e.title=rhTidyTitle(e.title);return d};
 const rhTitleKey=e=>String(e.title||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,60);
 const rhPick=e=>{const a=S.rhArt||{},n=(a.ids||{})[e.id]||(a.titles||{})[rhTitleKey(e)];return n&&DG_ART[n]?n:null};
 // Otherwise the raid is guessed from its title, then its description (e.g. "Ony", "Onyxia", "BD", "Barrows", "Hyjal", "HS").
@@ -7344,7 +7369,7 @@ function viewChar(coll,id){
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   const bleed=(()=>{const rd=m.armory&&m.armory.render;if(!(safePic(rd)&&!/\/shadow\//.test(rd)))return null;const bg=classBg(m)||genericBg(m);
     return h("div",{class:"ch-bleed","aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:url("${renderPic(m)}");--bl-lg:url("${charPic(m,"render")}")`},h("b"))})();
-  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"small back-link"},"← Roster"),mineSwitch(m)),
+  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"btn ghost sm cal-back back-link"},"‹ Back to roster"),mineSwitch(m)),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
         (()=>{const t=tierOf(+m.level||1),bg=genericBg(m),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?renderPic(m):"";
@@ -8427,10 +8452,10 @@ function subscribe(){
   S.raidPlans=[];
   // Discord raid bot answers (empty until the bot is switched on; an error just means none to show).
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidAttendance":"raidAttendance"),snap=>{S.raidAttendance=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?snap.data():{};schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?rhTidyDoc(snap.data()):{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","rhArt"),snap=>{S.rhArt=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","discordLinks"),snap=>{S.discordLinks=snap.exists()?snap.data():{};schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","raidhelperPast"),snap=>{S.raidHelperPast=snap.exists()?snap.data():{};schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","raidhelperPast"),snap=>{S.raidHelperPast=snap.exists()?rhTidyDoc(snap.data()):{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","wcl"),snap=>{S.wcl=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidDiscord":"raidDiscord"),snap=>{S.raidDiscord=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
