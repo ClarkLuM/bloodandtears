@@ -74,6 +74,15 @@
 .pl-row.open .pl-chev::before{transform:rotate(-135deg);margin-top:.25rem}
 @media (hover:hover) and (pointer:fine){.pl-sum:not(:disabled):hover{background:var(--subtle)}}
 .pl-ppl{padding:.25rem 0 .875rem 1.875rem}
+
+/* Long lists on Professions scroll in their own box; open dungeons fold Who's Been and Out-levelled away (19 Dec 2026). */
+.pf-scroll{max-height:30rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--b-def) transparent;padding-right:.375rem;
+  -webkit-mask:linear-gradient(#000 calc(100% - 2.5rem),transparent);mask:linear-gradient(#000 calc(100% - 2.5rem),transparent)}
+.pl-ppl.pf-scroll{max-height:14rem}.pf-scroll.at-end{-webkit-mask:none;mask:none}.pf-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dg-drop>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.5rem;min-height:2.25rem}
+.dg-drop>summary::-webkit-details-marker{display:none}
+.dg-drop>summary::before{content:"";width:.4375rem;height:.4375rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform var(--dur-2) ease;color:var(--ter)}
+.dg-drop[open]>summary::before{transform:rotate(45deg)}
 </style>
 <link rel="stylesheet" href="ds-tokens.css">
 <style>
@@ -5264,9 +5273,11 @@ function rangeDetail(x){
   const away=x.ppl.length-x.active.length;
   return h("div",{class:"dg-detail"},
     away?h("p",{class:"small ter",style:"margin:0"},away+" in italics: not seen in game for two weeks"):null,
-    h("div",{class:"dg-two"},h("div",{class:"dg-block"},h("h3",{class:"dg-h"},"In Range",h("span",{class:"small ter"},x.active.length+(away?" + "+away+" away":""))),cols),dungeonBeen(x.name)),
-    x.over&&x.over.length?h("div",{class:"dg-block"},h("h3",{class:"dg-h"},"Out-levelled It, Still Need the Stamp",h("span",{class:"small ter"},String(x.over.length))),h("div",{class:"dg-ppl"},x.over.map(dgPerson)),
-      h("p",{class:"small ter",style:"margin:0"},"Higher level than the dungeon but no stamp yet, so it still counts toward their Spelunker achievement.")):null,
+    h("div",{class:"dg-block"},h("h3",{class:"dg-h"},"In Range",h("span",{class:"small ter"},x.active.length+(away?" + "+away+" away":""))),cols),
+    // Who's been and who out-levelled it fold away, so an open dungeon starts with just who's in range (Clark, 19 Dec 2026).
+    dgDrop(x.name+"|been","Who's Been",dungeonBeen(x.name)),
+    x.over&&x.over.length?dgDrop(x.name+"|over","Out-levelled It, Still Need the Stamp",[String(x.over.length),h("div",{class:"dg-ppl"},x.over.map(dgPerson)),
+      h("p",{class:"small ter",style:"margin:0"},"Higher level than the dungeon but no stamp yet, so it still counts toward their Spelunker achievement.")]):null,
     dungeonLoot(x.name))}
 const dgPerson=p=>h("a",{class:"dg-p"+(isAway(p)?" away":""),href:`#char/${p.isAlt?"alts":"members"}/${p.id}`,title:isAway(p)?"Not seen in game for over two weeks":seenOf(p)?"Last seen in game "+ago(seenOf(p)):""},
   classIcon(p.cls),h("span",{class:"dg-pn"},nameOf(p)+(isMine(p)?" (you)":"")),h("span",{class:"dg-pl"},String(p.level||1)));
@@ -5274,9 +5285,13 @@ const dgPerson=p=>h("a",{class:"dg-p"+(isAway(p)?" away":""),href:`#char/${p.isA
 function dungeonBeen(name){
   const ppl=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current").map(m=>[m,passportOf(m).find(p=>p.name===name)]).filter(x=>x[1])
     .sort((a,b)=>(+b[0].level||0)-(+a[0].level||0)||nameOf(a[0]).localeCompare(nameOf(b[0])));
-  return h("div",{class:"dg-block"},h("h3",{class:"dg-h"},"Who's Been",h("span",{class:"small ter"},String(ppl.length))),
+  return[String(ppl.length),
     ppl.length?h("div",{class:"dg-ppl"},ppl.map(([m,st])=>{const a=dgPerson(m);a.classList.remove("away");a.title=st.via==="loot"?"Stamped from loot: "+st.item:st.at?"Cleared "+dayMonth(st.at):"Cleared";return a}))
-      :emptyArt("door",h("p",{class:"small ter"},"Nobody yet. Stamps come from each character's Dungeon Passport, or from loot only this dungeon drops.")))}
+      :emptyArt("door",h("p",{class:"small ter"},"Nobody yet. Stamps come from each character's Dungeon Passport, or from loot only this dungeon drops."))]}
+// A fold-away part of an open dungeon; it stays open or shut across redraws.
+function dgDrop(key,title,[n,...body]){const open=!!(S.ui.dgDrop||{})[key];
+  return h("details",{class:"dg-block dg-drop",open:open||null,ontoggle:e=>{S.ui.dgDrop={...(S.ui.dgDrop||{}),[key]:e.target.open}}},
+    h("summary",{class:"dg-h"},title,h("span",{class:"small ter"},n)),...body)}
 // Each boss's notable drops, in the order you meet them, with who in the guild has each one.
 function dungeonLoot(name){
   const items=Object.values(DUNGEON_LOOT).filter(v=>v[0]===name).sort((a,b)=>a[3]-b[3]);
@@ -5390,7 +5405,8 @@ function recipeFinder(){
     :list.length+(kind==="learn"?" known or trainer recipes":kind==="recipe"?" recipes they're skilled enough for":" recipes")+" in reach";
   const kinds=!words.length?seg("Show",[["learn","Trainer"],["recipe","Recipe"],["all","All"]],kind,k=>setUi({pKind:k,pMore:false})):null;
   return wrap([picks,kinds,h("p",{class:"small ter",role:"status",style:"margin:0"},count),
-    list.length?h("ul",{class:"rc-list"},shown.map(row)):words.length?h("p",{class:"empty"},"No recipe matches that."):emptyArt("flask","Nothing in reach here yet."),
+    // A long list scrolls in its own box instead of stretching the page (Clark, 19 Dec 2026).
+    list.length?h("ul",{class:"rc-list"+(shown.length>5?" pf-scroll":""),...(shown.length>5?{tabindex:"0","aria-label":"Recipes, scrolls",onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}}:{})},shown.map(row)):words.length?h("p",{class:"empty"},"No recipe matches that."):emptyArt("flask","Nothing in reach here yet."),
     list.length>n?h("div",{},h("button",{class:"btn sm ghost",type:"button",onclick:()=>setUi({pMore:true})},"Show all "+list.length)):null,note])}
 // Quick picks under the craft search: [label, search words] or [label, "", profession].
 const RF_PICKS=[["Bags","bag"],["Bandages","bandage"],["Potions","potion"],["Flasks","flask"],["Enchants","enchant"],["Food","","Cooking"]];
@@ -6032,7 +6048,7 @@ function viewProfessions(){
       h("button",{type:"button",class:"pl-sum","aria-expanded":String(open),onclick:toggle,disabled:!l.length||null},h("span",{class:"pl-ic"},profIc(p)),h("b",{},p),
         h("span",{class:"pl-who"},top?nameOf(top.m).split(/\s+/)[0]+(l.length>1?" +"+(l.length-1):""):"nobody yet"),h("span",{class:"pl-v"+(top&&top.sk>=300?" max":"")},top?String(top.sk):"\u2013"),
         l.length?h("span",{class:"cm-tog pl-chev","aria-hidden":"true"}):h("span",{})),
-      open?h("ol",{class:"pt-ppl pl-ppl"+anim("p:"+p)},l.map((x,i)=>chip(x,p,l.length>3&&i===l.length-1))):null)};
+      open?h("ol",{class:"pt-ppl pl-ppl"+(l.length>5?" pf-scroll":"")+anim("p:"+p)},l.map((x,i)=>chip(x,p,l.length>3&&i===l.length-1))):null)};
   const missing=PRIMARY.filter(p=>!by[p]);
   const whoHas=h("section",{class:"card pl","aria-labelledby":"pt-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"pt-h"},"Who Has What"),h("span",{class:"small ter"},"click for everyone")),
     h("ul",{class:"pl-list"},[...GATHERING,...PRIMARY.filter(p=>!GATHERING.includes(p)),...SECONDARY].map(row)),
