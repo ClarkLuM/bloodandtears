@@ -498,6 +498,8 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
   .ap-plate,.ap-p.top .ap-plate{padding-bottom:2.5rem}.ap-pl{bottom:.375rem;right:50%;transform:translateX(50%);font-size:2rem;color:rgb(255 255 255 / .14)}.ap-p.top .ap-pl{color:rgb(255 226 160 / .3)}
   .ap-v{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;padding:.125rem .5rem}}
 @media (prefers-reduced-motion:reduce){.ap-card{transition:none}}
+/* Records (19 Dec 2026): the Podium sits in the right column beside the Leaderboards, so on computers it shows the top three; the rest are in Every title. */
+@media (min-width:761px){.rec-right .ap-p.rk4,.rec-right .ap-p.rk5{display:none}.rec-right .ap-row{grid-auto-columns:minmax(0,14rem)}}
 .wf{font-size:var(--fs-caption);line-height:1.125rem;color:var(--ter)}.wf>summary{cursor:pointer;width:fit-content;list-style:none;display:inline-flex;align-items:center;gap:.25rem;min-height:1.5rem;color:var(--sec)}
 .qt{display:inline-block;margin-left:.5rem;vertical-align:.125rem}
 .qt-q{display:inline-grid;place-items:center;width:1.125rem;height:1.125rem;padding:0;border-radius:50%;border:1px solid var(--sep);background:transparent;color:var(--ter);font:700 var(--fs-micro)/1 var(--body);cursor:pointer}
@@ -618,12 +620,6 @@ button.pass-st{cursor:pointer}@media (hover:hover) and (pointer:fine){button.pas
 .buddies{display:flex;flex-wrap:wrap;gap:.375rem}
 .buddy{display:inline-flex;align-items:center;gap:.375rem;padding:.1875rem .5rem .1875rem .25rem;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,var(--gilt) 55%,transparent);background:color-mix(in srgb,var(--gilt) 10%,transparent);color:var(--text);text-decoration:none;font-size:var(--fs-small)}
 .buddy b{font-family:var(--body);font-weight:600;color:var(--gilt)}
-.duo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.duo-list li{display:flex;align-items:center;gap:.625rem;padding:.5rem 0;border-top:1px solid var(--sep)}.duo-list li:first-child{border-top:0}
-.duo-rk{width:1rem;text-align:center;color:var(--ter);font-variant-numeric:tabular-nums}
-.duo-fs{display:flex}.duo-fs .crew-f{width:1.75rem;height:1.75rem;font-size:var(--fs-micro)}.duo-fs .crew-f+.crew-f{margin-left:-.3125rem}
-.duo-n{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.duo-n a{color:var(--text)}
-.duo-v{font-variant-numeric:tabular-nums;color:var(--gilt)}
 .buddy-tag{font-size:var(--fs-eyebrow);line-height:1rem;padding:0 .375rem;border-radius:var(--r-pill);color:var(--gilt);border:1px solid color-mix(in srgb,var(--gilt) 50%,transparent)}.pass-st:not(.on) b{color:var(--sec);font-weight:400}
 .pass-st small{font-size:var(--fs-eyebrow);line-height:.875rem;color:var(--ter)}
 @media (max-width:600px){.pass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem .25rem}.pass-seal{width:2.75rem;height:2.75rem;font-size:var(--fs-eyebrow)}}.pass-st.on small{color:var(--lvl)}
@@ -2422,11 +2418,6 @@ a.back-link{display:inline-block;align-self:flex-start;padding:.75rem .5rem .75r
 /* Every badge in This Week is the same width, so the sentences beside them start in one straight line; the gold medal sits bare, without a pill around it. */
 .wk-list .wk-b{min-width:3.5rem;justify-content:center;align-items:center}.wk-list .wk-b.crown{border:0;background:none;padding:0}
 .wk-q{font-size:var(--fs-body-sm);color:var(--ter)}
-.bud{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.bud li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .75rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--sep)}.bud li:first-child{border-top:0}
-.bud-who{display:flex;align-items:center;gap:.5rem;min-width:0}.bud-who a{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bud-n{font-size:var(--fs-body-sm);color:var(--sec);text-align:right}.bud-n b{color:var(--text);font-size:var(--fs-body)}
-.bud-last{grid-column:1/-1;margin-top:.125rem}
 .tro{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(6.25rem,1fr));gap:.75rem .5rem}
 .tro-i{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25rem;color:var(--text);text-decoration:none;padding:.25rem;border-radius:var(--r-md)}
 .tro-seal{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;font:700 var(--fs-caption) var(--body);color:var(--tc);
@@ -3696,22 +3687,8 @@ function crewAt(m,d){const out=new Map(),put=(id,how)=>{if(id&&id!==m.id&&!out.h
   for(const x of Object.values(sc.runs||{}))if((x.ids||[]).includes(m.id)&&dgName(x.zone)===d)for(const i of x.ids)put(i,"scribe");
   for(const k of Array.isArray(sc.kills)?sc.kills:[])if((k.ids||[]).includes(m.id)&&dgName(k.zone,k.boss)===d)for(const i of k.ids)put(i,"scribe");
   return[...out.values()]}
-// Dungeon buddies: every pair of guildies and the dungeons they've cleared together (from either one's passport).
-// Three or more together and they're buddies: a badge on both passports. The best pairs go on Records as Best Duos.
+// Three dungeons with the same guildie and they show as buddies on the Passport.
 const BUDDY_AT=3;
-function buddyPairs(){const pairs=new Map();
-  for(const a of S.members||[])for(const x of passportOf(a))for(const c of crewAt(a,x.name)){
-    const[i,j]=[a.id,c.m.id].sort(),k=i+"|"+j;if(!pairs.has(k))pairs.set(k,{a:memberById(i),b:memberById(j),d:new Set()});pairs.get(k).d.add(x.name)}
-  return[...pairs.values()].filter(p=>p.a&&p.b).map(p=>({...p,n:p.d.size})).sort((x,y)=>y.n-x.n||nameOf(x.a).localeCompare(nameOf(y.a)))}
-function duosCard(){const top=buddyPairs().filter(p=>p.n>=2).slice(0,5);if(!top.length)return null;
-  return h("section",{class:"card duos","aria-labelledby":"duo-h"},
-    h("div",{class:"spread"},h("h2",{id:"duo-h"},"Best Duos"),h("span",{class:"small ter"},"Dungeons cleared together")),
-    h("ol",{class:"duo-list"},top.map((p,i)=>h("li",{},h("span",{class:"duo-rk"},i+1),
-      h("span",{class:"duo-fs"},crewFace(p.a),crewFace(p.b)),
-      h("span",{class:"duo-n"},h("a",{href:`#char/members/${p.a.id}`},nameOf(p.a).split(/\s+/)[0])," & ",h("a",{href:`#char/members/${p.b.id}`},nameOf(p.b).split(/\s+/)[0]),
-        p.n>=BUDDY_AT?h("span",{class:"buddy-tag"},"Buddies"):null),
-      h("b",{class:"duo-v"},p.n)))),
-    h("p",{class:"small ter",style:"margin:0"},"From who's tagged on Passport stamps and the guild scribe's group runs. Three together makes you dungeon buddies."))}
 // Who m runs with most, across every stamped dungeon.
 function crewOf(m){const n=new Map();for(const x of passportOf(m))for(const c of crewAt(m,x.name))n.set(c.m.id,{m:c.m,n:((n.get(c.m.id)||{}).n||0)+1});
   return[...n.values()].sort((a,b)=>b.n-a.n||nameOf(a.m).localeCompare(nameOf(b.m)))}
@@ -3971,7 +3948,9 @@ function secMark(kind,key){if(!S.user||IS_PREVIEW||!key)return;const day=perthDa
   try{localStorage.setItem("bt-sec",JSON.stringify(secSeen))}catch(e){}
   setDoc(doc(db,"views",day+"_"+id),{n:increment(1)},{merge:true}).catch(()=>{})}
 const secKey=el=>{const c=el&&el.closest&&el.closest("main section.card,main aside.card");if(!c||!secPage)return"";
-  const hd=c.querySelector("h2");const sl=secSlug(hd&&hd.textContent);return sl?secPage+"-"+sl:""};
+  // The heading's own words only: the "?" tip beside it (hoistNotes) isn't part of the card's name (19 Dec 2026).
+  const hd=c.querySelector("h2"),cl=hd&&hd.cloneNode(true);if(cl)for(const q of cl.querySelectorAll(".qt"))q.remove();
+  const sl=secSlug(cl&&cl.textContent);return sl?secPage+"-"+sl:""};
 function watchSections(page){secPage=SEC_PAGES[page]?page:"";if(!secPage||!window.IntersectionObserver)return;
   // Redraws replace the cards, so the watcher starts over on the new ones; the card's name is taken when it comes on screen.
   if(!secObs)secObs=new IntersectionObserver(es=>{for(const e of es){const el=e.target;clearTimeout(el._secT);
@@ -3997,6 +3976,10 @@ function viewsTable(){
 function sectionsTable(){const by=new Map(),days=new Set();
   for(const[d,k,n]of S.views||[]){const m=/^([st])-([a-z]+)-(.+)$/.exec(k);if(!m||!SEC_PAGES[m[2]])continue;days.add(d);
     const id=m[2]+"|"+m[3],o=by.get(id)||{p:m[2],c:m[3],s:0,t:0};o[m[1]]+=n;by.set(id,o)}
+  // Before 19 Dec the "?" tip's words were read into the name, so a card was split in two ("leaderboards-arrows-show-the-c").
+  // Those long cut-off names join the card whose name starts them.
+  for(const[id,o]of[...by])if(o.c.length>=26){const home=[...by.values()].filter(x=>x!==o&&x.p===o.p&&o.c.startsWith(x.c+"-")).sort((a,b)=>b.c.length-a.c.length)[0];
+    if(home){home.s+=o.s;home.t+=o.t;by.delete(id)}}
   const open=!!S.ui.secOpen,head=h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(open),onclick:()=>setUi({secOpen:!open})},open?"Hide cards":"Show every card");
   if(!by.size)return h("p",{class:"small ter",style:"margin:.25rem 0 0"},"Card counts start now: which cards get looked at and pressed. Check back in a week or two.");
   const label=c=>c.replace(/-/g," ").replace(/^./,x=>x.toUpperCase());
@@ -5667,14 +5650,14 @@ function raidRecaps(){const ev=rhPast().slice(0,3);if(!ev.length)return null;
           h("div",{class:"rrc-who"},by[r].map(x=>h("span",{class:"rrc-p",style:CLASSES[x.m.cls]?"--cc:"+CLASSES[x.m.cls]:null},classIcon(x.m.cls),ansName(x.m),x.late?h("span",{class:"rrc-late"},"late"):null)))))))}))}
 function viewRecords(){
   return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/spire.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory. It moves every time someone syncs.")))),
-    // Who's top first: the Podium, then the Leaderboards with This Week under them (left on a computer, first on a phone),
-    // then Raid Recaps, Title history, Best Duos and the page links.
+    // The Leaderboards first with This Week under them (left on a computer, first on a phone); the Podium tops the right column,
+    // then Raid Recaps, Title history and the page links.
     // The page order matches what you see, so keyboards and screen readers go the same way.
-    podiumCard(),
+    // Leaderboards get pressed the most (card counts, 19 Dec 2026), so they lead the page and the Podium heads the right column.
     // Computers: once drawn, This Week moves under Raid Recaps in the right column, only if that evens the columns.
-    (()=>{const race=raceCard(),left=h("div",{class:"rec-left"},recBoards(),wclBoards(),race),right=h("div",{class:"rec-right"},raidRecaps(),titleHistory(),duosCard());
+    (()=>{const race=raceCard(),left=h("div",{class:"rec-left"},recBoards(),wclBoards(),race),right=h("div",{class:"rec-right"},podiumCard(),raidRecaps(),titleHistory());
       if(race)requestAnimationFrame(()=>{if(matchMedia("(max-width:960px)").matches||!left.isConnected||race.parentNode!==left)return;
-        const before=Math.abs(left.offsetHeight-right.offsetHeight),first=right.firstChild,at=first&&first.classList.contains("rrc-card")?first.nextSibling:first;
+        const before=Math.abs(left.offsetHeight-right.offsetHeight),rc=right.querySelector(":scope>.rrc-card"),at=rc?rc.nextSibling:right.firstChild;
         right.insertBefore(race,at);if(Math.abs(left.offsetHeight-right.offsetHeight)>=before)left.append(race)});
       return h("div",{class:"rec-top rec-a"},left,right,h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
     h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →"))))})(),
@@ -7334,12 +7317,12 @@ function viewChar(coll,id){
   const wide=!matchMedia("(max-width:900px)").matches,stBox=wide?statsBox(m):null;
   const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),attendCard(m),journeyCard]),raid:wclCharCard(m),
     ach:mergeCards("Achievements","ach-h",[wide?null:trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
-    tal:talentsCard(m),bud:buddiesCard(m),stats:stBox?h("section",{class:"card stats-side","aria-labelledby":"stats-h"},h("h2",{id:"stats-h"},"Stats"),stBox):null,
+    tal:talentsCard(m),stats:stBox?h("section",{class:"card stats-side","aria-labelledby":"stats-h"},h("h2",{id:"stats-h"},"Stats"),stBox):null,
     troph:wide?trophyCard(m):null};
   const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.raid,2),o(C.profs,4),o(C.ach,6),o(C.spells,11)),
-    h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.stats,3),o(C.story,5),o(C.troph,6),o(C.bud,8))];
+    h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.stats,3),o(C.story,5),o(C.troph,6))];
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
-  const jumps=[["gear","Gear"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["ach","Achievements"],["bud","Buddies"],["spells","Spellbook"]]
+  const jumps=[["gear","Gear"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["ach","Achievements"],["spells","Spellbook"]]
     .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l]});
   // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
   // The pills follow the page as it's laid out on this screen: top to bottom (two columns on a computer, one on a
@@ -7374,19 +7357,6 @@ function charWeek(m){const ws=weekStartMs(),lv=levelPoints(m).filter(p=>p.t>=ws)
   const bits=[lv?["+"+lv,lv===1?"level":"levels"]:null,dg?[String(dg),dg===1?"dungeon":"dungeons"]:null,ep?[String(ep),ep===1?"epic":"epics"]:null,bl?[String(bl),bl===1?"blue":"blues"]:null,hk?["+"+fmtN(hk),hk===1?"kill":"kills"]:null].filter(Boolean);
   return h("div",{class:"wk-strip","aria-label":"This week"},h("span",{class:"wk-eb"},"This week"),
     bits.length?bits.map(([v,l])=>h("span",{class:"wk-b"},h("b",{},v),l)):h("span",{class:"wk-q"},"Nothing yet since Monday."))}
-// Dungeon buddies: guildies who cleared the same dungeon on the same day (from passports), or who the guild scribe saw
-// in the group. Each day and dungeon counts once, so a long night in one place isn't five runs.
-function buddiesOf(m){const key=(n,t)=>n+"|"+perthDay(t),mine=new Map(),by=new Map();
-  for(const p of passportOf(m)){const t=Date.parse(p.at||"");if(t)mine.set(key(p.name,t),{n:p.name,t})}
-  const bump=(id,k,info)=>{if(id===m.id)return;const o=by.get(id)||new Map();o.set(k,info);by.set(id,o)};
-  const sc=S.scribe||{};for(const r of Object.values(sc.runs||{}))if((r.ids||[]).includes(m.id)){const n=dgName(r.zone),t=Date.parse(r.day+"T12:00:00+08:00");if(n&&t)for(const i of r.ids)bump(i,key(n,t),{n,t})}
-  if(mine.size)for(const o of S.members)if(o.id!==m.id&&memberState(o)!=="former")for(const p of passportOf(o)){const t=Date.parse(p.at||"");if(t&&mine.has(key(p.name,t)))bump(o.id,key(p.name,t),mine.get(key(p.name,t)))}
-  return[...by].map(([id,runs])=>{const l=[...runs.values()].sort((a,b)=>b.t-a.t);return{m:memberById(id),n:l.length,last:l[0]}}).filter(x=>x.m).sort((a,b)=>b.n-a.n||b.last.t-a.last.t)}
-function buddiesCard(m){if(m.isAlt)return null;const l=buddiesOf(m).slice(0,5);if(!l.length)return null;
-  return h("section",{class:"card bud-card","aria-labelledby":"bud-h"},h("div",{class:"spread"},h("h2",{id:"bud-h"},"Dungeon Buddies"),h("span",{class:"small ter"},"who they run with")),
-    h("ol",{class:"bud"},l.map(({m:o,n,last})=>h("li",{},h("span",{class:"bud-who"},classIcon(o.cls),charLink(o)),h("span",{class:"bud-n"},h("b",{},String(n)),n===1?" run":" runs"),
-      h("span",{class:"bud-last small ter"},"last: "+last.n+", "+dayMonth(new Date(last.t).toISOString()))))),
-    whereFrom("Same dungeon, same day, from everyone's passport, plus groups the guild scribe saw."))}
 // The trophy shelf: everything they've earned in one row of seals: titles (now and before), Hall of Firsts entries,
 // level 60, dungeon milestones, 300 in a profession, an epic, and their time in the guild.
 function trophiesOf(m){const out=[],add=(g,l,c,at,href)=>out.push({g,l,c,at:at||"",href});
