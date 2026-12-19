@@ -2751,6 +2751,23 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
   border:1px solid var(--sep);border-radius:var(--r-lg);padding:.25rem .625rem;margin-top:.25rem;background:var(--sunken)}
 .j-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media (max-width:640px){.j-scroll{max-height:18rem}}
+
+/* Polish round 5 (19 Dec 2026) */
+/* Roster on in-between screens (iPad sideways, small laptops): the side cards go under the list, so names have room. */
+@media (min-width:981px) and (max-width:1199px){.roster-layout{grid-template-columns:minmax(0,1fr);gap:1.25rem}.rl-col{display:contents}.rl-col>*{order:var(--o,50)}.rl-col>.r-tools-wrap{margin-bottom:-.5rem}}
+/* When the list is a little narrow, Best loot is hidden: four columns, not five, so the rest stays in line under its heading. */
+@container (min-width:641px) and (max-width:780px){.roster-t thead tr,.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 7rem}}
+/* Light mode: parse numbers in a darker shade of their colour, and white text on the purple Epic loot tag. */
+:root[data-theme="light"] .parse{color:color-mix(in oklab,var(--pc) 45%,#2a1d1a);background:color-mix(in srgb,var(--pc) 16%,#fff);border-color:color-mix(in oklab,var(--pc) 60%,#2a1d1a);font-weight:700}
+:root[data-theme="light"] .nt-tag.n-epic{color:#fff}
+/* Phones: a shorter Claim box, buttons side by side, so Next Raid shows on the first screen. */
+@media (max-width:640px){.claim-banner{padding-block:.875rem;gap:.5rem}.claim-banner .sub{font-size:var(--fs-body-sm);line-height:1.125rem}.claim-banner .row{flex-wrap:nowrap;gap:.5rem}.claim-banner .row>.small{display:none}
+  .totals .total small{white-space:nowrap;font-size:var(--fs-eyebrow)}}
+/* Podium pictures: a soft class-coloured glow while they load, then they fade in. */
+.ap-art::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity var(--dur-4);background:radial-gradient(42% 38% at 50% 46%,color-mix(in srgb,var(--cc) 38%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--cc) 10%,#1c1214),#120b0c)}
+.ap-art:has(>img.fade:not(.in))::before{opacity:1;animation:apGlow 1.4s ease-in-out infinite alternate}
+@keyframes apGlow{to{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.ap-art:has(>img.fade:not(.in))::before{animation:none}}
 </style>
 </head>
 <body>
@@ -2956,7 +2973,8 @@ function claimBanner(){
   if(!free.length)return null;
   return h("section",{class:"card claim-banner","aria-labelledby":"claim-h"},
     h("div",{style:"display:flex;flex-direction:column;gap:2px;min-width:0"},h("h2",{id:"claim-h",style:"font-size:1.1875rem;line-height:1.625rem"},"Claim Your Character"),
-      h("span",{class:"sub"},"Everyone in the guild is already on the roster. Claiming links your character to this device so you can pick your role and stamp your passport. It doesn't change who's listed.")),
+      h("span",{class:"sub wide-only"},"Everyone in the guild is already on the roster. Claiming links your character to this device so you can pick your role and stamp your passport. It doesn't change who's listed."),
+      h("span",{class:"sub phone-only"},"Link your character to this phone to pick your role and stamp your passport.")),
     h("div",{class:"row"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character"),isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Not listed? Add it"):h("span",{class:"small ter",style:"align-self:center"},"Not listed? New guildies show up within the hour."),
       h("button",{class:"btn ghost",type:"button",onclick:()=>{setUi({claimHide:true},true);toast("Hidden. Claim any time from a character's page.")}},"Not now")))}
 const charLink=m=>h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m));
@@ -5501,7 +5519,7 @@ function guildGrowth(){const wk=growthData();if(wk.length<2||!wk[wk.length-1].n)
   else g.append(sv("path",{d:curve(wk.map((w,i)=>[x(i),y(val(w))]))+`L${x(wk.length-1)},${y(0)}L${x(0)},${y(0)}Z`,class:"gg-fill"}));
   g.append(sv("path",{d:curve(wk.map((w,i)=>[x(i),y(val(w))])),class:"gg-line"}));
   const label=(w,i)=>i===wk.length-1?"Now":new Date(w.t).toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"Australia/Perth"});
-  wk.forEach((w,i)=>{if(phone&&wk.length>5&&i%2&&i!==wk.length-1)return;if(i===wk.length-2&&w.t>Date.now()-3*864e5)return;
+  wk.forEach((w,i)=>{if(phone&&wk.length>5&&i%2&&i!==wk.length-1)return;if(i===wk.length-2&&w.t>Date.now()-3*864e5)return;if(i!==wk.length-1&&x(wk.length-1)-x(i)<(phone?58:44))return;
     g.append(sv("text",{x:x(i),y:H-6,"text-anchor":i===0?"start":i===wk.length-1?"end":"middle",class:"gg-ax"},label(w,i)))});
   // Big moments: the first raid night.
   const fr=scribeRaids().map(r=>r.day).sort()[0];
@@ -5554,7 +5572,7 @@ function podiumCard(){
       h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(!!S.ui.apAll),"aria-controls":"ap-all",onclick:()=>{if(!S.ui.apAll)openAnim("apAll");setUi({apAll:!S.ui.apAll},true)}},S.ui.apAll?"Hide the other titles":"Every title ("+hot.held+" of "+hot.total+" held)")),
     h("div",{class:"ap-stage"},h("div",{class:"ap-light","aria-hidden":"true"}),
     h("div",{class:"ap-row"},row.map(x=>{const m=x.holder[0],fr=frameFor(x.k),f=fr?fr.f:["#bfaea9","#312625","#e0d4d0","#1a1312"],isTop=x===top,src=pic(m),rg=reignOf(x.k,m.id),pl=rank(x);
-      const card=h("div",{class:"ap-card"},h("div",{class:"ap-art",style:genericBg(m)?`background-image:url("${genericBg(m)}")`:""},src?h("img",{src,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null,
+      const card=h("div",{class:"ap-card"},h("div",{class:"ap-art",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`+(genericBg(m)?`;background-image:url("${genericBg(m)}")`:"")},src?fadeImg({src,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null,
           h("span",{class:"ap-lv"},String(m.level||"?"))),
         h("div",{class:"ap-n"},classIcon(m.cls),h("span",{class:"ap-nl"},nameOf(m)),h("span",{class:"ap-ns","aria-hidden":"true"},nameOf(m).split(/\s+/)[0])));
       addTilt(card);
