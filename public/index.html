@@ -2810,7 +2810,8 @@ html.vt-theme::view-transition-old(root){z-index:0}html.vt-theme::view-transitio
 // Saved pages: the last copy of this page (kept on this device by render()) shows straight away while the guild loads,
 // instead of the loading crest. It can't be clicked until the live page replaces it, a second or two later.
 try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.parse(localStorage.getItem("bt-pages")||"{}")[k];
-  if(pg&&pg.html&&Date.now()-pg.at<14*864e5){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.add("shell");a.inert=true;
+  // Only a copy saved by this same version of the site: after an update, an old copy could flash the old layout.
+  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b==="__BUILD__"){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.add("shell");a.inert=true;
     const b=document.getElementById("boot");if(b)b.remove()}}catch(e){}
 </script>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
@@ -8232,7 +8233,7 @@ let savePageT=0;
 function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
   if(!S.loaded||S.error||$("#app").classList.contains("shell"))return;
   const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],html=$("#app").innerHTML;if(html.length>6e5)return;
-  const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now()};
+  const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now(),b:BUILD};
   const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);for(const x of keys.slice(5))delete all[x];
   localStorage.setItem("bt-pages",JSON.stringify(all))}catch(e){try{localStorage.removeItem("bt-pages")}catch(_){}}},1500)}
 function render(){
