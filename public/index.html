@@ -43,7 +43,38 @@
 @font-face{font-family:"Marcellus";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/marcellus-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Marcellus";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/marcellus-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Marcellus SC";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/marcellus-sc-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
-@font-face{font-family:"Marcellus SC";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/marcellus-sc-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
+@font-face{font-family:"Marcellus SC";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/marcellus-sc-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* Simpler Dungeons page (19 Dec 2026): faces on Good for You Now, and the dungeon list as one plain line each, two across on computers. */
+.gfy-who{display:flex;align-items:center;gap:.375rem;margin-top:.25rem}.gfy-fs{display:flex}.gfy-fs .crew-f{width:1.5rem;height:1.5rem;font-size:var(--fs-micro)}.gfy-fs .crew-f+.crew-f{margin-left:-.375rem}
+.gfy-foot{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.5rem}.gfy-foot .gfy-st{margin-top:0}
+.gfy-ask{padding:.1875rem .625rem;border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:var(--fs-caption)}
+.dg-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem}
+@media (min-width:900px){.dg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .75rem}.dg-grid>.dg-item.open{grid-column:1/-1}}
+.dg-grid>.dg-item{background:var(--raised);border:1px solid color-mix(in srgb,var(--sep) 70%,transparent);border-radius:var(--r-xl);overflow:hidden;margin:0;box-shadow:0 1px 2px rgb(0 0 0 / .28)}
+.dg-grid>.dg-item+.dg-item{border-top:1px solid color-mix(in srgb,var(--sep) 70%,transparent)}
+.dg-grid .dg-sum{grid-template-columns:minmax(0,1fr) 2.25rem!important;padding-bottom:0!important;min-height:3.25rem}
+.dg-grid .dg-name{grid-column:1!important;padding-bottom:0}.dg-grid .dg-x{grid-column:2!important;grid-row:1!important}
+.dg-grid .dg-item.has-art:not(.open) .dg-sum{min-height:3.5rem}
+.dg-grid .dg-item.has-art:not(.open) .dg-name b{font-size:var(--fs-h5,1.0625rem)}
+
+/* Simpler Professions page (19 Dec 2026): finder and Who Has What side by side, quick picks, one line per profession. */
+.pf-two{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;align-items:start}
+@media (min-width:900px){.pl-list{columns:2;column-gap:2.5rem}.pl-row{break-inside:avoid}.pl-row:nth-child(7){border-top:0}}
+.rf-picks{display:flex;flex-wrap:wrap;gap:.375rem}
+.rf-pick{padding:.3125rem .75rem;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,var(--gilt) 45%,var(--sep));background:none;color:var(--accent-text);font:600 var(--fs-small) var(--body);cursor:pointer}
+.rf-pick[aria-pressed="true"]{background:color-mix(in srgb,var(--gilt) 18%,transparent);color:var(--text)}
+@media (hover:hover) and (pointer:fine){.rf-pick:hover{border-color:var(--gilt)}}
+.rc-wh{margin-left:auto}
+.pl{gap:.5rem}.pl-list{list-style:none;margin:0;padding:0}
+.pl-row{border-top:1px solid var(--sep)}.pl-row:first-child{border-top:0}
+.pl-sum{display:grid;grid-template-columns:1.25rem auto minmax(0,1fr) auto 2.25rem;align-items:center;gap:.625rem;width:100%;min-height:2.75rem;padding:.25rem 0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.pl-sum:disabled{cursor:default}.pl-ic{display:block;width:1.25rem;height:1.25rem}.pl-ic .prof-ic{width:1.25rem;height:1.25rem;border-radius:var(--r-sm)}
+.pl-sum b{font-weight:600}.pl-who{color:var(--ter);font-size:var(--fs-small);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-v{font-weight:600;font-variant-numeric:tabular-nums}.pl-v.max{color:var(--gold-hi)}
+.pl-row.open .pl-chev::before{transform:rotate(-135deg);margin-top:.25rem}
+@media (hover:hover) and (pointer:fine){.pl-sum:not(:disabled):hover{background:var(--subtle)}}
+.pl-ppl{padding:.25rem 0 .875rem 1.875rem}
+</style>
 <link rel="stylesheet" href="ds-tokens.css">
 <style>
 /* The site's scale. Type, corners and timing come from here: use these, not raw numbers, in anything new.
@@ -5147,7 +5178,7 @@ async function loadWidget(){
 // out in game and on Discord.
 function viewLfg(){
   const my=me();
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/blackfathom.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Who's the right level for each dungeon, who's been, who still needs it, and what drops. Open one to see who."))),
+  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/blackfathom.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Where to go tonight, and who to go with. Open a dungeon to see who's in range, who's been and what drops."))),
       dgTabs("lfg")),
     goodForYou(),rangeBoard()]}
 // Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
@@ -5155,7 +5186,8 @@ function viewLfg(){
 function goodForYou(){const my=me();if(!my)return null;const lv=+my.level||1,stamped=new Set(passportOf(my).map(p=>p.name));
   const cur=[...S.members,...S.alts].filter(m=>(isMine(m)||memberState(m)==="current")&&!isAway(m));
   const l=DUNGEONS.filter(([n])=>!DG_ALLIANCE.includes(n)).map(([name,range])=>{const r=rangeOf(range);if(!r||lv<r[0]-1||lv>r[1])return null;
-    return{name,range,r,done:stamped.has(name),fit:Math.abs(lv-(r[0]+r[1])/2),n:cur.filter(m=>m.id!==my.id&&(+m.level||1)>=r[0]&&(+m.level||1)<=r[1]).length}})
+    const ppl=cur.filter(m=>m.id!==my.id&&(+m.level||1)>=r[0]&&(+m.level||1)<=r[1]);
+    return{name,range,r,done:stamped.has(name),fit:Math.abs(lv-(r[0]+r[1])/2),n:ppl.length,ppl}})
     .filter(Boolean).sort((a,b)=>(a.done-b.done)||(a.fit-b.fit)).slice(0,3);
   if(!l.length)return null;
   const band=n=>(DG_GROUPS.find(g=>g[2]&&g[2].includes(n))||DG_GROUPS[DG_GROUPS.length-1])[0];
@@ -5163,8 +5195,9 @@ function goodForYou(){const my=me();if(!my)return null;const lv=+my.level||1,sta
   return h("section",{class:"card gfy","aria-labelledby":"gfy-h"},h("div",{class:"spread"},h("h2",{id:"gfy-h"},"Good for You Now"),h("span",{class:"small ter"},nameOf(my)+", level "+lv)),
     h("div",{class:"gfy-l"},l.map(o=>{const art=dgArt(o.name,true);return h("button",{type:"button",class:"gfy-i",style:art?`--art:url("${art}")`:null,onclick:()=>go(o.name)},
       h("b",{},o.name),h("span",{class:"gfy-m"},"Levels "+o.r[0]+"\u2013"+o.r[1]),
-      h("span",{class:"gfy-m"},o.n?o.n+(o.n===1?" guildie in range":" guildies in range"):"Nobody else in range"),
-      h("span",{class:"gfy-st"+(o.done?" done":"")},o.done?"Stamped":"Not stamped yet"))})))}
+      // Simpler page (19 Dec 2026): faces of who's in range, and "Who to ask" opens the dungeon's In Range list below.
+      h("span",{class:"gfy-m gfy-who"},o.n?h("span",{class:"gfy-fs"},o.ppl.slice(0,4).map(crewFace)):null,o.n?o.n+(o.n===1?" guildie in range":" guildies in range"):"Nobody else in range yet"),
+      h("span",{class:"gfy-foot"},o.n?h("span",{class:"gfy-ask"},"Who to ask ›"):null,h("span",{class:"gfy-st"+(o.done?" done":"")},o.done?"Stamped":"Not stamped yet")))})))}
 // Who's the right level for a dungeon. Pick one from the list; people are sorted into tank, healer and DPS.
 function rangeBoard(){
   const chars=[...S.members,...S.alts],my=me();
@@ -5185,37 +5218,22 @@ function rangeBoard(){
   const opts=band==="All"?all:all.filter(x=>bandOf(x)===band);
   const head=h("div",{style:"display:contents"},h("h2",{id:"range-h",class:"visually-hidden"},"Dungeon list"));
   if(!opts.length)return h("section",{class:"card","aria-labelledby":"range-h",style:"gap:.75rem;margin-top:1rem"},head,emptyArt("compass","Nobody else is in range of a dungeon at your level yet."));
-  // Start on the saved pick, else the busiest dungeon at your level, else the busiest one overall.
-  const busiest=list=>list.slice().sort((a,b)=>b.active.length-a.active.length)[0];
-  // "-" means they closed every dungeon on purpose.
-  const x=S.ui.rangeD==="-"?null:[...opts,...other].find(o=>o.name===S.ui.rangeD)||(my&&busiest(opts.filter(o=>o.ppl.some(isMine))))||busiest(opts);
-  // The level window the tracks show: the lowest to highest level of the dungeons on screen.
-  const win=(l=>[Math.min(...l.map(r=>r[0])),Math.max(...l.map(r=>r[1]))])(opts.map(o=>rangeOf(o.range))),pos=v=>Math.max(0,Math.min(100,(v-win[0])/(win[1]-win[0])*100));
-  const mineStamped=o=>[...S.members,...S.alts].some(m=>isMine(m)&&passportOf(m).some(p=>p.name===o.name));
+  // Simpler page (19 Dec 2026): nothing opens by itself; Good for You Now or a tap opens one.
+  const x=S.ui.rangeD&&S.ui.rangeD!=="-"?[...opts,...other].find(o=>o.name===S.ui.rangeD)||null:null;
   const bandSeg=seg("Achievement",[...DG_GROUPS.map(([k,l])=>[k,l,all.filter(x=>bandOf(x)===k).length]),["All","All"]],band,k=>setUi({dgGroup:k},true));bandSeg.classList.add("dg-band");
-  return h("section",{class:"card dg-list","aria-labelledby":"range-h"},h("div",{class:"dg-list-head"},head,h("div",{class:"dg-bands"},bandSeg),
-    band!=="All"?(()=>{const g=DG_GROUPS.find(x=>x[0]===band),done=opts.filter(mineStamped).length;
-      // Your way to the Spelunker achievement for this group: how many you've stamped, as a bar.
-      return h("div",{class:"dg-ach2"},h("div",{class:"dg-ach-t"},h("span",{class:"dg-ach-eb"},"Legacy achievement"),h("b",{},g[3]),h("span",{class:"small ter"},"Levels "+win[0]+"–"+win[1])),
-        my?h("div",{class:"dg-ach-p"},h("span",{class:"small"},h("b",{},String(done))," of "+opts.length+" stamped by you"),h("i",{class:"dg-ach-bar"},h("s",{style:`width:${Math.round(done/opts.length*100)}%`}))):null)})():null),
-    h("div",{class:"dg-cols small ter","aria-hidden":"true"},h("span",{},"Dungeon"),h("span",{class:"dg-tr-h"},h("span",{},String(win[0])),h("span",{},"Level range and who fits"),h("span",{},String(win[1]))),h("span",{},"In range"),h("span",{},"Been"),h("span",{title:"High enough for it, and no stamp yet"},"Need it"),h("span",{})),
-    opts.map(o=>dgRow(o)),
-    other.length?h("details",{class:"dg-other",open:other.some(o=>x&&o.name===x.name)||null},h("summary",{},"Other · Alliance-side ("+other.length+")"),other.map(o=>dgRow(o))):null);
+  return h("section",{class:"card dg-list","aria-labelledby":"range-h"},h("div",{class:"dg-list-head"},head,h("div",{class:"dg-bands"},bandSeg)),
+    // Simpler page (19 Dec 2026): one plain line per dungeon (name, levels, "You need this"), two across on computers.
+    // The Legacy achievement banner, level tracks and the In range / Been / Need it columns are gone; opening a dungeon shows all that.
+    h("div",{class:"dg-grid"},opts.map(o=>dgRow(o))),
+    other.length?h("details",{class:"dg-other",open:other.some(o=>x&&o.name===x.name)||null},h("summary",{},"Other · Alliance-side ("+other.length+")"),h("div",{class:"dg-grid"},other.map(o=>dgRow(o)))):null);
   // Tag only the dungeons one of your characters is the right level for and hasn't done yet.
-  function dgRow(o){const open=x&&o.name===x.name,been=beenCount(o.name),mine=o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
-      const r=rangeOf(o.range),cur=[...S.members,...S.alts].filter(m=>(isMine(m)||memberState(m)==="current")&&!isAway(m)&&(+m.level||1)>=win[0]&&(+m.level||1)<=win[1]);
-      // The dungeon's level range on a track, with a dot for everyone in the guild inside the window (lit if they fit, ringed if it's you).
-      const track=h("span",{class:"dg-tr","aria-hidden":"true"},h("i",{class:"dg-tr-r",style:`left:${pos(r[0])}%;width:${pos(r[1])-pos(r[0])}%`}),
-        cur.map(m=>{const lv=+m.level||1,inr=lv>=r[0]&&lv<=r[1];return h("b",{class:"dg-dot"+(inr?" in":"")+(isMine(m)?" me":""),style:`left:${pos(lv)}%;--cc:${CLASSES[m.cls]||"#bfaea9"}`,title:nameOf(m)+" "+lv})}));
+  function dgRow(o){const open=x&&o.name===x.name,mine=o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
       const art=dgArt(o.name);
       return h("div",{class:"dg-item"+(open?" open":"")+(mine?" need":"")+(art?" has-art":""),"data-dg":o.name,style:"--o:0"+(art?`;--art:url("${art}");--art-sm:url("${dgArt(o.name,1)}")`:"")},
         art?h("span",{class:"dg-art","aria-hidden":"true"}):null,
         h("div",{class:"dg-sum",onclick:e=>{if(!e.target.closest("a,button")){if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}}},
           h("button",{type:"button",class:"dg-name","aria-expanded":String(!!open),onclick:()=>{if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}},
             h("b",{},o.name),h("span",{class:"small ter"},"Levels "+o.range),DG_ALLIANCE.includes(o.name)?h("span",{class:"tag",title:"An Alliance-side dungeon. Horde can run it, but it's a trek to get to, and it doesn't count toward the Horde Spelunker achievement or give Legacy points."},"Alliance · no Legacy points"):null,mine?h("span",{class:"dg-you",title:"One of your characters is the right level and hasn't been"},"You need this"):null),
-          track,h("span",{class:"dg-n"+(o.active.length?"":" zero")},h("b",{},String(o.active.length)),h("span",{class:"dg-n-l"}," in range")),
-          h("span",{class:"dg-n"+(been?"":" zero")},h("b",{},String(been)),h("span",{class:"dg-n-l"}," been")),
-          h("span",{class:"dg-n"+(o.need.length?"":" zero")},h("b",{},DG_ALLIANCE.includes(o.name)?"—":String(o.need.length)),h("span",{class:"dg-n-l"},DG_ALLIANCE.includes(o.name)?"":" need it")),
           h("span",{class:"dg-x","aria-hidden":"true"})),
         open?dgLoad(o):null,open?(()=>{const d=rangeDetail(o);if(d&&d.classList)d.className+=anim("d:"+o.name);return d})():null)}}
 // How many current characters have a dungeon stamped (by hand or from loot).
@@ -5344,9 +5362,11 @@ function recipeFinder(){
   // Someone whose recipes the scribe has seen counts only if they know it; everyone else, by skill.
   const whoFor=x=>people.filter(m=>{const k=knowsRecipe(m,x.p,x.name);return k===null?skillIn(m,x.p)>=x.sk:k})
     .sort((a,b)=>(!!knowsRecipe(b,x.p,x.name)-!!knowsRecipe(a,x.p,x.name))||skillIn(b,x.p)-skillIn(a,x.p)||nameOf(a).localeCompare(nameOf(b)));
-  const note=h("details",{class:"wf"},h("summary",{},"How this works"),h("p",{class:"small ter",style:"margin:0"},"Skills come from the armory. ",h("b",{},"Known")," and ",h("b",{},"Trainer")," recipes are ones they make now or can learn now. ",
-    h("b",{},"Recipe needed")," means the recipe drops or comes from a vendor or quest, so a name there is skilled enough, not proof they have it. \u201cAbout\u201d skills are estimates."));
-  if(!words.length&&prof==="All")return wrap([h("p",{class:"sub",style:"margin:0"},"Type what you need, like \u201cMithril Spurs\u201d or \u201cSilk Bandage\u201d, or pick a profession to see everything the guild can make with it."),note]);
+  // Simpler page (19 Dec 2026): the explanation lives in the "?" by the heading, and quick picks give something to tap without typing.
+  const note=whereFrom("Type what you need, or pick a profession to see everything the guild can make with it. Skills come from the armory. Known and Trainer recipes are ones they make now or can learn now. Recipe needed means the recipe drops or comes from a vendor or quest, so a name there is skilled enough, not proof they have it. \u201cAbout\u201d skills are estimates.");
+  const picks=h("div",{class:"rf-picks",role:"group","aria-label":"Quick picks"},RF_PICKS.map(([l,q,pp])=>{const on=pp?prof===pp&&!words.length:String(u.pq||"").trim().toLowerCase()===q;
+    return h("button",{type:"button",class:"rf-pick","aria-pressed":String(on),onclick:()=>{if(on)setUi({pq:"",pProf:"All",pMore:false});else setUi(pp?{pq:"",pProf:pp,pMore:false}:{pq:q,pProf:"All",pMore:false})}},l)}));
+  if(!words.length&&prof==="All")return wrap([picks,note]);
   let list=all.filter(x=>(prof==="All"||x.p===prof)&&words.every(w=>x.name.toLowerCase().includes(w))).map(x=>({...x,who:whoFor(x)}));
   const reach=list.filter(x=>x.who.length);
   // Browsing a profession: what someone can make or learn, hardest first. Searching: every match, reachable first.
@@ -5362,15 +5382,21 @@ function recipeFinder(){
     return h("li",{class:"rc"+(open?" open":"")},
       h("div",{class:"rc-top"},h("b",{class:"rc-name"},x.id?qLink({id:x.id,q:x.q,name:x.name}):itemRef(x.name)),h("span",{class:"rc-src "+x.src,title:{A:"Learned automatically with the profession",T:"Taught by the profession trainer",R:"Learned from a recipe item: a drop, vendor, quest or reputation"}[x.src]},R_LABEL[x.src]),
         h("span",{class:"rc-end"},h("span",{class:"small ter rc-meta"},x.p+" · "+(x.est?"about ":"")+x.sk),tog)),
-      x.who.length?h("div",{class:"rc-who"},h("span",{class:"small ter"},R_WHO[x.src]+":"),chips(x.who,x.p,x.name))
+      x.who.length?h("div",{class:"rc-who"},h("span",{class:"small ter"},R_WHO[x.src]+":"),chips(x.who,x.p,x.name),
+        isMine(x.who[0])?null:h("button",{type:"button",class:"btn ghost sm rc-wh",title:"Copies a whisper to paste into the game chat",onclick:()=>copyWhisper(x.who[0],x.name)},"Copy whisper to "+nameOf(x.who[0]).split(/\s+/)[0]))
         :h("div",{class:"rc-who"},h("span",{class:"small ter"},best?"Nobody's skilled enough yet. Closest: "+nameOf(best)+" ("+skillIn(best,x.p)+")":"Nobody in the guild has "+x.p+" yet.")),
       open?(()=>{const d=recipePanel(x);d.className+=anim("rc:"+key);return d})():null)};
   const count=words.length?list.length+(list.length===1?" match":" matches")+(reach.length!==list.length?", "+reach.length+" someone can make":"")
     :list.length+(kind==="learn"?" known or trainer recipes":kind==="recipe"?" recipes they're skilled enough for":" recipes")+" in reach";
   const kinds=!words.length?seg("Show",[["learn","Trainer"],["recipe","Recipe"],["all","All"]],kind,k=>setUi({pKind:k,pMore:false})):null;
-  return wrap([kinds,h("p",{class:"small ter",role:"status",style:"margin:0"},count),
+  return wrap([picks,kinds,h("p",{class:"small ter",role:"status",style:"margin:0"},count),
     list.length?h("ul",{class:"rc-list"},shown.map(row)):words.length?h("p",{class:"empty"},"No recipe matches that."):emptyArt("flask","Nothing in reach here yet."),
     list.length>n?h("div",{},h("button",{class:"btn sm ghost",type:"button",onclick:()=>setUi({pMore:true})},"Show all "+list.length)):null,note])}
+// Quick picks under the craft search: [label, search words] or [label, "", profession].
+const RF_PICKS=[["Bags","bag"],["Bandages","bandage"],["Potions","potion"],["Flasks","flask"],["Enchants","enchant"],["Food","","Cooking"]];
+// A whisper to paste in game asking the best-placed guildie to make it.
+async function copyWhisper(m,item){const msg="/w "+nameOf(m).split(/\s+/)[0]+" Hi! Could you make me "+(/^[aeiou]/i.test(item)?"an ":"a ")+item+"? Happy to bring the mats.";
+  try{await navigator.clipboard.writeText(msg);toast("Copied. Paste it into the game chat.")}catch(e){toast("Couldn't copy that. Try again.")}}
 // "Can make" on a character's Professions card: per crafting profession, the recipes their armory skill covers that are
 // learned automatically or taught by the trainer, hardest first. Recipes that need a drop, vendor or quest item are only
 // counted, because the site can't see which of those they've found.
@@ -5993,31 +6019,28 @@ function viewProfessions(){
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)!=="former");
   const by={};for(const m of chars)for(const[p,sk]of Object.entries(m.profs||{}))if(+sk>0)(by[p]=by[p]||[]).push({m,sk:+sk||0});
   for(const p in by){by[p].sort((a,b)=>b.sk-a.sk||nameOf(a.m).localeCompare(nameOf(b.m)));by[p].forEach(x=>{x.pl=1+by[p].filter(y=>y.sk>x.sk).length})}
-  const t=S.ui.profTab||"All",openP=S.ui.pfOpen;
+  const openP=S.ui.pfOpen;
   // One chip per character: place, name, skill and a bar. The rank (Expert and so on) is in the tooltip.
   const chip=(x,p,spoon)=>h("li",{class:"pt-p"+(spoon?" spoon":"")+(isMine(x.m)?" me":""),style:`--cc:${CLASSES[x.m.cls]||"#bfaea9"}`,title:CLASS_SKILLS[p]?"":rankOf(x.sk)+" · "+x.sk+" / 300"},
     h("span",{class:"pt-t"},x.pl<=3&&!spoon?medal(x.pl):null,classIcon(x.m.cls),charLink(x.m),isMine(x.m)?h("span",{class:"pt-you"},"(you)"):null,h("span",{class:"pt-v"+(x.sk>=300?" max":"")},String(x.sk))),
     h("span",{class:"track","aria-hidden":"true"},h("i",{class:x.sk>=300?"max":"",style:`width:${(x.sk/300*100).toFixed(1)}%`})),
     spoon?h("span",{class:"pt-spoon"},"Wooden spoon"):null);
-  const row=p=>{const l=by[p]||[],open=openP===p,N=3,shown=open?l:l.slice(0,N);
+  // Simpler page (19 Dec 2026): one line per profession (icon, best crafter, their skill); click it to see everyone.
+  const row=p=>{const l=by[p]||[],open=openP===p,top=l[0];
     const toggle=()=>{if(!open)openAnim("p:"+p);setUi({pfOpen:open?null:p})};
-    return h("div",{class:"pt-row"+(open?" open":"")},
-      h("button",{type:"button",class:"pt-name","aria-expanded":String(open),onclick:toggle,disabled:l.length<=N||null},profIc(p),h("b",{},p),h("span",{class:"pt-cnt"},l.length?String(l.length):"0")),
-      !l.length?h("p",{class:"pt-none"},"Nobody yet. Could be you."):null,
-      h("ol",{class:"pt-ppl"+(open?anim("p:"+p):"")},shown.map((x,i)=>chip(x,p,open&&l.length>3&&i===l.length-1)),
-        !open&&l.length>N?h("li",{class:"pt-more"},h("button",{type:"button",class:"linkish small",onclick:toggle},"+ "+(l.length-N)+" more")):null),
-      l.length>N?h("button",{type:"button",class:"cm-tog pt-chev","aria-expanded":String(open),"aria-label":(open?"Show fewer in ":"Show everyone in ")+p,onclick:toggle},""):h("span",{"aria-hidden":"true"}))};
+    return h("li",{class:"pl-row"+(open?" open":"")},
+      h("button",{type:"button",class:"pl-sum","aria-expanded":String(open),onclick:toggle,disabled:!l.length||null},h("span",{class:"pl-ic"},profIc(p)),h("b",{},p),
+        h("span",{class:"pl-who"},top?nameOf(top.m).split(/\s+/)[0]+(l.length>1?" +"+(l.length-1):""):"nobody yet"),h("span",{class:"pl-v"+(top&&top.sk>=300?" max":"")},top?String(top.sk):"\u2013"),
+        l.length?h("span",{class:"cm-tog pl-chev","aria-hidden":"true"}):h("span",{})),
+      open?h("ol",{class:"pt-ppl pl-ppl"+anim("p:"+p)},l.map((x,i)=>chip(x,p,l.length>3&&i===l.length-1))):null)};
   const missing=PRIMARY.filter(p=>!by[p]);
-  const grp=(name,list)=>[h("div",{class:"pt-grp"},name),list.map(row)];
-  const body=[];
-  if(t!=="Secondary")body.push(grp("Gathering",GATHERING),grp("Crafting",PRIMARY.filter(p=>!GATHERING.includes(p))));
-  if(t!=="Primary")body.push(grp("Secondary",SECONDARY));
+  const whoHas=h("section",{class:"card pl","aria-labelledby":"pt-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"pt-h"},"Who Has What"),h("span",{class:"small ter"},"click for everyone")),
+    h("ul",{class:"pl-list"},[...GATHERING,...PRIMARY.filter(p=>!GATHERING.includes(p)),...SECONDARY].map(row)),
+    whereFrom((missing.length?"Nobody has "+missing.join(", ")+" yet. ":"")+"Skills come from the armory. Medals go to the top three; the wooden spoon to the lowest, once there are four."));
   if(S.ui.profJump){S.ui.profJump=0;requestAnimationFrame(()=>{const e=document.getElementById("pt-h");if(e)e.scrollIntoView({block:"start"})})}
-  // The finder first; the All / Primary / Secondary switch sits with the table it filters.
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/dalaran.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Professions"),h("p",{class:"sub"},"Who to whisper for crafts and mats.")))),recipeFinder(),
-    h("div",{class:"spread",style:"gap:.5rem 1rem;margin-top:.5rem"},h("h2",{class:"big",id:"pt-h"},"Who Has What"),seg("Show",[["All","All"],["Primary","Primary"],["Secondary","Secondary"]],t,k=>setUi({profTab:k},true))),
-    h("section",{class:"card pt","aria-labelledby":"pt-h"},body),
-    h("p",{class:"small ter"},(missing.length&&t!=="Secondary"?"Nobody has "+missing.join(", ")+" yet. ":"")+"Medals go to the top three; the wooden spoon to the lowest, once there are four. Open a profession to see everyone.")]}
+  // The finder first, then Who Has What (two columns of professions on computers).
+  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/dalaran.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Professions"),h("p",{class:"sub"},"Who to whisper for crafts and mats.")))),
+    h("div",{class:"pf-two"},recipeFinder(),whoHas)]}
 
 /* ---------- Raids ---------- */
 // Events were cut (raid nights are sorted out in game and on Discord). The raid list stays as a heads-up.
