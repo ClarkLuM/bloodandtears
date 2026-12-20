@@ -76,16 +76,22 @@ module.exports = function wcl({ db, REGION, logger }) {
     // other ways of asking are tried, and what each one returned is kept on the report as rankNote.
     const notes = [];
     const pct = c => [c.rankPercent, c.historicalPercent, c.todayPercent, c.bracketPercent].find(v => v != null && !isNaN(+v));
-    const takeRanks = rk => { let n = 0; for (const f of (rk && rk.data) || []) {
-      const p = parse[f.fightID] = parse[f.fightID] || {};
-      for (const role of Object.values(f.roles || {})) for (const c of (role && role.characters) || []) { const v = c && c.name ? pct(c) : null; if (v != null) { p[String(c.name).slice(0, 30)] = Math.floor(+v); n++; } }
+    // Players are found anywhere inside each fight's answer (any object with a name and a percent), since the shape
+    // isn't the same for every raid: the Hyjal log answered with fights but no roles/characters the old way could read.
+    const walk = (o, f, d) => { if (!o || typeof o !== "object" || d > 6) return; if (Array.isArray(o)) { for (const x of o) walk(x, f, d + 1); return; }
+      if (typeof o.name === "string" && pct(o) != null) f(o); else for (const k in o) if (k !== "encounter") walk(o[k], f, d + 1); };
+    const takeRanks = rk => { let n = 0; for (const fi of (rk && rk.data) || []) {
+      const p = parse[fi.fightID] = parse[fi.fightID] || {};
+      walk(fi, c => { p[String(c.name).slice(0, 30)] = Math.floor(+pct(c)); n++; }, 0);
     } return n; };
-    const ways = ["", "compare:Parses", "timeframe:Today", "compare:Parses,timeframe:Today"];
+    // What one fight's answer holds after the fight details, to see where the players are when none are found.
+    const shape = rk => { const f = ((rk && rk.data) || [])[0] || {}; const { fightID, partition, zone, encounter, difficulty, size, kill, duration, ...rest } = f; return JSON.stringify(rest).slice(0, 400); };
+    const ways = ["", "compare:Parses"];
     const askRanks = (ids, way) => ask(tok, `query($c:String!){reportData{report(code:$c){rankings(fightIDs:[${ids.join(",")}]${way ? "," + way : ""})}}}`, { c: code }).then(d => d.reportData.report.rankings);
     if (kills.length) for (const way of ways) {
       try {
         const rk = await askRanks(kills, way), n = takeRanks(rk);
-        notes.push(`${way || "plain"}: ${n} parses, ${((rk && rk.data) || []).length} fights` + (n ? "" : `, said ${JSON.stringify(rk).slice(0, 160)}`));
+        notes.push(`${way || "plain"}: ${n} parses, ${((rk && rk.data) || []).length} fights` + (n ? "" : `, said ${shape(rk)}`));
         if (n) break;
       } catch (e) {
         notes.push(`${way || "plain"}: error ${String(e && e.message || e).slice(0, 120)}`);
