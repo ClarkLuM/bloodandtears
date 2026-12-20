@@ -72,20 +72,29 @@ module.exports = function wcl({ db, REGION, logger }) {
     const kills = fights.filter(f => f.kill).map(f => f.id);
     // What Warcraft Logs said about parses is kept on the report (rankNote), so a log without them can be explained
     // without the server logs (20 Dec 2026). If asking for every kill at once fails, each kill is asked on its own.
-    let rankNote = "";
-    const takeRanks = rk => { for (const f of (rk && rk.data) || []) {
-      const p = parse[f.fightID] = {};
-      for (const role of Object.values(f.roles || {})) for (const c of (role && role.characters) || []) if (c && c.name && c.rankPercent != null) p[String(c.name).slice(0, 30)] = Math.floor(+c.rankPercent);
-    } };
-    const askRanks = ids => ask(tok, `query($c:String!){reportData{report(code:$c){rankings(fightIDs:[${ids.join(",")}])}}}`, { c: code }).then(d => d.reportData.report.rankings);
-    if (kills.length) try { takeRanks(await askRanks(kills)); }
-    catch (e) {
-      rankNote = "error: " + String(e && e.message || e).slice(0, 200);
-      logger.warn(`Warcraft Logs rankings for ${code}`, String(e).slice(0, 300));
-      for (const id of kills) try { takeRanks(await askRanks([id])); } catch (e2) { /* this kill isn't ranked */ }
+    // If the plain ask comes back empty (the Hyjal pug log, 20 Dec 2026, though WCL's own page showed parses), a few
+    // other ways of asking are tried, and what each one returned is kept on the report as rankNote.
+    const notes = [];
+    const pct = c => [c.rankPercent, c.historicalPercent, c.todayPercent, c.bracketPercent].find(v => v != null && !isNaN(+v));
+    const takeRanks = rk => { let n = 0; for (const f of (rk && rk.data) || []) {
+      const p = parse[f.fightID] = parse[f.fightID] || {};
+      for (const role of Object.values(f.roles || {})) for (const c of (role && role.characters) || []) { const v = c && c.name ? pct(c) : null; if (v != null) { p[String(c.name).slice(0, 30)] = Math.floor(+v); n++; } }
+    } return n; };
+    const ways = ["", "compare:Parses", "timeframe:Today", "compare:Parses,timeframe:Today"];
+    const askRanks = (ids, way) => ask(tok, `query($c:String!){reportData{report(code:$c){rankings(fightIDs:[${ids.join(",")}]${way ? "," + way : ""})}}}`, { c: code }).then(d => d.reportData.report.rankings);
+    if (kills.length) for (const way of ways) {
+      try {
+        const rk = await askRanks(kills, way), n = takeRanks(rk);
+        notes.push(`${way || "plain"}: ${n} parses, ${((rk && rk.data) || []).length} fights` + (n ? "" : `, said ${JSON.stringify(rk).slice(0, 160)}`));
+        if (n) break;
+      } catch (e) {
+        notes.push(`${way || "plain"}: error ${String(e && e.message || e).slice(0, 120)}`);
+        let n = 0; for (const id of kills) try { n += takeRanks(await askRanks([id], way)); } catch (e2) { /* this kill isn't ranked */ }
+        if (n) { notes.push(`${way || "plain"} kill by kill: ${n} parses`); break; }
+      }
     }
     const ranked = Object.values(parse).filter(p => Object.keys(p).length).length;
-    one.rankNote = kills.length ? (ranked ? `${ranked} of ${kills.length} kills ranked` : rankNote || "Warcraft Logs has no parses for this log") : "";
+    one.rankNote = kills.length ? (ranked ? `${ranked} of ${kills.length} kills ranked. ` : "No parses. ") + notes.join(" | ").slice(0, 900) : "";
     one.fights = fights.map(f => ({ id: f.id, boss: String(f.name || "").slice(0, 60), kill: !!f.kill, ms: Math.max(0, f.endTime - f.startTime), pct: f.kill ? 0 : Math.round((+f.fightPercentage || 0) * 10) / 10,
       // Wipes keep fewer rows, so a long night of pulls still fits in the one saved document.
       dmg: rows(t["d" + f.id]).slice(0, f.kill ? 40 : 15), heal: rows(t["h" + f.id]).slice(0, f.kill ? 40 : 15),
