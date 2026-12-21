@@ -1401,7 +1401,7 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .wlc-sec{display:grid;gap:.375rem}.wlc-sec h3{margin:0}.wlc-chart{color:var(--sec);max-width:26rem}.wlc-chart svg{display:block;width:100%;height:auto}
 .wlc-gridw{overflow-x:auto}.wlc-grid{border-collapse:collapse;font-size:var(--fs-body-sm)}.wlc-grid th,.wlc-grid td{padding:.3125rem .5rem;text-align:center;border-bottom:1px solid var(--b-sub);white-space:nowrap}
 .wlc-grid th[scope=row]{text-align:left;font-weight:600}.wlc-grid thead th:first-child{text-align:left}.wlc-grid thead th{font-size:var(--fs-caption);color:var(--sec);font-weight:600}.wlc-grid .parse{margin-left:0}
-.wl-parse-line{display:flex;align-items:center;flex-wrap:wrap;gap:.125rem}.wl-parse-line .parse{font-size:var(--fs-body-sm);margin-left:0}.wl-fast{display:grid;gap:.375rem}.wl-kt li{align-items:center}.wl-kt-b{display:flex;flex-direction:column;min-width:0;flex:1}.wl-kt-t{white-space:nowrap}.kt-spark{flex:none;width:72px;height:22px;color:var(--sec)}.kt-spark.up{color:#5fbf6a}.kt-spark.down{color:#d9775f}.kt-spark svg{display:block;overflow:visible}.wl-fast h3{margin:0}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.wl-parse-line{display:flex;align-items:center;flex-wrap:wrap;gap:.125rem}.wl-parse-line .parse{font-size:var(--fs-body-sm);margin-left:0}.wl-fast{display:grid;gap:.375rem}.wl-kt-raid{margin:.5rem 0 0;font-size:var(--fs-body-sm);font-weight:700;color:var(--accent-text);border-bottom:1px solid var(--b-sub);padding-bottom:.25rem}.wl-kt-raid:first-of-type{margin-top:0}.wl-kt li{align-items:center}.wl-kt-b{display:flex;flex-direction:column;min-width:0;flex:1}.wl-kt-t{white-space:nowrap}.kt-spark{flex:none;width:72px;height:22px;color:var(--sec)}.kt-spark.up{color:#5fbf6a}.kt-spark.down{color:#d9775f}.kt-spark svg{display:block;overflow:visible}.wl-fast h3{margin:0}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
 .wl-boss{display:grid;gap:.375rem;padding:.625rem .75rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}
 .wl-top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.wl-mine li{display:flex;justify-content:space-between;gap:.75rem;font-size:var(--fs-body-sm);border-bottom:1px solid var(--b-sub);padding-bottom:.375rem}
 .rn-page{max-width:56rem;margin:0 auto;width:100%}.rn-card{padding:0;overflow:hidden;gap:0}
@@ -6372,6 +6372,10 @@ function killSpark(tr){tr=tr.slice(-8);if(tr.length<2)return h("span",{class:"kt
 // The fastest kill of each boss across every log.
 function wclFastest(){const best=new Map();for(const r of wclReports())for(const f of r.fights||[])if(f.kill&&f.ms&&(!best.has(f.boss)||f.ms<best.get(f.boss).ms))best.set(f.boss,{ms:f.ms,r,f});
   return[...best.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
+// Fastest kills split by raid (Clark, 21 Dec 2026): raids in RAIDS order, bosses in the order the logs list them.
+function wclFastestByRaid(){const g=new Map();for(const e of wclFastest()){const R=knownRaid(e[1].r.zone),k=R?R[0]:e[1].r.zone||"Other";(g.get(k)||g.set(k,[]).get(k)).push(e)}
+  const ri=k=>{const i=RAIDS.findIndex(r=>r[0]===k);return i<0?99:i},bi=([b,x])=>{const i=(x.r.bosses||[]).indexOf(b);return i<0?99:i};
+  return[...g.entries()].sort((a,b)=>ri(a[0])-ri(b[0])).map(([k,l])=>[k,l.sort((a,b)=>bi(a)-bi(b)||a[0].localeCompare(b[0]))])}
 // Raid moments for the news strip and the Guild Feed: each boss's first kill, and any guildie's parse of 95 or more.
 function wclEvents(){const out=[],firstKill=new Map();
   for(const r of wclReports().slice().sort((a,b)=>a.start-b.start))for(const f of r.fights||[]){if(!f.kill)continue;
@@ -6615,9 +6619,9 @@ function wclBoards(){if(!wclReports().length)return wclStatus();
     h("div",{class:"spread wl-range"},h("p",{class:"lb-title small ter"},title),seg("When",[["last","Last raid"],["all","All time"]],rg,v=>setUi({wclRange:v},true))),youLine(rows,fmt),
     rows.length?recList("wcl-"+rg+k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
     h("p",{class:"small ter fn",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")+(rg==="all"?" Titles go by all time.":"")),
-    wclFastest().length?h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Fastest kills"),h("ul",{class:"wl-mine wl-kt"},wclFastest().map(([b,x])=>{const tr=wclKillTimes(b),gain=tr.length>1?tr[0][1]-tr[tr.length-1][1]:0;
+    wclFastest().length?h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Fastest kills"),wclFastestByRaid().map(([raid,list])=>[h("h4",{class:"wl-kt-raid"},raid),h("ul",{class:"wl-mine wl-kt"},list.map(([b,x])=>{const tr=wclKillTimes(b),gain=tr.length>1?tr[0][1]-tr[tr.length-1][1]:0;
         return h("li",{},h("span",{class:"wl-kt-b"},h("span",{},b),tr.length>1?h("span",{class:"small ter"},tr.length+" nights"+(Math.abs(gain)>=1000?" · "+mss(Math.abs(gain))+(gain>0?" faster":" slower"):"")):null),
-          killSpark(tr),h("span",{class:"wl-kt-t"},h("b",{},mss(x.ms))," ",h("a",{class:"ter small",href:wclUrl(x.r),target:"_blank",rel:"noopener"},new Date(x.r.start).toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" ↗")))})),
+          killSpark(tr),h("span",{class:"wl-kt-t"},h("b",{},mss(x.ms))," ",h("a",{class:"ter small",href:wclUrl(x.r),target:"_blank",rel:"noopener"},new Date(x.r.start).toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" ↗")))}))]),
       wclFastest().some(([b])=>wclKillTimes(b).length>1)?h("p",{class:"small ter fn",style:"margin:0"},"The line is the guild's kill time each raid night. Going up means getting faster."):null):null,
     wclByClass(rg),wclImproved())}
 // Records: the best average parse in each class.
