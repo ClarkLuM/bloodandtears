@@ -40,6 +40,7 @@ service cloud.firestore {
         (!('avail' in d) || d.avail is map) &&
         (!('showoff' in d) || (d.showoff is map && d.showoff.get('name', '') is string && d.showoff.get('name', '').size() <= 120)) &&
         optStr(d, 'flavour', 40) && optStr(d, 'visitedAt', 40) && optStr(d, 'titlePick', 40) &&
+        optStr(d, 'banner', 30) &&
         (!('cleared' in d) || (d.cleared is map && d.cleared.size() <= 40)) &&
         (!('ownerReq' in d) || (d.ownerReq is map && d.ownerReq.keys().hasOnly(['uid', 'at']) && d.ownerReq.uid is string &&
           d.ownerReq.at is string && d.ownerReq.at.size() <= 40)) &&
