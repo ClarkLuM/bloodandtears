@@ -1374,8 +1374,8 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .cal-row-d{min-width:6.5rem;font-size:.8125rem;color:var(--gilt)}.cal-row b{font-weight:600}.cal-row .rr-l-go{margin-left:auto}
 @media (max-width:640px){.cal-d{min-height:2.875rem;padding:.1875rem}.cal-ev{padding:0;height:1.125rem;border-radius:var(--r-xs)}.cal-ev>b,.cal-ev>span:not(.cal-pop){display:none}.cal-ev{min-height:0}.cal-d{min-height:2.875rem}.cal-pop{position:fixed;left:50%!important;right:auto!important;top:auto;bottom:5.5rem;transform:translateX(-50%);width:min(18rem,90vw)}.cal-mo{min-width:7.5rem}.cal-row{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:0}.cal-row>*{grid-column:1}.cal-row>.tag{grid-column:2;grid-row:1/span 3;align-self:center}.cal-row>.rr-l-go{display:none}.cal-row-d{min-width:0;font-size:.75rem}}
 .gg{gap:.625rem}.gg .seg{width:fit-content}.gg-nums{display:flex;gap:2rem;flex-wrap:wrap}.gg-n b{display:block;font-size:1.625rem;line-height:1.1;color:var(--accent-text)}.gg-n span{color:var(--sec);font-size:var(--fs-body-sm)}.gg-n i{font-style:normal;color:var(--success-text,#8fc98a);font-size:var(--fs-body-sm);margin-left:.375rem}
-.gg-chart{overflow:hidden}.gg-svg{display:block;max-width:100%;height:auto}.gg-grid{stroke:var(--b-sub)}.gg-ax{fill:var(--ter,#867e7e);font-size:11px}.gg-line{fill:none;stroke:#f3e2c0;stroke-width:2}.gg-fill{fill:color-mix(in srgb,#c08a4c 55%,transparent)}
-.gg-mark{stroke:var(--gilt,#c9a45c);stroke-dasharray:3 3}.gg-mk{fill:var(--accent-text);font-size:11px}.gg-dot{fill:#f3e2c0;stroke:#1b1512;stroke-width:2}.gg-hit{fill:transparent;cursor:pointer;outline:none}.gg-hit:focus-visible{fill:color-mix(in srgb,#f3e2c0 10%,transparent)}
+.gg-chart{overflow:hidden}.gg-svg{display:block;max-width:100%;height:auto}.gg-grid{stroke:var(--b-sub)}.gg-ax{fill:var(--ter,#867e7e);font-size:11px}.gg{--gg-all:#f3e2c0}:root[data-theme="light"] .gg{--gg-all:#4a3226;--gg-60:#b8862e}.gg-line{fill:none;stroke:var(--gg-all);stroke-width:2;stroke-linejoin:round}.gg-band{fill:none;stroke-width:1.5;stroke-linejoin:round}.gg-pt{fill:var(--gg-all);stroke:var(--surface,#1b1512);stroke-width:1}
+.gg-mark{stroke:var(--gilt,#c9a45c);stroke-dasharray:3 3}.gg-mk{fill:var(--accent-text);font-size:11px}.gg-dot{fill:var(--gg-all);stroke:#1b1512;stroke-width:2}.gg-hit{fill:transparent;cursor:pointer;outline:none}.gg-hit:focus-visible{fill:color-mix(in srgb,#f3e2c0 10%,transparent)}
 .gg-tip{margin:0}.gg-key{display:flex;gap:1rem;flex-wrap:wrap;color:var(--sec)}.gg-key em{display:inline-block;width:.625rem;height:.625rem;border-radius:2px;margin-right:.375rem}
 @media (max-width:640px){.gg-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.gg-n b{font-size:1.375rem}.gg-n span,.gg-n i{font-size:var(--fs-caption);display:block;margin:0}.gg .seg{width:100%}.gg .seg button{flex:1}}
 .wl-card{gap:.75rem}.rn-logs{display:flex;flex-direction:column;padding:1rem 1.25rem;border-bottom:1px solid var(--b-sub)}.rn-logs h2{margin:0}
@@ -5586,7 +5586,7 @@ function actHead(tab){
 // (from levelPoints, the same history the levelling chart draws), split into level bands. A switch shows the average
 // level or the level 60s instead. Tap a week for its numbers and top climber. Former members aren't counted (their
 // leaving day isn't kept), so it's "how today's guild got here".
-const GG_BANDS=[["1 to 19",1,19,"#5a4632"],["20 to 39",20,39,"#8a6a42"],["40 to 59",40,59,"#c08a4c"],["Level 60",60,60,"#f3d48a"]];
+const GG_BANDS=[["1 to 19",1,19,"#5a4632"],["20 to 39",20,39,"#8a6a42"],["40 to 59",40,59,"#c08a4c"],["Level 60",60,60,"var(--gg-60,#f3d48a)"]];
 let _gg=null,_ggFor=null;
 function growthData(){if(_gg&&_ggFor===S.members)return _gg;_ggFor=S.members;
   const born=Date.parse(GUILD_BORN+"T00:00:00+08:00"),now=Date.now(),ts=[];
@@ -5606,18 +5606,16 @@ function guildGrowth(){const wk=growthData();if(wk.length<2||!wk[wk.length-1].n)
   const phone=matchMedia("(max-width:640px)").matches,W=phone?340:Math.max(600,Math.min(1080,innerWidth-120)),H=phone?190:230,P={l:30,r:12,t:26,b:24};
   const val=w=>mode==="members"?w.n:mode==="levels"?w.avg:w.s60,max=Math.max(mode==="levels"?10:5,...wk.map(val))*1.12;
   const x=i=>P.l+i*(W-P.l-P.r)/(wk.length-1),y=v=>H-P.b-v*(H-P.t-P.b)/max,NS="http://www.w3.org/2000/svg";
-  // Smooth curves through each week's point (Catmull-Rom, kept from overshooting below zero).
-  const curve=(pts,move=true)=>pts.map((q,i)=>{if(!i)return(move?"M":"L")+q[0]+","+q[1];const a=pts[i-2]||pts[i-1],b=pts[i-1],c=q,d=pts[i+1]||q;
-    const c1=[b[0]+(c[0]-a[0])/6,Math.min(y(0),b[1]+(c[1]-a[1])/6)],c2=[c[0]-(d[0]-b[0])/6,Math.min(y(0),c[1]-(d[1]-b[1])/6)];return"C"+c1+" "+c2+" "+c[0]+","+c[1]}).join("");
-  const sv=(tag,a,...kids)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);for(const c of kids)if(c!=null)e.append(c);return e};
+  // Straight lines from week to week, a dot on each week (a plain plotted graph, no smoothing).
+  const line=pts=>pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join("");
+  const sv=(tag,a,...kids)=>{const e=document.createElementNS(NS,tag);for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);for(const c of kids)if(c!=null)e.append(c);return e};
   const g=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:"gg-svg",role:"img","aria-label":"Guild growth week by week"});
   const step=max>40?25:max>12?10:max>6?5:2;
   for(let v=0;v<=max;v+=step){g.append(sv("line",{x1:P.l,x2:W-P.r,y1:y(v),y2:y(v),class:"gg-grid"}),sv("text",{x:P.l-7,y:y(v)+4,"text-anchor":"end",class:"gg-ax"},String(v)))}
-  if(mode==="members"){let base=wk.map(()=>0);
-    GG_BANDS.forEach(([,,,c],k)=>{const top=wk.map((w,i)=>base[i]+w.bands[k]);
-      g.append(sv("path",{d:curve(top.map((v,i)=>[x(i),y(v)]))+curve(base.map((v,i)=>[x(i),y(v)]).reverse(),false)+"Z",fill:c,opacity:".9"}));base=top})}
-  else g.append(sv("path",{d:curve(wk.map((w,i)=>[x(i),y(val(w))]))+`L${x(wk.length-1)},${y(0)}L${x(0)},${y(0)}Z`,class:"gg-fill"}));
-  g.append(sv("path",{d:curve(wk.map((w,i)=>[x(i),y(val(w))])),class:"gg-line"}));
+  const plot=(vals,cls,col,r)=>{const pts=vals.map((v,i)=>[x(i),y(v)]);g.append(sv("path",{d:line(pts),class:cls,style:col?"stroke:"+col:null}));
+    for(const[px,py]of pts)g.append(sv("circle",{cx:px,cy:py,r,class:"gg-pt",style:col?"fill:"+col:null}))};
+  if(mode==="members")GG_BANDS.forEach(([,,,c],k)=>plot(wk.map(w=>w.bands[k]),"gg-band",c,2.5));
+  plot(wk.map(val),"gg-line",null,3.5);
   const label=(w,i)=>i===wk.length-1?"Now":new Date(w.t).toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"Australia/Perth"});
   wk.forEach((w,i)=>{if(phone&&wk.length>5&&i%2&&i!==wk.length-1)return;if(i===wk.length-2&&w.t>Date.now()-3*864e5)return;if(i!==wk.length-1&&x(wk.length-1)-x(i)<(phone?58:44))return;
     g.append(sv("text",{x:x(i),y:H-6,"text-anchor":i===0?"start":i===wk.length-1?"end":"middle",class:"gg-ax"},label(w,i)))});
@@ -5641,7 +5639,7 @@ function guildGrowth(){const wk=growthData();if(wk.length<2||!wk[wk.length-1].n)
     h("div",{class:"gg-nums"},num(last.n,"characters",joined?"+"+joined+" this week":null),num(Math.round(last.avg),"average level",Math.round(last.avg-ago.avg)?sign(Math.round(last.avg-ago.avg)):null),
       num(last.s60,last.s60===1?"level 60":"level 60s",last.s60-ago.s60?sign(last.s60-ago.s60):null),num(down,down===1?"raid boss down":"raid bosses down")),
     h("div",{class:"gg-chart"},g),tip,
-    mode==="members"?h("div",{class:"gg-key small"},GG_BANDS.map(([l,,,c])=>h("span",{},h("em",{style:"background:"+c}),l))):null,
+    mode==="members"?h("div",{class:"gg-key small"},h("span",{},h("em",{style:"background:var(--gg-all)"}),"All characters"),GG_BANDS.map(([l,,,c])=>h("span",{},h("em",{style:"background:"+c}),l))):null,
     h("p",{class:"small ter fn",style:"margin:0"},"Today's guildies, by when they joined and the level they were each week. Characters who've left aren't counted."))}
 function viewActivity(tab){
   if(tab!=="where")return viewHistory();
