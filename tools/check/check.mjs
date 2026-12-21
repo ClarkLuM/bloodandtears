@@ -50,7 +50,7 @@ const server = createServer(async (req, res) => {
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 
-const PAGES = ["roster", "lfg", "raids", "professions", "records", "activity", "history", "char/members/uid-clark", "char/members/u2", "char/members/u4", "raids/rh/rh1"];
+const PAGES = ["roster", "lfg", "raids", "professions", "records", "history", "char/members/uid-clark", "char/members/u2", "char/members/u4", "raids/rh/rh1"];
 const browser = await chromium.launch();
 for (const theme of ["dark", "light"]) for (const width of [1280, 390]) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });

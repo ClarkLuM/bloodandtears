@@ -261,8 +261,6 @@ label.check{display:flex;align-items:center;gap:.5rem;min-height:2.5rem;color:va
 .seg button{font:inherit;font-weight:600;height:2rem;padding:0 .75rem;border:0;border-radius:var(--r-md);cursor:pointer;background:transparent;color:var(--sec)}
 .seg button[aria-pressed="true"]{background:var(--raised);color:var(--text)}
 .seg button span{font-weight:400;color:var(--ter)}
-.act-tabs{margin:0 0 1rem}.act-tabs a{display:inline-flex;align-items:center;font-weight:600;height:2rem;padding:0 .875rem;border-radius:var(--r-pill);color:var(--sec);text-decoration:none}.act-tabs a[aria-current="page"]{background:var(--accent-subtle);color:var(--accent-text)}
-@media (hover:hover) and (pointer:fine){.act-tabs a:not([aria-current="page"]):hover{color:var(--text)}}
 
 /* Surfaces */
 .card{background:var(--raised);border:1px solid var(--sep);border-radius:var(--r-xl);padding:1.25rem 1.5rem;display:flex;flex-direction:column;gap:.75rem;min-width:0}
@@ -458,7 +456,6 @@ dialog legend{font-weight:600;font-size:var(--fs-body);line-height:1.5rem;paddin
 .hist-day>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--r-sm)}
 .hist-day[open]{padding-bottom:.5rem}
 @media (prefers-reduced-motion:reduce){.hist-day>summary::before{transition:none}}
-.hist-sum{gap:.75rem}.hs-nums{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}.hs-nums>span{display:flex;flex-direction:column}.hs-nums b{font-size:var(--fs-h4);line-height:1.5rem}
 .hist-tools{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;margin-top:.25rem}
 .hist-tools .r-sort select{min-width:9rem}
 @media (max-width:600px){.hist-tools .hist-q,.hist-tools .r-sort{flex:1 1 100%}}
@@ -1230,9 +1227,6 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 @media (max-width:860px){.prof-cols{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.ch-hero{gap:.75rem;align-items:flex-start}}
 /* Dungeons / Raids switch, and the Raids page */
-.dg-tabs a{display:inline-flex;align-items:center;font-weight:600;height:2rem;padding:0 .875rem;border-radius:var(--r-pill);color:var(--sec);text-decoration:none}
-@media (hover:hover) and (pointer:fine){.dg-tabs a:hover{color:var(--text)}}
-.dg-tabs a[aria-current="page"]{background:var(--raised);color:var(--text)}
 .rd-t tr.rd-away td{color:var(--ter)}
 .rd-lv{display:inline-flex;align-items:center;gap:.5rem}.rd-lv .track{width:4.5rem}
 .rd-short{display:flex;flex-direction:column;gap:.875rem}.rd-blk{display:flex;flex-direction:column;gap:.5rem}.rd-blk h3{margin:0}
@@ -1373,11 +1367,6 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .cal-next{display:grid;gap:0;align-content:start}.cal-row{display:flex;align-items:center;gap:.5rem;padding:.4375rem .125rem;border-bottom:1px solid var(--b-sub);text-decoration:none;color:var(--text)}
 .cal-row-d{min-width:6.5rem;font-size:.8125rem;color:var(--gilt)}.cal-row b{font-weight:600}.cal-row .rr-l-go{margin-left:auto}
 @media (max-width:640px){.cal-d{min-height:2.875rem;padding:.1875rem}.cal-ev{padding:0;height:1.125rem;border-radius:var(--r-xs)}.cal-ev>b,.cal-ev>span:not(.cal-pop){display:none}.cal-ev{min-height:0}.cal-d{min-height:2.875rem}.cal-pop{position:fixed;left:50%!important;right:auto!important;top:auto;bottom:5.5rem;transform:translateX(-50%);width:min(18rem,90vw)}.cal-mo{min-width:7.5rem}.cal-row{display:grid;grid-template-columns:1fr auto;column-gap:.5rem;row-gap:0}.cal-row>*{grid-column:1}.cal-row>.tag{grid-column:2;grid-row:1/span 3;align-self:center}.cal-row>.rr-l-go{display:none}.cal-row-d{min-width:0;font-size:.75rem}}
-.gg{gap:.625rem}.gg .seg{width:fit-content}.gg-nums{display:flex;gap:2rem;flex-wrap:wrap}.gg-n b{display:block;font-size:1.625rem;line-height:1.1;color:var(--accent-text)}.gg-n span{color:var(--sec);font-size:var(--fs-body-sm)}.gg-n i{font-style:normal;color:var(--success-text,#8fc98a);font-size:var(--fs-body-sm);margin-left:.375rem}
-.gg-chart{overflow:hidden}.gg-svg{display:block;max-width:100%;height:auto}.gg-grid{stroke:var(--b-sub)}.gg-ax{fill:var(--ter,#867e7e);font-size:11px}.gg{--gg-all:#f3e2c0}:root[data-theme="light"] .gg{--gg-all:#4a3226;--gg-60:#b8862e}.gg-line{fill:none;stroke:var(--gg-all);stroke-width:2;stroke-linejoin:round}.gg-band{fill:none;stroke-width:1.5;stroke-linejoin:round}.gg-pt{fill:var(--gg-all);stroke:var(--surface,#1b1512);stroke-width:1}
-.gg-mark{stroke:var(--gilt,#c9a45c);stroke-dasharray:3 3}.gg-mk{fill:var(--accent-text);font-size:11px}.gg-dot{fill:var(--gg-all);stroke:#1b1512;stroke-width:2}.gg-hit{fill:transparent;cursor:pointer;outline:none}.gg-hit:focus-visible{fill:color-mix(in srgb,#f3e2c0 10%,transparent)}
-.gg-tip{margin:0}.gg-key{display:flex;gap:1rem;flex-wrap:wrap;color:var(--sec)}.gg-key em{display:inline-block;width:.625rem;height:.625rem;border-radius:2px;margin-right:.375rem}
-@media (max-width:640px){.gg-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}.gg-n b{font-size:1.375rem}.gg-n span,.gg-n i{font-size:var(--fs-caption);display:block;margin:0}.gg .seg{width:100%}.gg .seg button{flex:1}}
 .wl-card{gap:.75rem}.rn-logs{display:flex;flex-direction:column;padding:1rem 1.25rem;border-bottom:1px solid var(--b-sub)}.rn-logs h2{margin:0}
 .wl-b.art{position:relative;isolation:isolate;overflow:hidden}.wl-b.art::before{content:"";position:absolute;inset:0 0 0 35%;background:var(--art) center/cover;opacity:.22;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
 .wl-range{align-items:center;gap:.5rem}.wl-range .seg{width:auto!important}.wl-range .seg button{flex:none!important;padding-inline:.75rem}.wl-tr{display:block;font-size:var(--fs-caption);font-weight:600}.wl-tr.up{color:var(--success-text,#8fc98a)}.wl-tr.down{color:#e98a8a}.wlc{gap:.75rem}.wlc-tiles{display:flex;gap:1.5rem;flex-wrap:wrap}.wlc-t b{display:block;font-size:1.5rem;line-height:1.1;color:var(--accent-text);font-variant-numeric:tabular-nums}.wlc-t span{font-size:var(--fs-caption);color:var(--sec)}
@@ -1896,12 +1885,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
  .page-head.ph-logo:has(>.row>.btn:nth-of-type(2)){flex-wrap:wrap}
  .page-head.ph-logo:has(>.row>.btn:nth-of-type(2))>.row{flex:1 1 100%;flex-wrap:wrap;gap:.5rem}
  .page-head.ph-logo:has(>.row>.btn:nth-of-type(2))>.row .btn{flex:1 1 auto}
-}
-/* Phones: the Dungeons / Raids switch in the heading gets its own full-width row under the title, and never wraps. */
-@media (max-width:640px){
- .page-head.ph-logo:has(>.dg-tabs){flex-wrap:wrap}
- .page-head.ph-logo>.dg-tabs{flex:1 1 100%;flex-wrap:nowrap;display:flex}
- .page-head.ph-logo>.dg-tabs a{flex:1;justify-content:center;white-space:nowrap}
 }
 /* Your own character, pinned to the top */
 .roster-t tr.r-row.mine:not(.lvup){border-color:color-mix(in srgb,var(--accent-text) 45%,transparent)}
@@ -2931,7 +2914,7 @@ fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.stat
 const RAIDS=[["Barrow Deeps",10,{Tank:2,Healer:3,DPS:5},""],["Hyjal Summit",20,{Tank:3,Healer:5,DPS:12},""],
   ["Onyxia's Lair",40,{Tank:5,Healer:10,DPS:25},"Needs the Drakefire Amulet in your bags. The Horde quest chain starts with Warlord Goretooth in the Badlands."]];
 const DISCORD_RE=/^https:\/\/(discord\.gg|(www\.)?discord\.com\/invite)\/[A-Za-z0-9-]+\/?$/;
-const PAGES=[["roster","Roster"],["lfg","Dungeons and Raids"],["professions","Professions"],["records","Records"],["activity","Activity"]];
+const PAGES=[["roster","Roster"],["lfg","Dungeons"],["raids","Raids"],["professions","Professions"],["records","Records"]];
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 function h(tag,attrs,...kids){const el=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==="class")el.className=v;else if(k==="style")el.style.cssText=v;else if(k.startsWith("on"))el.addEventListener(k.slice(2),v);else if(k==="value"&&(tag==="input"||tag==="textarea"||tag==="select"))el.value=v;else el.setAttribute(k,v===true?"":v)}for(const k of kids.flat(Infinity)){if(k==null||k===false)continue;el.append(k.nodeType?k:document.createTextNode(String(k)))}return el}
@@ -3252,8 +3235,8 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-21","Raids gets its own page","Dungeons and Raids are now two pages in the menu. Activity is gone from the menu (hardly anyone opened it); the full Guild History is still a tap away from the Roster's feed.","#raids"],
   ["2026-12-14","Parses everywhere","Raiders' average parse now sits beside their level on the roster. Character pages chart their parse each raid night and show a boss-by-night grid. Each raid names a Raid MVP (best average parse), also on the recap picture and in the news. Records has the best parse in each class and the most improved this week.","#records"],
-  ["2026-12-13","Guild Growth","Activity opens with a chart of the guild week by week since 4 November: members by level band, average level or level 60s. Tap a week for its numbers and top climber.","#activity"],
   ["2026-12-13","Raid logs","The guild's Warcraft Logs now feed the site: each raid's page shows every boss pull, kill times, top damage and healing with parse colours, and who went down first. Character pages show their best on each boss, and Records has Raid Logs boards, fastest kills and three new titles. Raid Firsts only says Cleared once every boss is down.","#records"],
   ["2026-12-10","A little shine","Gear slots glow in their rarity colour, guild feed names and title holders show a small class icon, and dungeon pictures load faster.","#records"],
   ["2026-12-08","Raid sign-ups","Tap I'm in for Barrow Deeps, Hyjal Summit or Onyxia's Lair and pick your role. Your class and spec fill in by themselves. Tick the times that suit you, and answer Going, Maybe or Can't for planned raid nights. Copy for Discord shares the list.","#raids/signup"],
@@ -3268,7 +3251,6 @@ const WHATS_NEW=[
   ["2026-12-02","Hop between your characters","If you've claimed more than one character, their page shows the others up top, so you can jump between them without the roster. On long pages there's a button to get back to the top, too.","#roster"],
   ["2026-12-01","Good for You Now, and name previews","The Dungeons page opens with the three dungeons that suit your character right now and how many guildies are in range. On a computer, hover any character's name for a quick look at their level, class and where they were last seen. And the roster tags anyone who's levelled today.","#lfg"],
   ["2026-12-01","Pin your friends, and who's on","Star anyone on the roster to keep them at the top (just on your device; on phones, it's in their row's details). A green dot on someone's face means they were on in the last hour, and Recently on sorts by it. Character pages have shortcuts to each section, a line saying where they were last seen, and a gold dot on gear put on this week.","#roster"],
-  ["2026-12-01","Where everyone is","The map on Activity's Where and When tab has a Who's where view: each guildie's face in the zone the guild scribe last saw them in. Tap a face to open their page.","#activity/where"],
   ["2026-12-01","Ornate frames and dungeon loading screens","Cards have gold filigree corners and a gilt edge, and opening a dungeon on the Dungeons page shows its loading screen, who's cleared it and its bosses.","#lfg"],
   ["2026-12-01","Records: arrows, gaps and title history","The leaderboards show who's moved up or down since Monday and how far each of your characters is from the place above, and a new Title History card shows who's held each title and when it changed hands.","#records"],
   ["2026-12-01","Character pages: this week, buddies and trophies","Character pages now have a This Week line, a Trophy Shelf of everything they've earned, Dungeon Buddies (who they run with most), and dungeon clears marked on the levelling graph.","#roster"],
@@ -3362,10 +3344,12 @@ function feedbackList(){loadFeedback();if(!S.feedback)return h("p",{class:"small
 /* ---------- New on this page ---------- */
 // A gold dot on a menu item when something new on the site (a What's new entry) lives on that page and you haven't
 // opened it since. Guild happenings have the news strip and Today; this is only for new things to try.
-const WN_PAGE=href=>{const k=String(href||"").replace(/^#/,"").split("/")[0];return!k?null:["today","recap","guild","char"].includes(k)?"roster":k==="history"?"activity":k==="raids"?"lfg":k};
+const WN_PAGE=href=>{const k=String(href||"").replace(/^#/,"").split("/")[0];return!k?null:["today","recap","guild","char"].includes(k)?"roster":["history","activity"].includes(k)?"roster":k};
 let WC=null;
 function wcRead(){if(WC)return WC;try{WC=JSON.parse(localStorage.getItem("lg-wn-pg")||"null")}catch(e){WC=null}
-  if(!WC||typeof WC!=="object"){WC={};for(const[k]of PAGES)WC[k]=WN_LATEST;wcSave()}return WC}
+  if(!WC||typeof WC!=="object"){WC={};for(const[k]of PAGES)WC[k]=WN_LATEST;wcSave()}
+  // Raids got its own menu item on 21 Dec 2026: start it where Dungeons and Raids was, so old news doesn't dot it.
+  if(WC.raids==null&&WC.lfg){WC.raids=WC.lfg;wcSave()}return WC}
 function wcSave(){try{localStorage.setItem("lg-wn-pg",JSON.stringify(WC))}catch(e){}}
 function wcDots(page){const seen=wcRead(),dots={};
   if(page&&WN_LATEST&&seen[page]!==WN_LATEST){seen[page]=WN_LATEST;wcSave()}
@@ -3430,23 +3414,17 @@ const NAV_IC={
   cards:'<rect x="6.5" y="3" width="10" height="13.5" rx="1.5" transform="rotate(8 11.5 9.75)"/><rect x="3.5" y="4" width="10" height="13.5" rx="1.5" transform="rotate(-6 8.5 10.75)"/>',
   professions:'<path d="M3 17 11 9"/><path d="M10 4.5 15.5 10l2-2-5.5-5.5z"/><path d="M12 6.5l-2.5 2.5"/>',
   records:'<path d="M6 3h8v4a4 4 0 0 1-8 0z"/><path d="M6 4.5H3.5a2.5 2.5 0 0 0 2.6 3M14 4.5h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M10 11v3.5M6.5 17.5h7l-.6-3h-5.8z"/>',
-  activity:'<path d="M2.5 16.5h15"/><path d="M5 13.5V10M8.5 13.5V6M12 13.5V8.5M15.5 13.5V4"/>'};
+  raids:'<path d="M3.5 3.5 13 13"/><path d="M16.5 3.5 7 13"/><path d="M11 15l4-4M9 15l-4-4"/><path d="M14.5 14.5l2 2M5.5 14.5l-2 2"/>'};
 const navIcon=k=>{const x=h("span",{class:"nb-ic","aria-hidden":"true"});x.innerHTML=`<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${NAV_IC[k]||""}</svg>`;return x};
 const chatIcon=()=>{const x=h("span",{class:"dc-ic","aria-hidden":"true"});x.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/></svg>';return x};
 const srchIcon=()=>{const x=h("span",{class:"srch-ic","aria-hidden":"true"});x.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';return x};
-const SRCH_PAGES=[["Roster","#roster"],["Dungeons and Raids","#lfg"],["Raids","#raids"],["Cards","#roster/cards"],["Professions","#professions"],["Records","#records"],["Guild History","#activity/history"],["Where and When","#activity/where"]];
+const SRCH_PAGES=[["Roster","#roster"],["Dungeons","#lfg"],["Raids","#raids"],["Cards","#roster/cards"],["Professions","#professions"],["Records","#records"],["Guild History","#history"]];
 function searchIndex(){
   const out=[],go=(hash,ui)=>()=>{if(ui)Object.assign(S.ui,ui);if(location.hash===hash)render();else location.hash=hash};
   for(const m of [...S.members,...S.alts])if(isMine(m)||memberState(m)!=="former")
     out.push({t:"Character",l:nameOf(m),sub:"Level "+(m.level||1)+" · "+([m.race,m.cls].filter(Boolean).join(" ")||"Unknown class"),cc:CLASSES[m.cls],go:go(`#char/${m.isAlt?"alts":"members"}/${m.id}`)});
   for(const[n,r]of DUNGEONS)out.push({t:"Dungeon",l:n,sub:"Levels "+r,go:go("#lfg",{rangeD:n,dgGroup:"All"})});
   for(const[n,size]of RAIDS)out.push({t:"Raid",l:n,sub:size+"-player raid",go:go("#raids")});
-  // Zones and capitals from the Activity map (loaded the first time search opens): each opens the map with it picked.
-  if(ZMAPS){const wk=S.scribe?zoneTotals("week"):new Map(),CN={kalimdor:"Kalimdor",ek:"Eastern Kingdoms",zephras:"Between the continents"};
-    const view=c=>S.ui.zmCont==="world"||(!S.ui.zmCont&&window.innerWidth>=700)||c==="zephras"?"world":c;
-    for(const c of["kalimdor","ek","zephras"]){const C=ZMAPS[c];if(!C)continue;
-      for(const[n,z]of[...Object.entries(C.zones),...Object.entries(C.cities).map(([n])=>[n,{city:1}])]){const hit=wk.get(zKey(n));
-        out.push({t:z.city?"City":"Zone",l:n,sub:CN[c]+(z.closed?" · closed":hit?" · "+zHours(hit.min)+" this week":""),go:go("#activity/where",{zmSel:n,zmCont:view(c),zmRange:"week"})})}}}
   for(const v of Object.values(DUNGEON_LOOT))out.push({t:"Drop",l:v[2],sub:v[0]+" · "+v[1],q:v[5],go:go("#lfg",{rangeD:v[0],dgGroup:"All",dgLoot:{...(S.ui.dgLoot||{}),[v[0]]:true}})});
   for(const[p,rows]of Object.entries(S.recipes||{}))for(const x of rows)out.push({t:"Recipe",l:x[0],sub:p+" · "+(x[3]?"about ":"")+x[1],q:x[5],go:go("#professions",{pq:x[0]})});
   for(const[l,hash]of SRCH_PAGES)out.push({t:"Page",l,sub:"Go to "+l,go:go(hash)});
@@ -3456,7 +3434,7 @@ function searchFind(idx,q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);
   return idx.filter(x=>{const l=x.l.toLowerCase();return w.every(y=>l.includes(y))}).map(x=>{const l=x.l.toLowerCase();return[x,(l===w.join(" ")?0:l.startsWith(w[0])?1:2)*10+order[x.t]]})
     .sort((a,b)=>a[1]-b[1]||a[0].l.localeCompare(b[0].l)).map(x=>x[0]).filter(x=>{const k=x.t+"|"+x.l;if(seen.has(k))return false;seen.add(k);return true}).slice(0,12)}
 function openSearch(){
-  const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;loadRecipes();loadZoneMaps();
+  const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;loadRecipes();
   let idx=searchIndex(),hits=[],cur=0;
   const inp=h("input",{type:"search",id:"srch-in",class:"srch-in",placeholder:"Characters, zones, dungeons, recipes, drops…",autocomplete:"off",spellcheck:"false",
     role:"combobox","aria-expanded":"false","aria-controls":"srch-list","aria-autocomplete":"list","aria-label":"Search the site"});
@@ -3471,7 +3449,7 @@ function openSearch(){
   inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();cur=Math.min(hits.length-1,cur+1);draw();document.getElementById("srch-o"+cur)?.scrollIntoView({block:"nearest"})}
     else if(e.key==="ArrowUp"){e.preventDefault();cur=Math.max(0,cur-1);draw();document.getElementById("srch-o"+cur)?.scrollIntoView({block:"nearest"})}
     else if(e.key==="Enter"){e.preventDefault();if(hits[cur])pick(hits[cur])}});
-  const wait=setInterval(()=>{if(!dlg.open){clearInterval(wait);return}if((recipesState==="ok"&&!idx.some(x=>x.t==="Recipe"))||(ZMAPS&&!idx.some(x=>x.t==="Zone"))){idx=searchIndex();draw()}},300);
+  const wait=setInterval(()=>{if(!dlg.open){clearInterval(wait);return}if(recipesState==="ok"&&!idx.some(x=>x.t==="Recipe")){idx=searchIndex();draw()}},300);
   f.replaceChildren(h("div",{class:"srch"},h("label",{class:"srch-box"},srchIcon(),inp),hint,list));
   f.onsubmit=e=>e.preventDefault();dlg.classList.add("srch-dlg");dlg.addEventListener("close",()=>dlg.classList.remove("srch-dlg"),{once:true});
   dlg.showModal();inp.focus();draw()}
@@ -5002,14 +4980,6 @@ function hubTiles(){if(!S.members.length)return null;const since=sinceLast();if(
 // drop off over time; the Hall of Firsts keeps the big ones for good.
 // Kinds for Guild History's filter.
 const HIST_KINDS=[["all","All"],["level","Levels"],["loot","Loot"],["title","Titles and firsts"],["guild","Joins and leaves"],["prof","Professions"],["pvp","PvP"],["dungeon","Dungeons"]];
-// A short look at the week at the top of Guild History: the recap's numbers, the top levellers and how much happened.
-function histSummary(all){
-  const r=liveRecap(),wk=all.filter(x=>x.t>=Date.now()-7*864e5),n=k=>wk.filter(x=>x.k===k).length;
-  return h("section",{class:"card hist-sum","aria-labelledby":"hs-h"},
-    h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"hs-h"},"The Last Seven Days"),h("span",{class:"small ter"},wk.length+(wk.length===1?" thing":" things")+" happened")),
-    h("div",{class:"hs-nums"},r.totals.map(([v,l])=>h("span",{},h("b",{},v),h("span",{class:"small ter"},l)))),
-    r.lev.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most levels: "),r.lev.map(([m,v],i)=>[i?", ":"",charLink(m)," "+v])):null,
-    h("p",{class:"small ter",style:"margin:0"},[[n("level"),"ding","dings"],[n("loot"),"item looted","items looted"],[n("title"),"title or first","titles and firsts"],[n("guild"),"join or leave","joins and leaves"]].filter(x=>x[0]).map(x=>x[0]+" "+(x[0]===1?x[1]:x[2])).join(" · ")||"A quiet week so far."))}
 function viewHistory(){
   const kind=HIST_KINDS.some(k=>k[0]===S.ui.histKind)?S.ui.histKind:"all",q=String(S.ui.histQ||"").trim().toLowerCase();
   const all=feedItems(),items=all.filter(x=>(kind==="all"||x.k===kind)&&(!q||x.who.includes(q))),today=new Date();today.setHours(0,0,0,0);
@@ -5021,8 +4991,7 @@ function viewHistory(){
   // A line above the first thing that happened before this device's last visit (if it was a while ago).
   let marked=!awhile()||!items.length||items[0].t<=lastHere;
   const mark=x=>{if(marked||x.t>lastHere)return null;marked=true;return h("div",{class:"hist-mark"},"You were last here")};
-  return[actHead("history"),
-    histSummary(all),
+  return[actHead(),
     h("div",{class:"hist-tools"},
       h("label",{class:"hist-q"},h("span",{class:"visually-hidden"},"Find a character"),h("input",{id:"hist-q",type:"search",placeholder:"Find a character",value:S.ui.histQ||"",oninput:e=>setUi({histQ:e.target.value})})),
       h("label",{class:"r-sort"},h("span",{class:"ter"},"Show"),h("select",{id:"hist-kind",onchange:e=>setUi({histKind:e.target.value})},HIST_KINDS.map(([v,l])=>h("option",{value:v,selected:kind===v},l))))),
@@ -5199,8 +5168,7 @@ async function loadWidget(){
 // out in game and on Discord.
 function viewLfg(){
   const my=me();
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/blackfathom.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Where to go tonight, and who to go with. Open a dungeon to see who's in range, who's been and what drops."))),
-      dgTabs("lfg")),
+  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/blackfathom.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Where to go tonight, and who to go with. Open a dungeon to see who's in range, who's been and what drops.")))),
     goodForYou(),rangeBoard()]}
 // Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
 // ones nearest the middle of their range. Each says how many guildies are in range; tapping one opens it below.
@@ -5573,82 +5541,14 @@ function hallOfTitles(inner){
   // Only when there's no Podium yet (fewer than two titles held): the list on its own.
   return h("section",{class:"card hot","aria-labelledby":"hot-h"},
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"hot-h"},"Every Title"),h("span",{class:"small ter"},held+" of "+l.length+" held")),body)}
-// Activity: when and where the guild plays, from the guild scribe (the in-game addon an officer uploads).
-// Activity has two tabs: Guild History (everything that's happened, newest first) and Where and When (the scribe's
-// notes on where the guild plays and at what hours). Where and When opens first (Clark, 13 Dec 2026); #history and
-// #activity/history open Guild History, and old #activity/where links still work.
-function actHead(tab){
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/lordaeron.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Activity"),
-      h("p",{class:"sub"},tab==="history"?"Everything the site has seen, newest first. The smallest moments fade out over time; the Hall of Firsts keeps the big ones.":"Where the guild plays and when, from the guild scribe's notes in game.")))),
-    h("nav",{class:"seg act-tabs","aria-label":"Activity"},[["where","Where and When","#activity"],["history","Guild History","#activity/history"]].map(([k,l,href])=>h("a",{href,"aria-current":k===tab?"page":null},l)))]}
-/* ---------- Guild Growth ---------- */
-// The guild week by week since GUILD_BORN: today's guildies by when they joined, each at the level they were then
-// (from levelPoints, the same history the levelling chart draws), split into level bands. A switch shows the average
-// level or the level 60s instead. Tap a week for its numbers and top climber. Former members aren't counted (their
-// leaving day isn't kept), so it's "how today's guild got here".
-const GG_BANDS=[["1 to 19",1,19,"#5a4632"],["20 to 39",20,39,"#8a6a42"],["40 to 59",40,59,"#c08a4c"],["Level 60",60,60,"var(--gg-60,#f3d48a)"]];
-let _gg=null,_ggFor=null;
-function growthData(){if(_gg&&_ggFor===S.members)return _gg;_ggFor=S.members;
-  const born=Date.parse(GUILD_BORN+"T00:00:00+08:00"),now=Date.now(),ts=[];
-  for(let t=born;t<now-864e5;t+=7*864e5)ts.push(t);ts.push(now);
-  const ms=S.members.filter(m=>memberState(m)!=="former").map(m=>({m,join:Math.max(born,Date.parse(m.joined||m.createdAt||"")||born),pts:levelPoints(m)}));
-  const lvAt=(x,t)=>{if(t<x.join)return 0;if(!x.pts.length)return+x.m.level||1;let lv=x.pts[0].lv;for(const p of x.pts)if(p.t<=t)lv=p.lv;else break;return lv};
-  const weeks=ts.map(t=>{const lv=ms.map(x=>[x.m,lvAt(x,t)]).filter(x=>x[1]>0);
-    return{t,n:lv.length,bands:GG_BANDS.map(([,a,b])=>lv.filter(x=>x[1]>=a&&x[1]<=b).length),avg:lv.length?lv.reduce((a,x)=>a+x[1],0)/lv.length:0,s60:lv.filter(x=>x[1]>=60).length,lv:new Map(lv)}});
-  weeks.forEach((w,i)=>{const p=weeks[i-1];let top=null;if(p)for(const[m,l]of w.lv){const g=l-(p.lv.get(m)||l);if(g>0&&(!top||g>top.g))top={m,g,from:p.lv.get(m)||l,to:l}}w.top=top});
-  return _gg=weeks}
-function guildGrowth(){const wk=growthData();if(wk.length<2||!wk[wk.length-1].n)return null;
-  const mode=["members","levels","s60"].includes(S.ui.ggMode)?S.ui.ggMode:"members",last=wk[wk.length-1];
-  const ago=wk.find(w=>w.t>=Date.now()-7*864e5)||wk[wk.length-2],sign=v=>(v>0?"+":"")+v;
-  const joined=S.members.filter(m=>memberState(m)!=="former"&&Date.parse(m.joined||m.createdAt||"")>=Date.now()-7*864e5).length;
-  const down=RAIDS.reduce((a,[n])=>a+wclBosses(n).down,0);
-  const num=(v,l,d)=>h("div",{class:"gg-n"},h("b",{},String(v)),h("span",{},l),d?h("i",{},d):null);
-  const phone=matchMedia("(max-width:640px)").matches,W=phone?340:Math.max(600,Math.min(1080,innerWidth-120)),H=phone?190:230,P={l:30,r:12,t:26,b:24};
-  const val=w=>mode==="members"?w.n:mode==="levels"?w.avg:w.s60,max=Math.max(mode==="levels"?10:5,...wk.map(val))*1.12;
-  const x=i=>P.l+i*(W-P.l-P.r)/(wk.length-1),y=v=>H-P.b-v*(H-P.t-P.b)/max,NS="http://www.w3.org/2000/svg";
-  // Straight lines from week to week, a dot on each week (a plain plotted graph, no smoothing).
-  const line=pts=>pts.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1)).join("");
-  const sv=(tag,a,...kids)=>{const e=document.createElementNS(NS,tag);for(const k in a)if(a[k]!=null)e.setAttribute(k,a[k]);for(const c of kids)if(c!=null)e.append(c);return e};
-  const g=sv("svg",{viewBox:`0 0 ${W} ${H}`,width:W,height:H,class:"gg-svg",role:"img","aria-label":"Guild growth week by week"});
-  const step=max>40?25:max>12?10:max>6?5:2;
-  for(let v=0;v<=max;v+=step){g.append(sv("line",{x1:P.l,x2:W-P.r,y1:y(v),y2:y(v),class:"gg-grid"}),sv("text",{x:P.l-7,y:y(v)+4,"text-anchor":"end",class:"gg-ax"},String(v)))}
-  const plot=(vals,cls,col,r)=>{const pts=vals.map((v,i)=>[x(i),y(v)]);g.append(sv("path",{d:line(pts),class:cls,style:col?"stroke:"+col:null}));
-    for(const[px,py]of pts)g.append(sv("circle",{cx:px,cy:py,r,class:"gg-pt",style:col?"fill:"+col:null}))};
-  if(mode==="members")GG_BANDS.forEach(([,,,c],k)=>plot(wk.map(w=>w.bands[k]),"gg-band",c,2.5));
-  plot(wk.map(val),"gg-line",null,3.5);
-  const label=(w,i)=>i===wk.length-1?"Now":new Date(w.t).toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"Australia/Perth"});
-  wk.forEach((w,i)=>{if(phone&&wk.length>5&&i%2&&i!==wk.length-1)return;if(i===wk.length-2&&w.t>Date.now()-3*864e5)return;if(i!==wk.length-1&&x(wk.length-1)-x(i)<(phone?58:44))return;
-    g.append(sv("text",{x:x(i),y:H-6,"text-anchor":i===0?"start":i===wk.length-1?"end":"middle",class:"gg-ax"},label(w,i)))});
-  // Big moments: the first raid night.
-  const fr=scribeRaids().map(r=>r.day).sort()[0];
-  if(fr){const t=Math.min(Date.now()-1,Date.parse(fr+"T12:00:00+08:00")),i=wk.findIndex(w=>w.t>=t),xi=i<0?null:i===0?x(0):x(i-1)+(x(i)-x(i-1))*(t-wk[i-1].t)/(wk[i].t-wk[i-1].t);
-    if(xi!=null)g.append(sv("line",{x1:xi,x2:xi,y1:P.t-8,y2:H-P.b,class:"gg-mark"}),sv("text",{x:xi-5,y:P.t-12,"text-anchor":"end",class:"gg-mk"},"⚔ First raid"))}
-  const sel=S.ui.ggWk!=null&&wk[S.ui.ggWk]?S.ui.ggWk:null;
-  if(sel!=null)g.append(sv("circle",{cx:x(sel),cy:y(val(wk[sel])),r:5,class:"gg-dot"}));
-  // Tap targets: one invisible column per week.
-  wk.forEach((w,i)=>{const a=i?(x(i)+x(i-1))/2:P.l-6,b=i<wk.length-1?(x(i)+x(i+1))/2:W;
-    const r=sv("rect",{x:a,y:0,width:b-a,height:H,class:"gg-hit",tabindex:"0","aria-label":label(w,i)+": "+w.n+" characters"});
-    r.addEventListener("click",()=>setUi({ggWk:sel===i?null:i},true));r.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setUi({ggWk:sel===i?null:i},true)}});g.append(r)});
-  const sw=sel!=null?wk[sel]:null,pv=sel?wk[sel-1]:null;
-  const tip=sw?h("p",{class:"gg-tip small"},h("b",{},sel===wk.length-1?"Now":"Week of "+new Date(sw.t).toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"Australia/Perth"})),
-    " · "+sw.n+" characters"+(pv?" ("+sign(sw.n-pv.n)+")":"")+" · average level "+Math.round(sw.avg)+" · "+sw.s60+" at 60",
-    sw.top?[" · top climber: ",charLink(sw.top.m)," "+sw.top.from+" → "+sw.top.to]:null):h("p",{class:"gg-tip small ter"},"Tap a week for its numbers and top climber.");
-  return h("section",{class:"card gg","aria-labelledby":"gg-h"},h("h2",{id:"gg-h"},"Guild Growth"),
-    h("p",{class:"small ter fn",style:"margin:0"},"How Blood and Tears has grown, week by week, since the guild began on "+new Date(GUILD_BORN+"T00:00:00Z").toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"UTC"})+"."),
-    seg("Show",[["members","Members"],["levels","Levels"],["s60","Level 60s"]],mode,v=>setUi({ggMode:v},true)),
-    h("div",{class:"gg-nums"},num(last.n,"characters",joined?"+"+joined+" this week":null),num(Math.round(last.avg),"average level",Math.round(last.avg-ago.avg)?sign(Math.round(last.avg-ago.avg)):null),
-      num(last.s60,last.s60===1?"level 60":"level 60s",last.s60-ago.s60?sign(last.s60-ago.s60):null),num(down,down===1?"raid boss down":"raid bosses down")),
-    h("div",{class:"gg-chart"},g),tip,
-    mode==="members"?h("div",{class:"gg-key small"},h("span",{},h("em",{style:"background:var(--gg-all)"}),"All characters"),GG_BANDS.map(([l,,,c])=>h("span",{},h("em",{style:"background:"+c}),l))):null,
-    h("p",{class:"small ter fn",style:"margin:0"},"Today's guildies, by when they joined and the level they were each week. Characters who've left aren't counted."))}
-function viewActivity(tab){
-  if(tab!=="where")return viewHistory();
-  const any=S.scribe&&(Object.keys(S.scribe.hours||{}).length||Object.keys(S.scribe.zones||{}).length||Object.keys(S.scribe.zonesOld||{}).length);
-  return[actHead("where"),
-    guildGrowth(),
-    wherePlays(),
-    whenWePlay(),
-    any?null:h("section",{class:"card",style:"gap:.5rem"},h("h2",{},"Nothing noted yet"),emptyArt("compass",h("p",{class:"small ter"},"This page fills in from the guild scribe, an in-game addon an officer runs. Once its notes are uploaded, the busiest hours and a map of the zones show here.")))]}
+// Guild History's heading. #history, #activity and old #activity/... links all open it (route()).
+function actHead(){
+  return h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/lordaeron.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Guild History"),
+      h("p",{class:"sub"},"Everything the site has seen, newest first. The smallest moments fade out over time; the Hall of Firsts keeps the big ones."))))}
+// Activity was trimmed on 21 Dec 2026 (Clark, from the card counts): Guild Growth, Where and When and The Last Seven
+// Days went, and Activity left the menu. Guild History stays, opened from the Roster's feed and the news strip.
+// wherePlays() and whenWePlay() are kept below, unused, in case the map or the hours come back somewhere else.
+function viewActivity(){return viewHistory()}
 // The podium: each title holder as a little trading card in their title's frame, standing on a step with the title,
 // like the end-of-dungeon awards in the Podium addon.
 // Speed Demon (most levels this week) takes the tall middle spot when someone holds it; otherwise the first held title does.
@@ -5712,8 +5612,7 @@ function viewRecords(){
       if(race)requestAnimationFrame(()=>{if(matchMedia("(max-width:960px)").matches||!left.isConnected||race.parentNode!==left)return;
         const before=Math.abs(left.offsetHeight-right.offsetHeight),rc=right.querySelector(":scope>.rrc-card"),at=rc?rc.nextSibling:right.firstChild;
         right.insertBefore(race,at);if(Math.abs(left.offsetHeight-right.offsetHeight)>=before)left.append(race)});
-      return h("div",{class:"rec-top rec-a"},left,right,h("div",{class:"rec-links"},S.scribe?h("a",{class:"card rec-link",href:"#activity/where"},h("span",{},h("b",{},"When and where the guild plays"),h("span",{class:"small ter"}," · the busiest hours and a map of the zones")),h("span",{class:"rec-link-go"},"On the Activity page →")):null,
-    h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →"))))})(),
+      return h("div",{class:"rec-top rec-a"},left,right,h("div",{class:"rec-links"},h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →"))))})(),
     h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
 // When the guild plays: how many guildies are online by day of the week and hour (Perth), from the guild scribe's
 // five-minute checks. It only knows hours when the scribe was online, so blank cells are "not watched", not "empty".
@@ -6142,7 +6041,6 @@ function rhEvents(){const d=S.raidHelper,now=Date.now()/1000,evs=((d&&d.events)|
         url?h("span",{class:"rr-l-go","aria-hidden":"true"},"›"):null))})))}
 // The Raids page: the readiness card, then every level 60 with what they bring, then who's on the way.
 // The Dungeons and Raids pages share one spot in the menu; this switch moves between them.
-const dgTabs=cur=>h("nav",{class:"seg dg-tabs","aria-label":"Dungeons and raids"},[["lfg","Dungeons"],["raids","Raids"]].map(([k,l])=>h("a",{href:"#"+k,"aria-current":cur===k?"page":null},l)));
 // The armory only shows what's worn, so the Onyxia amulet counts when it's around their neck.
 // Onyxia's attunement: people only put the Drakefire Amulet on for raid night, so once the armory has seen it worn
 // it counts for good. gearSeen keeps every rare-or-better item a character has ever had on (item 16309), and older
@@ -6153,7 +6051,7 @@ const hasAmulet=m=>Object.values(m.gear||{}).some(g=>g&&(String(g.id)===AMULET_I
 // The Raids page shows one part at a time under the top card: Sign up, Times, Who's ready, Firsts, Loot.
 // Links from Discord (#raids/signup, #raids/times) open their tab.
 // Raid nights (top card) are the one place to answer; Raid Sign-ups and Best times were taken off the page (12 Dec 2026, Clark: too much).
-const RD_TABS=[["firsts","Firsts"],["loot","Loot"]];
+const RD_TABS=[["firsts","Progress"],["loot","Loot"]];
 function raidTabs(tab){const tabs=RD_TABS.filter(([k])=>k!=="loot"||RAIDS.some(r=>raidHasLoot(r[0])));if(tabs.length<2)return null;
   return h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Raids"},tabs.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===tab),"aria-pressed":String(k===tab),onclick:()=>setUi({rdTab:k})},l)))}
 function viewRaids(){
@@ -6192,7 +6090,7 @@ function viewRaids(){
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/onyxia.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Raids posted with Raid Helper in Discord, and who's coming."))),dgTabs("raids")),
+  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/onyxia.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Raids posted with Raid Helper in Discord, and who's coming.")))),
     raidNumbers(),
     raidsCard(),
     raidTabs(tab),
@@ -8336,7 +8234,7 @@ function milestoneToast({badge,title,sub},after){
 /* ---------- render ---------- */
 function route(){const p=(location.hash||"#roster").slice(1).split("/");
   // The Cards page is now the Roster's Cards view: old links (and the old card games) land there.
-  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]==="history"))return{page:"activity",tab:"history"};if(p[0]==="activity")return{page:"activity",tab:"where"};if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
+  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]==="history"))return{page:"activity",tab:"history"};if(p[0]==="activity"){history.replaceState(null,"","#history");return{page:"activity",tab:"history"}}if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
 // Saved pages: a copy of the last few pages seen goes on this device, a moment after each redraw, so the next visit
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
@@ -8368,7 +8266,7 @@ function render(){
   document.documentElement.classList.add("gl-ember");
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.
   const net=!navigator.onLine?(S.pending?"You're offline. Your changes are saved on this device and will sync when you reconnect.":"You're offline. Showing the last copy saved on this device."):S.slowSync?"Still syncing your changes…":"";
-  app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="raids"?"lfg":r.page),
+  app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="activity"?"roster":r.page),
     newsTicker(),net?h("div",{class:"netbar",role:"status"},net):null,winterVeil(),
     (()=>{const cm=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,pcc=cm&&CLASSES[cm.cls];
       return h("main",{class:"wrap"+(pcc?" ch-page":""),style:pcc?`--pcc:${pcc}`:null},
