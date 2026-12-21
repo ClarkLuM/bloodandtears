@@ -4704,26 +4704,20 @@ async function solidPng(blob){if(!blob)return blob;
   try{const im=await createImageBitmap(blob),c=document.createElement("canvas");c.width=im.width;c.height=im.height;
     const x=c.getContext("2d");x.fillStyle="#0f0a09";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);
     return await new Promise(res=>c.toBlob(b=>res(b||blob),"image/png"))}catch(e){return blob}}
-// On a phone the button opens the phone's own Share menu (Messenger, Discord, Photos…) once the picture is ready,
-// so it's sent as a full-size photo. Sharing needs a fresh tap, so the toast carries a Share button.
 // Pasting from the clipboard on a phone goes through the keyboard, and Messenger sends anything the keyboard inserts
-// as a sticker, so phones never copy: they share, or save the picture when the phone can't share files.
+// as a sticker, so on a phone the button saves the picture instead, ready to send from the phone's photos or files.
 const PHONE=(()=>{try{return matchMedia("(pointer:coarse)").matches}catch(e){return false}})();
-const PHONE_SHARE=(()=>{try{return PHONE&&!!navigator.canShare&&navigator.canShare({files:[new File([""],"x.png",{type:"image/png"})]})}catch(e){return false}})();
 async function copyPng(make,file,what){
   toast("Making the "+what+" picture…");const made=Promise.resolve(make()).then(solidPng);
   const What=what[0].toUpperCase()+what.slice(1);
-  if(PHONE_SHARE){const blob=await made;if(!blob){toast("Couldn't make the "+what+" picture.");return}
-    const f=new File([blob],file+".png",{type:"image/png"});
-    toast(What+" picture ready.",()=>navigator.share({files:[f]}).catch(()=>{}),"Share");return}
   try{if(PHONE||!navigator.clipboard||!window.ClipboardItem)throw 0;await navigator.clipboard.write([new ClipboardItem({"image/png":made.then(b=>b||Promise.reject(new Error("no image")))})]);toast(What+" copied. Paste it in Discord with Ctrl+V.");return}
   catch(e){}
   const blob=await made;if(!blob){toast("Couldn't make the "+what+" picture.");return}
-  const a=h("a",{href:URL.createObjectURL(blob),download:file+".png"});document.body.append(a);a.click();a.remove();toast(PHONE?What+" saved to your phone. Send it from your photos or files.":What+" saved as a picture. Drag it into Discord.")}
+  const a=h("a",{href:URL.createObjectURL(blob),download:file+".png"});document.body.append(a);a.click();a.remove();toast(PHONE?What+" saved to your phone. Send it from your gallery or Downloads.":What+" saved as a picture. Drag it into Discord.")}
 // A small "Copy for Discord" button for a section's heading.
 const copyBtn=(fn,label)=>{const ic=h("span",{class:"copy-ic","aria-hidden":"true"});
   ic.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
-  return h("button",{type:"button",class:"btn ghost sm copy-png",title:label,"aria-label":label,onclick:fn},ic,h("span",{},"Copy"))};
+  return h("button",{type:"button",class:"btn ghost sm copy-png",title:label,"aria-label":label,onclick:fn},ic,h("span",{},PHONE?"Save":"Copy"))};
 const pngName=m=>nameOf(m).replace(/\s+/g,"-");
 const copyCard=m=>copyPng(()=>cardPng(m),pngName(m)+"-card","card");
 // Pictures for the canvas: Blizzard lets the site draw its generic pictures but not a character's own, so those
