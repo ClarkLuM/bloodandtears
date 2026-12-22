@@ -1376,7 +1376,7 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .wl-rival{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem}.wl-rival-k{font-weight:700;color:var(--accent-text);margin-right:.25rem}
 .mrn{gap:.625rem}.mrn-nums{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}.mrn-nums>div{display:flex;flex-direction:column}.mrn-nums b{font-size:1.5rem;line-height:1.2;color:var(--accent-text)}.mrn-nums b.mrn-pb{color:var(--gold-hi,#e8c987)}.mrn-nums span{font-size:var(--fs-body-sm);color:var(--sec)}
 :root[data-theme="light"] .mrn-nums b.mrn-pb{color:#8a5a12}:root[data-theme="light"] .mrn-mvp{color:#8a5a12}
-.mrn-mvp{color:var(--gold-hi,#e8c987);font-weight:600}.mrn-list{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}.mrn-list li{display:flex;align-items:center;gap:.5rem;font-size:var(--fs-body-sm)}.mrn-list li>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrn-list .parse{margin-left:0}
+.mrn-mvp{color:var(--gold-hi,#e8c987);font-weight:600}.mrn-list{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}.mrn-list li{display:flex;align-items:center;gap:.5rem;font-size:var(--fs-body-sm)}.mrn-list li>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrn-list .parse{margin-left:0}.mrn-v{min-width:4.75rem;text-align:right}
 .du{width:100%;max-width:36rem}.du>summary{list-style:none;width:fit-content}.du>summary::-webkit-details-marker{display:none}
 .du-body{display:flex;flex-direction:column;gap:.5rem;margin-top:.5rem;padding:.75rem;border:1px solid var(--b-sub);border-radius:var(--r-lg,10px);background:color-mix(in srgb,var(--sunken) 85%,transparent)}
 .du-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.5rem;max-height:16rem;overflow:auto}
@@ -3683,7 +3683,7 @@ function viewRoster(){
   return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),wideR?null:at(spotlight(true),5),at(guildTotals(),2),at(tools,3),at(results,4)),
     // The feed sits in the side column on computers, filling the space beside the list; phones keep it after the list.
     // On computers Character of the Day is a small card at the top of that column, so the list starts higher up.
-    h("div",{class:"rl-col"},at(rosterRaid(),2),at(myRaidNight(),3),wideR?at(spotlight(false),5):null,at(rosterLeaders(),5),at(guildToday(),6),at(guildFeed(),4),at(siteUse(),12),at(siteHealth(),12),at(discordBox(),13)))]}
+    h("div",{class:"rl-col"},at(rosterRaid(),2),at(myRaidNight(),2),wideR?at(spotlight(false),5):null,at(rosterLeaders(),5),at(guildToday(),6),at(guildFeed(),4),at(siteUse(),12),at(siteHealth(),12),at(discordBox(),13)))]}
 
 // Phone roster rows: the line under the name stays one line. When it doesn't fit, the class word goes first (the
 // colours already say it), then the second profession.
@@ -6546,35 +6546,46 @@ function wclRivalLine(m){const r=wclRival(m);if(!r)return null;const mine=isMine
     h("b",{style:"color:"+(gap>0?"var(--success-text,#8fc98a)":gap<0?"#e98a8a":"inherit")},gap>0?gap+" ahead":gap<0?(-gap)+" behind":"dead level"))}
 // Your last raid night, on the Roster for your own character (Clark, 21 Dec 2026): your parse on each boss, deaths,
 // where you placed in your role by average parse, new personal bests, and a Copy picture for Discord. For a week.
-function myRaidNightData(){const m=me();if(!m)return null;const rs=wclLastNight();if(!rs.length)return null;
-  const t=Math.max(...rs.map(r=>r.start));if(t<Date.now()-7*864e5)return null;
-  const x=wclOf(m,"last");if(!x||!(x.ph||[]).length)return null;
-  const heal=wclHealer(x),avg=wclAvg(x),field=S.members.filter(o=>memberState(o)!=="former").map(o=>{const y=wclOf(o,"last");return[o,wclAvg(y),y]}).filter(([,v,y])=>v!=null&&wclHealer(y)===heal).sort((a,b)=>b[1]-a[1]);
-  const place=field.findIndex(([o])=>o.id===m.id)+1,bosses=new Map();for(const e of x.ph)if(!bosses.has(e.b)||e.p>bosses.get(e.b))bosses.set(e.b,e.p);
-  const day=perthDay(t),nb=wclNewBests(wclOf(m)).filter(n=>n.day===day),raid=(knownRaid(rs[0].zone)||[rs[0].zone])[0],mvp=wclMvp(rs);
-  const pr=pastRaids().find(r=>r.day===day&&zoneKey(r.name)===zoneKey(raid));
-  return{m,t,day,raid,avg,place,of:field.length,heal,deaths:x.deaths||0,bosses:[...bosses.entries()],nb,mvp:mvp&&mvp.m.id===m.id,href:pr&&pr.href}}
+// It's the newest logged night they were in, on any of their characters. A log can come without parses (the Hyjal pug,
+// 19 Dec 2026), which used to hide the card; then it shows their damage or healing and where that placed instead.
+function myRaidNightData(){const main=me();if(!main)return null;const mine=[main,...S.members.filter(m=>owns(m)&&m.id!==main.id)];
+  const nights=wclNights().filter(([,rs])=>Math.max(...rs.map(r=>r.start))>=Date.now()-7*864e5).reverse();
+  for(const[day,rs]of nights){const st=wclStatsOf(rs),of=m=>{const k=["id:"+m.id,...wclKeys(m)].find(k=>st.has(k));return k?st.get(k):null};
+    const m=mine.find(c=>{const x=of(c);return x&&Object.keys(x.bosses).length});if(!m)continue;
+    const x=of(m),t=Math.max(...rs.map(r=>r.start)),heal=wclHealer(x),k=heal?"hps":"dps",avg=wclAvg(x);
+    const field=S.members.filter(o=>memberState(o)!=="former").map(o=>{const y=of(o);return[o,wclAvg(y),y]}).filter(([,v,y])=>v!=null&&wclHealer(y)===heal).sort((a,b)=>b[1]-a[1]);
+    const place=field.findIndex(([o])=>o.id===m.id)+1;
+    const bosses=Object.entries(x.bosses).map(([b,v])=>({b,p:v.parse??null,v:v[k]||0,r:v[k+"R"],of:v[k+"Of"]})).filter(e=>e.p!=null||e.v);
+    if(!bosses.length)continue;
+    const top=bosses.filter(e=>e.r).sort((a,b)=>a.r-b.r||b.of-a.of)[0]||null;
+    const nb=wclNewBests(wclOf(m)).filter(n=>n.day===day),raid=(knownRaid(rs[0].zone)||[rs[0].zone])[0],mvp=wclMvp(rs);
+    const pr=pastRaids().find(r=>r.day===day&&zoneKey(r.name)===zoneKey(raid));
+    return{m,t,day,raid,avg,place,of:field.length,heal,k,best:x[k]?x[k].v:0,top,deaths:x.deaths||0,bosses,nb,mvp:mvp&&mvp.m.id===m.id,href:pr&&pr.href}}
+  return null}
+// The headline numbers, shared by the card and its picture: [value, label, colour].
+function myRaidNightTiles(d){return[
+  ...(d.avg!=null?[[String(d.avg),"average parse",parseCol(d.avg)],d.place&&d.of>1?[ordinal(d.place),"of "+d.of+(d.heal?" healers":" damage dealers")]:null]
+    :[d.best?[fmtN(d.best),"best "+d.k]:null,d.top?[ordinal(d.top.r),"best finish, of "+d.top.of]:null]),
+  [String(d.deaths),d.deaths===1?"death":"deaths"],d.nb.length?[String(d.nb.length),d.nb.length===1?"new best":"new bests","pb"]:null].filter(Boolean)}
 function myRaidNight(){const d=myRaidNightData();if(!d)return null;
   const when=new Date(d.t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"short"});
   return h("section",{class:"card mrn","aria-labelledby":"mrn-h"},
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"mrn-h"},"Your Raid Night"),copyBtn(()=>copyPng(()=>myRaidNightPng(d),pngName(d.m)+"-raid-night","raid night"),"Copy your raid night as a picture for Discord")),
     h("p",{class:"small ter",style:"margin:0"},d.raid+" · "+when+(d.href?" · ":""),d.href?h("a",{href:d.href},"The whole raid ›"):null),
-    h("div",{class:"mrn-nums"},
-      h("div",{},h("b",{style:"color:"+parseCol(d.avg)},String(d.avg)),h("span",{},"average parse")),
-      d.of>1?h("div",{},h("b",{},ordinal(d.place)),h("span",{},"of "+d.of+(d.heal?" healers":" damage dealers"))):null,
-      h("div",{},h("b",{},String(d.deaths)),h("span",{},d.deaths===1?"death":"deaths")),
-      d.nb.length?h("div",{},h("b",{class:"mrn-pb"},String(d.nb.length)),h("span",{},d.nb.length===1?"new best":"new bests")):null),
+    h("div",{class:"mrn-nums"},myRaidNightTiles(d).map(([v,l,c])=>h("div",{},h("b",{class:c==="pb"?"mrn-pb":null,style:c&&c!=="pb"?"color:"+c:null},v),h("span",{},l)))),
     d.mvp?h("p",{class:"small mrn-mvp",style:"margin:0"},"👑 Raid MVP: best average parse of the night"):null,
-    h("ul",{class:"mrn-list"},d.bosses.map(([b,p])=>{const n=d.nb.find(x=>x.b===b);return h("li",{},h("span",{},b),wclPbChip(n),parseTag(p))})))}
+    h("ul",{class:"mrn-list"},d.bosses.map(e=>{const n=d.nb.find(x=>x.b===e.b);return h("li",{},h("span",{},e.b),wclPbChip(n),e.p!=null?parseTag(e.p):[h("span",{class:"ter"},ordinal(e.r)+" of "+e.of),h("b",{class:"mrn-v"},fmtN(e.v)+" "+d.k)])})),
+    d.avg==null?h("p",{class:"small ter",style:"margin:0"},"Warcraft Logs gave no parses for this log, so these are your numbers from it."):null)}
 function myRaidNightPng(d){const rowH=30;
   return pngSheet(d.m,520,104+60+d.bosses.length*rowH+(d.mvp?26:0)+50,"Raid night",async({x,W,body,disp,top})=>{
     x.fillStyle="#bfaea9";x.font=body(600,13);x.fillText(d.raid+" · "+new Date(d.t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}),24,top);
-    const tiles=[[String(d.avg),"average parse",parseCol(d.avg)],d.of>1?[ordinal(d.place),"of "+d.of+(d.heal?" healers":" dps"),"#efe6e2"]:null,[String(d.deaths),d.deaths===1?"death":"deaths","#efe6e2"],d.nb.length?[String(d.nb.length),d.nb.length===1?"new best":"new bests","#e8c987"]:null].filter(Boolean);
+    const tiles=myRaidNightTiles(d).map(([v,l,c])=>[v,l,c==="pb"?"#e8c987":c||"#efe6e2"]);
     let tx=24;for(const[v,l,c]of tiles){x.font=disp(26);x.fillStyle=c;x.fillText(v,tx,top+38);const vw=x.measureText(v).width;x.font=body(500,12);x.fillStyle="#8b7b79";x.fillText(l,tx,top+54);tx+=Math.max(vw,x.measureText(l).width)+28}
     let y=top+60+(d.mvp?26:0);if(d.mvp){x.font=body(700,13);x.fillStyle="#e8c987";x.fillText("Raid MVP: best average parse of the night",24,top+80)}
-    for(const[b,p]of d.bosses){y+=rowH;x.fillStyle="rgba(212,166,92,.15)";x.fillRect(24,y-20,W-48,1);x.font=body(600,14);x.fillStyle="#efe6e2";x.textAlign="left";x.fillText(b,24,y);
+    for(const{b,p,v,r,of}of d.bosses){y+=rowH;x.fillStyle="rgba(212,166,92,.15)";x.fillRect(24,y-20,W-48,1);x.font=body(600,14);x.fillStyle="#efe6e2";x.textAlign="left";x.fillText(b,24,y);
       const n=d.nb.find(z=>z.b===b);if(n){x.font=body(700,11);x.fillStyle="#e8c987";x.textAlign="right";x.fillText("★ NEW BEST (was "+n.was+")",W-70,y)}
-      x.textAlign="right";x.font=body(800,16);x.fillStyle=parseCol(p);x.fillText(String(p),W-24,y);x.textAlign="left"}})}
+      x.textAlign="right";x.font=body(800,16);x.fillStyle=p!=null?parseCol(p):"#efe6e2";const val=p!=null?String(p):fmtN(v)+" "+d.k;x.fillText(val,W-24,y);
+      if(p==null){const vw=x.measureText(val).width;x.font=body(500,12);x.fillStyle="#8b7b79";x.fillText(ordinal(r)+" of "+of,W-24-vw-12,y)}x.textAlign="left"}})}
 // Character page: a row of headline numbers (best and average parse, best damage or healing, deaths), then each boss
 // they've killed with their best that night as a bar against the raid's top, where they placed, and the parse.
 // Which raid each boss is in, and its place in that raid's boss list, from the logs.
