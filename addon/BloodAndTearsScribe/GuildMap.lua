@@ -1,5 +1,5 @@
 -- Blood and Tears Scribe: guildies on the world map (0.24.0).
--- Two things are drawn. The guild list says which zone everyone online is in, so on a continent map each zone gets a
+-- Two things are drawn. The guild list says which zone everyone online is in, so on a continent map (or all of Azeroth) each zone gets a
 -- badge with a number, and on a zone map a line in the corner says who else is there: that needs nothing from them.
 -- A guildie who runs the scribe and shares where they are is a dot in the right spot instead.
 -- Sharing goes to the guild only and stops inside dungeons, raids and battlegrounds. Everything here is on until it's
@@ -68,9 +68,33 @@ ui.heardSpot = function(from, msg)
 end
 
 ---------------------------------------------------------------- where things go on the map that's open
--- A place on one map as a place on another (a zone's spot on its continent).
+-- The whole of Azeroth. Addons place things there with fixed numbers per continent (width, height, left and top in the
+-- game's world yards, the ones the HereBeDragons library uses for the classic world), because the game's own answer for
+-- this map can be missing or off. Its answer is used where it roughly agrees.
+local AZEROTH = 947
+local WORLDS = { [0] = { 44688.53, 29795.11, 32601.04, 9894.93 }, [1] = { 44878.66, 29916.10, 8723.96, 14824.53 } }
+local function onAzeroth(id, x, y)
+  if not (C_Map.GetWorldPosFromMapPos and CreateVector2D) then return nil end
+  local ok, ax, ay = pcall(function()
+    local world, pos = C_Map.GetWorldPosFromMapPos(id, CreateVector2D(x, y))
+    local w = plain(world) and WORLDS[world]
+    if not w or not pos then return nil end
+    local north, west = pos:GetXY()
+    if not (plain(north) and plain(west)) then return nil end
+    local fx, fy = (w[3] - west) / w[1], (w[4] - north) / w[2]
+    local ok2, _, p = pcall(C_Map.GetMapPosFromWorldPos, world, pos, AZEROTH)
+    if ok2 and p then
+      local gx, gy = p:GetXY()
+      if plain(gx) and plain(gy) and math.abs(gx - fx) < 0.05 and math.abs(gy - fy) < 0.05 then return gx, gy end
+    end
+    return fx, fy
+  end)
+  if ok and ax and ax >= 0 and ax <= 1 and ay >= 0 and ay <= 1 then return ax, ay end
+end
+-- A place on one map as a place on another (a zone's spot on its continent, or on the whole of Azeroth).
 local function onMap(id, x, y, shown)
   if id == shown then return x, y end
+  if shown == AZEROTH then return onAzeroth(id, x, y) end
   if not (C_Map.GetWorldPosFromMapPos and C_Map.GetMapPosFromWorldPos and CreateVector2D) then return nil end
   local ok, rx, ry = pcall(function()
     local world, pos = C_Map.GetWorldPosFromMapPos(id, CreateVector2D(x, y))
@@ -80,7 +104,7 @@ local function onMap(id, x, y, shown)
   end)
   if ok and plain(rx) and plain(ry) and rx >= 0 and rx <= 1 and ry >= 0 and ry <= 1 then return rx, ry end
 end
--- The middle of each zone on a continent map, by zone name (the guild list only gives names).
+-- The middle of each zone on a continent map or on Azeroth, by zone name (the guild list only gives names).
 local middles = {}
 local function zoneMiddles(cont)
   if middles[cont] then return middles[cont] end
@@ -88,7 +112,10 @@ local function zoneMiddles(cont)
   local ok, kids = pcall(C_Map.GetMapChildrenInfo, cont, 3, true)
   for _, z in ipairs(ok and kids or {}) do
     local ok2, l, r, t, b = pcall(C_Map.GetMapRectOnMap, z.mapID, cont)
-    if ok2 and l and r and t and b and z.name then out[z.name] = { (l + r) / 2, (t + b) / 2 }; any = true end
+    if cont == AZEROTH then
+      local x, y = onAzeroth(z.mapID, 0.5, 0.5)
+      if x and z.name then out[z.name] = { x, y }; any = true end
+    elseif ok2 and l and r and t and b and z.name then out[z.name] = { (l + r) / 2, (t + b) / 2 }; any = true end
   end
   if any then middles[cont] = out end
   return out
@@ -96,7 +123,7 @@ end
 -- Opens the world map on a zone, by name (from the Today tab). The game doesn't let addons do this in a fight.
 ui.openZone = function(name)
   if InCombatLockdown() then return end
-  local ok, kids = pcall(C_Map.GetMapChildrenInfo, 947, 3, true)   -- 947: all of Azeroth
+  local ok, kids = pcall(C_Map.GetMapChildrenInfo, AZEROTH, 3, true)
   for _, z in ipairs(ok and kids or {}) do
     if z.name == name then
       if OpenWorldMap then OpenWorldMap(z.mapID)
@@ -119,9 +146,9 @@ end
 ui.mapPlan = function(shown)
   local dots, badges, here = {}, {}, {}
   local db, i = DB(), mapInfo(shown)
-  if not db or not db.ui.mapOn or db.ui.mapShow == false or not i or i.mapType < 2 then return dots, badges, here end
+  if not db or not db.ui.mapOn or db.ui.mapShow == false or not i or (i.mapType < 2 and shown ~= AZEROTH) then return dots, badges, here end
   local mates, t, by = grouped(), now(), {}
-  local mid = i.mapType == 2 and zoneMiddles(shown) or nil
+  local mid = (i.mapType == 2 or shown == AZEROTH) and zoneMiddles(shown) or nil
   for _, o in ipairs(ui.online()) do
     if not ui.isMe(o.name) and not mates[o.name] then
       local s, x, y = spots[o.name], nil, nil
@@ -129,9 +156,21 @@ ui.mapPlan = function(shown)
       if x then dots[#dots + 1] = { o = o, x = x, y = y }
       elseif mid and o.zone and mid[o.zone] then
         local b = by[o.zone]
+        -- Zones are tiny on the whole of Azeroth, so neighbours share one badge there.
+        if not b and shown == AZEROTH then
+          for _, near in ipairs(badges) do
+            if math.abs(near.x - mid[o.zone][1]) < 0.035 and math.abs(near.y - mid[o.zone][2]) < 0.05 then b = near; b.mixed = true; by[o.zone] = b; break end
+          end
+        end
         if not b then b = { zone = o.zone, x = mid[o.zone][1], y = mid[o.zone][2], who = {} }; by[o.zone] = b; badges[#badges + 1] = b end
         b.who[#b.who + 1] = o
       elseif not mid and o.zone and o.zone == i.name then here[#here + 1] = o end
+    end
+  end
+  -- A badge never sits on top of a dot: it moves up out of the way.
+  for _, b in ipairs(badges) do
+    for _, d in ipairs(dots) do
+      if math.abs(b.x - d.x) < 0.025 and math.abs(b.y - d.y) < 0.035 then b.y = math.max(0.02, d.y - 0.04) end
     end
   end
   return dots, badges, here
@@ -205,12 +244,12 @@ local function setup()
     if not shown then return end
     local dots, badges, here = ui.mapPlan(shown)
     for _, b in ipairs(badges) do
-      local p = pin(24)
+      local p = pin(shown == AZEROTH and 18 or 24)
       p.ring:SetVertexColor(1, 0.82, 0, 1); p.back:SetVertexColor(0.08, 0.06, 0.05, 1); p.n:SetText(#b.who); p.n:Show()
-      p.lines = { b.zone }
+      p.lines = { b.mixed and (#b.who .. " guildies around here") or b.zone }
       for i, o in ipairs(b.who) do
         if i > 15 then p.lines[#p.lines + 1] = DIM .. "and " .. (#b.who - 15) .. " more|r"; break end
-        p.lines[#p.lines + 1] = line(o)
+        p.lines[#p.lines + 1] = line(o) .. (b.mixed and "  " .. DIM .. (o.zone or "") .. "|r" or "")
       end
       put(p, b.x, b.y)
     end
