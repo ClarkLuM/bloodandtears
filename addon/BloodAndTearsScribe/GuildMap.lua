@@ -167,7 +167,6 @@ local function setup()
       p = CreateFrame("Frame", nil, canvas); p:SetFrameStrata("HIGH"); p:EnableMouse(true)
       p.ring = disc(p, "BACKGROUND", 0, 1, 1, 1)
       p.back = disc(p, "BORDER", 2, 0.08, 0.06, 0.05)
-      p.icon = p:CreateTexture(nil, "ARTWORK"); p.icon:SetPoint("TOPLEFT", 2, -2); p.icon:SetPoint("BOTTOMRIGHT", -2, 2); round(p.icon, p)
       p.n = p:CreateFontString(nil, "OVERLAY", "GameFontNormal"); p.n:SetPoint("CENTER", 0, 0)
       p:SetScript("OnEnter", function(self)
         tip:SetOwner(self, "ANCHOR_RIGHT")
@@ -207,7 +206,7 @@ local function setup()
     local dots, badges, here = ui.mapPlan(shown)
     for _, b in ipairs(badges) do
       local p = pin(24)
-      p.ring:SetVertexColor(1, 0.82, 0, 1); p.icon:Hide(); p.n:SetText(#b.who); p.n:Show()
+      p.ring:SetVertexColor(1, 0.82, 0, 1); p.back:SetVertexColor(0.08, 0.06, 0.05, 1); p.n:SetText(#b.who); p.n:Show()
       p.lines = { b.zone }
       for i, o in ipairs(b.who) do
         if i > 15 then p.lines[#p.lines + 1] = DIM .. "and " .. (#b.who - 15) .. " more|r"; break end
@@ -216,14 +215,9 @@ local function setup()
       put(p, b.x, b.y)
     end
     for _, d in ipairs(dots) do
-      local p, o = pin(20), d.o
+      local p, o = pin(14), d.o   -- a plain dot in the class colour, like the game's own for a group
       local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[o.class] or { r = 1, g = 0.82, b = 0 }
-      local tc = CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[o.class]
-      p.ring:SetVertexColor(c.r, c.g, c.b, 1); p.n:Hide()
-      if tc then
-        p.icon:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES")
-        p.icon:SetTexCoord(tc[1] + 0.02, tc[2] - 0.02, tc[3] + 0.02, tc[4] - 0.02); p.icon:Show()
-      else p.icon:Hide() end
+      p.ring:SetVertexColor(0, 0, 0, 0.8); p.back:SetVertexColor(c.r, c.g, c.b, 1); p.n:Hide()
       p.lines = { line(o), DIM .. (o.zone or "") .. "|r" }
       put(p, d.x, d.y)
     end
