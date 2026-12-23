@@ -2833,6 +2833,12 @@ main .card.folded::before,main section.card.folded::after{content:none!important
   main :is(.linkish:not(.r-name),.item-link,.title-tag:not(.shine),.ft-tag,.rank-l,a.small)::before{content:"";position:absolute;inset:-.625rem -.25rem}}
 :is(.du-t,.cm-tog,.dg-name,.item-link):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .claim-code{border-top:1px solid var(--sep);padding-top:.75rem}.claim-code summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:600}.claim-code[open]{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
+/* Character pages, 23 Dec 2026: badges on one line, one row of buttons, the character shown once on phones. */
+.ch-badges{display:flex;flex-wrap:wrap;gap:.375rem;align-items:center}.ch-badges:empty{display:none}.ch-badges>div{display:contents}
+.ch-acts{align-items:center}.ch-acts .btn:not(.primary){background:color-mix(in srgb,var(--raised) 85%,transparent);border-color:var(--sep)}
+@container gear (max-width:560px){.ch-page:has(.ch-bleed.me) .doll-mid{display:none}}
+.wlc-all{display:flex;flex-direction:column;gap:1.25rem;padding-top:.75rem}.wlc-fold .wlc-all .wlc-sec>h3{display:block}.wlc-fold .wlc-all .wlc-sec>.wlc-r{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.tro.now .tro-seal{width:3.5rem;height:3.5rem}.tro.now .tro-l{color:var(--text)}.tro-was .tro{padding-top:.75rem}
 /* The site couldn't load: what to do about it. */
 .boot-help{display:flex;flex-direction:column;align-items:center;gap:.75rem;max-width:20rem;padding:0 1rem;text-align:center;color:var(--text)}
 .boot-help.bar{position:fixed;z-index:101;left:1rem;right:1rem;bottom:5.5rem;max-width:none;padding:.875rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);background:var(--raised);box-shadow:0 8px 24px rgb(0 0 0/.45)}
@@ -4437,15 +4443,15 @@ const ROLE_COL={Tank:"#3d6fd6",Healer:"#2e9e3f",DPS:"#c23b54"};
 // your character (saved as banner, the picture's file name) and the title by your name.
 const bannerOf=m=>{const b=m.banner;return b&&Object.values(DG_ART).includes(b)?`art/dungeons/${b}.webp`:""};
 function dressUp(m){if(!isMine(m))return null;const cur=m.banner&&Object.values(DG_ART).includes(m.banner)?m.banner:"";
-  const save=v=>{const before=m.banner||"";if(v===before)return;write(updateDoc(charRef(m),{banner:v||deleteField(),updatedAt:nowIso()}));
-    toast(v?"Banner changed":"Back to your class hall",()=>write(updateDoc(charRef(m),{banner:before||deleteField(),updatedAt:nowIso()})),"Put back")};
   const seen=new Set(),arts=Object.entries(DG_ART).filter(([,f])=>!seen.has(f)&&seen.add(f)).sort((a,b)=>a[0].replace(/^The /,"").localeCompare(b[0].replace(/^The /,"")));
-  const tile=(f,label)=>h("button",{type:"button",class:"du-t"+(cur===f?" on":""),"aria-pressed":String(cur===f),title:label,onclick:()=>save(f)},
+  const box=h("div",{class:"du-grid"});
+  const tile=(f,label)=>h("button",{type:"button",class:"du-t"+(cur===f?" on":""),"aria-pressed":String(cur===f),title:label,onclick:e=>{for(const b of box.children){const on=b===e.currentTarget;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on))}el.dataset.v=f}},
     f?h("img",{src:`art/dungeons/sm/${f}.webp`,alt:"",loading:"lazy"}):h("span",{class:"du-none"},"Class hall"),h("span",{class:"du-l"},label));
-  return h("details",{class:"du",open:!!S.ui.duOpen,ontoggle:e=>{if(e.target.open!==!!S.ui.duOpen)setUi({duOpen:e.target.open})}},
+  box.append(tile("","Class hall (default)"),...arts.map(([n,f])=>tile(f,n)));
+  const el=h("details",{class:"du",id:"e-banner"},
     h("summary",{class:"btn ghost sm"},"Change your banner"),
-    h("div",{class:"du-body"},h("span",{class:"small ter"},"Pick a banner to go behind your character. Only you can change it; everyone sees it."),
-      h("div",{class:"du-grid"},tile("","Class hall (default)"),arts.map(([n,f])=>tile(f,n)))))}
+    h("div",{class:"du-body"},h("span",{class:"small ter"},"The picture behind your character. Everyone sees it."),box));
+  el.dataset.v=el.dataset.was=cur;return el}
 function mineSwitch(m){
   if(!isMine(m))return null;
   const mine=[...S.members,...S.alts].filter(x=>x===m||isMine(x)&&(x.isAlt||memberState(x)!=="former")).sort((a,b)=>(+b.level||0)-(+a.level||0)||nameOf(a).localeCompare(nameOf(b)));
@@ -6122,12 +6128,11 @@ function recordTitles(){if(!S.loaded||!S.user)return;
     const ever=m.titlesEver||{},add={};for(const x of l)if(!ever[x.k]&&!_tRec.has(id+"|"+x.k)){_tRec.add(id+"|"+x.k);add[x.k]=nowIso()}
     if(Object.keys(add).length)updateDoc(charRef(m),{titlesEver:{...ever,...add}}).catch(()=>{})}}
 // The title picker on a character page: current titles, former ones, or none.
+// In Edit character: which title shows by their name. Saved with the rest of the form.
 function titleChooser(m){if(!canEdit(m))return null;const held=titlesOf(m),past=titlesEverOf(m).filter(x=>!held.some(y=>y.k===x.k));
   if(!held.length&&!past.length)return null;const cur=shownTitle(m),val=m.titlePick==="none"?"none":cur?cur.k:"none";
-  const save=v=>{const before=m.titlePick;write(updateDoc(charRef(m),{titlePick:v,updatedAt:nowIso()}));
-    toast(v==="none"?"Title hidden":"Title updated",()=>write(updateDoc(charRef(m),{titlePick:before||deleteField(),updatedAt:nowIso()})),"Put back")};
-  return h("label",{class:"t-choose small"},h("span",{class:"ter"},"Title by your name"),
-    h("select",{onchange:e=>save(e.target.value)},
+  return h("label",{class:"f"},"Title by the name",
+    h("select",{id:"e-title","data-was":val},
       held.length?h("optgroup",{label:"Holding now"},held.map(x=>h("option",{value:x.k,selected:val===x.k},x.t))):null,
       past.length?h("optgroup",{label:"Earned before"},past.map(x=>h("option",{value:x.k,selected:val===x.k},"Former "+x.t))):null,
       h("option",{value:"none",selected:val==="none"},"No title")))}
@@ -6787,17 +6792,18 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
   const raids=new Map();for(const e of rows){const w=where.get(e[0]),r=w?w.raid:"Other";(raids.get(r)||raids.set(r,[]).get(r)).push(e)}
   const ri=n=>{const i=RAIDS.findIndex(r=>r[0]===n);return i<0?99:i},bi=b=>(where.get(b)||{i:99}).i;
   const open=S.ui.wlcOpen||{},fold=(key,sum,body)=>h("details",{class:"wlc-fold",open:!!open[key],ontoggle:e=>{if(e.target.open!==!!open[key])setUi({wlcOpen:{...open,[key]:e.target.open}})}},h("summary",{},sum),body);
-  const grid=wclParseGrid(x);
+  const grid=wclParseGrid(x),chart=wclParseChart(x);
   return h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raid logs"),
     h("div",{class:"wlc-tiles"},x.parse!=null?tile(String(x.parse),"best parse",parseCol(x.parse)):null,avg!=null&&x.parses.length>1?tile(String(avg),"average parse",parseCol(avg)):null,
       x[k]?tile(fmtN(x[k].v),"best "+k):null,tile(String(x.deaths),x.deaths===1?"death":"deaths")),
     wclRivalLine(m),
     best.length?h("div",{class:"wlc-sec"},h("h3",{class:"gt-eb"},best.length===1?"Best log":"Best logs"),h("ul",{class:"wlc-list"},best.map(row))):null,
-    [...raids.entries()].sort((a,b)=>ri(a[0])-ri(b[0])).map(([r,l])=>{const top=Math.max(...l.map(([,v])=>v.parse??-1));
-      return fold("r:"+r,[h("span",{class:"wlc-fold-n"},r),h("span",{class:"small ter"},l.length+(l.length===1?" boss":" bosses")),top>=0?parseTag(top,"Their best parse in "+r):null],
-        h("ul",{class:"wlc-list"},l.sort((a,b)=>bi(a[0])-bi(b[0])||a[0].localeCompare(b[0])).map(row)))}),
-    wclParseChart(x),
-    grid?fold("grid",h("span",{class:"wlc-fold-n"},"Boss by raid night"),grid):null,
+    // Everything else in one fold: each raid's bosses, the parse chart and the boss grid.
+    rows.length>best.length||chart||grid?fold("all",[h("span",{class:"wlc-fold-n"},"All raids"),h("span",{class:"small ter"},rows.length+(rows.length===1?" boss":" bosses"))],
+      h("div",{class:"wlc-all"},[...raids.entries()].sort((a,b)=>ri(a[0])-ri(b[0])).map(([r,l])=>{const top=Math.max(...l.map(([,v])=>v.parse??-1));
+          return h("div",{class:"wlc-sec"},h("h3",{class:"gt-eb wlc-r"},r,top>=0?parseTag(top,"Their best parse in "+r):null),
+            h("ul",{class:"wlc-list"},l.sort((a,b)=>bi(a[0])-bi(b[0])||a[0].localeCompare(b[0])).map(row)))}),
+        chart,grid)):null,
     h("p",{class:"small ter fn",style:"margin:0"},"Their best kill of each boss from the guild's Warcraft Logs. The bar is against the top "+(heal?"healer":"damage")+" that night."))}
 // Their parses night by night: each raid night's average parse as a dot in its colour, joined by a line, with faint
 // lines at 50, 75 and 95 (blue, purple, orange). Only once there are two nights to compare; the last ten.
@@ -7567,13 +7573,13 @@ function viewChar(coll,id){
   const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),ar=m.armory||{};
   const filledN=GEAR_ALL.filter(n=>(m.gear||{})[n]&&m.gear[n].id).length;
   const nums=[["Level",String(m.level||1)],ar.hk!==undefined?["Kills",(+ar.hk||0).toLocaleString("en-AU")]:null,
-    m.isAlt?null:["Dungeons",passportOf(m).length+" of "+DUNGEONS.length],ar.ilvl?["Item level",String(ar.ilvl)]:null,
+    m.isAlt?null:["Dungeons",passportOf(m).length+" of "+DUNGEONS.length],m.isAlt&&ar.ilvl?["Item level",String(ar.ilvl)]:null,
     m.isAlt?null:["Gear score",fmtN(gearScore(m))]].filter(Boolean);
   // Full-bleed profile: their armory render on their class hall, across the top of the page behind the name.
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   // A banner they picked (Dress up your page) replaces the class hall, and shows even without an armory render.
   const bleed=(()=>{const rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),ban=bannerOf(m);if(!real&&!ban)return null;const bg=ban||classBg(m)||genericBg(m);
-    return h("div",{class:"ch-bleed","aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:${real?`url("${renderPic(m)}")`:"none"};--bl-lg:${real?`url("${charPic(m,"render")}")`:"none"}`},h("b"))})();
+    return h("div",{class:"ch-bleed"+(real?" me":""),"aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:${real?`url("${renderPic(m)}")`:"none"};--bl-lg:${real?`url("${charPic(m,"render")}")`:"none"}`},h("b"))})();
   const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"btn ghost sm cal-back back-link"},"‹ Back to roster"),mineSwitch(m)),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
@@ -7586,23 +7592,25 @@ function viewChar(coll,id){
         h("div",{style:"display:flex;flex-direction:column;gap:.25rem;min-width:0"},h("h1",{},h("span",{class:"ch-nm"},nameOf(m)),streakOf(m)?flameEl(streakOf(m),"big"):null),
           h("p",{class:"sub ch-sub"},m.cls?classIcon(m.cls):null,[classLine(m),roleText(m)].filter(Boolean).join(" · ")),
           h("span",{class:"ch-lvbar",style:`--cc:${cc}`,"aria-hidden":"true"},h("i",{style:`width:${Math.min(100,Math.round((+m.level||1)/60*100))}%`})),
-          h("span",{class:"row ch-cardrow"},h("button",{type:"button",class:"btn sm ch-cardbtn",onclick:()=>openCard(m)},"Show card"),
-            h("button",{type:"button",class:"btn sm ghost ch-cardbtn",title:"A link that shows "+nameOf(m)+"'s card when you paste it in Discord",onclick:()=>copyCharLink(m)},"Copy link")),(()=>{const t=shownTitle(m);return t&&t.past?h("div",{class:"titles"},h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t)):null})(),titleTags(m),titleChooser(m),dressUp(m),firstTags(m),
+          // Titles and firsts share one line of badges. Picking a title or a banner is in Edit character.
+          h("div",{class:"ch-badges"},(()=>{const t=shownTitle(m);return t&&t.past?h("div",{class:"titles"},h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t)):null})(),titleTags(m),firstTags(m)),
           (()=>{const t=seenOf(m),sc=scribeOf(m);return t?h("p",{class:"ch-seen small ter"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Last seen "+ago(t))+(sc&&sc.zone?", in "+sc.zone:"")):null})()))),
-    can||isOfficer()?h("div",{class:"row"},moreMenu([
+    h("div",{class:"row ch-acts"},h("button",{type:"button",class:"btn",onclick:()=>openCard(m)},"Show card"),can||isOfficer()?[moreMenu([
         ["",null,"This character"],
+        ["Copy link for Discord",()=>copyCharLink(m)],
+        !m.isAlt&&owns(m)?["Add another of my characters",()=>openAddMine(m)]:null,
         !m.isAlt&&owns(m)?["Use on another device",()=>makeCode(m)]:null,
         !m.isAlt&&(can||isOfficer())?["Take off the site (opt out)",()=>openOptOut(m)]:null,
         isOfficer()&&!m.isAlt?["",null,"Officers"]:null,
         isOfficer()&&!m.isAlt&&Array.isArray(m.owners)&&!owns(m)?[isOfficerChar(m)?"Remove officer":"Make officer",()=>setOfficer(m,!isOfficerChar(m))]:null,
         isOfficer()&&!m.isAlt&&Array.isArray(m.owners)&&!owns(m)&&!isOfficerChar(m)?[isScribeChar(m)?"Remove guild scribe":"Make guild scribe (can upload the scribe file)",()=>setScribe(m,!isScribeChar(m))]:null,
         isOfficer()&&!m.isAlt&&Array.isArray(m.owners)&&m.owners.length?["Free up for claiming",()=>freeUp(m)]:null]),
-      can?h("button",{class:"btn primary",onclick:()=>openEdit(m)},"Edit character"):null)
+      can?h("button",{class:"btn primary",onclick:()=>openEdit(m)},"Edit character"):null]
       :(!m.isAlt&&!Array.isArray(m.owners))?h("div",{class:"claim-me"},h("button",{class:"btn rsu-go claim-go",type:"button",onclick:()=>claim(m)},"This is me"),h("span",{class:"small ter"},"Claim it to set your status, keep your gear fresh and sign up for raids."))
       :!m.isAlt&&S.user?(myReq(m)?h("div",{class:"ask-wait"},h("span",{class:"small"},"You asked to edit this from here "+(ago(m.ownerReq.at)||"just now")+". An officer, or a device that already has it, can approve."),
           h("button",{class:"btn sm ghost",type:"button",onclick:()=>cancelAsk(m)},"Cancel"))
         :h("div",{class:"ask-wait"},h("button",{class:"btn",type:"button",title:"It's claimed on another phone or computer. This asks for this one to be added; an officer or your other device approves it.",onclick:()=>askDevice(m)},"This is me, on a new device"),
-          h("span",{class:"small ter ask-why"},"It's claimed on another phone or computer. This asks for this one to be added; an officer or your other device approves it."))):null)),
+          h("span",{class:"small ter ask-why"},"It's claimed on another phone or computer. This asks for this one to be added; an officer or your other device approves it."))):null))),
     dupeBanner(m),
     reqOf(m)&&!myReq(m)&&(owns(m)||isOfficer())?h("div",{class:"card ask",style:"margin-top:1rem"},askRow(m)):null];
   out.push(h("section",{class:"totals ch-nums t"+Math.min(4,nums.length),"aria-label":"At a glance"},nums.map(([l,v])=>h("div",{class:"total"},h("b",{},v),h("span",{},l)))));
@@ -7639,8 +7647,10 @@ function viewChar(coll,id){
     const btns=[...nav.querySelectorAll("button")],p=new Map(btns.map((b,i)=>[b,[pos(b),i]]));
     btns.sort((a,b)=>p.get(a)[0]-p.get(b)[0]||p.get(a)[1]-p.get(b)[1]);nav.append(...btns)};
   const spy=nav=>{order(nav);if(viewChar.io)viewChar.io.disconnect();if(!window.IntersectionObserver)return;const btns=[...nav.querySelectorAll("button")];
-    const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=e.target.id.slice(4);
-      for(const b of btns){const on=b.dataset.k===k;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}}},{rootMargin:"-25% 0px -65% 0px"});
+    // Nothing is lit while you're above the first section.
+    const inView=new Set();const io=new IntersectionObserver(es=>{for(const e of es){const k=e.target.id.slice(4);inView.delete(k);if(e.isIntersecting)inView.add(k)}
+      const cur=[...inView].pop();for(const b of btns){const on=b.dataset.k===cur;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}
+      if(!cur&&scrollY<200)nav.scrollTo({left:0})},{rootMargin:"-25% 0px -65% 0px"});
     for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
   const goTo=(k,smooth)=>{const el=document.getElementById("sec-"+k);if(el&&el.openFold)el.openFold();if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
   // Computers: once the page is drawn, the Spellbook and then Professions move to the narrow column, each only if that
@@ -7688,9 +7698,13 @@ function trophiesOf(m){const out=[],add=(g,l,c,at,href)=>out.push({g,l,c,at:at||
   for(const[n,l]of[[12,"A year"],[6,"Six months"],[3,"Three months"],[1,"A month"]])if(mo>=n){add(n===12?"1y":n+"m",l+" in the guild","#c98b8b",new Date(j+n*30.44*864e5).toISOString());break}
   return out}
 function trophyCard(m){if(m.isAlt)return null;const l=trophiesOf(m);if(!l.length)return null;
+  // What they hold and have earned comes first. Titles they've lost sit in one line underneath.
+  const now=l.filter(x=>x.g!=="Ex"),was=l.filter(x=>x.g==="Ex");
+  const list=(a,c)=>h("ul",{class:"tro"+c},a.map(x=>h("li",{},h(x.href?"a":"span",{class:"tro-i",href:x.href||null,style:`--tc:${x.c}`},
+      h("span",{class:"tro-seal","aria-hidden":"true"},x.g),h("span",{class:"tro-l"},x.l),x.at?h("span",{class:"tro-d"},dayMonth(x.at)):null))));
   return h("section",{class:"card tro-card","aria-labelledby":"tro-h"},h("div",{class:"spread"},h("h2",{id:"tro-h"},"Trophy Shelf"),h("span",{class:"small ter"},l.length+(l.length===1?" trophy":" trophies"))),
-    h("ul",{class:"tro"},l.map(x=>h("li",{},h(x.href?"a":"span",{class:"tro-i",href:x.href||null,style:`--tc:${x.c}`},
-      h("span",{class:"tro-seal","aria-hidden":"true"},x.g),h("span",{class:"tro-l"},x.l),x.at?h("span",{class:"tro-d"},dayMonth(x.at)):null)))))}
+    now.length?list(now," now"):null,
+    was.length?h("details",{class:"wlc-fold tro-was",open:!!S.ui.troWas||null,ontoggle:e=>{S.ui.troWas=e.target.open}},h("summary",{},h("span",{class:"wlc-fold-n"},"Titles held before"),h("span",{class:"small ter"},String(was.length))),list(was,"")):null)}
 
 /* ---------- Records: arrows since Monday, who's closest, and title history ---------- */
 // Where each board stood on Monday, worked out from what's saved: kills from the weekly count, levels from each
@@ -7761,7 +7775,8 @@ function gearRow(m,name,side){const g=(m.gear||{})[name];
 // top of the character page, so it doesn't take a whole block of the page.
 function openCard(m){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const sec=cardSection(m);
   f.replaceChildren(h("div",{class:"card-dlg"},...sec.childNodes),
-    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close")));
+    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",title:"A link that shows "+nameOf(m)+"'s card when you paste it in Discord",onclick:()=>copyCharLink(m)},"Copy link"),
+      h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close")));
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
@@ -8209,6 +8224,7 @@ function openEdit(m,opts={}){
       synced?null:[h("div",{class:"arm-find"},armBtn,armMsg),lab("Race",fRace),lab("Class",fCls),lab("Level",fLvl)],
       lab("Role",fRole),lab("Can also play",fRole2),
       isAlt?null:h("label",{class:"f"},h("span",{},"Joined the guild ",h("span",{class:"small ter"},"(optional)")),fJoined)),
+    ...(m?[titleChooser(m),dressUp(m)].filter(Boolean).map((x,i,l)=>l.length>1&&i?null:h("fieldset",{},h("legend",{},isMine(m)?"Your page":"Their page"),...l)):[]),
     h("p",{class:"small ter",style:"margin:0"},synced
       ?"From the armory: level "+(d.level||1)+" "+classLine(d)+". Level, class, professions and gear update by themselves every hour."
       :"Once the armory finds "+(m?nameOf(m):"your character")+" (from level 10, after a logout), level, professions and gear fill in by themselves."),
@@ -8230,6 +8246,9 @@ function openEdit(m,opts={}){
     if(!m){body.journey=[];body.createdAt=nowIso()}
     // Picked a role by hand: the armory sync won't change it from then on.
     if(m&&(fRole.value!==d.role||r2!==(d.role2||"")))body.roleEditedAt=nowIso();
+    const tp=f.querySelector("#e-title"),bn=f.querySelector("#e-banner");
+    if(tp&&tp.value!==tp.dataset.was)body.titlePick=tp.value;
+    if(bn&&bn.dataset.v!==bn.dataset.was)body.banner=bn.dataset.v||deleteField();
     if(isAlt)body.owner=owner;
     else{if(!m&&opts.self)body.owners=[S.user.uid];body.joined=fJoined.value||""}
     const ref=id?doc(db,isAlt?"alts":"members",id):doc(collection(db,isAlt?"alts":"members"));
@@ -8385,6 +8404,8 @@ function openAsks(){const dlg=$("#dlg"),f=$("#dlgForm");
 // Your other characters (alts): every character this device can edit. Adding one gives it the same devices as this one.
 function myCharsCard(m){if(m.isAlt||!owns(m))return null;
   const mine=S.members.filter(x=>owns(x)&&x.id!==m.id).sort((a,b)=>(+b.level||0)-(+a.level||0)),isMain=me()&&me().id===m.id;
+  // No alts yet: nothing to show, so no card. Adding one is under More.
+  if(!mine.length&&isMain)return null;
   return h("section",{class:"card mc","aria-labelledby":"mc-h"},
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"mc-h"},"My Characters"),
       !isMain?h("button",{type:"button",class:"btn sm ghost",onclick:()=>makeMain(m)},"Make this my main"):h("span",{class:"tag"},"Main")),
