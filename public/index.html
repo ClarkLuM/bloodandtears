@@ -3060,9 +3060,9 @@ const RAIDS=[["Barrow Deeps",10,{Tank:2,Healer:3,DPS:5},""],["Hyjal Summit",20,{
   ["Onyxia's Lair",40,{Tank:5,Healer:10,DPS:25},"Needs the Drakefire Amulet in your bags. The Horde quest chain starts with Warlord Goretooth in the Badlands."]];
 const DISCORD_RE=/^https:\/\/(discord\.gg|(www\.)?discord\.com\/invite)\/[A-Za-z0-9-]+\/?$/;
 const PAGES=[["roster","Roster"],["lfg","Dungeons"],["raids","Raids"],["professions","Professions"],["records","Records"]];
-// The menus. Dungeons and Professions have no tab of their own (23 Dec 2026, Clark: hardly pressed). They open from a
-// row at the top of Raids and Records, and light that tab up.
-const NAV_IN={lfg:"raids",professions:"records"},NAV=PAGES.filter(p=>!NAV_IN[p[0]]),navOn=page=>NAV_IN[page]||page;
+// The menus. Professions has no tab of its own (23 Dec 2026, Clark: hardly pressed). It opens from a row at the top of
+// Records and lights that tab up. Dungeons and Raids both keep their tabs.
+const NAV_IN={professions:"records"},NAV=PAGES.filter(p=>!NAV_IN[p[0]]),navOn=page=>NAV_IN[page]||page;
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 function h(tag,attrs,...kids){const el=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==="class")el.className=v;else if(k==="style")el.style.cssText=v;else if(k.startsWith("on"))el.addEventListener(k.slice(2),v);else if(k==="value"&&(tag==="input"||tag==="textarea"||tag==="select"))el.value=v;else el.setAttribute(k,v===true?"":v)}for(const k of kids.flat(Infinity)){if(k==null||k===false)continue;el.append(k.nodeType?k:document.createTextNode(String(k)))}return el}
@@ -3383,7 +3383,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-23","A shorter menu","Dungeons now opens from the top of Raids, and Professions from the top of Records. Search and old links still find both.","#raids"],
+  ["2026-12-23","Professions moved into Records","Need something made? Tap the row at the top of Records to find a crafter. Search and old links still find it too.","#records"],
   ["2026-12-23","Less scrolling","Dungeons, Raids and Records are shorter. The dungeon list ticks off the ones you have stamped, raid nights open one boss at a time on phones, and long lists on Records fold up until you tap them.","#lfg"],
   ["2026-12-23","A tidier roster","The list now starts near the top, with full names and professions as icons. Tap Tanks, Healers or DPS above it to show just those people. Streaks and statuses moved inside each opened row.","#roster"],
   ["2026-12-22","A handier roster","Open a row to see the last few things they did. Tap a role or class in Guild Makeup to show just those people, or Near my level to find someone to level with. On computers, hover a row to see their character. On Records, the new Our Guild card has a class photo of everyone, and Guild in numbers shows what we're made of.","#roster"],
@@ -5436,7 +5436,7 @@ async function loadWidget(){
 // out in game and on Discord.
 function viewLfg(){
   const my=me();
-  return[h("div",{},h("a",{class:"btn ghost sm cal-back",href:"#raids"},"‹ Back to Raids")),h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/blackfathom.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Open one to see who's in range, who's been and what drops.")))),
+  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/blackfathom.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Open one to see who's in range, who's been and what drops.")))),
     goodForYou(),rangeBoard()]}
 // Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
 // ones where the most guildies in range still need the stamp (somewhere you can help), then the
@@ -6374,7 +6374,6 @@ function viewRaids(){
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
   return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/onyxia.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Raids posted with Raid Helper in Discord, and who's coming.")))),
-    pageRow("lfg","Running a dungeon?","See who's in range."),
     raidNumbers(),
     raidsCard(),
     raidTabs(tab),
