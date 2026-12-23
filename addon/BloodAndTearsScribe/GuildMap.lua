@@ -1,10 +1,9 @@
 -- Blood and Tears Scribe: guildies on the world map (0.24.0).
--- Two things are drawn. The guild list says which zone everyone online is in, so on a continent map (or all of Azeroth) they get a dot in
--- that zone or at their dungeon's entrance, and on a zone map hovering the scribe's button names who else is there: that needs
--- nothing from them.
--- A guildie who runs the scribe and shares where they are is a dot in the right spot instead.
--- Sharing goes to the guild only and stops inside dungeons, raids and battlegrounds. Everything here is on until it's
--- turned off: "Guildies on the world map" in Settings (mapOn) switches off all of it, sharing included.
+-- Guildies who run the scribe and share where they are get a dot in their spot, in their class colour. Everyone else is
+-- left out (Clark, 23 Dec 2026: the guild list only gives a zone, and rough dots got in the way). In a dungeon or raid
+-- the scribe only says "inside"; they're drawn at the entrance of the place the guild list says they're in.
+-- Sharing goes to the guild only, and never your spot inside dungeons, raids and battlegrounds. Everything here is on until it's
+-- turned off: "Guildies with the scribe on the world map" in Settings (mapOn) switches off all of it, sharing included.
 local _, NS = ...
 local k = NS and NS.k
 if not k then return end
@@ -24,7 +23,6 @@ end
 ---------------------------------------------------------------- sending where you are
 -- Your zone's map and your place on it (0 to 1), or nil where the scribe doesn't share.
 local function whereAmI()
-  if IsInInstance and IsInInstance() then return nil end
   local id = C_Map.GetBestMapForUnit("player")
   if not plain(id) then return nil end
   local i = mapInfo(id)
@@ -36,24 +34,27 @@ local function whereAmI()
   if not (plain(x) and plain(y)) or (x == 0 and y == 0) then return nil end
   return id, x, y
 end
-local last   -- what was last sent: { map, x, y, t }, or nil when the others think you aren't sharing
+local last   -- what was last sent: { map, x, y, t } (map 0: inside an instance), or nil when the others think you aren't sharing
 local function tick()
   local db = DB()
   if not db then return end
   local id, x, y
   if db.ui.mapOn and db.ui.mapShare then
-    local ok, a, b, c = pcall(whereAmI)
-    if ok then id, x, y = a, b, c end
+    if IsInInstance and IsInInstance() then id, x, y = 0, 0, 0
+    else
+      local ok, a, b, c = pcall(whereAmI)
+      if ok then id, x, y = a, b, c end
+    end
   end
   if not id then
-    if last then last = nil; ui.sendSpot("W~0") end   -- turned off, or gone into an instance: take the dot away
+    if last then last = nil; ui.sendSpot("W~0") end   -- turned off, or nowhere on the map: take the dot away
     return
   end
   local t = now()
   local moved = not last or last[1] ~= id or math.abs(last[2] - x) + math.abs(last[3] - y) > 0.004
   if moved or t - last[4] >= STILL then
     last = { id, x, y, t }
-    ui.sendSpot(("W~%d~%d~%d"):format(id, math.floor(x * 1000 + 0.5), math.floor(y * 1000 + 0.5)))
+    ui.sendSpot(id == 0 and "W~0~1" or ("W~%d~%d~%d"):format(id, math.floor(x * 1000 + 0.5), math.floor(y * 1000 + 0.5)))
   end
 end
 C_Timer.NewTicker(MOVING, function() pcall(tick) end)
@@ -64,6 +65,7 @@ ui.heardSpot = function(from, msg)
   local id, x, y = msg:match("^W~(%d+)~(%d+)~(%d+)$")
   id, x, y = tonumber(id), tonumber(x), tonumber(y)
   if id and id > 0 and id < 1e6 and x <= 1000 and y <= 1000 then spots[name] = { id, x / 1000, y / 1000, now() }
+  elseif msg == "W~0~1" then spots[name] = { 0, 0, 0, now() }
   else spots[name] = nil end
   draw()
 end
@@ -104,22 +106,6 @@ local function onMap(id, x, y, shown)
     if p then return p:GetXY() end
   end)
   if ok and plain(rx) and plain(ry) and rx >= 0 and rx <= 1 and ry >= 0 and ry <= 1 then return rx, ry end
-end
--- The middle of each zone on a continent map or on Azeroth, by zone name (the guild list only gives names).
-local middles = {}
-local function zoneMiddles(cont)
-  if middles[cont] then return middles[cont] end
-  local out, any = {}, false
-  local ok, kids = pcall(C_Map.GetMapChildrenInfo, cont, 3, true)
-  for _, z in ipairs(ok and kids or {}) do
-    local ok2, l, r, t, b = pcall(C_Map.GetMapRectOnMap, z.mapID, cont)
-    if cont == AZEROTH then
-      local x, y = onAzeroth(z.mapID, 0.5, 0.5)
-      if x and z.name then out[z.name] = { x, y }; any = true end
-    elseif ok2 and l and r and t and b and z.name then out[z.name] = { (l + r) / 2, (t + b) / 2 }; any = true end
-  end
-  if any then middles[cont] = out end
-  return out
 end
 -- Opens the world map on a zone, by name (from the Today tab). The game doesn't let addons do this in a fight.
 ui.openZone = function(name)
@@ -177,72 +163,35 @@ local function zoneId(name)
   end
   return zoneIds[name]
 end
--- What to draw on a map w by h pixels big on screen: dots { o, x, y, about } for one guildie, badges { x, y, who } for
--- several, and who's in this zone somewhere. Everyone gets a dot of their own if there's room. A number stands for
--- people in the same dungeon, spots that would cover each other, and more guildies in a zone than fit as dots.
-local COVER, APART, MOST = 7, 14, 7   -- pixels: spots closer than this become one number; room each dot gets; dots per zone
+-- What to draw on a map w by h pixels big on screen: dots { o, x, y, inside } for one guildie, badges { x, y, who } for
+-- several in the same dungeon or so close together that their dots would cover each other.
+local COVER = 7   -- pixels: spots closer than this become one number
 ui.mapPlan = function(shown, w, h)
-  local dots, badges, here = {}, {}, {}
+  local dots, badges, put = {}, {}, {}
   local db, i = DB(), mapInfo(shown)
-  if not db or not db.ui.mapOn or db.ui.mapShow == false or not i or (i.mapType < 2 and shown ~= AZEROTH) then return dots, badges, here end
+  if not db or not db.ui.mapOn or db.ui.mapShow == false or not i or (i.mapType < 2 and shown ~= AZEROTH) then return dots, badges end
   w, h = w or 1002, h or 668
-  local mates, t, inside, by, order, put = grouped(), now(), {}, {}, {}, {}
-  local mid = (i.mapType == 2 or shown == AZEROTH) and zoneMiddles(shown) or nil
-  local function near(x, y, px)
-    for _, p in ipairs(put) do if ((p.x - x) * w) ^ 2 + ((p.y - y) * h) ^ 2 < px * px then return p end end
-  end
-  local function place(x, y, who, about)
-    local p = near(x, y, COVER)
-    if p then for _, o in ipairs(who) do p.who[#p.who + 1] = o end
-    else put[#put + 1] = { x = x, y = y, who = who, about = about } end
-  end
-  local function group(set, key, o)
-    if not set[key] then set[key] = {}; order[#order + 1] = { set, key } end
-    table.insert(set[key], o)
-  end
+  local mates, t = grouped(), now()
   for _, o in ipairs(ui.online()) do
-    if not ui.isMe(o.name) and not mates[o.name] then
-      local s, x, y = spots[o.name], nil, nil
-      if s and t - s[4] <= STALE then x, y = onMap(s[1], s[2], s[3], shown) end
-      if x then place(x, y, { o })
-      elseif o.zone and entrance(o.zone) then group(inside, o.zone, o)
-      elseif mid and o.zone and mid[o.zone] then group(by, o.zone, o)
-      elseif not mid and o.zone and o.zone == i.name then here[#here + 1] = o end
-    end
-  end
-  table.sort(order, function(a, b) return a[2] < b[2] end)   -- so dots don't swap places from one draw to the next
-  for _, g in ipairs(order) do
-    if g[1] == inside then
-      local e = entrance(g[2])
-      local id, x, y = zoneId(e[1]), nil, nil
-      if id then x, y = onMap(id, e[2] or 0.5, e[3] or 0.5, shown) end
-      if x then place(x, y, inside[g[2]], "In ") end
-    end
-  end
-  for _, g in ipairs(order) do
-    if g[1] == by then
-      local who, m = by[g[2]], mid[g[2]]
-      if #who > MOST then place(m[1], m[2], who, "Somewhere in ")
-      else
-        -- Only the zone is known, so these can move over: the middle first, then a ring around it.
-        table.sort(who, function(a, b) return a.name < b.name end)
-        for _, o in ipairs(who) do
-          local fx, fy
-          for step = 0, 6 do
-            local a = step * math.pi / 3
-            local x, y = m[1] + (step > 0 and math.cos(a) * (APART + 0.5) / w or 0), m[2] + (step > 0 and math.sin(a) * (APART + 0.5) / h or 0)
-            if not near(x, y, APART) then fx, fy = x, y; break end
-          end
-          if fx then put[#put + 1] = { x = fx, y = fy, who = { o }, about = "Somewhere in " }
-          else local p = near(m[1], m[2], APART * 2); if p then p.who[#p.who + 1] = o end end
-        end
+    local s, x, y = spots[o.name], nil, nil
+    if s and t - s[4] <= STALE and not ui.isMe(o.name) and not mates[o.name] then
+      local e = s[1] == 0 and o.zone and entrance(o.zone)
+      if s[1] ~= 0 then x, y = onMap(s[1], s[2], s[3], shown)
+      elseif e then
+        local id = zoneId(e[1])
+        if id then x, y = onMap(id, e[2] or 0.5, e[3] or 0.5, shown) end
+      end
+      if x then
+        local near
+        for _, p in ipairs(put) do if ((p.x - x) * w) ^ 2 + ((p.y - y) * h) ^ 2 < COVER * COVER then near = p; break end end
+        if near then table.insert(near.who, o) else put[#put + 1] = { x = x, y = y, who = { o }, inside = s[1] == 0 } end
       end
     end
   end
   for _, p in ipairs(put) do
-    if #p.who == 1 then dots[#dots + 1] = { o = p.who[1], x = p.x, y = p.y, about = p.about } else badges[#badges + 1] = p end
+    if #p.who == 1 then dots[#dots + 1] = { o = p.who[1], x = p.x, y = p.y, inside = p.inside } else badges[#badges + 1] = p end
   end
-  return dots, badges, here
+  return dots, badges
 end
 
 ---------------------------------------------------------------- drawing
@@ -305,22 +254,21 @@ local function setup()
     p:SetPoint("CENTER", canvas, "TOPLEFT", x * canvas:GetWidth() / scale, -y * canvas:GetHeight() / scale)
     p:Show()
   end
-  local inZone = {}   -- on a zone map: guildies somewhere in it whose spot isn't known, for the button's hover
   local function redraw()
     for i = 1, #pins do pins[i]:Hide() end
-    used = 0; inZone = {}
+    used = 0
     if not map:IsShown() then return end
     local shown = map:GetMapID()
     if not shown then return end
     local zoom = canvas:GetScale() or 1
-    local dots, badges, here = ui.mapPlan(shown, canvas:GetWidth() * zoom, canvas:GetHeight() * zoom)
+    local dots, badges = ui.mapPlan(shown, canvas:GetWidth() * zoom, canvas:GetHeight() * zoom)
     local size = groupDot()
     for _, d in ipairs(dots) do
       local p, o = pin(size + 2, 3.25), d.o   -- in the class colour like the game's own for your group, with a white ring to tell them apart
       local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[o.class] or { r = 1, g = 0.82, b = 0 }
       p.ring:SetVertexColor(0, 0, 0, 1); p.rim:Show(); p.gap:Show();   -- black on both sides of the ring, so yellow shows on a yellow map
       p.back:SetVertexColor(c.r, c.g, c.b, 1); p.n:Hide()
-      p.lines = { line(o), DIM .. (d.about or "") .. (o.zone or "") .. "|r" }
+      p.lines = { line(o), DIM .. (d.inside and "In " or "") .. (o.zone or "") .. "|r" }
       put(p, d.x, d.y)
     end
     for _, b in ipairs(badges) do
@@ -334,7 +282,6 @@ local function setup()
       end
       put(p, b.x, b.y)
     end
-    inZone = here
   end
   draw = function() if map:IsShown() then pcall(redraw) end end
   ui.drawMap = redraw
@@ -357,17 +304,10 @@ local function setup()
     local db = DB(); if not db then return end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("Guildies on the map")
-    if #inZone > 0 then
-      GameTooltip:AddLine("Somewhere in this zone:", 0.6, 0.6, 0.6)
-      for i, o in ipairs(inZone) do
-        if i > 15 then GameTooltip:AddLine("and " .. (#inZone - 15) .. " more", 0.6, 0.6, 0.6); break end
-        GameTooltip:AddLine(line(o), 1, 1, 1)
-      end
-    end
     GameTooltip:AddLine(db.ui.mapShow ~= false and "Click: hide them" or "Click: show them", 1, 1, 1)
     GameTooltip:AddLine(db.ui.mapShare and "Right-click: stop sharing where you are" or "Right-click: share where you are", 1, 1, 1)
-    GameTooltip:AddLine(db.ui.mapShare and "Guildies with the scribe see your spot, except in dungeons, raids and battlegrounds."
-      or "Guildies only see which zone you're in.", 0.6, 0.6, 0.6, true)
+    GameTooltip:AddLine(db.ui.mapShare and "Shows guildies who run the scribe and share. They see you too; in a dungeon or raid, only its entrance."
+      or "You aren't on their maps. Guildies with the scribe who share show on yours.", 0.6, 0.6, 0.6, true)
     GameTooltip:AddLine("Turn all of this off in the scribe's settings.", 0.6, 0.6, 0.6)
     GameTooltip:Show()
   end

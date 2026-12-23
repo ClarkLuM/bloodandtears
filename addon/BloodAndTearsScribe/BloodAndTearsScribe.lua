@@ -1485,8 +1485,8 @@ end
 check("lock", "Lock the window in place", -164)
 check("share", "Share notes with guildies who run the scribe too", -188)
 check("makers", "Show which guildies can make an item, on its tooltip", -260)
-check("mapOn", "Guildies on the world map", -212, function() ui.mapChanged() end)
-check("mapShare", "Share where you are with guildies who run the scribe", -236, function() ui.mapChanged() end)
+check("mapOn", "Guildies with the scribe on the world map", -212, function() ui.mapChanged() end)
+check("mapShare", "Share where you are with them", -236, function() ui.mapChanged() end)
 -- Your main, for "alt of" on your other characters (here, and for other scribes over the sharing).
 local mainLabel = text(ui.setPage, "GameFontHighlightSmall"); mainLabel:SetPoint("TOPLEFT", 16, -158)
 local mainBtn = wowButton(CreateFrame("Button", nil, ui.setPage, "UIPanelButtonTemplate"), 160, 22, "")
@@ -1521,7 +1521,7 @@ do
   if t.SetSpacing then t:SetSpacing(3) end
   head:SetText("What's new in " .. ui.ver)
   t:SetText(GOLD .. "New layout|r  The next raid up top, and everyone online grouped by place. Click a place to open its map.\n"
-    .. GOLD .. "Guildies on the map|r  A dot in their class colour, or a number for a group in a dungeon. Your own spot is shared with the guild unless you turn it off in Settings.\n"
+    .. GOLD .. "Guildies on the map|r  Guildies who run the scribe are dots in their class colour, or a number for a group in a dungeon. Your own spot is shared with the guild unless you turn it off in Settings.\n"
     .. GOLD .. "Who can make it|r  Item tooltips name the guildies who can craft it.\n"
     .. GOLD .. "Looking for group|r  Tick it on Today and pick a dungeon. Other scribes see it beside your name.\n"
     .. GOLD .. "Raid night|r  In the raid group, the top of the window names sign-ups who aren't there yet.")
