@@ -6555,6 +6555,8 @@ function wclNights(){const g=new Map();for(const r of wclReports()){const d=pert
 // Raid MVP: the guildie with the best average parse over a night's boss kills (more kills wins a tie).
 function wclMvp(rs){const by=new Map();for(const r of rs)for(const f of r.fights||[]){if(!f.kill)continue;
     for(const[n,p]of f.parse||[]){const m=wclMember(r,n);if(!m)continue;const o=by.get(m.id)||by.set(m.id,{m,s:0,n:0}).get(m.id);o.s+=p;o.n++}}
+  // With only one guildie on the parses there is nobody to beat, so no MVP.
+  if(by.size<2)return null;
   let best=null;for(const o of by.values()){o.p=Math.round(o.s/o.n);if(!best||o.p>best.p||o.p===best.p&&o.n>best.n)best=o}return best}
 // Logs that aren't public come with names hidden ("Player (3)"), but each player's class and spec are still there.
 // So each hidden player is matched to who was really in the raid that day (the guild scribe's note, else Raid Helper
