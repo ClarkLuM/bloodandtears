@@ -2952,6 +2952,13 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 .rec-craft{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;padding:.5rem .875rem;border:1px solid var(--sep);border-radius:var(--r-lg);color:var(--sec);text-decoration:none}
 .rec-craft b{color:var(--text);font-weight:600}.rec-craft-i,.rec-craft-i svg{display:block;width:1.25rem;height:1.25rem;flex:none;color:var(--gilt)}.rec-craft-t{flex:1;min-width:0}.rec-craft-go{color:var(--gilt)}
 @media (hover:hover) and (pointer:fine){.rec-craft:hover{border-color:var(--gilt)}}
+/* Raid nights: the night in short, and who came as one line per role once it's over */
+.night-best{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.75rem 1.25rem;margin:0;padding:.25rem 0 .5rem}.nb-c{min-width:0}
+.nb-c dt{font-size:var(--fs-caption);color:var(--ter)}.nb-c dd{margin:0;display:flex;flex-direction:column;min-width:0}.nb-w{display:flex;align-items:center;gap:.375rem;font-weight:600;min-width:0}
+.rsu.rn-who{flex-wrap:nowrap}.rsu-groups.tight{grid-template-columns:minmax(0,1fr);gap:0}
+.rn-who .tight .rsu-g{background:none;border:0;border-top:1px solid var(--sep);border-radius:0;padding:.625rem 0;flex-direction:row;gap:.25rem 1rem;align-items:flex-start}.rn-who .tight .rsu-g:first-child{border-top:0}
+.tight .rsu-g h3{min-height:2.5rem;flex:0 0 7rem}.tight .rsu-list{flex:1;min-width:0}.tight .rsu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.25rem 1rem}.tight .rsu-row{border-top:0;padding:0;min-height:2.5rem}
+@media (max-width:640px){.night-best{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1rem}.rn-who .tight .rsu-g{flex-direction:column;align-items:stretch}.tight .rsu-g h3{min-height:0;flex:none}.tight .rsu-row .crew-f{width:1.5rem;height:1.5rem;margin:0}.tight .rsu-row{gap:.375rem}.tight .rsu-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .5rem}}
 .rc-ask{color:var(--sec)}.rc-ask.yes{font-weight:600;color:#8fd08a}:root[data-theme="light"] .rc-ask.yes{color:#23603a}
 .rc-ws{display:none}.rc-chip.away{opacity:.7;font-style:italic}.rc.none .rc-name{opacity:.85}
 @media (max-width:640px){.rc-wl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rc-ws{display:inline}.rf-picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}.rf-picks::-webkit-scrollbar{display:none}.rf-pick{flex:none;min-height:2.25rem}.rc .rc-chev{width:2.75rem;height:2.75rem}}
@@ -6712,6 +6719,17 @@ function wlBossList(rs){const bosses=[];for(const r of rs)for(const f of r.fight
 const wlShown=b=>b.pulls.find(x=>x.id===(S.ui.wlPull||{})[b.r.code+"|"+b.boss])||b.pulls.find(f=>f.kill)||null;
 // Bosses you unticked under Choose, so they stay out of the picture.
 const wlLeftOut=bk=>!!(S.ui.wlOut||{})[bk];
+// The night in short, above the bosses: the best damage and healing on a kill, the boss that took the most pulls, and the
+// MVP once there are parses. Only with two or more kills; a one-boss night already says it all below.
+function nightBest(rs,bosses){
+  const kills=bosses.flatMap(b=>b.pulls.filter(f=>f.kill).map(f=>({b,f})));if(new Set(kills.map(x=>x.b.boss)).size<2)return null;
+  const top=k=>{let best=null;for(const{b,f}of kills)for(const x of f[k]||[]){const m=wclMember(b.r,x[0]);if(!m)continue;const v=perSec(x[2],f.ms);if(!best||v>best.v)best={m,v,boss:b.boss}}return best};
+  const d=top("dmg"),hl=top("heal"),mvp=wclMvp(rs),hard=[...bosses].sort((a,b)=>b.pulls.length-a.pulls.length)[0];
+  const cell=(label,who,sub)=>h("div",{class:"nb-c"},h("dt",{},label),h("dd",{},who,h("span",{class:"small ter"},sub)));
+  const p=m=>h("span",{class:"nb-w",style:"--cc:"+(CLASSES[m.cls]||"#bfaea9")},classIcon(m.cls),charLink(m));
+  return h("dl",{class:"night-best"},mvp?cell("Raid MVP",p(mvp.m),["average parse ",parseTag(mvp.p,"Average parse over "+mvp.n+" boss kills")]):null,
+    d?cell("Best damage",p(d.m),fmtN(d.v)+" dps on "+d.boss):null,hl?cell("Best healing",p(hl.m),fmtN(hl.v)+" hps on "+hl.boss):null,
+    hard.pulls.length>1?cell("Hardest boss",h("span",{class:"nb-w"},hard.boss),hard.pulls.length+" pulls"+(hard.pulls.some(f=>f.kill)?", then down":", not killed")):null)}
 function wclRaidCard(t,inner,raid){const rs=wclFor(t,raid);if(!rs.length)return null;
   // One card per boss: a strip with a block per pull (how much health the boss had left, gold for the kill), then for
   // the kill the damage and healing as bars in class colour, with parse badges.
@@ -6740,7 +6758,7 @@ function wclRaidCard(t,inner,raid){const rs=wclFor(t,raid);if(!rs.length)return 
     return h("li",{class:"wl-b"+(isOpen?"":" shut")+(kill?" kill":"")+(art?" art":"")+(pickOn&&out?" wl-out":""),style:art?`--art:url("${art}")`:null},
       pickOn?h("label",{class:"wl-pick"},h("input",{type:"checkbox",checked:!out,onchange:e=>setUi({wlOut:{...(S.ui.wlOut||{}),[bk]:!e.target.checked}},true)}),
         h("span",{},out?"Left out of the picture":"In the picture"+(wipe?" (pull "+pullNo(b.r,f)+", the wipe)":""))):null,
-      h("div",{class:"wl-head"},h("div",{},h("h3",{},b.boss),h("p",{class:"small",style:"margin:0"},kill?[h("b",{class:"wl-gold"},"Killed in "+mss(kill.ms)),b.pulls.length>1?" on pull "+pullNo(b.r,kill):" first try"]:[h("b",{},"Not down yet"),", best try "+Math.min(...b.pulls.map(f=>f.pct||100))+"% left"],
+      h("div",{class:"wl-head"},h("div",{},h("h3",{},b.boss),h("p",{class:"small",style:"margin:0"},kill?[h("b",{class:"wl-gold"},"Killed in "+mss(kill.ms)),b.pulls.length>1?" on pull "+pullNo(b.r,kill):" first try"]:[h("b",{},"Not killed"),", best try "+Math.round(Math.min(...b.pulls.map(f=>f.pct||100)))+"% left"],
           deaths?" · "+deaths+(deaths===1?" guildie death":" guildie deaths"):null),
           bd||bh?h("p",{class:"small ter wl-best"},[bd&&nameOf(wclMember(b.r,bd[0]))+" "+fmtN(perSec(bd[2],f.ms))+" dps",bh&&nameOf(wclMember(b.r,bh[0]))+" "+fmtN(perSec(bh[2],f.ms))+" hps"].filter(Boolean).join(" · ")):null),
         pickOn||wide?null:h("button",{type:"button",class:"cm-tog wl-tog","aria-expanded":String(isOpen),"aria-label":(isOpen?"Hide ":"Show ")+b.boss+"'s numbers",onclick:()=>setUi({wlOpen:{...(S.ui.wlOpen||{}),[bk]:!isOpen}},true)}),
@@ -6748,20 +6766,21 @@ function wclRaidCard(t,inner,raid){const rs=wclFor(t,raid);if(!rs.length)return 
           b.pulls.map((p,i)=>h("button",{type:"button",class:"wl-pull"+(p.kill?" k":"")+(f&&p.id===f.id?" sel":""),"aria-pressed":String(!!(f&&p.id===f.id)),onclick:()=>pick(p),style:"--hp:"+(p.kill?0:Math.min(100,p.pct||100))+"%",title:"Pull "+(i+1)+": "+(p.kill?"kill, "+mss(p.ms):"wipe at "+p.pct+"%, "+mss(p.ms))},h("i",{}),h("span",{},p.kill?"✓":String(Math.round(p.pct))))))),
       wipe?h("p",{class:"small wl-wipe"},h("b",{},"Pull "+pullNo(b.r,f)+": wipe at "+f.pct+"% left"),", "+mss(f.ms)+" in",died.length?" · down in order: "+died.map(nameOf).join(", "):null,
         kill?[" · ",h("button",{type:"button",class:"linkish small",onclick:()=>pick(kill)},"Back to the kill")]:null):null,
-      f&&(f.dmg||[]).some(x=>wclMember(b.r,x[0]))?h("div",{class:"wl-cols"},(f.dmg||[]).some(x=>wclMember(b.r,x[0])&&!healedMore(f,x))&&h("div",{},h("h4",{class:"gt-eb"},"Damage"),bars(b.r,f,f.dmg.filter(x=>!healedMore(f,x)),wipe?8:5,"dps")),
-        (f.heal||[]).some(x=>wclMember(b.r,x[0]))?h("div",{},h("h4",{class:"gt-eb"},"Healing"),bars(b.r,f,f.heal.filter(([n,,v])=>v>(((f.dmg||[]).find(d=>d[0]===n)||[])[2]||0)),wipe?5:3,"hps")):null)
+      f&&(f.dmg||[]).some(x=>wclMember(b.r,x[0]))?h("div",{class:"wl-cols"},(f.dmg||[]).some(x=>wclMember(b.r,x[0])&&!healedMore(f,x))&&h("div",{},h("h4",{class:"gt-eb"},"Damage"),bars(b.r,f,f.dmg.filter(x=>!healedMore(f,x)),10,"dps")),
+        (hl=>hl.length?h("div",{},h("h4",{class:"gt-eb"},"Healing"),bars(b.r,f,hl,6,"hps")):null)((f.heal||[]).filter(([n,,v])=>wclMember(b.r,n)&&v>(((f.dmg||[]).find(d=>d[0]===n)||[])[2]||0))))
         :wipe?h("p",{class:"small ter",style:"margin:0"},"Damage and healing for wipes show after the next hourly logs check."):null,
       floor?h("p",{class:"small ter",style:"margin:0"},"First to the floor: "+floor[0]+(floor[1]>1?" ("+floor[1]+" pulls)":"")):null)};
   return h(inner?"div":"section",{class:(inner?"rn-logs ":"card ")+"wl-card","aria-labelledby":"wl-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wl-h"},"From the Logs"),
       h("span",{class:"small",style:"display:flex;gap:10px;align-items:center"},h("span",{},rs.map((r,i)=>[i?" · ":"",h("a",{href:wclUrl(r),target:"_blank",rel:"noopener"},rs.length>1?"Log "+(i+1)+" ↗":"Full log ↗")])),
-        h("button",{type:"button",class:"btn ghost sm"+(pickOn?" on":""),"aria-pressed":String(pickOn),onclick:()=>setUi({wlPick:!pickOn},true),title:"Choose which bosses and pulls go in the picture"},pickOn?"Done":"Choose"),
+        h("button",{type:"button",class:"btn ghost sm"+(pickOn?" on":""),"aria-pressed":String(pickOn),onclick:()=>setUi({wlPick:!pickOn},true),title:"Choose which bosses and pulls go in the picture"},pickOn?"Done":"Pick bosses"),
         copyBtn(()=>pickOn&&!nIn?toast("Tick at least one boss first."):copyPng(()=>raidRecapPng(rs,pickOn),"raid-recap-"+new Date(rs[0].start).toISOString().slice(0,10),"raid recap"),"Copy this raid recap for Discord"))),
     pickOn?h("p",{class:"small wl-pick-tip"},h("b",{},nIn+" of "+bosses.length+(bosses.length===1?" boss":" bosses")+" in the picture."),
       " Untick a boss to leave it out. Tap a pull to put that try in instead of the kill. Then press Copy."):null,
-    (v=>v?h("p",{class:"wl-mvp"},h("span",{class:"tag gold"},"Raid MVP"),classIcon(v.m.cls),charLink(v.m),parseTag(v.p,"Average parse over "+v.n+" boss kills"),h("span",{class:"small ter"},"average over "+v.n+(v.n===1?" kill":" kills"))):null)(wclMvp(rs)),
+    pickOn?null:nightBest(rs,bosses),
+    (v=>v&&(pickOn||!nightBest(rs,bosses))?h("p",{class:"wl-mvp"},h("span",{class:"tag gold"},"Raid MVP"),classIcon(v.m.cls),charLink(v.m),parseTag(v.p,"Average parse over "+v.n+" boss kills"),h("span",{class:"small ter"},v.n===1?"on the one kill":"average over "+v.n+" kills")):null)(wclMvp(rs)),
     h("ul",{class:"wl-list"},bosses.map(card)),
     bosses.length>1&&!wide&&!pickOn?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({wlAll:{...(S.ui.wlAll||{}),[allKey]:!unfold},wlOpen:{}},true)},unfold?"Show one at a time":"Show every boss"):null,
-    h("p",{class:"small ter",style:"margin:0"},"From Warcraft Logs, guildies only."+(bosses.some(b=>b.pulls.length>1)?" Each block is a pull and how much health the boss had left; tap one to see its numbers.":"")+(bosses.some(b=>b.pulls.some(f=>f.kill&&(f.parse||[]).length))?" The coloured number is a parse (kills only).":"")))}
+    h("p",{class:"small ter",style:"margin:0"},"From Warcraft Logs, guildies only."+(bosses.some((b,i)=>b.pulls.length>1&&(pickOn||((S.ui.wlOpen||{})[b.r.code+"|"+b.boss]??(unfold||i===lead))))?" Each block is a pull and how much health the boss had left; tap one to see its numbers.":"")+(bosses.some(b=>b.pulls.some(f=>f.kill&&(f.parse||[]).length))?" The coloured number is a parse (kills only).":"")))}
 // A picture of the night for Discord: each boss with how it went, and for kills the top guildie damage and healing
 // with parse colours (up to 10 on damage, 6 on healing). Guildies only, like the card.
 // picked: only the bosses left ticked under Choose. Each boss shows the pull its card shows (the kill unless you tapped another).
@@ -6976,8 +6995,8 @@ function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#
   const R=rhRaid(e),g=rhCame(e),u=rhUrlOf(e),t=e.start*1000;
   // Once it's over, the logs (when there are any) sit between the picture header and Who Came.
   const logs=t<Date.now()?wclRaidCard(t,true,R&&R[0]):null;
-  return[raidPage({R,t,g,back,logs,art:rhArt(e),title:e.title,note:e.desc,sub:"Raid Helper"+(e.leader?" · led by "+e.leader:""),warn:R?readyWarn({raid:raidKey(R[0])},g):null,
-    acts:[u?h("a",{class:"btn "+(t>Date.now()?"primary":"ghost sm"),href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null,
+  return[raidPage({R,t,g,back,logs,art:rhArt(e),title:e.title,note:e.desc,sub:e.leader?"led by "+e.leader:"",warn:R?readyWarn({raid:raidKey(R[0])},g):null,
+    acts:[u?h("a",{class:t>Date.now()?"btn primary":"linkish small",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null,
       isOfficer()?h("button",{type:"button",class:"btn ghost sm",style:"width:fit-content",onclick:()=>openRhArt(e)},"🖼 Change picture"):null]}),logs?null:wclRaidCard(t,false,R&&R[0]),rhLinkCard(e)].flat().filter(Boolean)}
 // A raid night's page (ours or a Raid Helper event): picture header, when, actions, then Who's Coming in the sign-ups look.
 // A raid night with no Raid Helper event (19 Dec 2026, the Hyjal pug): only the scribe or the logs saw it. Same page
@@ -6987,7 +7006,7 @@ function viewDayRaid(key){const back=h("a",{class:"btn ghost sm cal-back",href:"
   if(!r)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.scribe||S.wcl?"This raid night isn't on the list any more.":"Loading…"))];
   const R=knownRaid(r.name),t=r.logs.length?Math.min(...r.logs.map(x=>x.start)):r.t,going=r.ids.map(memberById).filter(Boolean).map(m=>({m,role:ROLES.includes(m.role)?m.role:"DPS"}));
   const logs=r.logs.length?wclRaidCard(t,true,r.name):null;
-  return[raidPage({R,t,g:{going,maybe:[],bench:[],no:[],scribe:true},back,logs,art:dgArt(r.name),title:r.name,sub:""})].filter(Boolean)}
+  return[raidPage({R,t,g:{going,maybe:[],bench:[],no:[],scribe:String(key).startsWith("w-")?"log":r.logs.length?"both":true},back,logs,art:dgArt(r.name),title:r.name,sub:""})].filter(Boolean)}
 function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=pic||(R&&R[0]?dgArt(R[0]):""),want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
   // Who's coming, in the Raid Sign-ups look: the N/size counter with role slots, then each role's list, Maybe, Bench and the class mix.
   const size=R[1]||10,have={},inn=[],over=[];for(const r of ROLES)have[r]=0;
@@ -6997,28 +7016,28 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
   const done=t<Date.now()-3*36e5;if(done)tl.want=have;
   const nb=R[0]?wclBosses(R[0]):{total:0},nightDown=done&&logs?new Set(wclFor(t,R[0]).flatMap(r=>(r.fights||[]).filter(f=>f.kill).map(f=>f.boss))).size:0;
   const row=x=>{const m=x.m;return h("li",{class:"rsu-row"+(!m.discord&&isMine(m)?" me":""),style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},!m.discord&&charPic(m,"avatar")?crewFace(m):classIcon(m.cls),
-    h("span",{class:"rsu-n"},ansName(m),h("span",{class:"small ter"},m.discord?"Answered in Discord"+(m.cls?" · "+m.cls:""):[specOf(m),m.cls,+m.level>=60?null:"level "+(m.level||"?")].filter(Boolean).join(" · "))),
+    h("span",{class:"rsu-n"},ansName(m),h("span",{class:"small ter"},m.discord?"Answered in Discord"+(m.cls?" · "+m.cls:""):[specOf(m),done&&specOf(m)?null:m.cls,+m.level>=60||done?null:"level "+(m.level||"?")].filter(Boolean).join(" · "))),
     h("span",{class:"rsu-t"},x.late?h("span",{class:"tag gold"},"Late"):null,x.reach&&!done?h("span",{class:"tag"},x.reach):null))};
-  const groups=ROLES.map(r=>{const l=inn.filter(x=>x.role===r);
+  const groups=ROLES.map(r=>{const l=inn.filter(x=>x.role===r);if(done&&!l.length)return null;
     return h("div",{class:"rsu-g",style:"--rc:"+ROLE_COL[r]},h("h3",{},ic(r),r==="DPS"?"DPS":r+"s",h("span",{class:"small ter"}," "+l.length+(tl.want[r]&&!done?" of "+tl.want[r]:""))),
       l.length?h("ul",{class:"rsu-list"},l.map(row)):h("p",{class:"small ter",style:"margin:0"},"Nobody yet"))});
-  const cc={};for(const x of g.going)if(CLASSES[x.m.cls])cc[x.m.cls]=(cc[x.m.cls]||0)+1;
   const extra=(lbl,sub,l)=>l.length?h("div",{class:"rsu-g"},h("h3",{},lbl,h("span",{class:"small ter"}," "+sub)),h("ul",{class:"rsu-list"},l.map(row))):null;
   return h("div",{class:"rn-page"+(done?" rn-done":"")},h("section",{class:"card rn-card"},h("div",{class:"rn-hero",style:art?`--art:url(${art})`:null},h("div",{class:"rn-hero-in"},back,
-      h("span",{class:"rr-eyebrow"},[sub,untilText(t)].filter(Boolean).join(" · ")),h("h1",{},title),
-      h("p",{class:"rn-when"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)),h("span",{class:"small",style:"color:var(--sec)"},inPerth()?" Perth time":" your time ("+ownClockIn(t,"Australia/Perth")+" Perth)")),
-      note?h("p",{class:"rn-note"},note):null,
-      h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},done?g.going.length+(g.going.length===1?" guildie":" guildies"):g.going.length+(R[1]?" of "+R[1]:"")+" going"),[nightDown?" · "+nightDown+" of "+Math.max(nightDown,nb.total)+(nb.total===1?" boss":" bosses")+" down":"",g.maybe.length?" · "+g.maybe.length+" maybe":"",g.bench.length?" · "+g.bench.length+" bench":"",g.no.length?" · "+g.no.length+" can't":""].join("")),
+      (x=>x?h("span",{class:"rr-eyebrow"},x):null)([R[0]&&R[0]!==title?R[0]:"",sub,done?"":untilText(t)].filter(Boolean).join(" · ")),h("h1",{},title),
+      h("p",{class:"rn-when"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)),inPerth()?null:h("span",{class:"small",style:"color:var(--sec)"}," your time ("+ownClockIn(t,"Australia/Perth")+" Perth)")),
+      note&&!done?h("p",{class:"rn-note"},note):null,
+      // Before the night, Who's Coming right below has the numbers.
+      done?h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},g.going.length+(g.going.length===1?" guildie":" guildies")),nightDown?" · "+nightDown+" of "+Math.max(nightDown,nb.total)+(nb.total===1?" boss":" bosses")+" down":""):null,
       acts)),
     logs||null,
-    h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},g.scribe?"Who Came":"Who's Coming"),g.scribe?h("p",{class:"small ter",style:"margin:0"},"From the guild scribe, so it's who was really there."):null,
-      h("div",{class:"rsu-fill"},h("p",{class:"rsu-fill-n"},h("b",{},done?String(g.going.length):inn.length+"/"+size),
-        h("span",{class:"small"},(inn.length?(done?(g.going.length===1?"guildie":"guildies"):"going"):done?"nobody recorded":"nobody going yet")+(done?"":short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":""))),fillBar(tl)),
+    h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},g.scribe?"Who Came":done?"Who Signed Up":"Who's Coming"),
+      done?null:h("div",{class:"rsu-fill"},h("p",{class:"rsu-fill-n"},h("b",{},inn.length+"/"+size),
+        h("span",{class:"small"},(inn.length?"going":"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":""))),fillBar(tl)),
       !done&&classGap(g)?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Classes: "),classGap(g)):null,
       warn,
-      h("div",{class:"rsu-groups"},groups),
+      done&&!g.going.length?h("p",{class:"small ter",style:"margin:0"},"Nobody was recorded that night."):h("div",{class:"rsu-groups"+(done?" tight":"")},groups),
+      g.scribe?h("p",{class:"small ter",style:"margin:0"},g.scribe==="log"?"From the log, guildies only.":g.scribe==="both"?"From the guild scribe and the log, so it's who was really there.":"From the guild scribe, so it's who was really there."):null,
       extra("Bench",over.length?"(role full) and benched":"",[...over,...g.bench]),extra("Maybe",String(g.maybe.length),g.maybe),
-      !done&&Object.keys(cc).length?h("div",{class:"rsu-cls"},h("span",{class:"small ter"},"Classes:"),Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([c,n])=>h("span",{class:"rsu-chip"},classIcon(c),c+" "+n))):null,
       g.no.length?h("p",{class:"small ter",style:"margin:0"},"Can't make it: "+g.no.map(x=>x.m.char||nameOf(x.m)).join(", ")):null)))}
 // The top of the Raids page once raids are open: every planned raid night as one simple row (date, raid, time,
 // how many going, your answer). Tap a row for who's going and, for officers, Copy for Discord and Remove.
