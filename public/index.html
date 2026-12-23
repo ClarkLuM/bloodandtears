@@ -383,22 +383,23 @@ dialog legend{font-weight:600;font-size:var(--fs-body);line-height:1.5rem;paddin
 .lg-face{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:4.75rem;height:4.75rem;border-radius:50%;background:var(--frame-sunken);border:3px solid;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:600;font-size:var(--fs-display-s);overflow:hidden}
 .lg-face img{width:100%;height:100%;object-fit:cover}
 .lg-type{flex:none;margin:.5rem .625rem 0;padding:.1875rem .5rem;border-radius:var(--r-sm);font-size:var(--fs-eyebrow);line-height:1rem;font-weight:600;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lg-stats{flex:1;padding:.375rem .75rem 0;display:flex;flex-direction:column;gap:.5rem}
-.lg-st{display:grid;grid-template-columns:1.25rem minmax(0,1fr) auto;align-items:center;gap:2px .5rem}
-.lg-st i{width:1.25rem;height:1.25rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font:600 var(--fs-eyebrow)/1 var(--body);color:#fff;font-style:normal;grid-row:span 2}
-.lg-st span{font-size:var(--fs-caption);line-height:1rem;font-weight:600;color:var(--c-lg-10);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lg-st b{font-size:var(--fs-body-sm);line-height:1rem;font-weight:600;text-align:right}
-.lg-st u{grid-column:2/4;display:block;height:.25rem;border-radius:var(--r-sm);background:rgb(255 255 255 / .1);position:relative;overflow:hidden;text-decoration:none}
+.lg-stats{padding:.5rem .625rem 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.375rem}
+.lg-st{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.lg-st span{font-size:var(--fs-caption);line-height:1rem;color:var(--c-lg-10);white-space:nowrap;letter-spacing:-.01em}
+.lg-st b{font-size:1.125rem;line-height:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
+.lg-st u{display:block;width:100%;height:.1875rem;margin-top:.1875rem;border-radius:var(--r-sm);background:rgb(255 255 255 / .1);position:relative;overflow:hidden;text-decoration:none}
 .lg-st u s{position:absolute;inset:0 auto 0 0;border-radius:var(--r-sm);text-decoration:none}
-.lg-flav{margin:0;padding:2px .75rem 0;font-size:var(--fs-eyebrow);line-height:.875rem;font-style:italic;color:var(--frame-text-2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg-flav{margin:.375rem 0 0;padding:0 .75rem;font-size:var(--fs-caption);line-height:1.25rem;font-style:italic;color:var(--frame-text-2);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lg-ft{display:flex;justify-content:space-between;align-items:flex-end;gap:.5rem;padding:.375rem .75rem .625rem;font-size:var(--fs-eyebrow);line-height:.875rem;color:var(--frame-text-3)}
 .lg-mini{display:flex;gap:.75rem;min-width:0}
 .lg-mini span{display:flex;flex-direction:column;line-height:.75rem}
-.lg-mini small{font-size:var(--fs-eyebrow);line-height:.625rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--frame-text-4)}
+.lg-mini small{font-size:var(--fs-eyebrow);line-height:.75rem;font-weight:500;color:var(--frame-text-4)}
 .lg-mini b{font-size:var(--fs-caption);line-height:.875rem;font-weight:600;color:var(--frame-text)}
 .lg-ft span{font-weight:600;white-space:nowrap}
+.lg-stats+.lg-ft{margin:auto .75rem .5rem;padding:.375rem 0 .3125rem;border-top:1px solid rgb(212 166 92 / .28)}
+.lg-ft .lg-no{display:flex;flex-direction:column;align-items:flex-end;line-height:.75rem}.lg-no small{font-size:var(--fs-eyebrow);line-height:.75rem;color:var(--frame-text-4)}.lg-no b{font-size:var(--fs-caption);line-height:.875rem}
 @keyframes lgHolo{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-.lg-holo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgb(255 255 255 / .22) 35%,rgb(255 214 140 / .28) 45%,rgb(160 220 255 / .22) 55%,transparent 70%);background-size:200% 100%;animation:lgHolo 4s linear infinite;mix-blend-mode:screen}
+.lg-holo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgb(255 255 255 / .1) 35%,rgb(255 214 140 / .16) 45%,rgb(160 220 255 / .12) 55%,transparent 70%);background-size:200% 100%;animation:lgHolo 4s linear infinite;mix-blend-mode:screen}
 @media (prefers-reduced-motion:reduce){.lg-holo{animation:none}}
 /* The character pane and its stats sit side by side when the card is wide enough, stacked when it isn't */
 .gear-card{container:gear/inline-size}
@@ -966,7 +967,8 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .cow-nums div{display:flex;flex-direction:column}.cow-nums b{font-size:var(--fs-h4);line-height:1.5rem;font-variant-numeric:tabular-nums}
 .cow-profs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1.25rem}
 @media (max-width:760px){.cow{grid-template-columns:minmax(0,1fr)}.cow-card{justify-self:center}.cow-nums,.cow-profs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lg-title{box-sizing:border-box;flex:none;height:1rem;margin:0 .625rem;padding:0 .5rem;border-radius:var(--r-sm);text-align:center;font-size:var(--fs-eyebrow);line-height:.875rem;font-weight:600;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase;color:var(--c-lg-9);background:linear-gradient(90deg,var(--c-lg-2),var(--c-lg-4) 50%,var(--c-lg-2));border:1px solid var(--c-lg-5)}
+.lg-title{flex:none;height:1.25rem;margin:.375rem .625rem 0;padding:1px;box-sizing:border-box;text-align:center;font:400 var(--fs-small)/1.125rem "Marcellus SC",var(--display);letter-spacing:.06em;color:var(--c-lg-9);background:var(--c-lg-5);clip-path:polygon(0 0,100% 0,calc(100% - .5rem) 50%,100% 100%,0 100%,.5rem 50%)}
+.lg-title>span{display:block;padding:0 1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(90deg,var(--c-lg-2),var(--c-lg-4) 50%,var(--c-lg-2));clip-path:polygon(0 0,100% 0,calc(100% - .5rem) 50%,100% 100%,0 100%,.5rem 50%)}
 .hot{gap:.75rem}.hot-g{display:flex;flex-direction:column;gap:.25rem}.hot-g h3{margin:.25rem 0 0}
 .hot-h{display:flex;flex-direction:column;min-width:0}.hot-h small{color:var(--sec);font-size:var(--fs-caption);font-variant-numeric:tabular-nums}
 .flav-edit{width:100%;max-width:22.5rem}.flav-edit>summary{cursor:pointer;color:var(--sec);font-size:var(--fs-body-sm);min-height:2.75rem;display:flex;align-items:center;justify-content:center}
@@ -1162,15 +1164,20 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 /* Character of the day in the side column: picture on top at full width, details underneath */
 .spot{grid-template-columns:minmax(0,1fr)}
 .spot-name{font-size:var(--fs-h2);line-height:1.625rem}
-/* Card: the picture fills the top, with the name over its foot, stamps top left and the level top right */
-.lg-art{height:12rem;margin:0;border-radius:0;border:0}
-.lg-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4.5rem;background:linear-gradient(rgb(15 10 9 / 0),var(--frame-sunken));pointer-events:none}
-.lg-art .lg-hd{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:0 .75rem .25rem}
-.lg-art .lg-hd b{text-shadow:0 1px 4px rgb(0 0 0 / .85)}
-.lg-art .lg-hp{text-shadow:0 1px 4px rgb(0 0 0 / .85)}
-.lg-stamps{top:.5rem;bottom:auto;right:3.25rem;flex-wrap:nowrap;overflow:hidden}
-.lg-lv{position:absolute;top:.5rem;right:.5rem;z-index:1;width:2.25rem;height:2.25rem;box-sizing:border-box;border-radius:50%;border:2px solid;background:rgb(15 10 9 / .88);display:grid;place-items:center;font-weight:600;font-size:var(--fs-body-sm);line-height:1}
-.lg-type{margin-top:.375rem}
+/* Card: the picture fills most of it, with the name and class over its foot, stamps top left and the level top right.
+   The metal frame has a bright inner rim and a gem in their class colour top and bottom. cardPng draws the same thing. */
+.lg-card{box-shadow:0 6px 20px rgb(0 0 0 / .35),inset 0 1px 0 rgb(255 255 255 / .45),inset 0 -1px 0 rgb(0 0 0 / .45)}
+.lg-card-in{box-shadow:0 0 0 1px rgb(0 0 0 / .65)}
+.lg-card-in::after{content:"";position:absolute;inset:3px;border:1px solid var(--rim,#d4a65c);border-radius:calc(var(--r-xl) - 3px);opacity:.55;pointer-events:none;z-index:2}
+.lg-card::before{content:"";position:absolute;left:50%;bottom:.3125rem;width:.625rem;height:.625rem;box-sizing:border-box;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#fff,var(--gem,#d4a65c) 45%,color-mix(in srgb,var(--gem,#d4a65c) 45%,#000));border:1px solid rgb(0 0 0 / .7);box-shadow:0 0 0 1px var(--rim,#d4a65c);z-index:3}
+.lg-art{height:14.75rem;margin:0;border-radius:0;border:0}
+.lg-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7rem;background:linear-gradient(rgb(15 10 9 / 0),rgb(15 10 9 / .8) 60%,var(--frame-sunken));pointer-events:none}
+.lg-foot{position:absolute;left:.625rem;right:.625rem;bottom:.125rem;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;text-shadow:0 1px 4px rgb(0 0 0 / .9)}
+.lg-foot .lg-nm{max-width:100%}
+.lg-foot .lg-nm b{font-family:var(--display);font-weight:400;font-size:1.4375rem;line-height:1.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lg-stamps{top:.625rem;bottom:auto;left:.625rem;right:3.25rem;flex-wrap:nowrap;overflow:hidden}
+.lg-lv{position:absolute;top:.625rem;right:.625rem;z-index:1;width:2.25rem;height:2.25rem;box-sizing:border-box;border-radius:50%;border:2px solid;background:rgb(15 10 9 / .88);box-shadow:inset 0 0 0 2px rgb(0 0 0 / .5),0 1px 4px rgb(0 0 0 / .6);display:grid;place-items:center;font-weight:600;font-size:var(--fs-body-sm);line-height:1}
+.lg-type{margin:0;padding:0;font-size:var(--fs-eyebrow);line-height:1rem;font-weight:600;max-width:100%}
 /* Cards page: sets, a quieter link under each card, and two cards across on phones */
 
 .binder{justify-content:start;grid-template-columns:repeat(auto-fill,11.375rem);gap:1rem 1.125rem}
@@ -1579,11 +1586,11 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .flame.big{font-size:var(--fs-body);margin-left:.625rem;vertical-align:middle}
 .flame.on-card{flex:none;font-family:var(--body);font-size:var(--fs-body-sm);margin-left:.375rem;vertical-align:middle;color:var(--c-flame-3);text-shadow:0 1px 3px rgb(0 0 0/.85);letter-spacing:0;text-transform:none}.flame.on-card>span:first-child{width:1rem;height:1rem;filter:drop-shadow(0 1px 2px rgb(0 0 0/.8))}
 .flame.big>span:first-child{width:1.125rem;height:1.125rem}
-.lg-pvp{position:absolute;top:3.125rem;right:.5rem;width:2.25rem;z-index:1;display:flex;justify-content:center;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .85))}
-.lg-rank{position:absolute;left:.75rem;bottom:1.875rem;z-index:1;display:flex;align-items:center;gap:.25rem;font:600 var(--fs-eyebrow)/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--c-lg-7);text-shadow:0 1px 3px rgb(0 0 0 / .9)}
+.lg-pvp{position:absolute;top:3.25rem;right:.625rem;width:2.25rem;z-index:1;display:flex;justify-content:center;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .85))}
+.lg-rank{display:flex;align-items:center;gap:.25rem;font:400 var(--fs-small)/1 "Marcellus SC",var(--display);letter-spacing:.08em;color:var(--c-lg-7)}
 .lg-rank>span{display:inline-flex;width:.8125rem;height:.8125rem}.lg-rank svg{width:100%;height:100%}
 
-.lg-art.is-gm .lg-hd b{color:var(--c-lg-7)}
+.lg-art.is-gm .lg-nm b{color:var(--c-lg-7)}
 .title-pick{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%}
 .tp-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
 .tp-sw{width:3.5rem;height:4.5rem;box-sizing:border-box;border:0;border-radius:var(--r-xl);padding:0 0 .375rem;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;box-shadow:inset 0 0 0 2px rgb(15 10 9 / .45)}
@@ -2150,7 +2157,7 @@ h1{font-weight:400;font-size:var(--fs-display-m);line-height:2.875rem;letter-spa
 @media (max-width:640px){h1{font-size:2.125rem;line-height:2.5rem}}
 h2,h2.big{font-weight:400;font-size:var(--fs-h3);line-height:1.875rem}
 .brand b,.spot-name,a.r-name,.dg-name b,.pt-name b,.r-cls-n,.lg-hd b,.ap-t,.hot-txt b,.dg-ach-t b{font-weight:400}
-.total b,.r-lv b,.spot-stats b,.cow-nums b,.ap-pl,.lg-rank,.zm-top button::before,.uf-t,.rr-count>b{font-family:var(--body)}
+.total b,.r-lv b,.spot-stats b,.cow-nums b,.ap-pl,.zm-top button::before,.uf-t,.rr-count>b{font-family:var(--body)}
 /* the page title sits on a forged gold rule */
 .page-head{padding-bottom:1rem;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,var(--gilt-deep) 12%,var(--gilt) 50%,var(--gilt-deep) 88%,transparent) 1}
 :root[data-theme="light"]{--gilt:#a87a35;--gilt-deep:#c9a66b}
@@ -3075,9 +3082,10 @@ const DUNGEONS=[["Ragefire Chasm","13–18"],["Hall of Thanes","13–20"],["Ruin
 // Dungeon drops (public/dungeon-loot.json, built by tools/dungeon-loot/build.py): passport stamps from loot, What Drops
 // and item links. Kept out of the page so it loads faster; fetched straight away, and everything redraws when it lands.
 let DUNGEON_LOOT={};
-// After the page itself, so it doesn't hold up the roster on a slow phone connection.
-{const go=()=>fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{DUNGEON_LOOT=d||{};if(typeof schedule==="function")schedule()}).catch(()=>{});
-  if(document.readyState==="complete")go();else addEventListener("load",go,{once:true})}
+// Asked for once the roster is showing (or the page has finished), so it doesn't hold that up on a slow connection.
+let lootAsked=null;
+const loadLoot=()=>lootAsked||(lootAsked=fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{DUNGEON_LOOT=d||{};if(typeof schedule==="function")schedule()}).catch(()=>{}));
+addEventListener("load",()=>loadLoot(),{once:true});
 // The raids opening on 9 December (Blizzard's WoW Forever raid overview): size, the group we aim for, and any attunement.
 const RAIDS=[["Barrow Deeps",10,{Tank:2,Healer:3,DPS:5},""],["Hyjal Summit",20,{Tank:3,Healer:5,DPS:12},""],
   ["Onyxia's Lair",40,{Tank:5,Healer:10,DPS:25},"Needs the Drakefire Amulet in your bags. The Horde quest chain starts with Warlord Goretooth in the Badlands."]];
@@ -3406,7 +3414,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-23","Easier on your phone","Pop-ups have a close button that stays put, and Save is always in reach. On the raid calendar you can tap the whole day, past nights show who really came, and raid pages say if you're going. The site also opens faster on mobile data.","#raids"],
+  ["2026-12-23","Easier on your phone","Pop-ups have a close button that stays put, and Save is always in reach. On the raid calendar you can tap the whole day, past nights show who really came, and raid pages say if you're going. The site also opens faster on mobile data. Character cards, and the gear and professions pictures, have a new look too.","#raids"],
   ["2026-12-23","Professions moved into Records","Need something made? Tap the row at the top of Records to find a crafter. Search and old links still find it too.","#records"],
   ["2026-12-23","Less scrolling","Dungeons, Raids and Records are shorter. The dungeon list ticks off the ones you have stamped, raid nights open one boss at a time on phones, and long lists on Records fold up until you tap them.","#lfg"],
   ["2026-12-23","A tidier roster","The list now starts near the top, with full names and professions as icons. Tap Tanks, Healers or DPS above it to show just those people. Streaks and statuses moved inside each opened row.","#roster"],
@@ -4748,25 +4756,28 @@ function cardData(m){
     mini,num,rarity,flav:flavourOf(m),stamps:trimStamps(stampsOf(m).filter(s=>!/^\d+d$/.test(s[0]))),streak:streakOf(m),frame,first:firstEd(m),gm:isGM(m),pvp:+(m.armory||{}).rank||0}}
 function cardEl(m){
   const d=cardData(m),[,tname,f,edge]=d.tier;
-  const artStyle=d.bg?`background-image:linear-gradient(180deg,${d.art[0]}55,${d.art[2]}cc),url(${d.bg})`:`background:linear-gradient(160deg,${d.art[0]},${d.art[1]} 55%,${d.art[2]})`;
+  const artStyle=d.bg?`background-image:radial-gradient(circle at 50% 45%,${d.cc}40,transparent 60%),linear-gradient(180deg,${d.art[0]}33,${d.art[2]}99),url(${d.bg})`:`background:linear-gradient(160deg,${d.art[0]},${d.art[1]} 55%,${d.art[2]})`;
   const shine=TIER_SHINE[tname]||(d.frame?"rgb(255 255 255 / .32)":undefined);
-  return h("div",{class:"lg-card"+(shine?" foil":""),style:`background:linear-gradient(135deg,${f[0]},${f[1]} 35%,${f[2]} 55%,${f[3]})`+(shine?`;--shine:${shine}`:""),role:"img","aria-label":`${d.name}, ${d.line}, ${tname} card${d.frame?", "+d.frame.name:""}. ${d.gm?"Guild Master. ":""}${d.pvp?"PvP "+pvpRank(d.pvp)+". ":""}${d.flav}`+(d.stamps.length?" Stamps: "+d.stamps.map(x=>x[1]).join(", ")+".":"")},
+  return h("div",{class:"lg-card"+(shine?" foil":""),style:`background:linear-gradient(135deg,${f[0]},${f[1]} 35%,${f[2]} 55%,${f[3]});--gem:${d.cc};--rim:${f[2]}`+(shine?`;--shine:${shine}`:""),role:"img","aria-label":`${d.name}, ${d.line}, ${tname} card${d.frame?", "+d.frame.name:""}. ${d.gm?"Guild Master. ":""}${d.pvp?"PvP "+pvpRank(d.pvp)+". ":""}${d.flav}`+(d.stamps.length?" Stamps: "+d.stamps.map(x=>x[1]).join(", ")+".":"")},
     h("div",{class:"lg-card-in"},
       h("div",{class:"lg-art"+(d.gm?" is-gm":""),style:artStyle},
         d.render?fadeImg({class:"r",src:d.render,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(d.fg)})
           :h("span",{class:"lg-face",style:`border-color:${d.cc};color:${d.cc}`},d.avatar?h("img",{src:d.avatar,alt:"",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(d.initials)}):d.initials),
-        d.lv>=60?h("span",{class:"lg-holo","aria-hidden":"true"}):null,
         d.stamps.length?h("span",{class:"lg-stamps"},d.stamps.map(([t,how,c])=>h("span",{class:"lg-stamp",style:`color:${c}`,title:how},t))):null,
         h("span",{class:"lg-lv",style:`border-color:${edge};color:${edge}`,"aria-hidden":"true"},String(d.lv)),
         d.pvp?(()=>{const e=h("span",{class:"lg-pvp",title:"PvP "+pvpRank(d.pvp)});e.innerHTML=pvpSvg(d.pvp);return e})():null,
-        d.gm?(()=>{const e=h("span",{class:"lg-rank"},h("span",{}),"Guild Master");e.firstChild.innerHTML=CROWN;return e})():null,
-        h("div",{class:"lg-hd"},h("span",{class:"lg-nm"},h("b",{},d.name),d.streak?flameEl(d.streak,"on-card"):null),d.hp?h("span",{class:"lg-hp"},h("small",{},"HP"),d.hp.toLocaleString("en-AU")):null)),
-      h("div",{class:"lg-type",style:`background:${mix(d.cc,"#0f0a09",.72)};color:${mix(d.cc,"#ffffff",.25)}`},d.line.replace(/^Level \d+ · /,"")),
-      h("div",{class:"lg-stats"},d.rows.map(x=>h("div",{class:"lg-st"},h("i",{style:`background:${x.col}`},x.icon),h("span",{},x.label),h("b",{},x.val),
+        h("div",{class:"lg-foot"},
+          d.gm?(()=>{const e=h("span",{class:"lg-rank"},h("span",{}),"Guild Master");e.firstChild.innerHTML=CROWN;return e})():null,
+          h("span",{class:"lg-nm"},h("b",{},d.name),d.streak?flameEl(d.streak,"on-card"):null),
+          h("span",{class:"lg-type",style:`color:${mix(d.cc,"#ffffff",.3)}`},d.line.replace(/^Level \d+ · /,"")))),
+      titlesOf(m).length?h("p",{class:"lg-title",title:"Top of the guild: "+titlesOf(m).map(x=>x.t).join(", ")},h("span",{},titlesOf(m)[0].t+(titlesOf(m).length>1?" +"+(titlesOf(m).length-1):""))):h("p",{class:"lg-flav"},d.flav),
+      h("div",{class:"lg-stats"},d.rows.map(x=>h("div",{class:"lg-st"},h("b",{},x.val),h("span",{},x.label),
         h("u",{},h("s",{style:`width:${x.pct.toFixed(0)}%;background:${edge}`}))))),
-      titlesOf(m).length?h("p",{class:"lg-title",title:"Top of the guild: "+titlesOf(m).map(x=>x.t).join(", ")},titlesOf(m)[0].t+(titlesOf(m).length>1?" +"+(titlesOf(m).length-1):"")):h("p",{class:"lg-flav"},d.flav),
-      h("div",{class:"lg-ft"},h("div",{class:"lg-mini"},d.mini.map(([l,v])=>h("span",{},h("small",{},l),h("b",{},v)))),h("span",{style:`color:${edge}`,title:(d.first?"First edition (on the site in launch week) · ":"")+tname+" card · number "+d.num+" in the guild"},(d.first?"1st ed · ":"")+d.rarity+" "+d.num)),
+      h("div",{class:"lg-ft"},h("div",{class:"lg-mini"},cardMinis(d).map(([l,v])=>h("span",{},h("small",{},l),h("b",{},v)))),
+        h("span",{class:"lg-no",title:(d.first?"First edition (on the site in launch week) · ":"")+tname+" card · number "+d.num+" in the guild"},d.first?h("small",{},"1st ed"):null,h("b",{style:`color:${edge}`},d.rarity+" "+d.num))),
       d.lv>=60?h("span",{class:"lg-holo","aria-hidden":"true"}):null))}
+// The numbers along the foot of the card: health, then up to two of the rest.
+const cardMinis=d=>[d.hp?["Health",d.hp.toLocaleString("en-AU")]:null,...d.mini.slice(-2)].filter(Boolean);
 // Dungeon passport: every dungeon a character has cleared. Owners tap a stamp on their page to mark it (saved in
 // `cleared`); older ticked-off dungeon goals and "Finished ..." journey lines count too.
 const DUNG_ABBR={"Ragefire Chasm":"RFC","Hall of Thanes":"HoT","Ruins of Lordaeron":"RoL","The Deadmines":"DM","Wailing Caverns":"WC","Shadowfang Keep":"SFK","Blackfathom Deeps":"BFD",
@@ -4858,7 +4869,7 @@ function cardBack(m){
       h("p",{class:"lg-none",style:"padding:.375rem .75rem 0"},pass.length?"Cleared "+pass.length+" of "+DUNGEONS.length+".":"No stamps yet. They're added on the character's page."));
   const tab=(k,label)=>h("button",{type:"button",class:"lg-tab",role:"tab","aria-selected":String((k==="pass")===onPass),onclick:e=>{e.stopPropagation();
     backTab.set(m.id,k);statsPane.hidden=k==="pass";passPane.hidden=k!=="pass";for(const b of e.currentTarget.parentElement.children)b.setAttribute("aria-selected",String(b===e.currentTarget))}},label);
-  return h("div",{class:"lg-card lg-back"+(shine?" foil":""),style:`background:linear-gradient(135deg,${f[0]},${f[1]} 35%,${f[2]} 55%,${f[3]})`+(shine?`;--shine:${shine}`:"")},
+  return h("div",{class:"lg-card lg-back"+(shine?" foil":""),style:`background:linear-gradient(135deg,${f[0]},${f[1]} 35%,${f[2]} 55%,${f[3]});--gem:${d.cc};--rim:${f[2]}`+(shine?`;--shine:${shine}`:"")},
     h("div",{class:"lg-card-in"},
       h("div",{class:"lg-hd"},h("b",{},d.name),h("span",{class:"lg-lv lg-lv-b",style:`border-color:${edge};color:${edge}`,title:"Level "+d.lv},String(d.lv))),
       h("div",{class:"lg-tabs",role:"tablist","aria-label":"Card back"},tab("stats","Stats"),tab("pass","Passport "+pass.length+"/"+DUNGEONS.length)),
@@ -4886,71 +4897,71 @@ function addTilt(el){if(!TILT)return;
   el.addEventListener("pointerleave",()=>el.classList.remove("tilt"))}
 const TILT=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches&&!matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){return false}})();
 async function cardPng(m){
+  // The dungeon count needs the loot list, so a card copied in the first seconds waits for it.
+  await Promise.race([loadLoot(),new Promise(ok=>setTimeout(ok,4000))]);
   try{await document.fonts.ready}catch(e){}
-  const d=cardData(m),[,,f,edge]=d.tier,K=2,W=260*K,H=380*K,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  try{await Promise.all(['400 23px Marcellus','400 13px "Marcellus SC"','600 12px Figtree','700 18px Figtree'].map(q=>document.fonts.load(q)))}catch(e){}
+  // Drawn in the site card's own pixels (260 by 380) at three times the size, so it stays sharp.
+  const d=cardData(m),[,,f,edge]=d.tier,K=3,W=260,H=380,c=document.createElement("canvas");c.width=W*K;c.height=H*K;const x=c.getContext("2d");x.scale(K,K);
   const rr=(X,Y,w,hh,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+hh,r);x.arcTo(X+w,Y+hh,X,Y+hh,r);x.arcTo(X,Y+hh,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
-  // Blizzard lets the site draw its generic race pictures but not a character's own, so those come through cardPicture.
-  const load1=src=>new Promise(ok=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>ok(im);im.onerror=()=>ok(null);im.src=src;setTimeout(()=>ok(null),6000)});
-  const loadImg=async src=>{if(!src)return null;const im=await load1(src);if(im||!fns||!/^https:\/\/render\.worldofwarcraft\.com\//.test(src))return im;
-    try{const r=await httpsCallable(fns,"cardPicture")({url:src});return r.data&&r.data.data?await load1(r.data.data):null}catch(e){return null}};
-  const cover=(im,X,Y,w,hh,sc=1,py=.5)=>{const k=Math.max(w/im.width,hh/im.height)*sc;x.drawImage(im,X+(w-im.width*k)/2,Y+(hh-im.height*k)*py,im.width*k,im.height*k)};
-  const disp=`700 SZpx "Alegreya Sans SC", Figtree, sans-serif`,body=(wt,sz)=>`${wt} ${sz*K}px Figtree, sans-serif`;
-  // Frame and card
-  let g=x.createLinearGradient(0,0,W,H);f.forEach((col,i)=>g.addColorStop([0,.35,.55,1][i],col));rr(0,0,W,H,16*K);x.fillStyle=g;x.fill();
-  rr(6*K,6*K,W-12*K,H-12*K,11*K);x.save();x.clip();x.fillStyle="#0f0a09";x.fillRect(0,0,W,H);
-  // Picture across the top
-  const ax=6*K,ay=6*K,aw=W-12*K,ah=192*K;
-  x.save();x.beginPath();x.rect(ax,ay,aw,ah);x.clip();g=x.createLinearGradient(ax,ay,ax+aw,ay+ah);g.addColorStop(0,d.art[0]);g.addColorStop(.55,d.art[1]);g.addColorStop(1,d.art[2]);x.fillStyle=g;x.fillRect(ax,ay,aw,ah);
-  const bgIm=await loadImg(d.bg);if(bgIm){cover(bgIm,ax,ay,aw,ah);x.globalAlpha=.55;x.fillStyle=g;x.fillRect(ax,ay,aw,ah);x.globalAlpha=1}
-  const ren=await loadImg(d.renderFull||d.render)||await loadImg(d.fg);
-  if(ren)cover(ren,ax,ay,aw,ah,1.35,.4);
-  else{const fc=d.avatar?await loadImg(d.avatar):null;x.fillStyle="#0f0a09";x.strokeStyle=d.cc;x.lineWidth=3*K;x.beginPath();x.arc(ax+aw/2,ay+ah/2,38*K,0,7);x.fill();x.stroke();
-    if(fc){x.save();x.beginPath();x.arc(ax+aw/2,ay+ah/2,36*K,0,7);x.clip();x.drawImage(fc,ax+aw/2-36*K,ay+ah/2-36*K,72*K,72*K);x.restore()}
-    else{x.fillStyle=d.cc;x.font=disp.replace("SZ",28*K);x.textAlign="center";x.textBaseline="middle";x.fillText(d.initials,ax+aw/2,ay+ah/2+K)}}
-  g=x.createLinearGradient(0,ay+ah-72*K,0,ay+ah);g.addColorStop(0,"rgba(15,10,9,0)");g.addColorStop(1,"#0f0a09");x.fillStyle=g;x.fillRect(ax,ay+ah-72*K,aw,72*K);
-  x.restore();
-  // Name and HP over the foot of the picture
-  x.save();x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=4*K;x.shadowOffsetY=K;
-  x.textBaseline="alphabetic";x.textAlign="left";x.fillStyle="#efe6e2";x.font=disp.replace("SZ",19*K);const ny=ay+ah-9*K;if(d.gm)x.fillStyle="#f6d77a";x.fillText(d.name,18*K,ny,(d.hp?150:220)*K);
-  if(d.gm){x.font=disp.replace("SZ",11*K);try{x.letterSpacing=(1.1*K)+"px"}catch(e){}x.fillText("GUILD MASTER",33*K,ny-22*K);try{x.letterSpacing="0px"}catch(e){}
-    const cx=18*K,cy=ny-33*K,u=12*K/16;x.beginPath();[[2,12],[14,12],[15,5],[11.5,7.8],[8,3],[4.5,7.8],[1,5]].forEach(([px,py],i)=>i?x.lineTo(cx+px*u,cy+py*u):x.moveTo(cx+px*u,cy+py*u));x.closePath();x.fill()}
-  if(d.hp){x.textAlign="right";x.fillStyle="#ff7a6b";x.font=body(700,15);x.fillText(d.hp.toLocaleString("en-AU"),W-18*K,ny);const w=x.measureText(d.hp.toLocaleString("en-AU")).width;x.font=body(700,10);x.fillText("HP",W-18*K-w-3*K,ny)}
-  x.restore();
-  // Level badge, top right
-  {const bx=ax+aw-26*K,by=ay+26*K;x.beginPath();x.arc(bx,by,17*K,0,7);x.fillStyle="rgba(15,10,9,.88)";x.fill();x.lineWidth=2*K;x.strokeStyle=edge;x.stroke();
-    x.fillStyle=edge;x.font=body(700,15);x.textAlign="center";x.textBaseline="middle";x.fillText(String(d.lv),bx,by+.5*K);
-    // PvP rank: stripes under the badge, the same shapes as on the site
-    const k=pvpMark(d.pvp);if(k){const PW=26*K,step=7*K,starH=k.stars?(k.stars>2?16:9)*K:0,px=bx-PW/2,py=by+24*K;
-      x.save();x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=3*K;x.shadowOffsetY=K;x.strokeStyle=k.col;x.fillStyle=k.col;x.lineWidth=2.6*K;x.lineCap="round";x.lineJoin="round";
-      if(k.stars){const rows=k.stars>2?[2,k.stars-2]:[k.stars];rows.forEach((n,ri)=>{for(let i=0;i<n;i++){const cx=bx+(i-(n-1)/2)*9*K,cy=py+(5+ri*8)*K;x.beginPath();for(let j=0;j<10;j++){const rr=(j%2?1.7:4)*K,a=-Math.PI/2+j*Math.PI/5;x.lineTo(cx+rr*Math.cos(a),cy+rr*Math.sin(a))}x.closePath();x.fill()}})}
-      for(let i=0;i<k.chev;i++){const y=py+starH+2*K+i*step;x.beginPath();x.moveTo(px+3*K,y+6*K);x.lineTo(bx,y);x.lineTo(px+PW-3*K,y+6*K);x.stroke()}
-      if(k.bar){const y=py+starH+k.chev*step+3*K+3*K;x.beginPath();x.moveTo(px+4*K,y);x.lineTo(px+PW-4*K,y);x.stroke()}
+  const body=(wt,sz)=>`${wt} ${sz}px Figtree, sans-serif`,disp=sz=>`400 ${sz}px Marcellus, Georgia, serif`,sc=sz=>`400 ${sz}px "Marcellus SC", Marcellus, serif`,space=v=>{try{x.letterSpacing=v+"px"}catch(e){}};
+  const [bgIm,ren0]=await Promise.all([pngImg(d.bg),pngImg(d.renderFull||d.render)]),ren=ren0||await pngImg(d.fg),face=!ren&&d.avatar?await pngImg(d.avatar):null;
+  // The metal frame, lit along the top edge
+  let g=x.createLinearGradient(0,0,W,H);f.forEach((col,i)=>g.addColorStop([0,.35,.55,1][i],col));rr(0,0,W,H,16);x.fillStyle=g;x.fill();
+  g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"rgba(255,255,255,.6)");g.addColorStop(.1,"rgba(255,255,255,0)");g.addColorStop(.9,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.5)");rr(.75,.75,W-1.5,H-1.5,15.25);x.strokeStyle=g;x.lineWidth=1.5;x.stroke();
+  rr(5,5,W-10,H-10,12);x.fillStyle="rgba(0,0,0,.65)";x.fill();
+  rr(6,6,W-12,H-12,11);x.save();x.clip();x.fillStyle="#0f0a09";x.fillRect(0,0,W,H);
+  // Their picture, with a glow in their class colour behind them
+  const ax=6,ay=6,aw=W-12,ah=236,cover=(im,k0,py)=>{const k=Math.max(aw/im.width,ah/im.height)*k0;x.drawImage(im,ax+(aw-im.width*k)/2,ay+(ah-im.height*k)*py,im.width*k,im.height*k)};
+  x.save();x.beginPath();x.rect(ax,ay,aw,ah);x.clip();
+  g=x.createLinearGradient(ax,ay,ax+aw,ay+ah);g.addColorStop(0,d.art[0]);g.addColorStop(.55,d.art[1]);g.addColorStop(1,d.art[2]);x.fillStyle=g;x.fillRect(ax,ay,aw,ah);
+  if(bgIm){cover(bgIm,1,.5);g=x.createLinearGradient(0,ay,0,ay+ah);g.addColorStop(0,d.art[0]+"33");g.addColorStop(1,d.art[2]+"99");x.fillStyle=g;x.fillRect(ax,ay,aw,ah)}
+  g=x.createRadialGradient(W/2,ay+ah*.45,0,W/2,ay+ah*.45,ah*.62);g.addColorStop(0,d.cc+"40");g.addColorStop(1,d.cc+"00");x.fillStyle=g;x.fillRect(ax,ay,aw,ah);
+  if(ren)cover(ren,1.35,.4);
+  else{const fx=W/2,fy=ay+90;x.fillStyle="#0f0a09";x.strokeStyle=d.cc;x.lineWidth=3;x.beginPath();x.arc(fx,fy,38,0,7);x.fill();x.stroke();
+    if(face){x.save();x.beginPath();x.arc(fx,fy,36,0,7);x.clip();x.drawImage(face,fx-36,fy-36,72,72);x.restore()}
+    else{x.fillStyle=d.cc;x.font=disp(28);x.textAlign="center";x.textBaseline="middle";x.fillText(d.initials,fx,fy+1)}}
+  g=x.createLinearGradient(0,ay+ah-112,0,ay+ah);g.addColorStop(0,"rgba(15,10,9,0)");g.addColorStop(.6,"rgba(15,10,9,.8)");g.addColorStop(1,"#0f0a09");x.fillStyle=g;x.fillRect(ax,ay+ah-112,aw,112);x.restore();
+  if(d.lv>=60){g=x.createLinearGradient(0,0,W,H);g.addColorStop(.3,"rgba(255,255,255,0)");g.addColorStop(.42,"rgba(255,230,170,.14)");g.addColorStop(.5,"rgba(170,220,255,.12)");g.addColorStop(.62,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H)}
+  // Stamps top left, level top right, PvP stripes under it
+  x.textAlign="center";x.textBaseline="middle";
+  d.stamps.forEach(([t,,col],i)=>{const cx=ax+23+i*30,cy=ay+23;x.beginPath();x.arc(cx,cy,12.25,0,7);x.fillStyle="rgba(15,10,9,.85)";x.fill();x.lineWidth=1.5;x.strokeStyle=col;x.stroke();x.fillStyle=col;x.font=body(700,t.length>3?8.5:10);x.fillText(t,cx,cy+.5)});
+  {const bx=ax+aw-28,by=ay+28;x.beginPath();x.arc(bx,by,17,0,7);x.fillStyle="rgba(15,10,9,.88)";x.fill();x.lineWidth=2;x.strokeStyle=edge;x.stroke();x.fillStyle=edge;x.font=body(700,15);x.fillText(String(d.lv),bx,by+.5);
+    // PvP rank: the same shapes as on the site
+    const k=pvpMark(d.pvp);if(k){const PW=26,step=7,starH=k.stars?(k.stars>2?16:9):0,px=bx-PW/2,py=by+24;
+      x.save();x.shadowColor="rgba(0,0,0,.8)";x.shadowBlur=3*K;x.shadowOffsetY=K;x.strokeStyle=k.col;x.fillStyle=k.col;x.lineWidth=2.6;x.lineCap="round";x.lineJoin="round";
+      if(k.stars){const rows=k.stars>2?[2,k.stars-2]:[k.stars];rows.forEach((n,ri)=>{for(let i=0;i<n;i++){const cx=bx+(i-(n-1)/2)*9,cy=py+5+ri*8;x.beginPath();for(let j=0;j<10;j++){const q=j%2?1.7:4,a=-Math.PI/2+j*Math.PI/5;x.lineTo(cx+q*Math.cos(a),cy+q*Math.sin(a))}x.closePath();x.fill()}})}
+      for(let i=0;i<k.chev;i++){const y=py+starH+2+i*step;x.beginPath();x.moveTo(px+3,y+6);x.lineTo(bx,y);x.lineTo(px+PW-3,y+6);x.stroke()}
+      if(k.bar){const y=py+starH+k.chev*step+6;x.beginPath();x.moveTo(px+4,y);x.lineTo(px+PW-4,y);x.stroke()}
       x.restore()}}
-  // Type line
-  d.stamps.forEach(([t,,c],i)=>{const cx=ax+21*K+i*30*K,cy=ay+21*K;x.beginPath();x.arc(cx,cy,13*K,0,7);x.fillStyle="rgba(15,14,14,.85)";x.fill();x.lineWidth=1.5*K;x.strokeStyle=c;x.stroke();
-    x.fillStyle=c;x.font=body(700,8);x.textAlign="center";x.textBaseline="middle";x.fillText(t,cx,cy+.5*K)});
-  const ty=ay+ah+6*K;rr(16*K,ty,W-32*K,22*K,4*K);x.fillStyle=mix(d.cc,"#0f0a09",.72);x.fill();
-  x.fillStyle=mix(d.cc,"#ffffff",.25);x.font=body(700,11);x.textAlign="center";x.textBaseline="middle";x.fillText(d.line.replace(/^Level \d+ · /,""),W/2,ty+11*K,W-48*K);
-  // Stat lines with bars
-  let y=ty+34*K;
-  for(const r of d.rows){x.fillStyle=r.col;x.beginPath();x.arc(28*K,y+10*K,10*K,0,7);x.fill();x.fillStyle="#fff";x.font=body(700,9);x.textAlign="center";x.textBaseline="middle";x.fillText(r.icon,28*K,y+10*K);
-    x.textAlign="left";x.textBaseline="alphabetic";x.fillStyle="#d9cdbb";x.font=body(600,13);x.fillText(r.label,46*K,y+10*K,140*K);
-    x.textAlign="right";x.fillStyle="#efe6e2";x.font=body(700,15);x.fillText(r.val,W-18*K,y+11*K);
-    rr(46*K,y+15*K,W-64*K,4*K,2*K);x.fillStyle="rgba(255,255,255,.1)";x.fill();rr(46*K,y+15*K,(W-64*K)*r.pct/100,4*K,2*K);x.fillStyle=edge;x.fill();y+=30*K}
-  // Flavour text
-  const tl=titlesOf(m);
-  if(tl.length){const rx=16*K,ry=H-56*K,rw=W-32*K,rh=16*K;g=x.createLinearGradient(rx,0,rx+rw,0);g.addColorStop(0,"#4d0100");g.addColorStop(.5,"#a50d2c");g.addColorStop(1,"#4d0100");
-    rr(rx,ry,rw,rh,3*K);x.fillStyle=g;x.fill();x.lineWidth=K;x.strokeStyle="#d69d56";x.stroke();
-    const txt=(tl[0].t+(tl.length>1?" +"+(tl.length-1):"")).toUpperCase();x.font=body(700,10);try{x.letterSpacing=(.8*K)+"px"}catch(e){}
-    x.fillStyle="#f0c58c";x.textAlign="center";x.textBaseline="middle";x.fillText(txt,W/2,ry+rh/2+.5*K,rw-16*K);try{x.letterSpacing="0px"}catch(e){}}
-  else{x.textBaseline="alphabetic";x.textAlign="center";x.fillStyle="#bfaea9";x.font=`italic 500 ${11*K}px Figtree, sans-serif`;x.fillText(d.flav,W/2,H-44*K,W-36*K)}
+  // Name and class over the foot of the picture
+  x.save();x.shadowColor="rgba(0,0,0,.9)";x.shadowBlur=4*K;x.shadowOffsetY=K;x.textBaseline="alphabetic";
+  x.font=disp(23);x.fillStyle=d.gm?"#f6d77a":"#efe6e2";x.fillText(d.name,W/2,219,W-32);
+  x.font=body(600,12);x.fillStyle=mix(d.cc,"#ffffff",.3);x.fillText(d.line.replace(/^Level \d+ · /,""),W/2,236,W-32);
+  if(d.gm){x.font=sc(13);space(1);x.fillStyle="#f6d77a";const gw=x.measureText("Guild Master").width;x.fillText("Guild Master",W/2+8,196);space(0);
+    const cx=W/2+8-gw/2-17,cy=184.5,u=13/16;x.beginPath();[[2,12],[14,12],[15,5],[11.5,7.8],[8,3],[4.5,7.8],[1,5]].forEach(([px,py],i)=>i?x.lineTo(cx+px*u,cy+py*u):x.moveTo(cx+px*u,cy+py*u));x.closePath();x.fill()}
+  x.restore();
+  // Title on a crimson ribbon, or their flavour line
+  const tl=titlesOf(m);x.textBaseline="middle";
+  if(tl.length){const X=16,Y=248,w=W-32,hh=20;x.beginPath();[[X,Y],[X+w,Y],[X+w-8,Y+hh/2],[X+w,Y+hh],[X,Y+hh],[X+8,Y+hh/2]].forEach(([px,py],i)=>i?x.lineTo(px,py):x.moveTo(px,py));x.closePath();
+    g=x.createLinearGradient(X,0,X+w,0);g.addColorStop(0,"#4d0100");g.addColorStop(.5,"#a50d2c");g.addColorStop(1,"#4d0100");x.fillStyle=g;x.fill();x.lineWidth=1;x.strokeStyle="#d69d56";x.stroke();
+    x.font=sc(13);space(.8);x.fillStyle="#f0c58c";x.fillText(tl[0].t+(tl.length>1?" +"+(tl.length-1):""),W/2,Y+hh/2,w-36);space(0)}
+  else{x.fillStyle="#bfaea9";x.font="italic "+body(500,12);x.fillText(d.flav,W/2,258,W-36)}
+  // Three stats side by side, each with a bar against the guild's best
+  x.textBaseline="alphabetic";const sw=(W-32-(d.rows.length-1)*6)/Math.max(1,d.rows.length);
+  d.rows.forEach((q,i)=>{const X=16+i*(sw+6);x.fillStyle="#efe6e2";x.font=body(700,18);x.fillText(q.val,X+sw/2,291,sw);x.fillStyle="#d9cdbb";x.font=body(400,12);x.fillText(q.label,X+sw/2,307,sw);
+    rr(X,314,sw,3,1.5);x.fillStyle="rgba(255,255,255,.1)";x.fill();rr(X,314,Math.max(3,sw*q.pct/100),3,1.5);x.fillStyle=edge;x.fill()});
   // Footer
-  x.textBaseline="alphabetic";x.font=body(700,11);x.textAlign="right";x.fillStyle=edge;x.fillText((d.first?"1st ed · ":"")+d.rarity+" "+d.num,W-18*K,H-18*K);
-  let mx=18*K;x.textAlign="left";
-  for(const[l,v]of d.mini){x.font=body(700,8);x.fillStyle="#8f826f";const lw=x.measureText(l.toUpperCase()).width;x.fillText(l.toUpperCase(),mx,H-30*K);
-    x.font=body(700,12);x.fillStyle="#efe6e2";const vw=x.measureText(v).width;x.fillText(v,mx,H-17*K);mx+=Math.max(lw,vw)+10*K}
-  if(d.lv>=60){g=x.createLinearGradient(0,0,W,H);g.addColorStop(.3,"rgba(255,255,255,0)");g.addColorStop(.45,"rgba(255,230,170,.22)");g.addColorStop(.55,"rgba(170,220,255,.18)");g.addColorStop(.7,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H)}
-  x.restore();return new Promise(res=>c.toBlob(res,"image/png"))}
+  x.fillStyle="rgba(212,166,92,.28)";x.fillRect(18,327,W-36,1);
+  let mx=18;x.textAlign="left";for(const[l,v]of cardMinis(d)){x.font=body(500,12);x.fillStyle="#8f826f";const lw=x.measureText(l).width;x.fillText(l,mx,344);x.font=body(700,12.5);x.fillStyle="#efe6e2";x.fillText(v,mx,358);mx+=Math.max(lw,x.measureText(v).width)+12}
+  x.textAlign="right";if(d.first){x.font=body(500,12);x.fillStyle="#8f826f";x.fillText("1st ed",W-18,344)}x.font=body(700,12.5);x.fillStyle=edge;x.fillText(d.rarity+" "+d.num,W-18,358);
+  // The bright rim inside the frame, then a gem in their class colour at the foot
+  x.globalAlpha=.55;rr(9.5,9.5,W-19,H-19,8.5);x.strokeStyle=f[2];x.lineWidth=1;x.stroke();x.globalAlpha=1;x.restore();
+  pngGem(x,W/2,H-10,7,d.cc,f[2]);
+  return new Promise(res=>c.toBlob(res,"image/png"))}
+// A cut gem: a small diamond in a class colour, set in metal.
+function pngGem(x,cx,cy,r,col,rim){const dia=q=>{x.beginPath();x.moveTo(cx,cy-q);x.lineTo(cx+q,cy);x.lineTo(cx,cy+q);x.lineTo(cx-q,cy);x.closePath()};
+  dia(r+1.75);x.fillStyle=rim;x.fill();dia(r+.5);x.fillStyle="rgba(0,0,0,.75)";x.fill();const g=x.createLinearGradient(cx-r/2,cy-r/2,cx+r/2,cy+r/2);g.addColorStop(0,"#fff");g.addColorStop(.45,col);g.addColorStop(1,mix(col,"#000000",.55));dia(r-.5);x.fillStyle=g;x.fill()}
 // Copies a picture for Discord, or saves it when the browser can't copy pictures. The copy is started straight away
 // with the picture still being made, so the browser still counts it as the click's copy (fetching a character's
 // picture can take a few seconds, and a late copy is refused).
@@ -4983,77 +4994,96 @@ const pngImg=async src=>{if(!src)return null;const im=await pngLoad1(src);if(im|
   try{const r=await httpsCallable(fns,"cardPicture")({url:src});return r.data&&r.data.data?await pngLoad1(r.data.data):null}catch(e){return null}};
 // The shared look of the Discord pictures: a dark panel in a thin gold frame, the character's name in their class
 // colour across the top, and the guild's crest and address along the foot.
-async function pngSheet(m,W,H,title,draw){
-  try{await document.fonts.load('400 20px Marcellus');await document.fonts.ready}catch(e){}
+// `art` (the gear and professions pictures) paints behind the header and adds the gold corners and a class-coloured gem.
+async function pngSheet(m,W,H,title,draw,art){
+  try{await Promise.all(['400 20px Marcellus','400 20px "Marcellus SC"','600 13px Figtree','700 13px Figtree'].map(q=>document.fonts.load(q)));await document.fonts.ready}catch(e){}
   const K=2,c=document.createElement("canvas");c.width=W*K;c.height=H*K;const x=c.getContext("2d");x.scale(K,K);
   // m can also be a plain {sheet:{name,sub}} for guild-wide pictures (the Records boards), drawn in gold.
   const cc=m.sheet?"#d4a65c":CLASSES[m.cls]||"#d4a65c",rr=(X,Y,w,hh,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+hh,r);x.arcTo(X+w,Y+hh,X,Y+hh,r);x.arcTo(X,Y+hh,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
   let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#e8c987");g.addColorStop(.45,"#8a6534");g.addColorStop(.7,"#d4a65c");g.addColorStop(1,"#6e4f28");
   rr(0,0,W,H,14);x.fillStyle=g;x.fill();rr(3,3,W-6,H-6,11);x.fillStyle="#120c0b";x.fill();
-  x.save();rr(3,3,W-6,H-6,11);x.clip();g=x.createRadialGradient(W*.2,0,0,W*.2,0,W*.9);g.addColorStop(0,cc+"33");g.addColorStop(1,cc+"00");x.fillStyle=g;x.fillRect(0,0,W,H);x.restore();
+  x.save();rr(3,3,W-6,H-6,11);x.clip();g=x.createRadialGradient(W*.2,0,0,W*.2,0,W*.9);g.addColorStop(0,cc+"33");g.addColorStop(1,cc+"00");x.fillStyle=g;x.fillRect(0,0,W,H);if(art)await art({x,W,H,cc,rr});x.restore();
   const disp=sz=>`400 ${sz}px Marcellus, Georgia, serif`,body=(wt,sz)=>`${wt} ${sz}px Figtree, sans-serif`;
   x.textBaseline="alphabetic";x.textAlign="left";x.fillStyle=cc;x.font=disp(30);x.fillText(m.sheet?m.sheet.name:nameOf(m),24,48,W-200);
   x.fillStyle="#bfaea9";x.font=body(500,13);x.fillText(m.sheet?m.sheet.sub:["Level "+(m.level||1),classLine(m)].filter(Boolean).join(" · "),24,70,W-200);
-  x.textAlign="right";x.fillStyle="#d4a65c";x.font=disp(17);x.fillText(title,W-24,46);x.textAlign="left";
+  if(title){x.textAlign="right";x.fillStyle="#d4a65c";x.font=disp(17);x.fillText(title,W-24,46);x.textAlign="left"}
   x.fillStyle="rgba(212,166,92,.35)";x.fillRect(24,86,W-48,1);
   const ctx={x,W,H,K,cc,rr,disp,body,top:104,bottom:H-44};await draw(ctx);
   x.fillStyle="rgba(212,166,92,.35)";x.fillRect(24,H-38,W-48,1);
   const crest=await pngLoad1("logo.svg");if(crest)x.drawImage(crest,24,H-30,20,20);
   x.textAlign="left";x.textBaseline="alphabetic";x.fillStyle="#d4a65c";x.font=disp(14);x.fillText("Blood and Tears",crest?50:24,H-15);
   x.textAlign="right";x.fillStyle="#8b7b79";x.font=body(500,11);x.fillText("bloodandtears.web.app · "+new Date().toLocaleDateString("en-AU",{day:"numeric",month:"short",year:"numeric"}),W-24,H-15);
+  if(art){pngCorners(x,W);pngGem(x,W/2,H-5,6,cc,"#e8c987")}
   return new Promise(res=>c.toBlob(res,"image/png"))}
 // Text cut to a width, with an ellipsis.
 function pngFit(x,t,w){if(x.measureText(t).width<=w)return t;while(t.length>1&&x.measureText(t+"…").width>w)t=t.slice(0,-1);return t.trimEnd()+"…"}
 const PNG_Q=["#9d9d9d","#ffffff","#1eff00","#3b9cff","#b968f5","#ff8000","#e6cc80"];
-// Their gear, laid out like the in-game character pane: their picture in the middle with the armour icons in a column
-// hugging each side (left: head down to wrist; right: hands down to trinkets) and the weapons in a row underneath.
-// Item names sit on the outer side of each icon so the picture still reads in Discord.
-function gearPng(m){const gear=m.gear||{},a=m.armory||{};
-  return pngSheet(m,760,590,"Gear",async({x,W,cc,rr,body,top})=>{
-    const sum=[a.ilvl?"Item level "+a.ilvl:null,"Gear score "+fmtN(gearScore(m))].filter(Boolean).join(" · ");
-    x.textAlign="right";x.fillStyle="#bfaea9";x.font=body(600,13);x.fillText(sum,W-24,70);x.textAlign="left";
-    const S=40,rowH=46,nameW=196,y0=top,LX=24+nameW+8,RX=W-24-nameW-8-S,midX=LX+S+8,midW=RX-8-midX,midH=rowH*8-6;
-    // Their picture in the middle, on their backdrop
-    x.save();rr(midX,y0,midW,midH,10);x.clip();x.fillStyle="#0f0a09";x.fillRect(midX,y0,midW,midH);
-    const bg=await pngImg(charPic(m,"bg")||genericBg(m));if(bg){const k=Math.max(midW/bg.width,midH/bg.height);x.globalAlpha=.6;x.drawImage(bg,midX+(midW-bg.width*k)/2,y0+(midH-bg.height*k)/2,bg.width*k,bg.height*k);x.globalAlpha=1}
-    const ren=await pngImg(charPic(m,"render"))||await pngImg(genericFg(m));
-    if(ren){const k=Math.max(midW/ren.width,midH/ren.height)*1.25;x.drawImage(ren,midX+(midW-ren.width*k)/2,y0+(midH-ren.height*k)*.35,ren.width*k,ren.height*k)}
-    const fade=x.createLinearGradient(0,y0+midH-80,0,y0+midH);fade.addColorStop(0,"rgba(18,12,11,0)");fade.addColorStop(1,"rgba(18,12,11,.9)");x.fillStyle=fade;x.fillRect(midX,y0,midW,midH);
-    x.restore();x.strokeStyle=cc+"66";x.lineWidth=1;rr(midX+.5,y0+.5,midW-1,midH-1,10);x.stroke();
+// Gold corners along the top of the frame, like the clasps on the site's cards.
+function pngCorners(x,W){x.save();x.strokeStyle="#d4a65c";x.lineWidth=1;x.globalAlpha=.75;
+  for(const[cx,cy,sx,sy]of[[9,9,1,1],[W-9,9,-1,1]]){x.beginPath();x.moveTo(cx,cy+sy*30);x.lineTo(cx,cy+sy*8);x.quadraticCurveTo(cx+sx*8,cy+sy*8,cx+sx*8,cy);x.lineTo(cx+sx*30,cy);x.stroke();
+    x.beginPath();x.moveTo(cx+sx*4,cy+sy*22);x.lineTo(cx+sx*4,cy+sy*12);x.quadraticCurveTo(cx+sx*12,cy+sy*12,cx+sx*12,cy+sy*4);x.lineTo(cx+sx*22,cy+sy*4);x.stroke()}
+  x.restore()}
+// Their armoury backdrop behind a picture, dimmed so the words on top still read.
+async function pngScene(m,{x,cc},X,Y,w,hh,alpha=.55){const bg=await pngImg(charPic(m,"bg")||genericBg(m));x.save();x.beginPath();x.rect(X,Y,w,hh);x.clip();
+  if(bg){const k=Math.max(w/bg.width,hh/bg.height);x.globalAlpha=alpha;x.drawImage(bg,X+(w-bg.width*k)/2,Y+(hh-bg.height*k)*.4,bg.width*k,bg.height*k);x.globalAlpha=1}x.restore()}
+// How far down a character picture their head starts (0 to 1), so a short gnome and a tall tauren both sit right.
+function pngHead(im){try{const c=document.createElement("canvas");c.width=40;c.height=60;const q=c.getContext("2d");q.drawImage(im,0,0,40,60);const d=q.getImageData(16,0,8,60).data;
+  for(let y=0;y<60;y++)for(let i=0;i<8;i++)if(d[(y*8+i)*4+3]>120)return y/60}catch(e){}return.27}
+// An item icon in a quality-coloured edge; epics and better glow.
+function pngIcon(x,rr,im,X,Y,S,q){const col=q<0?"#3c2f2e":PNG_Q[q];x.save();if(q>=4){x.shadowColor=col;x.shadowBlur=22}rr(X,Y,S,S,7);x.fillStyle=q<0?"rgba(11,7,7,.6)":"#0b0707";x.fill();x.restore();
+  if(im){x.save();rr(X+2,Y+2,S-4,S-4,5);x.clip();x.drawImage(im,X+2,Y+2,S-4,S-4);x.restore()}
+  rr(X+1,Y+1,S-2,S-2,6);x.lineWidth=2;x.strokeStyle=col;x.stroke()}
+// Their gear, laid out like the in-game character pane: they stand full height in the middle on their backdrop, with the
+// armour down each side (left: head to wrist; right: hands to trinkets) and the three weapons along the foot.
+function gearPng(m){const gear=m.gear||{},a=m.armory||{},W=800,rowH=54,S=46,y0=108,midH=rowH*8,wy=y0+midH+6,H=wy+66+52;
+  return pngSheet(m,W,H,"",async({x,cc,rr,body,disp})=>{
+    // Gear score, big in the corner
+    x.textAlign="right";x.fillStyle="#f3d98f";x.font=disp(32);x.fillText(fmtN(gearScore(m)),W-24,50);
+    x.fillStyle="#bfaea9";x.font=body(600,13);x.fillText("Gear score"+(a.ilvl?" · item level "+a.ilvl:""),W-24,70);x.textAlign="left";
     const icons=await Promise.all(GEAR_ALL.map(n=>{const g=gear[n];if(!g||!g.id)return null;return pngImg(g.iconUrl||iconSrc(g.id)||(g.icon?WH_ICON(g.icon,"large"):""))}));
-    // One slot: the icon at (ix,Y), its name and slot on the side given ("l" = text to the left, "r" = to the right, "b" = below).
-    const slot=(n,ix,Y,side,tw)=>{const g=gear[n],i=GEAR_ALL.indexOf(n),q=g&&g.id?Math.max(0,Math.min(6,+g.q||1)):-1;
-      rr(ix,Y,S,S,6);x.fillStyle="#0b0707";x.fill();
-      if(icons[i]){x.save();rr(ix+2,Y+2,S-4,S-4,4);x.clip();x.drawImage(icons[i],ix+2,Y+2,S-4,S-4);x.restore()}
-      rr(ix+.75,Y+.75,S-1.5,S-1.5,6);x.lineWidth=1.5;x.strokeStyle=q<0?"#3c2f2e":PNG_Q[q];x.stroke();
-      const name=q<0?slotBase(n):g.name,sub=q<0?"Empty":slotBase(n);
-      if(side==="b"){x.textAlign="center";x.font=body(600,12.5);x.fillStyle=q<0?"#6f605e":PNG_Q[q];x.fillText(pngFit(x,name,tw),ix+S/2,Y+S+15);x.textAlign="left";return}
-      const tx=side==="l"?ix-10:ix+S+10;x.textAlign=side==="l"?"right":"left";
-      x.font=body(600,13.5);x.fillStyle=q<0?"#6f605e":PNG_Q[q];x.fillText(pngFit(x,name,tw),tx,Y+17);
-      x.font=body(500,11);x.fillStyle="#8b7b79";x.fillText(sub,tx,Y+33);x.textAlign="left"};
-    GEAR_LEFT.forEach((n,i)=>slot(n,LX,y0+i*rowH,"l",nameW-6));
-    GEAR_RIGHT.forEach((n,i)=>slot(n,RX,y0+i*rowH,"r",nameW-6));
-    // Weapons in a row under the picture, as in game: main hand's name to the left, ranged to the right, off hand underneath.
-    const wy=y0+midH+10,cx=midX+midW/2,gap=10,wx=[cx-S*1.5-gap,cx-S/2,cx+S/2+gap];
-    slot("Main hand",wx[0],wy,"l",wx[0]-10-24);
-    slot("Off hand",wx[1],wy,"b",midW-8);
-    slot("Ranged",wx[2],wy,"r",W-24-(wx[2]+S+10))})}
-// Their professions: each skill as a bar, with its rank and where they stand in the guild.
+    const slot=(n,ix,Y,side,tw)=>{const g=gear[n],q=g&&g.id?Math.max(0,Math.min(6,+g.q||1)):-1;pngIcon(x,rr,icons[GEAR_ALL.indexOf(n)],ix,Y,S,q);
+      const tx=side==="l"?ix+S+12:ix-12;x.save();x.shadowColor="rgba(0,0,0,.95)";x.shadowBlur=8;x.textAlign=side==="l"?"left":"right";
+      x.font=body(600,15);x.fillStyle=q<0?"#8b7b79":PNG_Q[q];x.fillText(pngFit(x,q<0?slotBase(n):g.name,tw),tx,Y+20);
+      x.font=body(500,12);x.fillStyle="#bfaea9";x.fillText(q<0?"Empty":slotBase(n),tx,Y+37);x.restore()};
+    GEAR_LEFT.forEach((n,i)=>slot(n,24,y0+i*rowH,"l",206));
+    GEAR_RIGHT.forEach((n,i)=>slot(n,W-24-S,y0+i*rowH,"r",206));
+    // Weapons: three plates across the foot
+    const gap=10,pw=(W-48-gap*2)/3;GEAR_BOTTOM.forEach((n,i)=>{const X=24+i*(pw+gap);rr(X,wy,pw,60,9);x.fillStyle="rgba(11,7,7,.72)";x.fill();x.lineWidth=1;x.strokeStyle="rgba(212,166,92,.3)";x.stroke();slot(n,X+7,wy+7,"l",pw-S-28)});
+  },async({x,cc,rr})=>{
+    await pngScene(m,{x,cc},3,3,W-6,H-45,.75);
+    let g=x.createRadialGradient(W/2,y0+midH*.45,0,W/2,y0+midH*.45,300);g.addColorStop(0,cc+"38");g.addColorStop(1,cc+"00");x.fillStyle=g;x.fillRect(0,0,W,H);
+    const ren=await pngImg(charPic(m,"render"))||await pngImg(genericFg(m));
+    if(ren){const k=midH*1.6/ren.height;x.save();x.shadowColor="rgba(0,0,0,.7)";x.shadowBlur=30;x.drawImage(ren,(W-ren.width*k)/2,y0+midH*.5-ren.height*k*.5,ren.width*k,ren.height*k);x.restore()}
+    // Dark down both sides and along the head and foot, so the names read over the backdrop
+    g=x.createLinearGradient(0,0,W,0);for(const[s,o]of[[0,.9],[.26,.72],[.4,0],[.6,0],[.74,.72],[1,.9]])g.addColorStop(s,`rgba(14,9,8,${o})`);x.fillStyle=g;x.fillRect(0,0,W,H);
+    g=x.createLinearGradient(0,0,0,H);for(const[s,o]of[[0,.82],[.13,.7],[.2,0],[.72,0],[.86,.85],[1,1]])g.addColorStop(s,`rgba(14,9,8,${o})`);x.fillStyle=g;x.fillRect(0,0,W,H)})}
+// Their professions: a plate for each skill with its bar, rank and where they stand in the guild. The two main ones are
+// bigger, cooking, first aid and fishing sit under them, and they stand in the corner on their backdrop.
 const PROF_ICON=PROF_ICONS;
-function profPng(m){const list=[...PRIMARY,...SECONDARY].filter(p=>m.profs&&p in m.profs),rowH=58;
-  return pngSheet(m,560,104+list.length*rowH+56,"Professions",async({x,W,rr,body,top})=>{
-    const icons=await Promise.all(list.map(p=>pngImg(WH_ICON(PROF_ICON[p]||"inv_misc_questionmark","large"))));
-    list.forEach((p,i)=>{const sk=Math.max(0,Math.min(300,+m.profs[p]||0)),y=top+i*rowH,S=40,r=rankOfIn(profBoard(p)[2],m);
-      rr(24,y,S,S,6);x.fillStyle="#0b0707";x.fill();if(icons[i]){x.save();rr(26,y+2,S-4,S-4,4);x.clip();x.drawImage(icons[i],26,y+2,S-4,S-4);x.restore()}
-      rr(24.75,y+.75,S-1.5,S-1.5,6);x.lineWidth=1.5;x.strokeStyle="#4a3a39";x.stroke();
-      const tx=24+S+14,tw=W-24-tx;
-      x.font=body(700,15);x.fillStyle="#efe6e2";x.fillText(p,tx,y+15);const pw=x.measureText(p).width;
-      if(!CLASS_SKILLS[p]){x.font=body(500,12);x.fillStyle="#8b7b79";const where=r&&r.of>1?(r.place===1&&!r.tied?"best "+(PROF_NOUN[p]||p.toLowerCase())+" in the guild":(r.tied?"joint ":"")+ordinal(r.place)+" of "+r.of+" in the guild"):"";
-        x.fillText(pngFit(x,rankOf(sk)+(where?" · "+where:""),W-24-90-(tx+pw+8)),tx+pw+8,y+15)}
-      x.textAlign="right";x.font=body(700,13);x.fillStyle=sk>=300?"#e8c987":"#bfaea9";x.fillText(sk+" / 300",W-24,y+15);x.textAlign="left";
-      rr(tx,y+26,tw,8,4);x.fillStyle="#281e1d";x.fill();
-      if(sk){const g=x.createLinearGradient(tx,0,tx+tw,0);g.addColorStop(0,"#8a6534");g.addColorStop(1,sk>=300?"#f3d98f":"#d4a65c");rr(tx,y+26,Math.max(8,tw*sk/300),8,4);x.fillStyle=g;x.fill()}
-      x.fillStyle="#120c0b";for(const c of[75,150,225])x.fillRect(tx+tw*c/300-1,y+26,2,8)})})}
+function profPng(m){const has=p=>m.profs&&p in m.profs,main=PRIMARY.filter(has),side=SECONDARY.filter(has),list=[...main,...side],W=720,gap=12;
+  const rowsOf=(l,n,hh)=>{const o=[];for(let i=0;i<l.length;i+=n)o.push(l.slice(i,i+n));return o.map(r=>({r,hh}))},rows=[...rowsOf(main,2,128),...rowsOf(side,3,104)],y0=108,H=y0+rows.reduce((t,r)=>t+r.hh+gap,0)+46;
+  return pngSheet(m,W,H,"",async({x,rr,body,disp})=>{
+    const icons=new Map(await Promise.all(list.map(async p=>[p,await pngImg(WH_ICON(PROF_ICON[p]||"inv_misc_questionmark","large"))])));
+    let y=y0;for(const{r,hh}of rows){const w=(W-48-gap*(r.length-1))/r.length;r.forEach((p,i)=>{const X=24+i*(w+gap),big=hh>110,S=big?56:44,sk=Math.max(0,Math.min(300,+m.profs[p]||0)),max=sk>=300,k=rankOfIn(profBoard(p)[2],m),first=k&&k.of>1&&k.place===1&&!k.tied;
+        rr(X,y,w,hh,10);x.fillStyle="rgba(14,9,8,.78)";x.fill();if(first){const g=x.createLinearGradient(X,y,X+w,y+hh);g.addColorStop(0,"rgba(212,166,92,.24)");g.addColorStop(.6,"rgba(212,166,92,0)");x.fillStyle=g;x.fill()}
+        x.lineWidth=1;x.strokeStyle=first?"rgba(232,201,135,.75)":"rgba(212,166,92,.28)";rr(X+.5,y+.5,w-1,hh-1,10);x.stroke();
+        x.save();if(max){x.shadowColor="#d4a65c";x.shadowBlur=18}rr(X+12,y+12,S,S,8);x.fillStyle="#0b0707";x.fill();x.restore();
+        const im=icons.get(p);if(im){x.save();rr(X+14,y+14,S-4,S-4,6);x.clip();x.drawImage(im,X+14,y+14,S-4,S-4);x.restore()}
+        rr(X+13,y+13,S-2,S-2,7);x.lineWidth=2;x.strokeStyle=max?"#e8c987":"#5a4745";x.stroke();
+        const tx=X+12+S+12;x.textAlign="right";x.font=body(700,big?26:20);x.fillStyle=max?"#f3d98f":"#efe6e2";x.fillText(String(sk),X+w-14,y+(big?41:36));const nw=x.measureText(String(sk)).width;x.textAlign="left";
+        x.font=disp(big?22:18);x.fillStyle="#efe6e2";x.fillText(pngFit(x,p,X+w-14-nw-8-tx),tx,y+(big?37:32));
+        x.font=body(500,12.5);x.fillStyle="#bfaea9";x.fillText(rankOf(sk),tx,y+(big?57:50));
+        const bx=X+12,bw=w-24,by=y+(big?82:67);rr(bx,by,bw,7,3.5);x.fillStyle="#2c2120";x.fill();
+        if(sk){const g=x.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,"#8a6534");g.addColorStop(1,max?"#f3d98f":"#d4a65c");rr(bx,by,Math.max(7,bw*sk/300),7,3.5);x.fillStyle=g;x.fill()}
+        x.fillStyle="#120c0b";for(const q of[75,150,225])x.fillRect(bx+bw*q/300-1,by,2,7);
+        if(k&&k.of>1){x.font=body(first?700:500,12.5);x.fillStyle=first?"#f3d98f":"#bfaea9";x.fillText(pngFit(x,first?"★ Best "+(PROF_NOUN[p]||p.toLowerCase())+" in the guild":(k.tied?"Joint ":"")+ordinal(k.place)+" of "+k.of+" in the guild",bw),bx,by+25)}});
+      y+=hh+gap}
+  },async({x,cc})=>{
+    await pngScene(m,{x,cc},3,3,W-6,H-45,.6);
+    const ren=await pngImg(charPic(m,"render"))||await pngImg(genericFg(m));
+    if(ren){const hh=470,k=hh/ren.height,top=14-pngHead(ren)*hh;x.save();x.beginPath();x.rect(3,3,W-6,105);x.clip();x.shadowColor="rgba(0,0,0,.7)";x.shadowBlur=24;x.drawImage(ren,W-130-ren.width*k/2,top,ren.width*k,ren.height*k);x.restore()}
+    let g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,"rgba(14,9,8,.85)");g.addColorStop(.5,"rgba(14,9,8,.55)");g.addColorStop(.72,"rgba(14,9,8,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+    g=x.createLinearGradient(0,60,0,H);g.addColorStop(0,"rgba(14,9,8,0)");g.addColorStop(.15,"rgba(14,9,8,.6)");g.addColorStop(1,"rgba(14,9,8,.95)");x.fillStyle=g;x.fillRect(0,0,W,H)})}
 function cardSection(m){
   const d=cardData(m),[min,tname]=d.tier,next=TIERS.slice().reverse().find(x=>x[0]>d.lv);
   let flav=null;
@@ -8853,7 +8883,7 @@ const route0=()=>location.hash.replace(/^#(roster)?/,"");
 function subscribe(){
   S.unsub.forEach(u=>u());S.unsub=[];S.loaded=false;S.error="";
   const fail=e=>{S.error=e&&e.code==="permission-denied"?"You don't have access to the roster.":"The roster stopped updating. Reload the page to reconnect.";schedule()};
-  const live=(name,fn)=>S.unsub.push(onSnapshot(collection(db,name),{includeMetadataChanges:true},snap=>{fn(snap.docs.map(d=>{const x={id:d.id,...d.data()};if(x.profs&&Object.keys(x.profs).some(p=>CLASS_SKILLS[p])){x.profs={...x.profs};for(const p in CLASS_SKILLS)delete x.profs[p]}return x}));if(name==="members"){setPending(snap.metadata.hasPendingWrites);S.loaded=true;if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;requestAnimationFrame(()=>setTimeout(f))}}schedule()},name==="members"?fail:()=>{}));
+  const live=(name,fn)=>S.unsub.push(onSnapshot(collection(db,name),{includeMetadataChanges:true},snap=>{fn(snap.docs.map(d=>{const x={id:d.id,...d.data()};if(x.profs&&Object.keys(x.profs).some(p=>CLASS_SKILLS[p])){x.profs={...x.profs};for(const p in CLASS_SKILLS)delete x.profs[p]}return x}));if(name==="members"){setPending(snap.metadata.hasPendingWrites);S.loaded=true;loadLoot();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;requestAnimationFrame(()=>setTimeout(f))}}schedule()},name==="members"?fail:()=>{}));
   // Real names stay off the site: clear the Google name the first version saved, wherever you're allowed to.
   const stripped=new Set();
   const strip=list=>{for(const m of list){if(!canEdit(m)||stripped.has(m.id)||!("player" in m))continue;
