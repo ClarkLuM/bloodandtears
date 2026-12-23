@@ -2954,6 +2954,11 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 .rn-when{flex-direction:row;flex-wrap:wrap;gap:0 .375rem;align-items:baseline}
 .cal-row .cal-roles{width:100%;order:6;margin:.125rem 0 .125rem}
 .rrc.slim{display:flex;align-items:center;position:relative}.rrc.slim .rrc-hero{flex:1;min-height:4.5rem;border-right:0}.rrc.slim .rr-l-go{position:absolute;right:1rem;color:#f6e7c8}
+/* Who Can Make It: each craft is its name, where it's from, then who to ask, with the arrow in the same place on every row. */
+.rc-top{flex-wrap:nowrap;align-items:center}.rc-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:.0625rem}.rc-chev{flex:none;border-color:transparent}.rc-meta{white-space:normal}
+.rc-ask{color:var(--sec)}.rc-ask.yes{font-weight:600;color:#8fd08a}:root[data-theme="light"] .rc-ask.yes{color:#23603a}
+.rc-ws{display:none}.rc-chip.away{opacity:.7;font-style:italic}.rc.none .rc-name{opacity:.85}
+@media (max-width:640px){.rc-wl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rc-ws{display:inline}.rf-picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}.rf-picks::-webkit-scrollbar{display:none}.rf-pick{flex:none;min-height:2.25rem}.rc .rc-chev{width:2.75rem;height:2.75rem}}
 /* Records: folded lists. */
 .rec-fold>summary{min-height:2.75rem;box-sizing:border-box}.rec-fold .wlc-fold-n{font-weight:600}.wl-fast .rec-fold+.rec-fold{margin-top:.125rem}
 .th-log{list-style:none;padding:0}
@@ -5602,7 +5607,7 @@ function recipePanel(x){
     h("div",{},h("h3",{},"Reagents"),mats.length?h("ul",{},mats):h("p",{class:"small ter",style:"margin:0"},"None listed.")),
     h("div",{},h("h3",{},"The recipe"),h("ul",{},how,ups)))}
 const R_LABEL={A:"Known",T:"Trainer",R:"Recipe needed"};
-const R_WHO={A:"Knows it",T:"Can learn it at the trainer",R:"Skilled enough, once they find the recipe"};
+const R_FROM={A:"learned automatically",T:"from the trainer",R:"from a recipe"};
 const crafters=()=>[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
 const skillIn=(m,p)=>+((m.profs||{})[p])||0;
 // Recipes a character is known to have, from the guild scribe (only the uploader's own characters). null when not known.
@@ -5625,34 +5630,40 @@ function recipeFinder(){
   const all=Object.entries(S.recipes).flatMap(([p,rows])=>rows.map(r=>({p,name:r[0],sk:+r[1],src:r[2],est:!!r[3],id:r[4]||0,q:r[5]})));
   // Someone whose recipes the scribe has seen counts only if they know it; everyone else, by skill.
   const whoFor=x=>people.filter(m=>{const k=knowsRecipe(m,x.p,x.name);return k===null?skillIn(m,x.p)>=x.sk:k})
-    .sort((a,b)=>(!!knowsRecipe(b,x.p,x.name)-!!knowsRecipe(a,x.p,x.name))||skillIn(b,x.p)-skillIn(a,x.p)||nameOf(a).localeCompare(nameOf(b)));
+    .sort((a,b)=>(!!knowsRecipe(b,x.p,x.name)-!!knowsRecipe(a,x.p,x.name))||(isAway(a)-isAway(b))||skillIn(b,x.p)-skillIn(a,x.p)||nameOf(a).localeCompare(nameOf(b)));
   // Simpler page (19 Dec 2026): the explanation lives in the "?" by the heading, and quick picks give something to tap without typing.
-  const note=whereFrom("Type what you need, or pick a profession to see everything the guild can make with it. Skills come from the armory. Known and Trainer recipes are ones they make now or can learn now. Recipe needed means the recipe drops or comes from a vendor or quest, so a name there is skilled enough, not proof they have it. \u201cAbout\u201d skills are estimates.");
+  const note=whereFrom("Type what you need, or pick a profession. \u201cCan make it\u201d means everyone with the skill learns it, or the guild scribe has seen it in their profession window. \u201cSkilled enough\u201d goes by their armory skill, so ask if they have the recipe. \u201cAbout\u201d skills are estimates.");
   const picks=h("div",{class:"rf-picks",role:"group","aria-label":"Quick picks"},RF_PICKS.map(([l,q,pp])=>{const on=pp?prof===pp&&!words.length:String(u.pq||"").trim().toLowerCase()===q;
-    return h("button",{type:"button",class:"rf-pick","aria-pressed":String(on),onclick:()=>{if(on)setUi({pq:"",pProf:"All",pMore:false});else setUi(pp?{pq:"",pProf:pp,pMore:false}:{pq:q,pProf:"All",pMore:false})}},l)}));
+    return h("button",{type:"button",class:"rf-pick","aria-pressed":String(on),onclick:()=>{const box=document.getElementById("p-q");if(box)box.value=on?"":q;if(on)setUi({pq:"",pProf:"All",pMore:false});else setUi(pp?{pq:"",pProf:pp,pMore:false}:{pq:q,pProf:"All",pMore:false})}},l)}));
   if(!words.length&&prof==="All")return wrap([picks,note]);
-  let list=all.filter(x=>(prof==="All"||x.p===prof)&&words.every(w=>x.name.toLowerCase().includes(w))).map(x=>({...x,who:whoFor(x)}));
+  let list=all.filter(x=>(prof==="All"||x.p===prof)&&words.every(w=>x.name.toLowerCase().includes(w))).map(x=>{const who=whoFor(x);return{...x,who,known:!!(who[0]&&knowsRecipe(who[0],x.p,x.name))}});
   const reach=list.filter(x=>x.who.length);
   // Browsing a profession: what someone can make or learn, hardest first. Searching: every match, reachable first.
   const kind=u.pKind||"learn";
-  if(!words.length)list=reach.filter(x=>kind==="all"||(kind==="learn"?x.src!=="R":x.src==="R")).sort((a,b)=>b.sk-a.sk||a.name.localeCompare(b.name));
-  else list.sort((a,b)=>(!!b.who.length-!!a.who.length)||a.sk-b.sk||a.name.localeCompare(b.name));
+  if(!words.length)list=reach.filter(x=>kind==="all"||(kind==="learn")===(x.src!=="R"||x.known)).sort((a,b)=>b.sk-a.sk||a.name.localeCompare(b.name));
+  else list.sort((a,b)=>(b.known-a.known)||(!!b.who.length-!!a.who.length)||a.sk-b.sk||a.name.localeCompare(b.name));
   const n=u.pMore?400:20,shown=list.slice(0,n);
-  const chips=(ppl,p,name)=>{const top=ppl.slice(0,6);return[...top.map(m=>h("span",{class:"rc-chip"},classIcon(m.cls),charLink(m),knowsRecipe(m,p,name)?h("span",{class:"rc-knows",title:"Seen in their profession window by the guild scribe"},"knows it"):h("span",{class:"ter"},String(skillIn(m,p))))),
-    ppl.length>6?h("span",{class:"small ter"},"and "+(ppl.length-6)+" more"):null]};
-  const row=x=>{const best=people.filter(m=>skillIn(m,x.p)>0).sort((a,b)=>skillIn(b,x.p)-skillIn(a,x.p))[0];
+  // People as plain names. When someone's been seen knowing it, they're the answer; the rest are only counted.
+  const few=matchMedia("(max-width:640px)").matches?3:6;
+  const chips=(ppl,p,lvl)=>[...ppl.slice(0,few).map(m=>h("span",{class:"rc-chip"+(isAway(m)?" away":""),title:isAway(m)?"Not seen in game for over two weeks":null},classIcon(m.cls),charLink(m),lvl?h("span",{class:"ter"},String(skillIn(m,p))):null)),
+    ppl.length>few?h("span",{class:"small ter"},"and "+(ppl.length-few)+" more"):null];
+  const row=x=>{const knows=x.who.filter(m=>knowsRecipe(m,x.p,x.name)),could=x.who.filter(m=>!knows.includes(m));
+    // Nobody to ask: say why. Skilled enough but seen without it is different from not skilled enough.
+    const best=x.who.length?null:people.filter(m=>skillIn(m,x.p)>0).sort((a,b)=>skillIn(b,x.p)-skillIn(a,x.p))[0];
+    const none=!best?"Nobody in the guild has "+x.p+" yet.":skillIn(best,x.p)>=x.sk?"Nobody has it yet. "+nameOf(best)+(x.src==="R"?" has the skill, but not the recipe.":" could learn it at the trainer."):"Nobody's skilled enough yet. Closest: "+nameOf(best)+" ("+skillIn(best,x.p)+")";
     const key=x.p+"|"+x.name,open=S.ui.rcOpen===key;
     const tog=h("button",{class:"cm-tog rc-chev",type:"button","aria-expanded":String(open),"aria-label":(open?"Hide":"Show")+" reagents and recipe for "+x.name,title:"Reagents and recipe",onclick:()=>{if(!open)openAnim("rc:"+key);setUi({rcOpen:open?null:key})}},"");
-    return h("li",{class:"rc"+(open?" open":"")},
-      h("div",{class:"rc-top"},h("b",{class:"rc-name"},x.id?qLink({id:x.id,q:x.q,name:x.name}):itemRef(x.name)),h("span",{class:"rc-src "+x.src,title:{A:"Learned automatically with the profession",T:"Taught by the profession trainer",R:"Learned from a recipe item: a drop, vendor, quest or reputation"}[x.src]},R_LABEL[x.src]),
-        h("span",{class:"rc-end"},h("span",{class:"small ter rc-meta"},x.p+" · "+(x.est?"about ":"")+x.sk),tog)),
-      x.who.length?h("div",{class:"rc-who"},h("span",{class:"small ter"},R_WHO[x.src]+":"),chips(x.who,x.p,x.name),
-        isMine(x.who[0])?null:h("button",{type:"button",class:"btn ghost sm rc-wh",title:"Copies a whisper to paste into the game chat",onclick:()=>copyWhisper(x.who[0],x.name)},"Copy whisper to "+nameOf(x.who[0]).split(/\s+/)[0]))
-        :h("div",{class:"rc-who"},h("span",{class:"small ter"},best?"Nobody's skilled enough yet. Closest: "+nameOf(best)+" ("+skillIn(best,x.p)+")":"Nobody in the guild has "+x.p+" yet.")),
+    return h("li",{class:"rc"+(open?" open":"")+(x.who.length?"":" none")},
+      h("div",{class:"rc-top"},h("div",{class:"rc-id"},h("b",{class:"rc-name"},x.id?qLink({id:x.id,q:x.q,name:x.name}):itemRef(x.name)),
+        h("span",{class:"small ter rc-meta"},x.p+" "+(x.est?"about ":"")+x.sk+" · "+R_FROM[x.src])),tog),
+      x.who.length?h("div",{class:"rc-who"},h("span",{class:"rc-ask small"+(knows.length||x.src==="A"?" yes":"")},knows.length||x.src==="A"?"Can make it":x.src==="R"?"Skilled enough, if they have the recipe":"Skilled enough"),chips(knows.length?knows:could,x.p,!knows.length),
+        knows.length&&could.length?h("span",{class:"small ter"},"+"+could.length+" more skilled enough"):null,
+        isMine(x.who[0])?null:h("button",{type:"button",class:"btn ghost sm rc-wh",title:"Copies a whisper to paste into the game chat",onclick:()=>copyWhisper(x.who[0],x.name)},h("span",{class:"rc-wl"},"Copy whisper to "+nameOf(x.who[0]).split(/\s+/)[0]),h("span",{class:"rc-ws","aria-hidden":"true"},"Whisper")))
+        :h("p",{class:"small ter",style:"margin:0"},none),
       open?(()=>{const d=recipePanel(x);d.className+=anim("rc:"+key);return d})():null)};
-  const count=words.length?list.length+(list.length===1?" match":" matches")+(reach.length!==list.length?", "+reach.length+" someone can make":"")
-    :list.length+(kind==="learn"?" known or trainer recipes":kind==="recipe"?" recipes they're skilled enough for":" recipes")+" in reach";
-  const kinds=!words.length?seg("Show",[["learn","Trainer"],["recipe","Recipe"],["all","All"]],kind,k=>setUi({pKind:k,pMore:false})):null;
+  const count=words.length?list.length+(list.length===1?" match":" matches")+(reach.length!==list.length?", "+(reach.length||"none")+" in the guild's reach":"")
+    :list.length+(list.length===1?" recipe":" recipes")+(kind==="learn"?", hardest first":kind==="recipe"?" someone is skilled enough for, if they find the recipe":" in the guild's reach");
+  const kinds=!words.length?seg("Show",[["learn","Can make or learn"],["recipe","Needs a recipe"],["all","All"]],kind,k=>setUi({pKind:k,pMore:false})):null;
   return wrap([picks,kinds,h("p",{class:"small ter",role:"status",style:"margin:0"},count),
     // A long list scrolls in its own box instead of stretching the page (Clark, 19 Dec 2026).
     list.length?h("ul",{class:"rc-list"+(shown.length>5?" pf-scroll":""),...(shown.length>5?{tabindex:"0","aria-label":"Recipes, scrolls",onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}}:{})},shown.map(row)):words.length?h("p",{class:"empty"},"No recipe matches that."):emptyArt("flask","Nothing in reach here yet."),
@@ -5660,7 +5671,7 @@ function recipeFinder(){
 // Quick picks under the craft search: [label, search words] or [label, "", profession].
 const RF_PICKS=[["Bags","bag"],["Bandages","bandage"],["Potions","potion"],["Flasks","flask"],["Enchants","enchant"],["Food","","Cooking"]];
 // A whisper to paste in game asking the best-placed guildie to make it.
-async function copyWhisper(m,item){const msg="/w "+nameOf(m).split(/\s+/)[0]+" Hi! Could you make me "+(/^[aeiou]/i.test(item)?"an ":"a ")+item+"? Happy to bring the mats.";
+async function copyWhisper(m,item){const msg="/w "+nameOf(m).split(/\s+/)[0]+" Hi! Could you craft this for me: "+item+"? Happy to bring the mats.";
   try{await navigator.clipboard.writeText(msg);toast("Copied. Paste it into the game chat.")}catch(e){toast("Couldn't copy that. Try again.")}}
 // "Can make" on a character's Professions card: per crafting profession, the recipes their armory skill covers that are
 // learned automatically or taught by the trainer, hardest first. Recipes that need a drop, vendor or quest item are only
