@@ -2,7 +2,7 @@
 ## Title: Blood and Tears Scribe
 ## Notes: Notes who in the Blood and Tears guild is online and when, for the guild site, and shows it in a small window (addons menu). Copies in the guild share their notes with each other inside the game; nothing goes anywhere else.
 ## Author: ClarkLM
-## Version: 0.23.0
+## Version: 0.23.1
 ## SavedVariables: BloodAndTearsScribeDB
 ## IconTexture: Interface\Icons\INV_Misc_Book_09
 

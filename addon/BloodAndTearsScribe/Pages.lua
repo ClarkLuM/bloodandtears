@@ -59,7 +59,7 @@ do
     local news = {}
     for _, n in ipairs(sd and type(sd.news) == "table" and sd.news or {}) do if type(n) == "table" and n.text and n.text ~= "" then news[#news + 1] = n end end
     local raid = sd and raidLine(sd)
-    local tip = { "|cffe0a862From the site|r" }
+    local tip = { GOLD .. "From the site|r" }
     if raid then tip[#tip + 1] = raid end
     for _, n in ipairs(news) do tip[#tip + 1] = DIM .. (n.tag or "") .. "|r  " .. n.text end
     if not sd then
@@ -72,10 +72,12 @@ do
   end
   -- The upload report, under the notes file numbers on the Scribe tab.
   local p = ui.pScribe
-  local head = label(p, "Reaching the site", -148)
-  local line = text(p, "GameFontHighlightSmall"); line:SetPoint("TOPLEFT", 14, -166); line:SetWidth(W - 28)
+  local head = label(p, "Site upload", 0); ui.under(head, ui.scribeInfo)
+  local line = text(p, "GameFontHighlightSmall"); line:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -6); line:SetWidth(W - 36)
   if line.SetWordWrap then line:SetWordWrap(true) end
-  line:SetJustifyV("TOP"); line:SetHeight(42)
+  line:SetJustifyV("TOP")
+  if line.SetSpacing then line:SetSpacing(3) end
+  ui.under(ui.newsHead, line)
   ui.fillUpload = function()
     local sd = site()
     local up = sd and type(sd.upload) == "table" and sd.upload or nil
@@ -85,7 +87,7 @@ do
       if up.ok then
         line:SetText(GOLD .. "Uploaded " .. ago(tonumber(up.t)) .. ".|r " .. tostring(up.text or "") .. "  " .. DIM .. dataLine .. "|r")
       else
-        line:SetText("|cffff6060Upload turned down " .. ago(tonumber(up.t)) .. ":|r " .. tostring(up.text or "") .. "  " .. DIM .. dataLine .. "|r")
+        line:SetText("|cffff5555Upload turned down " .. ago(tonumber(up.t)) .. ":|r " .. tostring(up.text or "") .. "  " .. DIM .. dataLine .. "|r")
       end
     else
       line:SetText(DIM .. "No upload report yet. The site's automatic upload helper sends one after each upload. " .. dataLine .. "|r")

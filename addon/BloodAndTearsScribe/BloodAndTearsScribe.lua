@@ -51,10 +51,10 @@ do
     local e = Item.info(name)
     if not e then return end
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine(e.prof .. " " .. e.skill .. (Item.SRC[e.src] and (", " .. Item.SRC[e.src]) or ""), 0.88, 0.66, 0.38)
+    GameTooltip:AddLine(e.prof .. " " .. e.skill .. (Item.SRC[e.src] and (", " .. Item.SRC[e.src]) or ""), 1, 0.82, 0)
     local where = Item.whereText(e)
     if where and e.src == "R" then GameTooltip:AddLine("Recipe: " .. where, 0.70, 0.85, 1, true) end
-    for _, r in ipairs(e.reag) do GameTooltip:AddLine(r[2] .. " x " .. Item.reagName(r[1]), 0.94, 0.90, 0.89) end
+    for _, r in ipairs(e.reag) do GameTooltip:AddLine(r[2] .. " x " .. Item.reagName(r[1]), 1, 1, 1) end
   end
 end
 
@@ -635,9 +635,10 @@ end
 -- fonts and plain coloured textures, so it needs no other files except the gingerbread logo (logo.tga).
 ---------------------------------------------------------------------------------------------------------------------
 local LOGO = "Interface\\AddOns\\" .. (ADDON or "BloodAndTearsScribe") .. "\\logo"
-local GOLD, DIM, INK = "|cffffd100", "|cffaaaaaa", "|cffffffff"   -- the game's own gold, grey and white (like Clark's Simple addons)
+local GOLD, DIM, INK = "|cffffd100", "|cff999999", "|cffffffff"   -- the game's own gold, grey and white (like Clark's Simple addons)
 local QHEX = { [0] = "|cff9d9d9d", "|cffffffff", "|cff1eff00", "|cff0070dd", "|cffa335ee", "|cffff8000", "|cffe6cc80" }
 local W = 430
+local COL = W - 36   -- the text column: every row, heading line, button and tile starts and ends on it
 -- Small pictures inside text (the game's fonts have no symbols): a sword for a run, a bag for a drop, light for a ding.
 local IC_RUN, IC_LOOT, IC_DING = "|TInterface\\Icons\\INV_Sword_04:12:12|t", "|TInterface\\Icons\\INV_Misc_Bag_08:12:12|t", "|TInterface\\Icons\\Spell_Holy_InnerFire:12:12|t"
 local IC_JOIN, IC_LEAVE, IC_ANNIV = "|TInterface\\Icons\\INV_Misc_Note_01:12:12|t", "|TInterface\\Icons\\Ability_Rogue_Sprint:12:12|t", "|TInterface\\Icons\\INV_Misc_Gift_01:12:12|t"
@@ -776,6 +777,7 @@ local function text(parent, font, justify)
   -- Easier to read over a see-through panel: a soft shadow under every line, and the site's ink colours instead of the
   -- game's dim grey and bright white.
   fs:SetShadowColor(0, 0, 0, 0.9); fs:SetShadowOffset(1, -1)
+  if font == "GameFontDisableSmall" then fs:SetTextColor(0.6, 0.6, 0.6) end   -- one grey everywhere, the same as DIM
   return fs
 end
 local function panel(name, w, h)
@@ -877,7 +879,7 @@ local function rows(parent, n, top)
   local list = {}
   for i = 1, n do
     local r = CreateFrame("Frame", nil, parent)
-    r:SetSize(W - 28, 20)
+    r:SetSize(COL, 20)
     r:SetPoint("TOPLEFT", 14, top - (i - 1) * 20)
     r.sep = tex(r, "BACKGROUND", 1, 1, 1, 0.045); r.sep:SetPoint("BOTTOMLEFT", 0, -1); r.sep:SetPoint("BOTTOMRIGHT", 0, -1); r.sep:SetHeight(1)
     r.mark = text(r, "GameFontNormalSmall"); r.mark:SetPoint("LEFT", 0, 0); r.mark:SetWidth(16)
@@ -897,9 +899,11 @@ local function rows(parent, n, top)
         GameTooltip:Show()
         return
       end
-      if not self.tip then return end
+      -- A line too long for the window shows in full on hover.
+      local tip = self.tip or (self.main.IsTruncated and self.main:IsTruncated() and { self.main:GetText() })
+      if not tip then return end
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-      for _, l in ipairs(self.tip) do GameTooltip:AddLine(l, 1, 1, 1) end
+      for _, l in ipairs(tip) do GameTooltip:AddLine(l, 1, 1, 1) end
       GameTooltip:Show()
     end)
     r:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -916,7 +920,7 @@ end
 local function setRow(r, mark, main, right, pct, tip)
   r.tip = tip; r.item = nil; r.itemName = nil; r.who = nil
   r.mark:SetText(mark or ""); r.main:SetText(main or ""); r.right:SetText(right or "")
-  if pct then r.bar:Show(); r.fill:Show(); r.sep:Hide(); r.fill:SetWidth(math.max(1, (W - 44) * math.min(1, pct))) else r.bar:Hide(); r.fill:Hide(); r.sep:Show() end
+  if pct then r.bar:Show(); r.fill:Show(); r.sep:Hide(); r.fill:SetWidth(math.max(1, (COL - 16) * math.min(1, pct))) else r.bar:Hide(); r.fill:Hide(); r.sep:Show() end
   r:Show()
 end
 
@@ -971,14 +975,14 @@ ui.foot = function(parent, lines)
     local f = CreateFrame("Frame", nil, parent); f:SetPoint("BOTTOMLEFT", 14, 8); f:SetSize(W - 44, 18); f:EnableMouse(true)
     f:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
-      for i, l in ipairs(lines) do if i == 1 then GameTooltip:AddLine(l, 0.88, 0.66, 0.38) else GameTooltip:AddLine(l, 0.94, 0.90, 0.89, true) end end
+      for i, l in ipairs(lines) do if i == 1 then GameTooltip:AddLine(l, 1, 0.82, 0) else GameTooltip:AddLine(l, 1, 1, 1, true) end end
       GameTooltip:Show()
     end)
     f:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end
   return fs
 end
-local win = panel("BloodAndTearsScribeWindow", W, 462)
+local win = panel("BloodAndTearsScribeWindow", W, 476)
 win:SetPoint("CENTER", 0, 60)
 win.title:SetText("Blood and Tears Scribe")
 ui.ver = (GetAddOnMetadata or (C_AddOns and C_AddOns.GetAddOnMetadata) or function() return "" end)(ADDON, "Version") or ""
@@ -1001,23 +1005,25 @@ end
 -- Today
 local pToday = page("today")
 -- From the site: one line of guild news and the raid countdown (filled in by Pages.lua from SiteData.lua).
-ui.siteRow = rows(pToday, 1, -8)[1]
-local onlineLabel = label(pToday, "Online now", -33)
-onlineLabel.line:SetPoint("RIGHT", pToday, "RIGHT", -172, 0)   -- stops short of the Sort button
-local onlineRows = rows(pToday, 7, -58)
-local todayLabel = label(pToday, "Today", -208)
-local feedRows = rows(pToday, 7, -226)
+ui.siteRow = rows(pToday, 1, -6)[1]
+ui.siteRow:SetHeight(30)   -- room for two lines of news
+ui.siteRow.main:SetWordWrap(true); if ui.siteRow.main.SetMaxLines then ui.siteRow.main:SetMaxLines(2) end
+local onlineLabel = label(pToday, "Online now", -47)
+onlineLabel.line:SetPoint("RIGHT", pToday, "RIGHT", -132, 0)   -- stops short of the Sort button
+local onlineRows = rows(pToday, 7, -66)
+local todayLabel = label(pToday, "Today", -219)
+local feedRows = rows(pToday, 7, -236)
 local todayFoot = ui.foot(pToday)
 
 -- Scribe
 local pScribe = page("scribe")
-label(pScribe, "In the notes file", -6)
+label(pScribe, "In the notes file", -8)
 local big = {}
 for i, icon in ipairs({ "Interface\\Icons\\INV_Misc_PocketWatch_01", "Interface\\Icons\\INV_Sword_04", "Interface\\Icons\\INV_Misc_Bag_08" }) do
   -- A tile: icon, the number, and what it counts (as in Clark's Simple Gathering).
-  local tw = (W - 28 - 12) / 3
+  local tw = (COL - 12) / 3
   local t = CreateFrame("Frame", nil, pScribe, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  t:SetSize(tw, 38); t:SetPoint("TOPLEFT", 14 + (i - 1) * (tw + 6), -28)
+  t:SetSize(tw, 38); t:SetPoint("TOPLEFT", 14 + (i - 1) * (tw + 6), -30)
   if t.SetBackdrop then
     t:SetBackdrop({ bgFile = "Interface\\Buttons\\WHITE8X8", edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 1 })
     t:SetBackdropColor(0, 0, 0, 0.35); t:SetBackdropBorderColor(1, 0.82, 0, 0.18)
@@ -1027,20 +1033,23 @@ for i, icon in ipairs({ "Interface\\Icons\\INV_Misc_PocketWatch_01", "Interface\
   local l = text(t, "GameFontDisableSmall"); l:SetPoint("BOTTOMLEFT", ic, "BOTTOMRIGHT", 6, -1); l:SetPoint("RIGHT", t, "RIGHT", -4, 0)
   big[i] = { n = n, l = l }
 end
-local scribeInfo = text(pScribe, "GameFontHighlightSmall"); scribeInfo:SetPoint("TOPLEFT", 14, -78); scribeInfo:SetWidth(W - 28)
+local scribeInfo = text(pScribe, "GameFontHighlightSmall"); scribeInfo:SetPoint("TOPLEFT", 14, -78); scribeInfo:SetWidth(COL)
 if scribeInfo.SetWordWrap then scribeInfo:SetWordWrap(true) end
-scribeInfo:SetHeight(58); scribeInfo:SetJustifyV("TOP")
-ui.pScribe = pScribe
+scribeInfo:SetJustifyV("TOP")
+if scribeInfo.SetSpacing then scribeInfo:SetSpacing(3) end
+-- No fixed heights below here: each section starts a set gap under the one above, however long that one's text is.
+ui.under = function(head, above) head:ClearAllPoints(); head:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -18) end
+ui.pScribe, ui.scribeInfo = pScribe, scribeInfo
 -- Settings live on the game's Options > AddOns page (0.23.0), like Clark's Simple addons. The Settings button in the
 -- header and Shift-click in the addons menu open it.
 do
   local pg = CreateFrame("Frame"); pg:Hide(); pg.name = "Blood and Tears Scribe"
   local t = pg:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge"); t:SetPoint("TOPLEFT", 16, -16); t:SetText("Blood and Tears Scribe")
   local s = pg:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"); s:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8)
-  s:SetWidth(560); s:SetJustifyH("LEFT")
-  s:SetText("Notes who in the guild is online and when, for the Blood and Tears guild site, and shares them with other scribes in the guild.")
+  s:SetWidth(600); s:SetJustifyH("LEFT")
+  s:SetText("Notes who's online and when for the Blood and Tears guild site, and shares the notes with other scribes in the guild.")
   local open = CreateFrame("Button", nil, pg, "UIPanelButtonTemplate"); open:SetSize(180, 24); open:SetPoint("TOPLEFT", s, "BOTTOMLEFT", 0, -12)
-  open:SetText("Open the scribe")
+  open:SetText("Open scribe window")
   open:SetScript("OnClick", function()
     if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then HideUIPanel(SettingsPanel) end
     win:Show()
@@ -1049,7 +1058,8 @@ do
     local cat = Settings.RegisterCanvasLayoutCategory(pg, pg.name); Settings.RegisterAddOnCategory(cat); pg.category = cat
   elseif InterfaceOptions_AddCategory then InterfaceOptions_AddCategory(pg) end
   ui.setWin = pg
-  ui.setPage = CreateFrame("Frame", nil, pg); ui.setPage:SetPoint("TOPLEFT", 0, -64); ui.setPage:SetSize(W, 210)
+  ui.setPage = CreateFrame("Frame", nil, pg); ui.setPage:SetSize(W, 210)
+  ui.setPage:SetPoint("TOPLEFT", open, "BOTTOMLEFT", -16, 8)   -- under the button, however many lines the text above takes
   ui.openSettings = function()
     if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then HideUIPanel(SettingsPanel); return end
     if Settings and Settings.OpenToCategory and pg.category then
@@ -1100,19 +1110,20 @@ ui.combat = function()
   h:ClearAllPoints(); h:SetPoint("CENTER", UIParent, "CENTER"); h:Hide()
 end
 for i = 1, 5 do
-  local r = CreateFrame("Frame", nil, pRecipes); r:SetSize(W - 28, 34); r:SetPoint("TOPLEFT", 14, -30 - (i - 1) * 36)
-  r.name = text(r, "GameFontHighlight"); r.name:SetPoint("TOPLEFT", 0, -2)
-  r.info = text(r, "GameFontDisableSmall"); r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.info:SetWidth(W - 200)
+  local r = CreateFrame("Frame", nil, pRecipes); r:SetSize(COL, 34); r:SetPoint("TOPLEFT", 14, -30 - (i - 1) * 38)
+  r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(26, 26); r.icon:SetPoint("LEFT", 0, 0); r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  r.name = text(r, "GameFontHighlight"); r.name:SetPoint("TOPLEFT", r.icon, "TOPRIGHT", 8, 0)
+  r.info = text(r, "GameFontDisableSmall"); r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.info:SetWidth(COL - 34 - 84)
   local ok, b = pcall(CreateFrame, "Button", nil, ui.readHold, "SecureActionButtonTemplate,UIPanelButtonTemplate")
   if ok and b then
-    wowButton(b, 76, 22, "Read"); b:SetPoint("TOPRIGHT", ui.readHold, "TOPRIGHT", -6, -36 - (i - 1) * 36)
+    wowButton(b, 76, 22, "Read"); b:SetPoint("TOPRIGHT", ui.readHold, "TOPRIGHT", -14, -36 - (i - 1) * 38)
     if b.RegisterForClicks then b:RegisterForClicks("AnyUp", "AnyDown") end
     b:SetAttribute("type", "spell")
     r.btn = b
   end
   r:Hide(); recRows[i] = r
 end
-local recEmpty = text(pRecipes, "GameFontDisableSmall"); recEmpty:SetPoint("TOPLEFT", 14, -30); recEmpty:SetWidth(W - 28)
+local recEmpty = text(pRecipes, "GameFontDisableSmall"); recEmpty:SetPoint("TOPLEFT", 14, -30); recEmpty:SetWidth(COL)
 local recFoot = ui.foot(pRecipes, { "How recipes get to the site", "1. Click Read: the profession's window opens and the scribe notes every recipe in it.",
   "2. Close the window. Do it once per profession, and again after learning new ones (this tab says when).",
   "3. Type /reload or log out to save, then upload the file on the site.",
@@ -1179,9 +1190,10 @@ local function fillRecipes()
     if p then
       local got = mine[p.name] or mine[CRAFTS[p.name]]
       local learned = by[p.name] or by[CRAFTS[p.name]]
-      r.name:SetText(ui.profIcon(p.name, 16) .. p.name .. "  " .. DIM .. (p.rank or "") .. (p.max and ("/" .. p.max) or "") .. "|r")
+      r.icon:SetTexture("Interface\\Icons\\" .. (ui.PROF_ICONS[p.name] or "INV_Misc_QuestionMark"))
+      r.name:SetText(p.name .. "  " .. DIM .. (p.rank or "") .. (p.max and ("/" .. p.max) or "") .. "|r")
       if not got then r.info:SetText(GOLD .. "Not read yet|r")
-      elseif learned and learned > got.at then r.info:SetText(GOLD .. "You've learned something new since. Read it again.|r")
+      elseif learned and learned > got.at then r.info:SetText(GOLD .. "New recipes learned since. Read it again.|r")
       else r.info:SetText(#got.list .. " recipes, read " .. ago(got.at)) end
       r.prof = p.name
       r:Show()
@@ -1193,9 +1205,9 @@ end
 local TABS = { { "today", "Today" }, { "recipes", "Recipes" }, { "scribe", "Scribe" } }
 -- The Online list: sort it (the button cycles zone, level, name, class) and scroll it with the mouse wheel.
 do
-  local b = ui.dropdown(pToday, 150, "Sort: ", { { "zone", "Zone" }, { "level", "Level" }, { "name", "Name" }, { "class", "Class" } },
+  local b = ui.dropdown(pToday, 110, "Sort: ", { { "zone", "Zone" }, { "level", "Level" }, { "name", "Name" }, { "class", "Class" } },
     function(k) db.ui.sort = k; ui.onOff = 0; refresh() end)
-  b:SetPoint("TOPRIGHT", -14, -29)
+  b:SetPoint("TOPRIGHT", -14, -42)
   pToday:EnableMouseWheel(true)
   pToday:SetScript("OnMouseWheel", function(_, d) ui.onOff = math.max(0, (ui.onOff or 0) - d); refresh() end)
   ui.sortOnline = function()
@@ -1232,8 +1244,8 @@ local function show(key)
 end
 for i, t in ipairs(TABS) do
   local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
-  local tw = (W - 28 - 4 * #TABS - 84) / #TABS
-  wowButton(b, tw, 24, t[2]); b:SetPoint("TOPLEFT", 14 + (i - 1) * (tw + 4), -30)
+  local tw = (COL - 4 * #TABS - 84) / #TABS
+  wowButton(b, tw, 24, t[2]); b:SetPoint("TOPLEFT", 18 + (i - 1) * (tw + 4), -30)
   b.key = t[1]
   b:SetScript("OnClick", function() show(t[1]) end)
   local g = b:CreateTexture(nil, "OVERLAY"); g:SetPoint("TOPLEFT", 3, -3); g:SetPoint("BOTTOMRIGHT", -3, 3); g:SetColorTexture(1, 0.78, 0.25, 0.30)
@@ -1251,7 +1263,7 @@ for i, t in ipairs(TABS) do
   tabs[i] = b
 end
 do
-  local b = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 84, 24, "Settings"); b:SetPoint("TOPRIGHT", -14, -30)
+  local b = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 84, 24, "Settings"); b:SetPoint("TOPRIGHT", -18, -30)
   b:SetScript("OnClick", function() ui.openSettings() end)
 end
 
@@ -1304,24 +1316,29 @@ local function fillToday()
       setRow(r, IC_ANNIV, nameIn(e.name, e.class) .. " has been in the guild " .. (e.months == 1 and "a month" or e.months % 12 == 0 and (e.months / 12 == 1 and "a year" or (e.months / 12) .. " years") or e.months .. " months"), "today")
     end
   end
-  if #feed == 0 then setRow(feedRows[1], "", DIM .. "Nothing yet today. Runs, good drops and dings show here.|r", "") end
+  if #feed == 0 then setRow(feedRows[1], "", DIM .. "Nothing yet today. Runs, good drops and level-ups show here.|r", "") end
   local z = zoneTotals(1)[1]
   local nr = ui.needReading and ui.needReading() or 0
   todayFoot:SetText(nr > 0 and (GOLD .. nr .. (nr == 1 and " profession needs" or " professions need") .. " reading for the site: see the Recipes tab.|r")
     or (z and ("Busiest today: " .. z[1] .. ", " .. hrs(z[2]) .. " of guild time") or ""))
+end
+local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
+ui.dayName = function(d)   -- "2026-12-04" as "4 Dec"
+  local m, day = d:match("^%d+%-(%d+)%-(%d+)$")
+  return m and MONTHS[tonumber(m)] and (tonumber(day) .. " " .. MONTHS[tonumber(m)]) or d
 end
 local function fillScribe()
   local days, firstDay = {}, nil
   for k in pairs(db.hours) do local d = k:sub(1, 10); days[d] = true; if not firstDay or d < firstDay then firstDay = d end end
   local nd = 0; for _ in pairs(days) do nd = nd + 1 end
   local nr = 0; for _ in pairs(db.runs) do nr = nr + 1 end
-  big[1].n:SetText(nd); big[1].l:SetText(nd == 1 and "day of hours" or "days of hours")
+  big[1].n:SetText(nd); big[1].l:SetText(nd == 1 and "day noted" or "days noted")
   big[2].n:SetText(nr); big[2].l:SetText(nr == 1 and "dungeon run" or "dungeon runs")
   local nl = 0; for _, l in ipairs(db.loot) do if l.who == short(UnitName("player")) or guildie(l.who) then nl = nl + 1 end end
   big[3].n:SetText(nl); big[3].l:SetText(nl == 1 and "good drop" or "good drops")
   local n = 0; for _, m in pairs(db.members) do if not m.gone then n = n + 1 end end
   local hs = ui.heard and ui.heard() or {}
-  scribeInfo:SetText(n .. " guildies on the list, " .. #db.kills .. " boss kills noted" .. (firstDay and (", notes back to " .. firstDay) or "") .. ". "
+  scribeInfo:SetText(n .. " guildies on the list, " .. #db.kills .. " boss kills noted" .. (firstDay and (", notes back to " .. ui.dayName(firstDay)) or "") .. ". "
     .. (not inOurGuild() and "This character isn't in Blood and Tears, so the scribe is resting: nothing is noted or shared."
       or not db.ui.share and "Sharing with other scribes is off." or #hs > 0 and ("Sharing with " .. table.concat(hs, ", ") .. ".") or "No other scribes heard from this session.")
     )
@@ -1353,12 +1370,12 @@ ui.compartment = function()
     end,
     funcOnEnter = function(button)
       GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
-      GameTooltip:AddLine("Blood and Tears Scribe", 0.94, 0.76, 0.35)
+      GameTooltip:AddLine("Blood and Tears Scribe", 1, 0.82, 0)
       GameTooltip:AddLine(#onlineNow .. " guildies online", 1, 1, 1)
       local n = db and #todayFeed(db.ui.seen or 0) or 0
       if n > 0 then GameTooltip:AddLine(n .. (n == 1 and " new note today" or " new notes today"), 1, 1, 1) end
       local nr = ui.needReading and ui.needReading() or 0
-      if nr > 0 then GameTooltip:AddLine(nr .. (nr == 1 and " profession to read (Recipes tab)" or " professions to read (Recipes tab)"), 0.94, 0.76, 0.35) end
+      if nr > 0 then GameTooltip:AddLine(nr .. (nr == 1 and " profession to read (Recipes tab)" or " professions to read (Recipes tab)"), 1, 0.82, 0) end
       GameTooltip:AddLine(" ")
       GameTooltip:AddLine("Click: open the scribe", 0.8, 0.8, 0.8)
       GameTooltip:AddLine("Shift-click: settings", 0.8, 0.8, 0.8)
@@ -1368,12 +1385,13 @@ ui.compartment = function()
   })
 end
 
-check("lock", "Lock the windows in place", -164)
+check("lock", "Lock the window in place", -164)
 check("share", "Share notes with guildies who run the scribe too", -188)
 -- Your main, for "alt of" on your other characters (here, and for other scribes over the sharing).
 local mainLabel = text(ui.setPage, "GameFontHighlightSmall"); mainLabel:SetPoint("TOPLEFT", 16, -86)
 local mainBtn = wowButton(CreateFrame("Button", nil, ui.setPage, "UIPanelButtonTemplate"), 160, 22, "")
 mainBtn:SetPoint("LEFT", mainLabel, "RIGHT", 8, 0)
+local mainHint = text(ui.setPage, "GameFontDisableSmall"); mainHint:SetPoint("LEFT", mainBtn, "RIGHT", 8, 0); mainHint:SetText("Click for your next character")
 mainBtn:SetScript("OnClick", function()
   local names = {}
   for n in pairs(db.mine) do names[#names + 1] = n end
@@ -1384,7 +1402,7 @@ mainBtn:SetScript("OnClick", function()
   if not db.ui.main or not db.mine[db.ui.main] then db.ui.main = names[1] end
   refresh()
 end)
-ui.mainBtn = function() local mn = myMain(); mainLabel:SetText("Your main:"); mainBtn:SetText(mn and fullName(mn) or "log in on it once") end
+ui.mainBtn = function() local mn = myMain(); mainLabel:SetText("Your main:"); mainBtn:SetText(mn and fullName(mn) or "Log in on it once"); mainHint:SetShown(next(db.mine) ~= nil and next(db.mine, (next(db.mine))) ~= nil) end
 -- Window size: drag the slider (or roll the mouse wheel over it); the window resizes when you let go.
 do
   local p = ui.setPage
@@ -1393,9 +1411,9 @@ do
   sl:SetOrientation("HORIZONTAL"); sl:SetSize(220, 16); sl:SetPoint("TOPLEFT", 16, -144)
   sl:SetMinMaxValues(70, 150); sl:SetValueStep(5)
   if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
-  local track = tex(sl, "BACKGROUND", 0.20, 0.13, 0.11, 1); track:SetPoint("LEFT", 0, 0); track:SetPoint("RIGHT", 0, 0); track:SetHeight(4)
+  local track = tex(sl, "BACKGROUND", 0.25, 0.25, 0.25, 1); track:SetPoint("LEFT", 0, 0); track:SetPoint("RIGHT", 0, 0); track:SetHeight(4)
   sl:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
-  local hint = text(p, "GameFontDisableSmall"); hint:SetPoint("TOPLEFT", 16, -166); hint:SetText("70% to 150%. Good for smaller screens.")
+  local hint = text(p, "GameFontDisableSmall"); hint:SetPoint("TOPLEFT", 16, -166); hint:SetText("70% to 150%. You can also drag the corner of the window.")
   local function pct() return math.max(70, math.min(150, math.floor((sl:GetValue() or 100) / 5 + 0.5) * 5)) end
   local dirty = false
   local function apply()
@@ -1422,16 +1440,16 @@ do
 end
 -- What's new, on the Scribe tab. The tab says "(new)" after an update until it's been looked at.
 do
-  local head = label(pScribe, "What's new", -212)
-  local t = text(pScribe, "GameFontHighlightSmall"); t:SetPoint("TOPLEFT", 14, -230); t:SetWidth(W - 28)
+  local head = label(pScribe, "What's new", 0); ui.newsHead = head
+  local t = text(pScribe, "GameFontHighlightSmall"); t:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -6); t:SetWidth(COL)
   if t.SetWordWrap then t:SetWordWrap(true) end
-  t:SetJustifyV("TOP"); t:SetHeight(136)
+  t:SetJustifyV("TOP")
   if t.SetSpacing then t:SetSpacing(3) end
   head:SetText("What's new in " .. ui.ver)
-  t:SetText(GOLD .. "Settings|r  Now on Options > AddOns > Blood and Tears Scribe (Shift-click in the addons menu).\n"
-    .. GOLD .. "Site news for all|r  Scribes pass the site's news and raid countdown to each other, so you don't need the site's file.\n"
-    .. GOLD .. "Kept through updates|r  The site's data is saved with your notes, so updating the addon doesn't lose it.\n"
-    .. GOLD .. "Blood and Tears only|r  On a character in another guild the scribe rests: nothing is noted or shared.")
+  t:SetText(GOLD .. "Settings|r  In Options > AddOns, or Shift-click the scribe in the addons menu.\n"
+    .. GOLD .. "Site news for all|r  Scribes pass on the site's news and raid countdown, so you don't need the site's file.\n"
+    .. GOLD .. "Kept through updates|r  Updating the addon no longer loses the site's data.\n"
+    .. GOLD .. "Blood and Tears only|r  In another guild, nothing is noted or shared.")
 end
 
 -------------------------------------------------------------------- logging in
