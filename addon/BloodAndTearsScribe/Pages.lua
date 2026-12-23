@@ -36,11 +36,11 @@ do
   end
 end
 
--- From the site (SiteData.lua, which the automatic upload helper keeps fresh): the top line of the Today tab shows the
+-- From the site (SiteData.lua, which the automatic upload helper keeps fresh): the top of the window shows the
 -- raid countdown and the newest guild news (hover for all of it), and the Scribe tab says when this scribe's notes last
 -- reached the site and what they added.
 do
-  local function site() return type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil end
+  local function site() return ui.siteData and ui.siteData() or nil end
   local function ago(t)
     local s = now() - t
     if s < 3600 then local m = math.max(1, math.floor(s / 60)); return m .. (m == 1 and " minute ago" or " minutes ago") end
@@ -59,23 +59,33 @@ do
     local news = {}
     for _, n in ipairs(sd and type(sd.news) == "table" and sd.news or {}) do if type(n) == "table" and n.text and n.text ~= "" then news[#news + 1] = n end end
     local raid = sd and raidLine(sd)
-    local tip = { "|cffe0a862From the site|r" }
+    local tip = { GOLD .. "From the site|r" }
     if raid then tip[#tip + 1] = raid end
     for _, n in ipairs(news) do tip[#tip + 1] = DIM .. (n.tag or "") .. "|r  " .. n.text end
     if not sd then
-      setRow(r, "|T" .. "Interface\\AddOns\\BloodAndTearsScribe\\logo:14:14|t", DIM .. "No site data yet. The site's automatic upload brings it.|r", "")
+      local nr = ui.nextRaid()
+      local top, line, more
+      if nr then top, line, more = ui.raidLines(nr) end
+      r:set(top or "Guild news", line, DIM .. "No site data yet. The site's automatic upload brings it.|r"); r.tip = more
       return
     end
     local top = news[1]
     local main = top and (INK .. top.text .. "|r") or (DIM .. "No guild news in the last few days.|r")
-    setRow(r, "|T" .. "Interface\\AddOns\\BloodAndTearsScribe\\logo:14:14|t", main, raid and (GOLD .. raid .. "|r") or "", nil, #tip > 1 and tip or nil)
+    local nr = ui.nextRaid()
+    if nr then
+      local head, line, more = ui.raidLines(nr)
+      if #news > 0 then more[#more + 1] = " "; for i, l in ipairs(tip) do if i == 1 or l ~= raid then more[#more + 1] = l end end end
+      r:set(head, line, main); r.tip = more
+    else r:set(raid or "Guild news", nil, main); r.tip = #tip > 1 and tip or nil end
   end
   -- The upload report, under the notes file numbers on the Scribe tab.
   local p = ui.pScribe
-  local head = label(p, "Reaching the site", -148)
-  local line = text(p, "GameFontHighlightSmall"); line:SetPoint("TOPLEFT", 14, -166); line:SetWidth(W - 28)
+  local head = label(p, "Site upload", 0); ui.under(head, ui.scribeInfo)
+  local line = text(p, "GameFontHighlightSmall"); line:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -6); line:SetWidth(W - 36)
   if line.SetWordWrap then line:SetWordWrap(true) end
-  line:SetJustifyV("TOP"); line:SetHeight(42)
+  line:SetJustifyV("TOP")
+  if line.SetSpacing then line:SetSpacing(3) end
+  ui.under(ui.newsHead, line)
   ui.fillUpload = function()
     local sd = site()
     local up = sd and type(sd.upload) == "table" and sd.upload or nil
@@ -85,7 +95,7 @@ do
       if up.ok then
         line:SetText(GOLD .. "Uploaded " .. ago(tonumber(up.t)) .. ".|r " .. tostring(up.text or "") .. "  " .. DIM .. dataLine .. "|r")
       else
-        line:SetText("|cffff6060Upload turned down " .. ago(tonumber(up.t)) .. ":|r " .. tostring(up.text or "") .. "  " .. DIM .. dataLine .. "|r")
+        line:SetText("|cffff5555Upload turned down " .. ago(tonumber(up.t)) .. ":|r " .. tostring(up.text or "") .. "  " .. DIM .. dataLine .. "|r")
       end
     else
       line:SetText(DIM .. "No upload report yet. The site's automatic upload helper sends one after each upload. " .. dataLine .. "|r")

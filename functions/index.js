@@ -495,13 +495,46 @@ const luaStr = v => '"' + String(v ?? "").replace(/\\/g, "\\\\").replace(/"/g, '
 const SITE_CLASS_SKILLS = new Set(["Lockpicking", "Comprehension"]);
 // The addon's site data (SiteData.lua), the same file as the site's "Download for the addon". Built in the browser
 // by addonFile() too; keep the two the same shape.
-function siteDataText({ at, cow, rows, news, raidsOpen }) {
+function siteDataText({ at, cow, rows, news, raidsOpen, raids }) {
   const t = Math.floor(Date.parse(at) / 1000) || 0, now = Date.now();
   // Firsts stay news for a week, everything else for three days (FIRST_DAYS and NEWS_DAYS on the site).
   const fresh = (news || []).filter(n => now - n.t < (/first/i.test(n.tag) ? 7 : 3) * 864e5).slice(0, 8);
   return "-- Blood and Tears: a snapshot of the guild site for the Scribe addon. Save it as SiteData.lua in\n-- World of Warcraft\\_forever_\\Interface\\AddOns\\BloodAndTearsScribe, replacing the one there, then /reload.\n" +
     "BloodAndTearsSiteData = {\n at=" + luaStr(at) + ",\n t=" + t + ",\n cotw=" + luaStr(cow) + ",\n raidsOpen=" + (Math.floor((+raidsOpen || 0) / 1000)) + ",\n news={\n" +
-    fresh.map(n => "  {t=" + Math.floor(n.t / 1000) + ",tag=" + luaStr(n.tag) + ",text=" + luaStr(n.text) + "},").join("\n") + "\n },\n chars={\n" + rows.join("\n") + "\n },\n}\n";
+    fresh.map(n => "  {t=" + Math.floor(n.t / 1000) + ",tag=" + luaStr(n.tag) + ",text=" + luaStr(n.text) + "},").join("\n") + "\n },\n raids={\n" +
+    (raids || []).map(e => "  {t=" + e.t + ",title=" + luaStr(e.title) + ",who={" + e.who.map(w => "{" + w.map(luaStr).join(",") + "}").join(",") + "}},").join("\n") + "\n },\n chars={\n" + rows.join("\n") + "\n },\n}\n";
+}
+// The next three raid nights for the addon (Scribe 0.24.0 shows the first at the top of its window), from the Raid
+// Helper events: the time, the title, and who signed up as [name, role, answer]. Discord names an officer linked to a
+// character, or that match exactly one, show as the character. The browser does the same in addonFile() with
+// rhAnswers(); keep the answers and roles the same.
+const RH_ANSWER = { absence: "no", absent: "no", declined: "no", bench: "bench", late: "late", tentative: "maybe" };
+const RH_ROLES = { tank: "Tank", tanks: "Tank", healer: "Healer", healers: "Healer", melee: "DPS", ranged: "DPS", dps: "DPS" };
+const RH_CLASSES = new Set(["warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid"]);
+function addonRaids(events, links, people, now) {
+  const dc = s => String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const byId = new Map(people.map(m => [m.id, m]));
+  const match = u => {
+    const l = u.uid && links[u.uid];
+    if (l === "none") return null;
+    if (l && byId.has(l)) return byId.get(l);
+    const key = dc(u.name); if (key.length < 3) return null;
+    const hit = people.filter(m => [plainName(m), plainName(m).split(" ")[0]].some(n => dc(n) === key));
+    return hit.length === 1 ? hit[0] : null;
+  };
+  const role = (u, m) => {
+    const c = String(u.cls || "").toLowerCase(), sp = String(u.spec || "").toLowerCase();
+    if (RH_ROLES[c]) return RH_ROLES[c];
+    if (/protection|guardian|bear|tank/.test(sp)) return "Tank";
+    if (/holy|discipline|restoration|resto|heal/.test(sp)) return "Healer";
+    if (sp || RH_CLASSES.has(c)) return "DPS";
+    return m && ["Tank", "Healer", "DPS"].includes(m.role) ? m.role : "DPS";
+  };
+  return (Array.isArray(events) ? events : []).filter(e => e && +e.start > now / 1000 - 3 * 3600).sort((a, b) => a.start - b.start).slice(0, 3)
+    .map(e => ({ t: Math.floor(+e.start), title: short(e.title || "Raid", 60), who: (e.signups || []).filter(u => u && u.name).slice(0, 80).map(u => {
+      const m = match(u);
+      return [short(m ? plainName(m) : u.name, 40), role(u, m), RH_ANSWER[String(u.cls || "").toLowerCase()] || (/queue|bench/i.test(u.status || "") ? "bench" : "going")];
+    }) }));
 }
 // Every hour (after the armory sync) and after each scribe upload: rebuild the addon's site data from what the server
 // holds, so the helper on scribes' computers brings fresh levels, professions and recipes without anyone having the
@@ -521,7 +554,9 @@ async function buildSiteData() {
     return "  [" + luaStr(name) + "]={lv=" + (+m.level || 1) + ",cls=" + luaStr(String(m.cls || "").toUpperCase().replace(/\s+/g, "")) + (main ? ",main=" + luaStr(plainName(main)) : "") +
       ",dungeons={" + (c.dungeons || []).map(luaStr).join(",") + "},profs={" + profs + "},titles={" + (c.titles || []).map(luaStr).join(",") + "}" + (rec ? ",recipes={" + rec + "}" : "") + "},";
   });
-  const at = new Date().toISOString(), text = siteDataText({ at, cow: ex.cow, rows, news: ex.news, raidsOpen: ex.raidsOpen });
+  const rh = (await db().doc("guild/raidhelper").get()).data() || {}, links = ((await db().doc("guild/discordLinks").get()).data() || {}).links || {};
+  const at = new Date().toISOString(), raids = addonRaids(rh.events, links, [...members, ...alts], Date.now());
+  const text = siteDataText({ at, cow: ex.cow, rows, news: ex.news, raidsOpen: ex.raidsOpen, raids });
   if (text.length > 900000) { logger.warn("site data too big", text.length); return null; }
   await ref.set({ text, at, by: "server" }, { merge: true });
   return at;

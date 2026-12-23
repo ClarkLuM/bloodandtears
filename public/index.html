@@ -8373,11 +8373,15 @@ function addonFile(ex){ex=ex||siteExtra();const now=Date.now();
     const rec=Object.entries(m.recipes||{}).map(([p,v])=>"["+luaStr(p)+"]={"+(Array.isArray(v&&v.list)?v.list:[]).slice(0,800).map(luaStr).join(",")+"}").join(",");
     return "  ["+luaStr(nameOf(m))+"]={lv="+(+m.level||1)+",cls="+luaStr(String(m.cls||"").toUpperCase().replace(/\s+/g,""))+(main?",main="+luaStr(nameOf(main)):"")+
       ",dungeons={"+(c.dungeons||[]).map(luaStr).join(",")+"},profs={"+profs+"},titles={"+(c.titles||[]).map(luaStr).join(",")+"}"+(rec?",recipes={"+rec+"}":"")+"},"});
+  // The next three raid nights and who signed up: [name, role, answer] (the server's addonRaids() writes the same).
+  const raids=((S.raidHelper||{}).events||[]).filter(e=>e&&e.start*1000>now-3*36e5).sort((a,b)=>a.start-b.start).slice(0,3).map(e=>{const g=rhAnswers(e);
+    return "  {t="+Math.floor(e.start)+",title="+luaStr(String(e.title||"Raid").slice(0,60))+",who={"+[...g.going,...g.maybe,...g.bench,...g.no].slice(0,80)
+      .map(x=>"{"+[nameOf(x.m),x.role,x.late?"late":x.v].map(luaStr).join(",")+"}").join(",")+"}},"});
   // Firsts stay news for a week, the rest for three days (the same as the news strip).
   const news=ex.news.filter(n=>now-n.t<(/first/i.test(n.tag)?FIRST_DAYS:NEWS_DAYS)*864e5).slice(0,8);
   return "-- Blood and Tears: a snapshot of the guild site for the Scribe addon. Save it as SiteData.lua in\n-- World of Warcraft\\_forever_\\Interface\\AddOns\\BloodAndTearsScribe, replacing the one there, then /reload.\n"+
     "BloodAndTearsSiteData = {\n at="+luaStr(new Date(now).toISOString())+",\n t="+Math.floor(now/1000)+",\n cotw="+luaStr(ex.cow)+",\n raidsOpen="+Math.floor((ex.raidsOpen||0)/1000)+",\n news={\n"+
-    news.map(n=>"  {t="+Math.floor(n.t/1000)+",tag="+luaStr(n.tag)+",text="+luaStr(n.text)+"},").join("\n")+"\n },\n chars={\n"+rows.join("\n")+"\n },\n}\n"}
+    news.map(n=>"  {t="+Math.floor(n.t/1000)+",tag="+luaStr(n.tag)+",text="+luaStr(n.text)+"},").join("\n")+"\n },\n raids={\n"+raids.join("\n")+"\n },\n chars={\n"+rows.join("\n")+"\n },\n}\n"}
 function downloadAddonFile(){
   const blob=new Blob([addonFile()],{type:"text/plain"}),a=h("a",{href:URL.createObjectURL(blob),download:"SiteData.lua"});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);

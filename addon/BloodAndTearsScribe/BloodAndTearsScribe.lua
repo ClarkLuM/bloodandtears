@@ -13,6 +13,7 @@ do
   end
   local info = function(x) return call(GetItemInfo or (C_Item and C_Item.GetItemInfo), x) end
   function Item.link(x) local _, l = info(x); return type(l) == "string" and l or nil end
+  function Item.name(x) return (info(x)) end
   function Item.quality(x) local _, _, q = info(x); return q end
   function Item.icon(id)
     if id < 0 then return (call(GetSpellTexture or (C_Spell and C_Spell.GetSpellTexture), -id)) end
@@ -51,10 +52,10 @@ do
     local e = Item.info(name)
     if not e then return end
     GameTooltip:AddLine(" ")
-    GameTooltip:AddLine(e.prof .. " " .. e.skill .. (Item.SRC[e.src] and (", " .. Item.SRC[e.src]) or ""), 0.88, 0.66, 0.38)
+    GameTooltip:AddLine(e.prof .. " " .. e.skill .. (Item.SRC[e.src] and (", " .. Item.SRC[e.src]) or ""), 1, 0.82, 0)
     local where = Item.whereText(e)
     if where and e.src == "R" then GameTooltip:AddLine("Recipe: " .. where, 0.70, 0.85, 1, true) end
-    for _, r in ipairs(e.reag) do GameTooltip:AddLine(r[2] .. " x " .. Item.reagName(r[1]), 0.94, 0.90, 0.89) end
+    for _, r in ipairs(e.reag) do GameTooltip:AddLine(r[2] .. " x " .. Item.reagName(r[1]), 1, 1, 1) end
   end
 end
 
@@ -74,9 +75,8 @@ end
 -- From 0.10.0 copies of the addon in the guild share their notes with each other over the game's hidden addon channel
 -- (never outside the game; the Scribe tab can turn it off): hours online, zone time, dungeon runs and boss kills,
 -- last-seen times, and each player's own professions and recipes. So one upload carries what every scribe saw.
--- From 0.8.0 it keeps out of your chat: a small window (the addons menu by the
--- minimap, or /scribe) shows who's online and where, today's runs, drops and dings, the week's busiest zones
--- and hours, and what's in the notes file. When you log out it shows a summary of your session (/scribe summary any time).
+-- It keeps out of your chat: a small window (the addons menu by the minimap) shows who's online and where, today's
+-- runs, drops and dings, the site's news, your recipes and what's in the notes file. Settings are on Options > AddOns.
 
 local ADDON, NS = ...
 NS = NS or {}
@@ -95,12 +95,23 @@ local PERTH = 8 * 3600        -- the guild's day runs on Perth time
 local f = CreateFrame("Frame")
 local db
 local refresh = function() end   -- redraws the window; set further down, once the window exists
+local ui = {}   -- the window, the addons menu entry and the session summary fill this in below
 local shareRecipes = function() end   -- sends a freshly read recipe list to other scribes; set with the sharing below
 
 local function now() return (GetServerTime and GetServerTime()) or time() end
 local function dayOf(t) return date("!%Y-%m-%d", t + PERTH) end
 local function hourOf(t) return date("!%Y-%m-%d %H", t + PERTH) end
 local function short(n) return n and (Ambiguate and Ambiguate(n, "none") or n:gsub("%-.*$", "")) end
+-- The scribe only notes and shares while this character is in Blood and Tears (0.23.0), the same name check the site
+-- does on upload. On a character in another guild (or none) it rests: nothing is noted, sent or taken in, so another
+-- guild's members can never get into the notes or reach other scribes.
+local function inOurGuild()
+  if not IsInGuild() then return false end
+  local g = GetGuildInfo("player")
+  return type(g) == "string" and (g:lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")) == "blood and tears"
+end
+local GUILD_ONLY = { GUILD_ROSTER_UPDATE = true, GROUP_ROSTER_UPDATE = true, ZONE_CHANGED_NEW_AREA = true, PLAYER_ENTERING_WORLD = true,
+  ENCOUNTER_END = true, CHAT_MSG_LOOT = true, CHAT_MSG_SYSTEM = true, CHAT_MSG_ADDON = true }
 
 local function init()
   BloodAndTearsScribeDB = BloodAndTearsScribeDB or {}
@@ -127,8 +138,28 @@ local function init()
   db.played = db.played or {}   -- per character, time played (seconds) when it reached each level (0.22.0)
   if db.ui.pip == nil then db.ui.pip = true end
   if db.ui.share == nil then db.ui.share = true end
+  if db.ui.makers == nil then db.ui.makers = true end        -- who can make an item, on its tooltip (0.24.0)
+  if db.ui.mapOn == nil then db.ui.mapOn = true end          -- everything the scribe does on the world map (0.24.0)
+  if db.ui.mapShow == nil then db.ui.mapShow = true end      -- the map button's own show or hide
+  if db.ui.mapShare == nil then db.ui.mapShare = true end    -- your own spot on theirs
   if db.ui.summary == nil then db.ui.summary = true end
   db.quiet = nil
+  -- The site's file (SiteData.lua) is replaced by every addon update, so keep a copy in the saved notes (0.23.0).
+  local file = BloodAndTearsSiteData
+  if type(file) == "table" and tonumber(file.t) and (type(db.site) ~= "table" or tonumber(file.t) > (tonumber(db.site.t) or 0)) then db.site = file end
+end
+-- What the site last sent: the newest of the file, the saved copy, and the news another scribe passed on (0.23.0).
+-- Shared news only carries the news and the raid countdown; everything else comes from this player's own copy.
+local function siteData()
+  if not db then return type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil end
+  local file = type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil
+  local base = file
+  if type(db.site) == "table" and (not file or (tonumber(db.site.t) or 0) > (tonumber(file.t) or 0)) then base = db.site end
+  local sn = db.siteNews
+  if type(sn) == "table" and (tonumber(sn.t) or 0) > (base and tonumber(base.t) or 0) then
+    return setmetatable({ t = sn.t, news = sn.news, raidsOpen = sn.raidsOpen, fromScribe = sn.from }, { __index = base or {} })
+  end
+  return base
 end
 
 -- Who's online right now, from the latest guild list read (not saved).
@@ -173,13 +204,13 @@ local setShowOffline = SetGuildRosterShowOffline or (C_GuildInfo and C_GuildInfo
 local putBack = false
 
 local function askRoster()
-  if not IsInGuild() then return end
+  if not inOurGuild() then return end
   if showOffline and setShowOffline and not showOffline() then putBack = true; setShowOffline(true) end
   if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() elseif GuildRoster then GuildRoster() end
 end
 
 local function readRoster()
-  if not db or not IsInGuild() then return end
+  if not db or not inOurGuild() then return end
   local n = GetNumGuildMembers() or 0
   if n == 0 then return end
   -- A list without the offline guildies is only half the picture: note the people online, but don't mark anyone gone.
@@ -513,6 +544,7 @@ readRecipes = function()
   db.recipes[me] = db.recipes[me] or {}
   db.recipes[me][prof] = { at = now(), list = names }
   shareRecipes(me, prof)
+  ui.recipesNew = (ui.recipesNew or 0) + 1
   refresh()
 end
 -- Enchanting (and Beast Training) use the older Craft window, which the trade skill functions don't see.
@@ -533,13 +565,18 @@ readCraft = function()
   db.recipes[me] = db.recipes[me] or {}
   db.recipes[me][prof] = { at = now(), list = names }
   shareRecipes(me, prof)
+  ui.recipesNew = (ui.recipesNew or 0) + 1
   refresh()
 end
 
-local ui = {}   -- the window, the addons menu entry and the session summary fill this in below
+ui.siteData = siteData
 f:SetScript("OnEvent", function(_, event, ...)
   -- Never pop a Lua error at the player: anything that goes wrong is kept (the last 10) in the saved notes instead.
   local ok, err = pcall(function(a1, a2, a3, a4, a5)
+  if GUILD_ONLY[event] and not inOurGuild() then
+    if event == "PLAYER_ENTERING_WORLD" and (a1 or a2) then loginAt = now() end
+    return
+  end
   if event == "ADDON_LOADED" and a1 == ADDON then
     init()
   elseif event == "PLAYER_LOGIN" then
@@ -601,13 +638,14 @@ end
 
 
 ---------------------------------------------------------------------------------------------------------------------
--- The window: the addons menu by the minimap (or /scribe) opens it, with its tabs. Built in code with the game's own
+-- The window: the addons menu by the minimap opens it, with its tabs. Built in code with the game's own
 -- fonts and plain coloured textures, so it needs no other files except the gingerbread logo (logo.tga).
 ---------------------------------------------------------------------------------------------------------------------
 local LOGO = "Interface\\AddOns\\" .. (ADDON or "BloodAndTearsScribe") .. "\\logo"
-local GOLD, DIM, INK = "|cffffd100", "|cffaaaaaa", "|cffffffff"   -- the game's own gold, grey and white (like Clark's Simple addons)
+local GOLD, DIM, INK = "|cffffd100", "|cff999999", "|cffffffff"   -- the game's own gold, grey and white (like Clark's Simple addons)
 local QHEX = { [0] = "|cff9d9d9d", "|cffffffff", "|cff1eff00", "|cff0070dd", "|cffa335ee", "|cffff8000", "|cffe6cc80" }
-local W = 430
+local W = 480
+local COL = W - 36   -- the column every row, heading, button and tile starts and ends on; text sits 8 inside it
 -- Small pictures inside text (the game's fonts have no symbols): a sword for a run, a bag for a drop, light for a ding.
 local IC_RUN, IC_LOOT, IC_DING = "|TInterface\\Icons\\INV_Sword_04:12:12|t", "|TInterface\\Icons\\INV_Misc_Bag_08:12:12|t", "|TInterface\\Icons\\Spell_Holy_InnerFire:12:12|t"
 local IC_JOIN, IC_LEAVE, IC_ANNIV = "|TInterface\\Icons\\INV_Misc_Note_01:12:12|t", "|TInterface\\Icons\\Ability_Rogue_Sprint:12:12|t", "|TInterface\\Icons\\INV_Misc_Gift_01:12:12|t"
@@ -647,7 +685,7 @@ local function memberName(n) local m, full = guildie(n); return nameIn(full or n
 -- Whose alt a character is: one of your own characters (you pick your main on the Scribe tab), what another scribe
 -- shared for theirs, or a guild note that says "alt" and names a guildie. Returns the main's full name, or nil.
 -- The site's snapshot (SiteData.lua, from the site's "Download for the addon"): passports, professions, recipes, alts.
-local function site() return type(BloodAndTearsSiteData) == "table" and type(BloodAndTearsSiteData.chars) == "table" and BloodAndTearsSiteData or nil end
+local function site() local sd = siteData(); return sd and type(sd.chars) == "table" and sd or nil end
 local function siteChar(name)
   local sd = site(); if not sd or not name then return nil end
   if sd.chars[name] then return sd.chars[name], name end
@@ -746,6 +784,7 @@ local function text(parent, font, justify)
   -- Easier to read over a see-through panel: a soft shadow under every line, and the site's ink colours instead of the
   -- game's dim grey and bright white.
   fs:SetShadowColor(0, 0, 0, 0.9); fs:SetShadowOffset(1, -1)
+  if font == "GameFontDisableSmall" then fs:SetTextColor(0.6, 0.6, 0.6) end   -- one grey everywhere, the same as DIM
   return fs
 end
 local function panel(name, w, h)
@@ -843,16 +882,17 @@ ui.grip = function(fr, key, after)
   return g
 end
 -- A pool of one-line rows: a small mark on the left, the text, and a right-hand note (a time, a zone, a number).
+local ROW = 22
 local function rows(parent, n, top)
   local list = {}
   for i = 1, n do
     local r = CreateFrame("Frame", nil, parent)
-    r:SetSize(W - 28, 20)
-    r:SetPoint("TOPLEFT", 14, top - (i - 1) * 20)
-    r.sep = tex(r, "BACKGROUND", 1, 1, 1, 0.045); r.sep:SetPoint("BOTTOMLEFT", 0, -1); r.sep:SetPoint("BOTTOMRIGHT", 0, -1); r.sep:SetHeight(1)
-    r.mark = text(r, "GameFontNormalSmall"); r.mark:SetPoint("LEFT", 0, 0); r.mark:SetWidth(16)
-    r.right = text(r, "GameFontDisableSmall", "RIGHT"); r.right:SetPoint("RIGHT", 0, 0)
-    r.main = text(r, "GameFontHighlightSmall"); r.main:SetPoint("LEFT", 19, 0); r.main:SetPoint("RIGHT", r.right, "LEFT", -6, 0)
+    r:SetSize(COL, ROW)
+    r:SetPoint("TOPLEFT", 14, top - (i - 1) * ROW)
+    r.sep = tex(r, "BACKGROUND", 1, 1, 1, i % 2 == 1 and 0.055 or 0.02); r.sep:SetAllPoints()   -- every second row a shade lighter
+    r.mark = text(r, "GameFontNormalSmall"); r.mark:SetPoint("LEFT", 6, 0); r.mark:SetWidth(18)
+    r.right = text(r, "GameFontDisableSmall", "RIGHT"); r.right:SetPoint("RIGHT", -8, 0)
+    r.main = text(r, "GameFontHighlightSmall"); r.main:SetPoint("LEFT", 30, 0); r.main:SetPoint("RIGHT", r.right, "LEFT", -6, 0)
     r.bar = tex(r, "BACKGROUND", 0.10, 0.06, 0.05, 1); r.bar:SetPoint("BOTTOMLEFT", 16, -1); r.bar:SetPoint("BOTTOMRIGHT", 0, -1); r.bar:SetHeight(3)
     r.fill = tex(r, "ARTWORK", 1, 0.82, 0, 0.8); r.fill:SetPoint("TOPLEFT", r.bar); r.fill:SetPoint("BOTTOMLEFT", r.bar); r.fill:SetWidth(1)
     r.bar:Hide(); r.fill:Hide()
@@ -867,9 +907,11 @@ local function rows(parent, n, top)
         GameTooltip:Show()
         return
       end
-      if not self.tip then return end
+      -- A line too long for the window shows in full on hover.
+      local tip = self.tip or (self.main.IsTruncated and self.main:IsTruncated() and { self.main:GetText() })
+      if not tip then return end
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-      for _, l in ipairs(self.tip) do GameTooltip:AddLine(l, 1, 1, 1) end
+      for _, l in ipairs(tip) do GameTooltip:AddLine(l, 1, 1, 1) end
       GameTooltip:Show()
     end)
     r:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -886,7 +928,7 @@ end
 local function setRow(r, mark, main, right, pct, tip)
   r.tip = tip; r.item = nil; r.itemName = nil; r.who = nil
   r.mark:SetText(mark or ""); r.main:SetText(main or ""); r.right:SetText(right or "")
-  if pct then r.bar:Show(); r.fill:Show(); r.sep:Hide(); r.fill:SetWidth(math.max(1, (W - 44) * math.min(1, pct))) else r.bar:Hide(); r.fill:Hide(); r.sep:Show() end
+  if pct then r.bar:Show(); r.fill:Show(); r.sep:Hide(); r.fill:SetWidth(math.max(1, (COL - 16) * math.min(1, pct))) else r.bar:Hide(); r.fill:Hide(); r.sep:Show() end
   r:Show()
 end
 
@@ -907,33 +949,6 @@ local function wowButton(b, w, h, label)
 end
 
 -------------------------------------------------------------------- the main window
--- A drop-down: a button showing the current choice, and a small list under it. opts is { { key, label }, ... };
--- pick(key) is called with the choice; button:set(key) shows a choice.
-ui.dropdown = function(parent, w, prefix, opts, pick)
-  local b = wowButton(CreateFrame("Button", nil, parent, "UIPanelButtonTemplate"), w, 22, "")
-  local arrow = b:CreateTexture(nil, "OVERLAY"); arrow:SetSize(10, 10); arrow:SetPoint("RIGHT", -6, 0)
-  arrow:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
-  pcall(function() arrow:SetRotation(-math.pi / 2) end)
-  local drop = CreateFrame("Frame", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  drop:SetSize(w, #opts * 20 + 10); drop:SetPoint("TOPRIGHT", b, "BOTTOMRIGHT", 0, -1)
-  drop:SetFrameLevel((parent:GetFrameLevel() or 1) + 40); drop:EnableMouse(true); drop:Hide()
-  if drop.SetBackdrop then
-    drop:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-      tile = true, tileSize = 16, edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
-    drop:SetBackdropColor(0.06, 0.07, 0.08, 0.97); drop:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
-  end
-  for i, o in ipairs(opts) do
-    local ob = CreateFrame("Button", nil, drop); ob:SetSize(w - 8, 20); ob:SetPoint("TOPLEFT", 4, -5 - (i - 1) * 20)
-    local hl = tex(ob, "HIGHLIGHT", 1, 1, 1, 0.08); hl:SetAllPoints()
-    local t = text(ob, "GameFontHighlightSmall"); t:SetPoint("LEFT", 8, 0); t:SetText(o[2])
-    ob.pick = o[2]
-    ob:SetScript("OnClick", function() drop:Hide(); pick(o[1]) end)
-  end
-  b:SetScript("OnClick", function() if drop:IsShown() then drop:Hide() else drop:Show() end end)
-  parent:HookScript("OnHide", function() drop:Hide() end)
-  b.set = function(self, key) for _, o in ipairs(opts) do if o[1] == key then self:SetText(prefix .. o[2]) end end end
-  return b
-end
 -- A one-line foot note at the bottom of a tab; with lines, hovering it shows them (for help you only need once).
 ui.foot = function(parent, lines)
   local fs = text(parent, "GameFontDisableSmall"); fs:SetPoint("BOTTOMLEFT", 14, 10); fs:SetWidth(W - 44); fs:SetHeight(14)
@@ -941,22 +956,23 @@ ui.foot = function(parent, lines)
     local f = CreateFrame("Frame", nil, parent); f:SetPoint("BOTTOMLEFT", 14, 8); f:SetSize(W - 44, 18); f:EnableMouse(true)
     f:SetScript("OnEnter", function(self)
       GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
-      for i, l in ipairs(lines) do if i == 1 then GameTooltip:AddLine(l, 0.88, 0.66, 0.38) else GameTooltip:AddLine(l, 0.94, 0.90, 0.89, true) end end
+      for i, l in ipairs(lines) do if i == 1 then GameTooltip:AddLine(l, 1, 0.82, 0) else GameTooltip:AddLine(l, 1, 1, 1, true) end end
       GameTooltip:Show()
     end)
     f:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end
   return fs
 end
-local win = panel("BloodAndTearsScribeWindow", W, 462)
+local win = panel("BloodAndTearsScribeWindow", W, 524)
 win:SetPoint("CENTER", 0, 60)
+if win.SetClampRectInsets then win:SetClampRectInsets(-10, 0, 10, 0) end   -- the emblem sticks out: keep it on screen too
 win.title:SetText("Blood and Tears Scribe")
 ui.ver = (GetAddOnMetadata or (C_AddOns and C_AddOns.GetAddOnMetadata) or function() return "" end)(ADDON, "Version") or ""
 win.sub:SetText("Guild scribe " .. ui.ver)
 ui.grip(win, "scale", function() if ui.onScale then ui.onScale() end end)
 local pages, tabs, current = {}, {}, "today"
 local function page(key)
-  local p = CreateFrame("Frame", nil, win); p:SetPoint("TOPLEFT", 4, -62); p:SetPoint("BOTTOMRIGHT", -4, 4); p:Hide()
+  local p = CreateFrame("Frame", nil, win); p:SetPoint("TOPLEFT", 4, -112); p:SetPoint("BOTTOMRIGHT", -4, 4); p:Hide()
   pages[key] = p; return p
 end
 -- A section heading in the game's gold with a faint gold line after it (as in Clark's Simple Gathering).
@@ -967,25 +983,113 @@ local function label(p, s, y)
   l.line = line
   return l
 end
+-- The top of the window, the same on every tab: the guild's emblem, the raid countdown and the newest guild news
+-- (filled in by Pages.lua; hover for all the news).
+do
+  local e = CreateFrame("Frame", nil, win); e:SetSize(62, 62); e:SetPoint("TOPLEFT", -10, 10); e:SetFrameLevel((win:GetFrameLevel() or 1) + 20)
+  local function disc(layer, inset)
+    local t = e:CreateTexture(nil, layer); t:SetPoint("TOPLEFT", inset, -inset); t:SetPoint("BOTTOMRIGHT", -inset, inset)
+    if e.CreateMaskTexture and t.AddMaskTexture then
+      local ok, m = pcall(e.CreateMaskTexture, e)
+      if ok and m then m:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE"); m:SetAllPoints(t); t:AddMaskTexture(m) end
+    end
+    return t
+  end
+  local rim, ring, pic = disc("BACKGROUND", 0), disc("BORDER", 2), disc("ARTWORK", 5)
+  for t, c in pairs({ [rim] = { 0.10, 0.09, 0.07 }, [ring] = { 0.63, 0.52, 0.25 } }) do t:SetTexture("Interface\\Buttons\\WHITE8X8"); t:SetVertexColor(c[1], c[2], c[3], 1) end
+  pic:SetTexture(LOGO)
+  local h = CreateFrame("Frame", nil, win); h:SetPoint("TOPLEFT", 60, -30); h:SetSize(W - 78, 44); h:EnableMouse(true)
+  h.top = text(h, "GameFontNormal"); h.top:SetPoint("TOPLEFT", 0, 0)
+  h.news = text(h, "GameFontHighlightSmall"); h.raid = text(h, "GameFontHighlightSmall"); h.raid:SetPoint("TOPLEFT", h.top, "BOTTOMLEFT", 0, -4); h.raid:SetWidth(W - 78)
+  h.news:SetWidth(W - 78)
+  -- With a raid coming up: its name and time, who's going, then one line of news. Without one: two lines of news.
+  h.set = function(self, top, raid, news)
+    self.top:SetText(top); self.raid:SetText(raid or ""); self.raid:SetShown(raid ~= nil)
+    self.news:ClearAllPoints(); self.news:SetPoint("TOPLEFT", raid and self.raid or self.top, "BOTTOMLEFT", 0, -4)
+    self.news:SetWordWrap(not raid); if self.news.SetMaxLines then self.news:SetMaxLines(raid and 1 or 2) end
+    self.news:SetText(news)
+  end
+  h:SetScript("OnEnter", function(self)
+    if not self.tip then return end
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+    for _, l in ipairs(self.tip) do GameTooltip:AddLine(l, 1, 1, 1, true) end
+    GameTooltip:Show()
+  end)
+  h:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  ui.head = h
+end
 
--- Today
+-- Today: where everyone is, a card per place (the guild window already lists people one by one), then what happened.
 local pToday = page("today")
--- From the site: one line of guild news and the raid countdown (filled in by Pages.lua from SiteData.lua).
-ui.siteRow = rows(pToday, 1, -8)[1]
-local onlineLabel = label(pToday, "Online now", -33)
-onlineLabel.line:SetPoint("RIGHT", pToday, "RIGHT", -172, 0)   -- stops short of the Sort button
-local onlineRows = rows(pToday, 7, -58)
-local todayLabel = label(pToday, "Today", -208)
-local feedRows = rows(pToday, 7, -226)
+local onlineLabel = label(pToday, "Online now", -5)
+local CARD, CARDS, CW = 40, 8, (COL - 6) / 2   -- two across, four down
+ui.cards = {}
+for i = 1, CARDS do
+  local c = CreateFrame("Button", nil, pToday); c:SetSize(CW, CARD - 4); c:SetPoint("TOPLEFT", 14 + ((i - 1) % 2) * (CW + 6), -26 - math.floor((i - 1) / 2) * CARD)
+  tex(c, "BACKGROUND", 1, 1, 1, 0.05):SetAllPoints()
+  c.here = tex(c, "BORDER", 1, 0.82, 0, 0.10); c.here:SetAllPoints()   -- the place you're in is lit gold
+  local hl = tex(c, "HIGHLIGHT", 1, 1, 1, 0.05); hl:SetAllPoints()
+  c.place = text(c, "GameFontNormalSmall"); c.place:SetPoint("TOPLEFT", 8, -5)
+  c.n = text(c, "GameFontDisableSmall", "RIGHT"); c.n:SetPoint("TOPRIGHT", -8, -5)
+  c.names = text(c, "GameFontHighlightSmall"); c.names:SetPoint("TOPLEFT", 8, -20); c.names:SetWidth(CW - 16)
+  c:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  c:SetScript("OnClick", function(self, button)
+    if button == "RightButton" then if #self.who == 1 and ui.menu then ui.menu(self.who[1].name) end return end
+    if ui.openZone then ui.openZone(self.zone) end
+  end)
+  c:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(self.zone, 1, 0.82, 0)
+    for j, o in ipairs(self.who) do
+      if j > 20 then GameTooltip:AddLine("and " .. (#self.who - 20) .. " more", 0.6, 0.6, 0.6); break end
+      GameTooltip:AddLine(dot(o.class) .. " " .. nameIn(o.name, o.class) .. "  " .. DIM .. (o.level or "") .. "|r" .. altTag(o.name) .. (ui.isLfg(o.name) and "  |cff33ff33looking for group|r" or ""), 1, 1, 1)
+    end
+    GameTooltip:AddLine("Click: open the map there", 0.6, 0.6, 0.6)
+    if #self.who == 1 then GameTooltip:AddLine("Right-click: whisper or invite", 0.6, 0.6, 0.6) end
+    GameTooltip:Show()
+  end)
+  c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  -- Clicking a name opens its menu, on clients that can put links in a window's text.
+  if c.SetHyperlinksEnabled then
+    pcall(function()
+      c:SetHyperlinksEnabled(true)
+      c:SetScript("OnHyperlinkClick", function(_, link) local n = link:match("^btscribe:(.+)$"); if n and ui.menu then ui.menu(n) end end)
+    end)
+  end
+  c.zone, c.who = "", {}
+  c:Hide(); ui.cards[i] = c
+end
+do
+  local c = CreateFrame("CheckButton", nil, pToday, "UICheckButtonTemplate"); c:SetSize(22, 22); c:SetPoint("TOPRIGHT", -112, 0)
+  local l = text(c, "GameFontHighlightSmall"); l:SetPoint("LEFT", c, "RIGHT", 2, 0); l:SetText("Looking for group")
+  onlineLabel.line:SetPoint("RIGHT", pToday, "RIGHT", -142, 0)   -- stops short of the tick
+  c:SetScript("OnClick", function(self) ui.setLfg(self:GetChecked()) end)
+  c:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine("Looking for group", 1, 0.82, 0)
+    GameTooltip:AddLine("Guildies with the scribe see LFG beside your name. It turns off when you log out or your group is full.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  c:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  ui.lfgTick = c
+end
+ui.quiet = text(pToday, "GameFontDisableSmall"); ui.quiet:SetPoint("TOPLEFT", 22, -32)
+local todayLabel = label(pToday, "Today", -198)
+local feedRows = rows(pToday, 7, -218)
+-- What happened today sits right under the places, however many there are.
+ui.layToday = function(cards)
+  local y = -26 - math.max(1, math.ceil(math.min(cards, CARDS) / 2)) * CARD - 12
+  todayLabel:SetPoint("TOPLEFT", 14, y)
+  for i, r in ipairs(feedRows) do r:SetPoint("TOPLEFT", 14, y - 20 - (i - 1) * ROW) end
+end
 local todayFoot = ui.foot(pToday)
 
 -- Scribe
 local pScribe = page("scribe")
-label(pScribe, "In the notes file", -6)
+label(pScribe, "In the notes file", -5)
 local big = {}
 for i, icon in ipairs({ "Interface\\Icons\\INV_Misc_PocketWatch_01", "Interface\\Icons\\INV_Sword_04", "Interface\\Icons\\INV_Misc_Bag_08" }) do
   -- A tile: icon, the number, and what it counts (as in Clark's Simple Gathering).
-  local tw = (W - 28 - 12) / 3
+  local tw = (COL - 12) / 3
   local t = CreateFrame("Frame", nil, pScribe, BackdropTemplateMixin and "BackdropTemplate" or nil)
   t:SetSize(tw, 38); t:SetPoint("TOPLEFT", 14 + (i - 1) * (tw + 6), -28)
   if t.SetBackdrop then
@@ -997,18 +1101,40 @@ for i, icon in ipairs({ "Interface\\Icons\\INV_Misc_PocketWatch_01", "Interface\
   local l = text(t, "GameFontDisableSmall"); l:SetPoint("BOTTOMLEFT", ic, "BOTTOMRIGHT", 6, -1); l:SetPoint("RIGHT", t, "RIGHT", -4, 0)
   big[i] = { n = n, l = l }
 end
-local scribeInfo = text(pScribe, "GameFontHighlightSmall"); scribeInfo:SetPoint("TOPLEFT", 14, -78); scribeInfo:SetWidth(W - 28)
+local scribeInfo = text(pScribe, "GameFontHighlightSmall"); scribeInfo:SetPoint("TOPLEFT", 14, -78); scribeInfo:SetWidth(COL)
 if scribeInfo.SetWordWrap then scribeInfo:SetWordWrap(true) end
-scribeInfo:SetHeight(58); scribeInfo:SetJustifyV("TOP")
-ui.pScribe = pScribe
--- Settings have their own small window (the Settings button in the header, or Shift-click in the addons menu).
-ui.setWin = panel("BloodAndTearsScribeSettings", W, 236)
-ui.setWin:SetPoint("CENTER", 0, 40)
-ui.setWin.title:SetText("Blood and Tears Scribe Settings")
-ui.setWin.sub:SetText("Blood and Tears guild scribe")
-ui.grip(ui.setWin, "setScale")
-ui.popup(ui.setWin)
-ui.setPage = CreateFrame("Frame", nil, ui.setWin); ui.setPage:SetPoint("TOPLEFT", 4, -26); ui.setPage:SetPoint("BOTTOMRIGHT", -4, 4)
+scribeInfo:SetJustifyV("TOP")
+if scribeInfo.SetSpacing then scribeInfo:SetSpacing(3) end
+-- No fixed heights below here: each section starts a set gap under the one above, however long that one's text is.
+ui.under = function(head, above) head:ClearAllPoints(); head:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -18) end
+ui.pScribe, ui.scribeInfo = pScribe, scribeInfo
+-- Settings live on the game's Options > AddOns page (0.23.0), like Clark's Simple addons. The Settings button in the
+-- header and Shift-click in the addons menu open it.
+do
+  local pg = CreateFrame("Frame"); pg:Hide(); pg.name = "Blood and Tears Scribe"
+  local t = pg:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge"); t:SetPoint("TOPLEFT", 16, -16); t:SetText("Blood and Tears Scribe")
+  local s = pg:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall"); s:SetPoint("TOPLEFT", t, "BOTTOMLEFT", 0, -8)
+  s:SetWidth(600); s:SetJustifyH("LEFT")
+  s:SetText("Notes who's online and when for the Blood and Tears guild site, and shares the notes with other scribes in the guild.")
+  local open = CreateFrame("Button", nil, pg, "UIPanelButtonTemplate"); open:SetSize(180, 24); open:SetPoint("TOPLEFT", s, "BOTTOMLEFT", 0, -12)
+  open:SetText("Open scribe window")
+  open:SetScript("OnClick", function()
+    if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then HideUIPanel(SettingsPanel) end
+    win:Show()
+  end)
+  if Settings and Settings.RegisterCanvasLayoutCategory then
+    local cat = Settings.RegisterCanvasLayoutCategory(pg, pg.name); Settings.RegisterAddOnCategory(cat); pg.category = cat
+  elseif InterfaceOptions_AddCategory then InterfaceOptions_AddCategory(pg) end
+  ui.setWin = pg
+  ui.setPage = CreateFrame("Frame", nil, pg); ui.setPage:SetSize(W, 282)
+  ui.setPage:SetPoint("TOPLEFT", open, "BOTTOMLEFT", -16, 8)   -- under the button, however many lines the text above takes
+  ui.openSettings = function()
+    if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then HideUIPanel(SettingsPanel); return end
+    if Settings and Settings.OpenToCategory and pg.category then
+      pcall(Settings.OpenToCategory, pg.category.GetID and pg.category:GetID() or pg.category.ID or pg.name)
+    elseif InterfaceOptionsFrame_OpenToCategory then InterfaceOptionsFrame_OpenToCategory(pg); InterfaceOptionsFrame_OpenToCategory(pg) end
+  end
+end
 local checks = {}
 local function check(key, s, y, after)
   local c = CreateFrame("CheckButton", nil, ui.setPage, "UICheckButtonTemplate")
@@ -1025,7 +1151,7 @@ upload:SetText(GOLD .. "Getting the notes to the site|r  ·  hover for the steps
 -- Recipes: your professions, when each was last read, and a button that opens its window (the game only shares a
 -- recipe list while that window is open, and only lets an addon open it from a click, through a secure button).
 local pRecipes = page("recipes")
-local recLabel = label(pRecipes, "Your professions", -8)
+local recLabel = label(pRecipes, "Your professions", -5)
 local CRAFTS = { Alchemy = "Alchemy", Blacksmithing = "Blacksmithing", Cooking = "Cooking", Enchanting = "Enchanting", Engineering = "Engineering",
   ["First Aid"] = "First Aid", Leatherworking = "Leatherworking", Tailoring = "Tailoring", Mining = "Smelting" }
 local recRows = {}
@@ -1052,19 +1178,21 @@ ui.combat = function()
   h:ClearAllPoints(); h:SetPoint("CENTER", UIParent, "CENTER"); h:Hide()
 end
 for i = 1, 5 do
-  local r = CreateFrame("Frame", nil, pRecipes); r:SetSize(W - 28, 34); r:SetPoint("TOPLEFT", 14, -30 - (i - 1) * 36)
-  r.name = text(r, "GameFontHighlight"); r.name:SetPoint("TOPLEFT", 0, -2)
-  r.info = text(r, "GameFontDisableSmall"); r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.info:SetWidth(W - 200)
+  local r = CreateFrame("Frame", nil, pRecipes); r:SetSize(COL, 38); r:SetPoint("TOPLEFT", 14, -24 - (i - 1) * 38)
+  tex(r, "BACKGROUND", 1, 1, 1, i % 2 == 1 and 0.055 or 0.02):SetAllPoints()
+  r.icon = r:CreateTexture(nil, "ARTWORK"); r.icon:SetSize(26, 26); r.icon:SetPoint("LEFT", 8, 0); r.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+  r.name = text(r, "GameFontHighlight"); r.name:SetPoint("TOPLEFT", r.icon, "TOPRIGHT", 8, 0)
+  r.info = text(r, "GameFontDisableSmall"); r.info:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3); r.info:SetWidth(COL - 42 - 92)
   local ok, b = pcall(CreateFrame, "Button", nil, ui.readHold, "SecureActionButtonTemplate,UIPanelButtonTemplate")
   if ok and b then
-    wowButton(b, 76, 22, "Read"); b:SetPoint("TOPRIGHT", ui.readHold, "TOPRIGHT", -6, -36 - (i - 1) * 36)
+    wowButton(b, 76, 22, "Read"); b:SetPoint("TOPRIGHT", ui.readHold, "TOPRIGHT", -22, -32 - (i - 1) * 38)
     if b.RegisterForClicks then b:RegisterForClicks("AnyUp", "AnyDown") end
     b:SetAttribute("type", "spell")
     r.btn = b
   end
   r:Hide(); recRows[i] = r
 end
-local recEmpty = text(pRecipes, "GameFontDisableSmall"); recEmpty:SetPoint("TOPLEFT", 14, -30); recEmpty:SetWidth(W - 28)
+local recEmpty = text(pRecipes, "GameFontDisableSmall"); recEmpty:SetPoint("TOPLEFT", 14, -34); recEmpty:SetWidth(COL)
 local recFoot = ui.foot(pRecipes, { "How recipes get to the site", "1. Click Read: the profession's window opens and the scribe notes every recipe in it.",
   "2. Close the window. Do it once per profession, and again after learning new ones (this tab says when).",
   "3. Type /reload or log out to save, then upload the file on the site.",
@@ -1131,9 +1259,10 @@ local function fillRecipes()
     if p then
       local got = mine[p.name] or mine[CRAFTS[p.name]]
       local learned = by[p.name] or by[CRAFTS[p.name]]
-      r.name:SetText(ui.profIcon(p.name, 16) .. p.name .. "  " .. DIM .. (p.rank or "") .. (p.max and ("/" .. p.max) or "") .. "|r")
+      r.icon:SetTexture("Interface\\Icons\\" .. (ui.PROF_ICONS[p.name] or "INV_Misc_QuestionMark"))
+      r.name:SetText(p.name .. "  " .. DIM .. (p.rank or "") .. (p.max and ("/" .. p.max) or "") .. "|r")
       if not got then r.info:SetText(GOLD .. "Not read yet|r")
-      elseif learned and learned > got.at then r.info:SetText(GOLD .. "You've learned something new since. Read it again.|r")
+      elseif learned and learned > got.at then r.info:SetText(GOLD .. "New recipes learned since. Read it again.|r")
       else r.info:SetText(#got.list .. " recipes, read " .. ago(got.at)) end
       r.prof = p.name
       r:Show()
@@ -1143,28 +1272,31 @@ local function fillRecipes()
 end
 
 local TABS = { { "today", "Today" }, { "recipes", "Recipes" }, { "scribe", "Scribe" } }
--- The Online list: sort it (the button cycles zone, level, name, class) and scroll it with the mouse wheel.
-do
-  local b = ui.dropdown(pToday, 150, "Sort: ", { { "zone", "Zone" }, { "level", "Level" }, { "name", "Name" }, { "class", "Class" } },
-    function(k) db.ui.sort = k; ui.onOff = 0; refresh() end)
-  b:SetPoint("TOPRIGHT", -14, -29)
-  pToday:EnableMouseWheel(true)
-  pToday:SetScript("OnMouseWheel", function(_, d) ui.onOff = math.max(0, (ui.onOff or 0) - d); refresh() end)
-  ui.sortOnline = function()
-    local by = db.ui.sort or "zone"
-    b:set(by)
-    table.sort(onlineNow, function(x, y)
-      local kx, ky
-      if by == "level" then kx, ky = -(tonumber(x.level) or 0), -(tonumber(y.level) or 0)
-      elseif by == "class" then kx, ky = x.class or "", y.class or ""
-      elseif by == "name" then kx, ky = x.name, y.name
-      else kx, ky = x.zone or "", y.zone or "" end
-      if kx ~= ky then return kx < ky end
-      return x.name < y.name
-    end)
-    ui.onOff = math.max(0, math.min(ui.onOff or 0, #onlineNow - 7))
-    return ui.onOff
+-- Everyone online but you, by place: { zone, who }. Your own place first, then the busiest.
+ui.places = function()
+  local by, list = {}, {}
+  local mine = GetRealZoneText and GetRealZoneText() or ""
+  for _, o in ipairs(onlineNow) do
+    if not ui.isMe(o.name) then
+      local z = o.zone and o.zone ~= "" and o.zone or "Somewhere"
+      if not by[z] then by[z] = { zone = z, who = {}, here = z == mine }; list[#list + 1] = by[z] end
+      table.insert(by[z].who, o)
+    end
   end
+  for _, p in ipairs(list) do table.sort(p.who, function(a, b) local x, y = ui.isLfg(a.name), ui.isLfg(b.name); if x ~= y then return x end; if a.level ~= b.level then return (tonumber(a.level) or 0) > (tonumber(b.level) or 0) end return a.name < b.name end) end
+  table.sort(list, function(a, b)
+    if a.here ~= b.here then return a.here end
+    if #a.who ~= #b.who then return #a.who > #b.who end
+    return a.zone < b.zone
+  end)
+  return list
+end
+do
+  pToday:EnableMouseWheel(true)
+  pToday:SetScript("OnMouseWheel", function(_, d)
+    if IsControlKeyDown() then return end
+    ui.onOff = math.max(0, (ui.onOff or 0) - d); refresh()
+  end)
 end
 local function show(key)
   current = key
@@ -1184,8 +1316,8 @@ local function show(key)
 end
 for i, t in ipairs(TABS) do
   local b = CreateFrame("Button", nil, win, "UIPanelButtonTemplate")
-  local tw = (W - 28 - 4 * #TABS - 84) / #TABS
-  wowButton(b, tw, 24, t[2]); b:SetPoint("TOPLEFT", 14 + (i - 1) * (tw + 4), -30)
+  local tw = (COL - 4 * #TABS - 84) / #TABS
+  wowButton(b, tw, 24, t[2]); b:SetPoint("TOPLEFT", 18 + (i - 1) * (tw + 4), -80)
   b.key = t[1]
   b:SetScript("OnClick", function() show(t[1]) end)
   local g = b:CreateTexture(nil, "OVERLAY"); g:SetPoint("TOPLEFT", 3, -3); g:SetPoint("BOTTOMRIGHT", -3, 3); g:SetColorTexture(1, 0.78, 0.25, 0.30)
@@ -1203,23 +1335,41 @@ for i, t in ipairs(TABS) do
   tabs[i] = b
 end
 do
-  local b = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 84, 24, "Settings"); b:SetPoint("TOPRIGHT", -14, -30)
-  b:SetScript("OnClick", function() if ui.setWin:IsShown() then ui.setWin:Hide() else ui.setWin:Show() end end)
+  local b = wowButton(CreateFrame("Button", nil, win, "UIPanelButtonTemplate"), 84, 24, "Settings"); b:SetPoint("TOPRIGHT", -18, -80)
+  b:SetScript("OnClick", function() ui.openSettings() end)
 end
 
 
 -------------------------------------------------------------------- filling the tabs
 local function fillToday()
-  if ui.fillSite then pcall(ui.fillSite, ui.siteRow) end
-  local off = ui.sortOnline()
-  onlineLabel:SetText("Online now  ·  " .. #onlineNow)
-  for i, r in ipairs(onlineRows) do
-    local o = onlineNow[i + off]
-    if i == #onlineRows and #onlineNow > off + #onlineRows then setRow(r, "", DIM .. "and " .. (#onlineNow - off - #onlineRows + 1) .. " more  ·  scroll|r", "")
-    elseif o then setRow(r, dot(o.class), nameIn(o.name, o.class) .. "  " .. DIM .. (o.level or "") .. "|r" .. altTag(o.name), o.zone or ""); r.who = o.name
-    else r:Hide() end
+  local places, n = ui.places(), 0
+  ui.lfgTick:SetChecked(ui.myLfg)
+  for _, p in ipairs(places) do n = n + #p.who end
+  ui.onOff = math.max(0, math.min(ui.onOff or 0, math.ceil((#places - CARDS) / 2)))   -- in rows of two
+  local off = ui.onOff * 2
+  onlineLabel:SetText("Online now  ·  " .. n .. (#places > CARDS and (DIM .. "  ·  scroll for more|r") or ""))
+  ui.layToday(#places)
+  ui.quiet:SetText(n == 0 and "Nobody else is on right now." or "")
+  for i, c in ipairs(ui.cards) do
+    local p = places[i + off]
+    if p then
+      c.zone, c.who = p.zone, p.who
+      c.place:SetText(p.zone); c.n:SetText(p.here and "with you" or #p.who > 1 and (#p.who .. " together") or "")
+      if p.here then c.here:Show() else c.here:Hide() end
+      -- As many names as fit, then how many more there are.
+      local line = ""
+      for j, o in ipairs(p.who) do
+        local one = "|Hbtscribe:" .. o.name .. "|h" .. nameIn(#p.who > 1 and first(o.name) or o.name, o.class) .. "|h " .. DIM .. (o.level or "") .. "|r" .. (ui.isLfg(o.name) and " |cff33ff33LFG|r" or "")
+        local longer = line == "" and one or (line .. "   " .. one)
+        local left = #p.who - j
+        c.names:SetWidth(0); c.names:SetText(longer .. (left > 0 and ("   " .. DIM .. "+" .. left .. "|r") or ""))
+        if j > 1 and c.names:GetStringWidth() > CW - 18 then line = line .. "   " .. DIM .. "+" .. (left + 1) .. "|r"; break end
+        line = longer
+      end
+      c.names:SetText(line); c.names:SetWidth(CW - 16)
+      c:Show()
+    else c:Hide() end
   end
-  if #onlineNow == 0 then setRow(onlineRows[1], "", DIM .. "Nobody else is on right now.|r", "") end
   local feed = todayFeed()
   -- On busy days the level-ups would fill the list, so more than three become one line (hover it for everyone).
   local dings = {}
@@ -1256,31 +1406,38 @@ local function fillToday()
       setRow(r, IC_ANNIV, nameIn(e.name, e.class) .. " has been in the guild " .. (e.months == 1 and "a month" or e.months % 12 == 0 and (e.months / 12 == 1 and "a year" or (e.months / 12) .. " years") or e.months .. " months"), "today")
     end
   end
-  if #feed == 0 then setRow(feedRows[1], "", DIM .. "Nothing yet today. Runs, good drops and dings show here.|r", "") end
+  if #feed == 0 then setRow(feedRows[1], "", DIM .. "Nothing yet today. Runs, good drops and level-ups show here.|r", "") end
   local z = zoneTotals(1)[1]
   local nr = ui.needReading and ui.needReading() or 0
   todayFoot:SetText(nr > 0 and (GOLD .. nr .. (nr == 1 and " profession needs" or " professions need") .. " reading for the site: see the Recipes tab.|r")
     or (z and ("Busiest today: " .. z[1] .. ", " .. hrs(z[2]) .. " of guild time") or ""))
+end
+local MONTHS = { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" }
+ui.dayName = function(d)   -- "2026-12-04" as "4 Dec"
+  local m, day = d:match("^%d+%-(%d+)%-(%d+)$")
+  return m and MONTHS[tonumber(m)] and (tonumber(day) .. " " .. MONTHS[tonumber(m)]) or d
 end
 local function fillScribe()
   local days, firstDay = {}, nil
   for k in pairs(db.hours) do local d = k:sub(1, 10); days[d] = true; if not firstDay or d < firstDay then firstDay = d end end
   local nd = 0; for _ in pairs(days) do nd = nd + 1 end
   local nr = 0; for _ in pairs(db.runs) do nr = nr + 1 end
-  big[1].n:SetText(nd); big[1].l:SetText(nd == 1 and "day of hours" or "days of hours")
+  big[1].n:SetText(nd); big[1].l:SetText(nd == 1 and "day noted" or "days noted")
   big[2].n:SetText(nr); big[2].l:SetText(nr == 1 and "dungeon run" or "dungeon runs")
   local nl = 0; for _, l in ipairs(db.loot) do if l.who == short(UnitName("player")) or guildie(l.who) then nl = nl + 1 end end
   big[3].n:SetText(nl); big[3].l:SetText(nl == 1 and "good drop" or "good drops")
   local n = 0; for _, m in pairs(db.members) do if not m.gone then n = n + 1 end end
   local hs = ui.heard and ui.heard() or {}
-  scribeInfo:SetText(n .. " guildies on the list, " .. #db.kills .. " boss kills noted" .. (firstDay and (", notes back to " .. firstDay) or "") .. ". "
-    .. (not db.ui.share and "Sharing with other scribes is off." or #hs > 0 and ("Sharing with " .. table.concat(hs, ", ") .. ".") or "No other scribes heard from this session.")
+  scribeInfo:SetText(n .. " guildies on the list, " .. #db.kills .. " boss kills noted" .. (firstDay and (", notes back to " .. ui.dayName(firstDay)) or "") .. ". "
+    .. (not inOurGuild() and "This character isn't in Blood and Tears, so the scribe is resting: nothing is noted or shared."
+      or not db.ui.share and "Sharing with other scribes is off." or #hs > 0 and ("Sharing with " .. table.concat(hs, ", ") .. ".") or "No other scribes heard from this session.")
     )
   if ui.fillUpload then pcall(ui.fillUpload) end
 end
 refresh = function()
   if not db then return end
   if not win:IsShown() then ui.readSync(); return end
+  if ui.fillSite then pcall(ui.fillSite, ui.head) end
   if current == "today" then fillToday() elseif current == "recipes" then fillRecipes() else fillScribe() end
   if current == "today" then db.ui.seen = now() end
   ui.readSync()
@@ -1299,17 +1456,18 @@ ui.compartment = function()
     icon = LOGO,
     notCheckable = true,
     func = function()
-      if IsShiftKeyDown() then if ui.setWin:IsShown() then ui.setWin:Hide() else ui.setWin:Show() end
+      if IsShiftKeyDown() then ui.openSettings()
       elseif win:IsShown() then win:Hide() else win:Show() end
     end,
     funcOnEnter = function(button)
       GameTooltip:SetOwner(button or UIParent, "ANCHOR_LEFT")
-      GameTooltip:AddLine("Blood and Tears Scribe", 0.94, 0.76, 0.35)
-      GameTooltip:AddLine(#onlineNow .. " guildies online", 1, 1, 1)
+      GameTooltip:AddLine("Blood and Tears Scribe", 1, 0.82, 0)
+      local on = 0; for _, o in ipairs(onlineNow) do if not ui.isMe(o.name) then on = on + 1 end end
+      GameTooltip:AddLine(on .. (on == 1 and " guildie online" or " guildies online"), 1, 1, 1)
       local n = db and #todayFeed(db.ui.seen or 0) or 0
       if n > 0 then GameTooltip:AddLine(n .. (n == 1 and " new note today" or " new notes today"), 1, 1, 1) end
       local nr = ui.needReading and ui.needReading() or 0
-      if nr > 0 then GameTooltip:AddLine(nr .. (nr == 1 and " profession to read (Recipes tab)" or " professions to read (Recipes tab)"), 0.94, 0.76, 0.35) end
+      if nr > 0 then GameTooltip:AddLine(nr .. (nr == 1 and " profession to read (Recipes tab)" or " professions to read (Recipes tab)"), 1, 0.82, 0) end
       GameTooltip:AddLine(" ")
       GameTooltip:AddLine("Click: open the scribe", 0.8, 0.8, 0.8)
       GameTooltip:AddLine("Shift-click: settings", 0.8, 0.8, 0.8)
@@ -1319,12 +1477,16 @@ ui.compartment = function()
   })
 end
 
-check("lock", "Lock the windows in place", -164)
+check("lock", "Lock the window in place", -164)
 check("share", "Share notes with guildies who run the scribe too", -188)
+check("makers", "Show which guildies can make an item, on its tooltip", -260)
+check("mapOn", "Guildies on the world map", -212, function() ui.mapChanged() end)
+check("mapShare", "Share where you are with guildies who run the scribe", -236, function() ui.mapChanged() end)
 -- Your main, for "alt of" on your other characters (here, and for other scribes over the sharing).
-local mainLabel = text(ui.setPage, "GameFontHighlightSmall"); mainLabel:SetPoint("TOPLEFT", 16, -86)
+local mainLabel = text(ui.setPage, "GameFontHighlightSmall"); mainLabel:SetPoint("TOPLEFT", 16, -158)
 local mainBtn = wowButton(CreateFrame("Button", nil, ui.setPage, "UIPanelButtonTemplate"), 160, 22, "")
 mainBtn:SetPoint("LEFT", mainLabel, "RIGHT", 8, 0)
+local mainHint = text(ui.setPage, "GameFontDisableSmall"); mainHint:SetPoint("LEFT", mainBtn, "RIGHT", 8, 0); mainHint:SetText("Click for your next character")
 mainBtn:SetScript("OnClick", function()
   local names = {}
   for n in pairs(db.mine) do names[#names + 1] = n end
@@ -1335,18 +1497,18 @@ mainBtn:SetScript("OnClick", function()
   if not db.ui.main or not db.mine[db.ui.main] then db.ui.main = names[1] end
   refresh()
 end)
-ui.mainBtn = function() local mn = myMain(); mainLabel:SetText("Your main:"); mainBtn:SetText(mn and fullName(mn) or "log in on it once") end
+ui.mainBtn = function() local mn = myMain(); mainLabel:SetText("Your main:"); mainBtn:SetText(mn and fullName(mn) or "Log in on it once"); mainHint:SetShown(next(db.mine) ~= nil and next(db.mine, (next(db.mine))) ~= nil) end
 -- Window size: drag the slider (or roll the mouse wheel over it); the window resizes when you let go.
 do
   local p = ui.setPage
-  local l = text(p, "GameFontHighlightSmall"); l:SetPoint("TOPLEFT", 16, -124)
+  local l = text(p, "GameFontHighlightSmall"); l:SetPoint("TOPLEFT", 16, -196)
   local sl = CreateFrame("Slider", nil, p)
-  sl:SetOrientation("HORIZONTAL"); sl:SetSize(220, 16); sl:SetPoint("TOPLEFT", 16, -144)
+  sl:SetOrientation("HORIZONTAL"); sl:SetSize(220, 16); sl:SetPoint("TOPLEFT", 16, -216)
   sl:SetMinMaxValues(70, 150); sl:SetValueStep(5)
   if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
-  local track = tex(sl, "BACKGROUND", 0.20, 0.13, 0.11, 1); track:SetPoint("LEFT", 0, 0); track:SetPoint("RIGHT", 0, 0); track:SetHeight(4)
+  local track = tex(sl, "BACKGROUND", 0.25, 0.25, 0.25, 1); track:SetPoint("LEFT", 0, 0); track:SetPoint("RIGHT", 0, 0); track:SetHeight(4)
   sl:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
-  local hint = text(p, "GameFontDisableSmall"); hint:SetPoint("TOPLEFT", 16, -166); hint:SetText("70% to 150%. Good for smaller screens.")
+  local hint = text(p, "GameFontDisableSmall"); hint:SetPoint("TOPLEFT", 16, -238); hint:SetText("70% to 150%. You can also drag the corner of the window.")
   local function pct() return math.max(70, math.min(150, math.floor((sl:GetValue() or 100) / 5 + 0.5) * 5)) end
   local dirty = false
   local function apply()
@@ -1364,6 +1526,8 @@ do
   reset:SetScript("OnClick", function() sl:SetValue(100) end)
   ui.fillSettings = function()
     for k, c in pairs(checks) do c:SetChecked(db.ui[k] and true or false) end
+    -- Sharing your spot is part of the map, so it greys out with it.
+    checks.mapShare:SetEnabled(db.ui.mapOn); checks.mapShare:SetAlpha(db.ui.mapOn and 1 or 0.4)
     sl:SetValue(math.floor((db.ui.scale or 1) * 100 + 0.5)); l:SetText("Window size: " .. pct() .. "%")
     if ui.mainBtn then ui.mainBtn() end
   end
@@ -1373,17 +1537,16 @@ do
 end
 -- What's new, on the Scribe tab. The tab says "(new)" after an update until it's been looked at.
 do
-  local head = label(pScribe, "What's new", -212)
-  local t = text(pScribe, "GameFontHighlightSmall"); t:SetPoint("TOPLEFT", 14, -230); t:SetWidth(W - 28)
+  local head = label(pScribe, "What's new", 0); ui.newsHead = head
+  local t = text(pScribe, "GameFontHighlightSmall"); t:SetPoint("TOPLEFT", head, "BOTTOMLEFT", 0, -6); t:SetWidth(COL)
   if t.SetWordWrap then t:SetWordWrap(true) end
-  t:SetJustifyV("TOP"); t:SetHeight(136)
+  t:SetJustifyV("TOP")
   if t.SetSpacing then t:SetSpacing(3) end
   head:SetText("What's new in " .. ui.ver)
-  t:SetText(GOLD .. "Slimmer|r  Week, Dungeons, Loot, Alts, the logout summary and the away panel are gone (the site has them). It still notes everything.\n"
-    .. GOLD .. "New look|r  The game's own window frame, like Clark's Simple addons.\n"
-    .. GOLD .. "From the site|r  News and the raid countdown at the top of Today.\n"
-    .. GOLD .. "Upload check|r  Above: when your notes last reached the site.\n"
-    .. GOLD .. "Addons menu|r  Replaces the minimap button. Shift-click it for settings.")
+  t:SetText(GOLD .. "New layout|r  The next raid up top, and everyone online grouped by place. Click a place to open its map.\n"
+    .. GOLD .. "Guildies on the map|r  See which zone everyone is in. Guildies who share where they are get a dot in the right spot. Yours is shared with the guild too, unless you turn it off: right-click the scribe's button on the map, or use Settings.\n"
+    .. GOLD .. "Who can make it|r  Item tooltips name the guildies who can craft it.\n"
+    .. GOLD .. "Looking for group|r  Tick it on Today and other scribes see LFG beside your name.")
 end
 
 -------------------------------------------------------------------- logging in
@@ -1400,16 +1563,22 @@ ui.login = function()
 end
 
 -------------------------------------------------------------------- /scribe
+-- No commands for players (0.23.0): everything is in the window and on Options > AddOns. "/scribe debug" is only for
+-- checking a problem: it prints the version, the main settings and the last caught errors.
 SLASH_BTSCRIBE1 = "/scribe"
 SlashCmdList.BTSCRIBE = function(arg)
-  if not db then return end
-  arg = (arg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-  if arg == "settings" or arg == "options" then ui.setWin:Show(); return end
-  if arg == "reset" then win:ClearAllPoints(); win:SetPoint("CENTER", 0, 60); win:Show(); return end
-  if arg == "recipes" then show("recipes") elseif arg == "files" or arg == "file" then show("scribe") end
-  if win:IsShown() and arg == "" then win:Hide() else win:Show() end
+  local head = "|cffffd100Blood and Tears Scribe|r: "
+  if not (arg or ""):lower():match("^%s*debug%s*$") then print(head .. "settings are in Options > AddOns > Blood and Tears Scribe"); return end
+  if not db then print(head .. "not loaded yet"); return end
+  print(head .. "v" .. tostring(ui.ver) .. " debug")
+  local hs = ui.heard and ui.heard() or {}
+  print(("  share=%s, lock=%s, scale=%s, heard=%s"):format(tostring(db.ui.share), tostring(db.ui.lock), tostring(db.ui.scale), #hs > 0 and table.concat(hs, ",") or "none"))
+  local sd = ui.siteData and ui.siteData()
+  print("  site data: " .. (sd and (date("%Y-%m-%d %H:%M", tonumber(sd.t) or 0) .. (sd.fromScribe and (" from " .. tostring(sd.fromScribe)) or "")) or "none"))
+  local errs = db.errs or {}
+  print(("  %d caught error%s"):format(#errs, #errs == 1 and "" or "s"))
+  for i = math.max(1, #errs - 4), #errs do print("  |cffff8040" .. tostring(errs[i]) .. "|r") end
 end
-
 ---------------------------------------------------------------------------------------------------------------------
 -- Sharing between scribes. Every copy in the guild talks over the game's hidden addon channel (prefix BTScribe1), so
 -- whatever one scribe saw reaches the others, and any one upload carries it all. Nothing leaves the game.
@@ -1424,10 +1593,20 @@ local PREFIX, SYNC_DAYS = "BTScribe1", 14
 local reg = (C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix) or RegisterAddonMessagePrefix
 local sendRaw = (C_ChatInfo and C_ChatInfo.SendAddonMessage) or SendAddonMessage
 if reg then pcall(reg, PREFIX) end
+-- A message's sender as the guild list spells them. Forever adds a "-" with no realm after some names.
+local function sentBy(sender) local n = short(sender); return n and (n:gsub("%-$", "")) end
+-- Is this name you? The game gives a two-part name in two pieces ("Clark", "Clark"); messages and the guild list join them.
+ui.isMe = function(n)
+  local a, b = UnitName("player")
+  return n == a or (type(b) == "string" and b ~= "" and n == a .. " " .. b) or false
+end
+ui.online = function() return onlineNow end
+-- Where you are goes straight out, not behind the notes in the queue: it's small, and old news within seconds.
+ui.sendSpot = function(msg) if sendRaw and inOurGuild() then pcall(sendRaw, PREFIX, msg, "GUILD") end end
 local heard = {}          -- who we've heard from this session, and when (for the Scribe tab)
 local queue, qset = {}, {}
 local function send(msg)
-  if not (db and db.ui.share and sendRaw and IsInGuild()) then return end
+  if not (db and db.ui.share and sendRaw and inOurGuild()) then return end
   if #queue > 600 then return end
   queue[#queue + 1] = msg:sub(1, 250)
 end
@@ -1539,7 +1718,29 @@ local function sendRecipes(me, prof)
   end
   if #cur2 > 0 then send("I~" .. table.concat(cur2, "^")) end
 end
+-- The site's news and raid countdown (0.23.0), so guildies who never download the site's file still see them. Only
+-- sent by a copy that has the site's file (or its saved copy), never passed on second-hand. "(you)" in the news is
+-- the sender's own wording from the site, so it's taken out.
+local function sendSiteNews()
+  local file = type(BloodAndTearsSiteData) == "table" and BloodAndTearsSiteData or nil
+  local sd = file
+  if type(db.site) == "table" and (not file or (tonumber(db.site.t) or 0) > (tonumber(file.t) or 0)) then sd = db.site end
+  local t = sd and tonumber(sd.t)
+  if not t or t < 1e9 or now() - t > 3 * 86400 then return end
+  local items = {}
+  for _, n in ipairs(type(sd.news) == "table" and sd.news or {}) do
+    if type(n) == "table" and n.text and n.text ~= "" and #items < 6 then
+      items[#items + 1] = clean(n.tag, 20) .. "^" .. clean((tostring(n.text):gsub("%s*%(you%)", "")), 150)
+    end
+  end
+  local raids = math.floor(tonumber(sd.raidsOpen) or 0)
+  if #items == 0 then send("N~" .. t .. "~" .. raids .. "~1~1~"); return end
+  for i, it in ipairs(items) do send("N~" .. t .. "~" .. raids .. "~" .. i .. "~" .. #items .. "~" .. it) end
+end
 local function sendMine()
+  sendSiteNews()
+  local raid = ui.raidMsg and ui.raidMsg(); if raid then send(raid) end
+  if ui.myLfg then ui.sendSpot("Q~1") end
   local me = UnitName("player")
   local line = myProfLine(); if line then send(line) end
   local pl = me and db.played[me]
@@ -1567,9 +1768,12 @@ local function addKill(t, zone, boss, who)
   table.sort(db.kills, function(a, b) return a.t < b.t end)
 end
 ui.addonMsg = function(prefix, msg, channel, sender)
-  if prefix ~= PREFIX or channel ~= "GUILD" or not db or not db.ui.share or type(msg) ~= "string" then return end
-  local from = short(sender)
-  if not from or from == UnitName("player") then return end
+  if prefix ~= PREFIX or channel ~= "GUILD" or not db or type(msg) ~= "string" or not inOurGuild() then return end
+  local from = sentBy(sender)
+  if not from or ui.isMe(from) then return end
+  if msg:sub(1, 2) == "W~" then if ui.heardSpot then ui.heardSpot(from, msg) end return end   -- where a guildie is (GuildMap.lua)
+  if msg:sub(1, 2) == "Q~" then if ui.heardLfg then ui.heardLfg(from, msg) end return end   -- looking for group (Extras.lua)
+  if not db.ui.share then return end
   local firstTime = not heard[from] or now() - heard[from] > 1800
   heard[from] = now()
   local f = {}
@@ -1639,6 +1843,25 @@ ui.addonMsg = function(prefix, msg, channel, sender)
     for name, r in (f[4] or ""):gmatch("([^:,]+):(%d+)") do p.ranks[clean(name, 30)] = num(r, 0, 300) end
     p.main = f[5] and clean(f[5], 40) or nil
     db.profs[clean(f[2], 40)] = p
+  elseif kind == "N" then
+    local t, raids, i, total = num(f[2], 1e9, now() + 600), num(f[3], 0, 4e9), num(f[4], 1, 6), num(f[5], 1, 6)
+    if not t or not i or not total then return end
+    local cur = siteData()
+    if cur and (tonumber(cur.t) or 0) >= t then return end
+    local key = "news|" .. t
+    local b = pieces[key] or { n = 0, parts = {} }; pieces[key] = b
+    if not b.parts[i] then b.parts[i] = f[6] or ""; b.n = b.n + 1 end
+    if b.n >= total then
+      local news = {}
+      for j = 1, total do
+        local tag, txt = (b.parts[j] or ""):match("^([^%^]*)%^(.+)$")
+        if txt then news[#news + 1] = { tag = tag, text = txt } end
+      end
+      db.siteNews = { t = t, raidsOpen = raids > 0 and raids or nil, news = news, from = from }
+      pieces[key] = nil
+    end
+  elseif kind == "E" then
+    if ui.heardRaid then ui.heardRaid(f) end   -- the next raid night, from a scribe with the site's file
   elseif kind == "I" then
     for id, n in (f[2] or ""):gmatch("(%d+)=([^%^]+)") do
       local v = num(id, 1, 9999999); if v then db.itemIds[clean(n, 80)] = v end
@@ -1657,6 +1880,7 @@ ui.addonMsg = function(prefix, msg, channel, sender)
       table.sort(list)
       db.recipes[who] = db.recipes[who] or {}
       db.recipes[who][prof] = { at = at, list = list, from = from }
+      ui.recipesNew = (ui.recipesNew or 0) + 1
       pieces[key] = nil
     end
   end
