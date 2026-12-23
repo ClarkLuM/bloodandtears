@@ -38,12 +38,14 @@ local function build()
   end
   builtAt, builtFor = now(), ui.recipesNew
 end
--- The guildies who can make an item: { name, class, on }, the ones online first.
+-- The other guildies who can make an item: { name, class, on }, the ones online first.
 ui.makersOf = function(id, itemName)
   if not makers or (builtFor ~= ui.recipesNew and now() - builtAt > 60) then build() end
   local taught = type(itemName) == "string" and itemName:match("^%a+: (.+)$")   -- "Pattern: Mooncloth Bag"
   local out = {}
-  for _, m in ipairs(makers[id] or taught and makers[taught] or {}) do out[#out + 1] = { name = m.name, class = m.class, on = isOn(m.name) } end
+  for _, m in ipairs(makers[id] or taught and makers[taught] or {}) do
+    if not ui.isMe(m.name) then out[#out + 1] = { name = m.name, class = m.class, on = isOn(m.name) } end   -- you know what you can make
+  end
   table.sort(out, function(a, b) if a.on ~= b.on then return a.on end return a.name < b.name end)
   return out, not makers[id] and taught ~= nil
 end
@@ -57,7 +59,7 @@ local function addMakers(tip, id)
   local bits = {}
   for i, m in ipairs(list) do
     if i > SHOW then bits[#bits + 1] = DIM .. "+" .. (#list - SHOW) .. " more|r"; break end
-    bits[#bits + 1] = ui.isMe(m.name) and "you" or m.on and (nameIn(m.name, m.class) .. DIM .. " (online)|r") or (DIM .. m.name .. "|r")
+    bits[#bits + 1] = m.on and (nameIn(m.name, m.class) .. DIM .. " (online)|r") or (DIM .. m.name .. "|r")
   end
   tip:AddLine((taught and "Known by " or "Made by ") .. table.concat(bits, ", "), 1, 0.82, 0, true)
 end
