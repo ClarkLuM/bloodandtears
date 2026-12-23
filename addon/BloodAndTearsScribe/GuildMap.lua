@@ -1,6 +1,7 @@
 -- Blood and Tears Scribe: guildies on the world map (0.24.0).
--- Two things are drawn. The guild list says which zone everyone online is in, so on a continent map (or all of Azeroth) each zone gets a
--- badge with a number, and on a zone map a line in the corner says who else is there: that needs nothing from them.
+-- Two things are drawn. The guild list says which zone everyone online is in, so on a continent map (or all of Azeroth) they get a dot in
+-- that zone or at their dungeon's entrance, and on a zone map a line in the corner says who else is there: that needs
+-- nothing from them.
 -- A guildie who runs the scribe and shares where they are is a dot in the right spot instead.
 -- Sharing goes to the guild only and stops inside dungeons, raids and battlegrounds. Everything here is on until it's
 -- turned off: "Guildies on the world map" in Settings (mapOn) switches off all of it, sharing included.
@@ -142,36 +143,104 @@ local function grouped()
   if IsInRaid and IsInRaid() then for i = 1, 40 do add("raid" .. i) end else for i = 1, 4 do add("party" .. i) end end
   return out
 end
--- What to draw on a map: dots { name, class, level, zone, x, y }, badges { zone, x, y, who }, and who's in this zone somewhere.
-ui.mapPlan = function(shown)
+ui.grouped = grouped
+-- Where each dungeon and raid is entered: the zone, and the spot on its map (none: the middle of the zone will do).
+local ENTRANCE = {
+  ["Ragefire Chasm"] = { "Orgrimmar", 0.52, 0.49 }, ["Hall of Thanes"] = { "Ironforge", 0.43, 0.51 },
+  ["Ruins of Lordaeron"] = { "Tirisfal Glades", 0.62, 0.65 }, ["Wailing Caverns"] = { "The Barrens", 0.455, 0.355 },
+  ["The Deadmines"] = { "Westfall", 0.424, 0.704 }, ["Shadowfang Keep"] = { "Silverpine Forest", 0.426, 0.666 },
+  ["Blackfathom Deeps"] = { "Ashenvale", 0.134, 0.128 }, ["The Stockade"] = { "Stormwind City", 0.41, 0.57 },
+  ["Excavation Site"] = { "Wetlands", 0.34, 0.51 }, ["City of Dalaran"] = { "Alterac Mountains", 0.19, 0.77 },
+  ["Razorfen Kraul"] = { "The Barrens", 0.426, 0.885 }, ["Razorfen Downs"] = { "The Barrens", 0.50, 0.92 },
+  ["Gnomeregan"] = { "Dun Morogh", 0.305, 0.363 }, ["Scarlet Monastery"] = { "Tirisfal Glades", 0.835, 0.32 },
+  ["The Drowned City"] = { "Stranglethorn Vale" }, ["Krol'Dok Stronghold"] = { "Riverglades" },
+  ["Uldaman"] = { "Badlands", 0.426, 0.108 }, ["Zul'Farrak"] = { "Tanaris", 0.395, 0.213 },
+  ["Maraudon"] = { "Desolace", 0.295, 0.578 }, ["Alcaz Island Prison"] = { "Dustwallow Marsh", 0.77, 0.17 },
+  ["Sunken Temple"] = { "Swamp of Sorrows", 0.696, 0.532 }, ["The Temple of Atal'Hakkar"] = { "Swamp of Sorrows", 0.696, 0.532 },
+  ["Blackrock Mountain"] = { "Searing Gorge", 0.352, 0.842 }, ["Blackrock Depths"] = { "Searing Gorge", 0.352, 0.842 },
+  ["Blackrock Spire"] = { "Searing Gorge", 0.352, 0.842 }, ["Lower Blackrock Spire"] = { "Searing Gorge", 0.352, 0.842 },
+  ["Upper Blackrock Spire"] = { "Searing Gorge", 0.352, 0.842 }, ["Molten Core"] = { "Searing Gorge", 0.352, 0.842 },
+  ["Blackwing Lair"] = { "Searing Gorge", 0.352, 0.842 }, ["Blackmaw Hold"] = { "Azshara" }, ["Shaper's Terrace"] = { "Un'Goro Crater" },
+  ["Dire Maul"] = { "Feralas", 0.589, 0.415 }, ["Stratholme"] = { "Eastern Plaguelands", 0.309, 0.152 },
+  ["Scholomance"] = { "Western Plaguelands", 0.698, 0.76 }, ["Onyxia's Lair"] = { "Dustwallow Marsh", 0.52, 0.76 },
+  ["Zul'Gurub"] = { "Stranglethorn Vale", 0.54, 0.17 },
+}
+local function entrance(zone) return ENTRANCE[zone] or ENTRANCE[zone:match("^(.-):") or ""] end   -- "Dire Maul: East" too
+local zoneIds
+local function zoneId(name)
+  if not zoneIds then
+    local ok, kids = pcall(C_Map.GetMapChildrenInfo, AZEROTH, 3, true)
+    local ids = {}
+    for _, z in ipairs(ok and kids or {}) do if z.name then ids[z.name] = z.mapID end end
+    if not next(ids) then return nil end
+    zoneIds = ids
+  end
+  return zoneIds[name]
+end
+-- What to draw on a map w by h pixels big on screen: dots { o, x, y, about } for one guildie, badges { x, y, who } for
+-- several, and who's in this zone somewhere. Everyone gets a dot of their own if there's room. A number stands for
+-- people in the same dungeon, spots that would cover each other, and more guildies in a zone than fit as dots.
+local COVER, APART, MOST = 9, 14, 7   -- pixels: spots closer than this become one number; room each dot gets; dots per zone
+ui.mapPlan = function(shown, w, h)
   local dots, badges, here = {}, {}, {}
   local db, i = DB(), mapInfo(shown)
   if not db or not db.ui.mapOn or db.ui.mapShow == false or not i or (i.mapType < 2 and shown ~= AZEROTH) then return dots, badges, here end
-  local mates, t, by = grouped(), now(), {}
+  w, h = w or 1002, h or 668
+  local mates, t, inside, by, order, put = grouped(), now(), {}, {}, {}, {}
   local mid = (i.mapType == 2 or shown == AZEROTH) and zoneMiddles(shown) or nil
+  local function near(x, y, px)
+    for _, p in ipairs(put) do if ((p.x - x) * w) ^ 2 + ((p.y - y) * h) ^ 2 < px * px then return p end end
+  end
+  local function place(x, y, who, about)
+    local p = near(x, y, COVER)
+    if p then for _, o in ipairs(who) do p.who[#p.who + 1] = o end
+    else put[#put + 1] = { x = x, y = y, who = who, about = about } end
+  end
+  local function group(set, key, o)
+    if not set[key] then set[key] = {}; order[#order + 1] = { set, key } end
+    table.insert(set[key], o)
+  end
   for _, o in ipairs(ui.online()) do
     if not ui.isMe(o.name) and not mates[o.name] then
       local s, x, y = spots[o.name], nil, nil
       if s and t - s[4] <= STALE then x, y = onMap(s[1], s[2], s[3], shown) end
-      if x then dots[#dots + 1] = { o = o, x = x, y = y }
-      elseif mid and o.zone and mid[o.zone] then
-        local b = by[o.zone]
-        -- Zones are tiny on the whole of Azeroth, so neighbours share one badge there.
-        if not b and shown == AZEROTH then
-          for _, near in ipairs(badges) do
-            if math.abs(near.x - mid[o.zone][1]) < 0.035 and math.abs(near.y - mid[o.zone][2]) < 0.05 then b = near; b.mixed = true; by[o.zone] = b; break end
-          end
-        end
-        if not b then b = { zone = o.zone, x = mid[o.zone][1], y = mid[o.zone][2], who = {} }; by[o.zone] = b; badges[#badges + 1] = b end
-        b.who[#b.who + 1] = o
+      if x then place(x, y, { o })
+      elseif o.zone and entrance(o.zone) then group(inside, o.zone, o)
+      elseif mid and o.zone and mid[o.zone] then group(by, o.zone, o)
       elseif not mid and o.zone and o.zone == i.name then here[#here + 1] = o end
     end
   end
-  -- A badge never sits on top of a dot: it moves up out of the way.
-  for _, b in ipairs(badges) do
-    for _, d in ipairs(dots) do
-      if math.abs(b.x - d.x) < 0.025 and math.abs(b.y - d.y) < 0.035 then b.y = math.max(0.02, d.y - 0.04) end
+  table.sort(order, function(a, b) return a[2] < b[2] end)   -- so dots don't swap places from one draw to the next
+  for _, g in ipairs(order) do
+    if g[1] == inside then
+      local e = entrance(g[2])
+      local id, x, y = zoneId(e[1]), nil, nil
+      if id then x, y = onMap(id, e[2] or 0.5, e[3] or 0.5, shown) end
+      if x then place(x, y, inside[g[2]], "In ") end
     end
+  end
+  for _, g in ipairs(order) do
+    if g[1] == by then
+      local who, m = by[g[2]], mid[g[2]]
+      if #who > MOST then place(m[1], m[2], who, "Somewhere in ")
+      else
+        -- Only the zone is known, so these can move over: the middle first, then a ring around it.
+        table.sort(who, function(a, b) return a.name < b.name end)
+        for _, o in ipairs(who) do
+          local fx, fy
+          for step = 0, 6 do
+            local a = step * math.pi / 3
+            local x, y = m[1] + (step > 0 and math.cos(a) * (APART + 0.5) / w or 0), m[2] + (step > 0 and math.sin(a) * (APART + 0.5) / h or 0)
+            if not near(x, y, APART) then fx, fy = x, y; break end
+          end
+          if fx then put[#put + 1] = { x = fx, y = fy, who = { o }, about = "Somewhere in " }
+          else local p = near(m[1], m[2], APART * 2); if p then p.who[#p.who + 1] = o end end
+        end
+      end
+    end
+  end
+  for _, p in ipairs(put) do
+    if #p.who == 1 then dots[#dots + 1] = { o = p.who[1], x = p.x, y = p.y, about = p.about } else badges[#badges + 1] = p end
   end
   return dots, badges, here
 end
@@ -242,23 +311,25 @@ local function setup()
     if not map:IsShown() then return end
     local shown = map:GetMapID()
     if not shown then return end
-    local dots, badges, here = ui.mapPlan(shown)
-    for _, b in ipairs(badges) do
-      local p = pin(shown == AZEROTH and 18 or 24)
-      p.ring:SetVertexColor(1, 0.82, 0, 1); p.back:SetVertexColor(0.08, 0.06, 0.05, 1); p.n:SetText(#b.who); p.n:Show()
-      p.lines = { b.mixed and (#b.who .. " guildies around here") or b.zone }
-      for i, o in ipairs(b.who) do
-        if i > 15 then p.lines[#p.lines + 1] = DIM .. "and " .. (#b.who - 15) .. " more|r"; break end
-        p.lines[#p.lines + 1] = line(o) .. (b.mixed and "  " .. DIM .. (o.zone or "") .. "|r" or "")
-      end
-      put(p, b.x, b.y)
-    end
+    local zoom = canvas:GetScale() or 1
+    local dots, badges, here = ui.mapPlan(shown, canvas:GetWidth() * zoom, canvas:GetHeight() * zoom)
     for _, d in ipairs(dots) do
       local p, o = pin(14), d.o   -- a plain dot in the class colour, like the game's own for a group
       local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[o.class] or { r = 1, g = 0.82, b = 0 }
       p.ring:SetVertexColor(0, 0, 0, 0.8); p.back:SetVertexColor(c.r, c.g, c.b, 1); p.n:Hide()
-      p.lines = { line(o), DIM .. (o.zone or "") .. "|r" }
+      p.lines = { line(o), DIM .. (d.about or "") .. (o.zone or "") .. "|r" }
       put(p, d.x, d.y)
+    end
+    for _, b in ipairs(badges) do
+      local p, zone = pin(18), b.who[1].zone
+      for _, o in ipairs(b.who) do if o.zone ~= zone then zone = nil; break end end
+      p.ring:SetVertexColor(1, 0.82, 0, 1); p.back:SetVertexColor(0.08, 0.06, 0.05, 1); p.n:SetText(#b.who); p.n:Show()
+      p.lines = { zone or (#b.who .. " guildies here") }
+      for i, o in ipairs(b.who) do
+        if i > 15 then p.lines[#p.lines + 1] = DIM .. "and " .. (#b.who - 15) .. " more|r"; break end
+        p.lines[#p.lines + 1] = line(o) .. (zone and "" or "  " .. DIM .. (o.zone or "") .. "|r")
+      end
+      put(p, b.x, b.y)
     end
     if #here > 0 then
       note.who = here
@@ -281,17 +352,17 @@ local function setup()
     b:SetShown(db.ui.mapOn)
     local on = db.ui.mapShow ~= false
     b.icon:SetDesaturated(not on); b.icon:SetAlpha(on and 1 or 0.45)
-    if db.ui.mapShare then b.ring:SetVertexColor(0.2, 1, 0.2, 1) else b.ring:SetVertexColor(0.85, 0.66, 0.3, 1) end   -- green rim: you're sharing
+    if db.ui.mapShare then b.ring:SetVertexColor(0.85, 0.66, 0.3, 1) else b.ring:SetVertexColor(0.45, 0.45, 0.45, 1) end   -- gold rim: you're sharing
   end
   local function help(self)
     local db = DB(); if not db then return end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("Guildies on the map")
     GameTooltip:AddLine(db.ui.mapShow ~= false and "Click: hide them" or "Click: show them", 1, 1, 1)
-    GameTooltip:AddLine(db.ui.mapShare and "Right-click: stop sharing where you are" or "Right-click: share where you are with the guild", 1, 1, 1)
-    GameTooltip:AddLine(db.ui.mapShare and "Guildies with the scribe can see your spot, except in dungeons, raids and battlegrounds."
-      or "You aren't sharing. The game's guild list only shows your zone.", 0.6, 0.6, 0.6, true)
-    GameTooltip:AddLine("Settings can turn all of this off.", 0.6, 0.6, 0.6)
+    GameTooltip:AddLine(db.ui.mapShare and "Right-click: stop sharing where you are" or "Right-click: share where you are", 1, 1, 1)
+    GameTooltip:AddLine(db.ui.mapShare and "Guildies with the scribe see your spot, except in dungeons, raids and battlegrounds."
+      or "Guildies only see which zone you're in.", 0.6, 0.6, 0.6, true)
+    GameTooltip:AddLine("Turn all of this off in the scribe's settings.", 0.6, 0.6, 0.6)
     GameTooltip:Show()
   end
   b:RegisterForClicks("LeftButtonUp", "RightButtonUp")

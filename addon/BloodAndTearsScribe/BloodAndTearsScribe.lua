@@ -1042,7 +1042,7 @@ for i = 1, CARDS do
     GameTooltip:AddLine(self.zone, 1, 0.82, 0)
     for j, o in ipairs(self.who) do
       if j > 20 then GameTooltip:AddLine("and " .. (#self.who - 20) .. " more", 0.6, 0.6, 0.6); break end
-      GameTooltip:AddLine(dot(o.class) .. " " .. nameIn(o.name, o.class) .. "  " .. DIM .. (o.level or "") .. "|r" .. altTag(o.name) .. (ui.isLfg(o.name) and "  |cff33ff33looking for group|r" or ""), 1, 1, 1)
+      GameTooltip:AddLine(dot(o.class) .. " " .. nameIn(o.name, o.class) .. "  " .. DIM .. (o.level or "") .. "|r" .. altTag(o.name) .. (ui.isLfg(o.name) and ("  |cff33ff33LFG " .. (ui.lfgFor(o.name) or "") .. "|r") or ""), 1, 1, 1)
     end
     GameTooltip:AddLine("Click: open the map there", 0.6, 0.6, 0.6)
     if #self.who == 1 then GameTooltip:AddLine("Right-click: whisper or invite", 0.6, 0.6, 0.6) end
@@ -1063,10 +1063,14 @@ do
   local c = CreateFrame("CheckButton", nil, pToday, "UICheckButtonTemplate"); c:SetSize(22, 22); c:SetPoint("TOPRIGHT", -112, 0)
   local l = text(c, "GameFontHighlightSmall"); l:SetPoint("LEFT", c, "RIGHT", 2, 0); l:SetText("Looking for group")
   onlineLabel.line:SetPoint("RIGHT", pToday, "RIGHT", -142, 0)   -- stops short of the tick
-  c:SetScript("OnClick", function(self) ui.setLfg(self:GetChecked()) end)
+  -- Ticking it asks what for; it's only on once something is picked.
+  c:SetScript("OnClick", function(self)
+    if ui.myLfg then ui.setLfg(false) else self:SetChecked(false); ui.pickLfg(self) end
+  end)
+  c.l = l
   c:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine("Looking for group", 1, 0.82, 0)
-    GameTooltip:AddLine("Guildies with the scribe see LFG beside your name. It turns off when you log out or your group is full.", 1, 1, 1, true)
+    GameTooltip:AddLine("Pick a dungeon, or anything. Guildies with the scribe see it beside your name until you log out or your group is full.", 1, 1, 1, true)
     GameTooltip:Show()
   end)
   c:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1138,7 +1142,7 @@ end
 local checks = {}
 local function check(key, s, y, after)
   local c = CreateFrame("CheckButton", nil, ui.setPage, "UICheckButtonTemplate")
-  c:SetSize(24, 24); c:SetPoint("TOPLEFT", 10, y + 140)
+  c:SetSize(24, 24); c:SetPoint("TOPLEFT", key == "mapShare" and 28 or 10, y + 140)   -- sharing your spot belongs to the map one above it
   local l = text(ui.setPage, "GameFontHighlightSmall"); l:SetPoint("LEFT", c, "RIGHT", 2, 0); l:SetText(s)
   c:SetScript("OnClick", function(self) db.ui[key] = self:GetChecked() and true or false; if after then after() end end)
   checks[key] = c
@@ -1344,6 +1348,7 @@ end
 local function fillToday()
   local places, n = ui.places(), 0
   ui.lfgTick:SetChecked(ui.myLfg)
+  ui.lfgTick.l:SetText(ui.myLfgFor and ("|cff33ff33LFG " .. ui.lfgShort(ui.myLfgFor) .. "|r") or "Looking for group")
   for _, p in ipairs(places) do n = n + #p.who end
   ui.onOff = math.max(0, math.min(ui.onOff or 0, math.ceil((#places - CARDS) / 2)))   -- in rows of two
   local off = ui.onOff * 2
@@ -1359,7 +1364,7 @@ local function fillToday()
       -- As many names as fit, then how many more there are.
       local line = ""
       for j, o in ipairs(p.who) do
-        local one = "|Hbtscribe:" .. o.name .. "|h" .. nameIn(#p.who > 1 and first(o.name) or o.name, o.class) .. "|h " .. DIM .. (o.level or "") .. "|r" .. (ui.isLfg(o.name) and " |cff33ff33LFG|r" or "")
+        local one = "|Hbtscribe:" .. o.name .. "|h" .. nameIn(#p.who > 1 and first(o.name) or o.name, o.class) .. "|h " .. DIM .. (o.level or "") .. "|r" .. (ui.isLfg(o.name) and (" |cff33ff33LFG" .. (ui.lfgFor(o.name) and " " .. ui.lfgShort(ui.lfgFor(o.name)) or "") .. "|r") or "")
         local longer = line == "" and one or (line .. "   " .. one)
         local left = #p.who - j
         c.names:SetWidth(0); c.names:SetText(longer .. (left > 0 and ("   " .. DIM .. "+" .. left .. "|r") or ""))
@@ -1516,9 +1521,10 @@ do
   if t.SetSpacing then t:SetSpacing(3) end
   head:SetText("What's new in " .. ui.ver)
   t:SetText(GOLD .. "New layout|r  The next raid up top, and everyone online grouped by place. Click a place to open its map.\n"
-    .. GOLD .. "Guildies on the map|r  See which zone everyone is in. Guildies who share where they are get a dot in the right spot. Yours is shared with the guild too, unless you turn it off: right-click the scribe's button on the map, or use Settings.\n"
+    .. GOLD .. "Guildies on the map|r  A dot in their class colour, or a number for a group in a dungeon. Your own spot is shared with the guild unless you turn it off in Settings.\n"
     .. GOLD .. "Who can make it|r  Item tooltips name the guildies who can craft it.\n"
-    .. GOLD .. "Looking for group|r  Tick it on Today and other scribes see LFG beside your name.")
+    .. GOLD .. "Looking for group|r  Tick it on Today and pick a dungeon. Other scribes see it beside your name.\n"
+    .. GOLD .. "Raid night|r  In the raid group, the top of the window names sign-ups who aren't there yet.")
 end
 
 -------------------------------------------------------------------- logging in
@@ -1712,7 +1718,7 @@ end
 local function sendMine()
   sendSiteNews()
   local raid = ui.raidMsg and ui.raidMsg(); if raid then send(raid) end
-  if ui.myLfg then ui.sendSpot("Q~1") end
+  if ui.myLfg then ui.sendSpot("Q~1" .. (ui.myLfgFor and "~" .. ui.myLfgFor or "")) end
   local me = UnitName("player")
   local line = myProfLine(); if line then send(line) end
   local pl = me and db.played[me]

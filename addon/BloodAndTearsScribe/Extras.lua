@@ -74,25 +74,85 @@ local function hook()
 end
 
 ---------------------------------------------------------------- looking for group
--- A tick on the Today tab. Other scribes see "LFG" beside your name. It isn't saved: it goes when you log out, when
--- you untick it, or when your group is full.
+-- A tick on the Today tab, which asks what for: a dungeon around your level, or anything. Other scribes see "LFG BRD"
+-- beside your name. It isn't saved: it goes when you log out, when you untick it, or when your group is full.
+-- Dungeons as on the site: name, short name, and the levels it's for.
+local DUNGEONS = {
+  { "Ragefire Chasm", "RFC", 13, 18 }, { "Hall of Thanes", "HoT", 13, 20 }, { "Ruins of Lordaeron", "RoL", 15, 22 },
+  { "Wailing Caverns", "WC", 15, 24 }, { "The Deadmines", "DM", 17, 26 }, { "Shadowfang Keep", "SFK", 20, 30 },
+  { "Blackfathom Deeps", "BFD", 24, 32 }, { "The Stockade", "Stocks", 25, 29 }, { "Excavation Site", "EXC", 26, 33 },
+  { "City of Dalaran", "DAL", 28, 35 }, { "Razorfen Kraul", "RFK", 29, 38 }, { "Gnomeregan", "Gnomer", 29, 38 },
+  { "Scarlet Monastery", "SM", 30, 46 }, { "The Drowned City", "DRC", 35, 42 }, { "Razorfen Downs", "RFD", 37, 46 },
+  { "Krol'Dok Stronghold", "KDS", 40, 47 }, { "Uldaman", "ULD", 41, 51 }, { "Zul'Farrak", "ZF", 44, 54 },
+  { "Maraudon", "MAR", 46, 55 }, { "Alcaz Island Prison", "AIP", 48, 55 }, { "Sunken Temple", "ST", 50, 60 },
+  { "Blackrock Depths", "BRD", 52, 60 }, { "Dire Maul", "DM", 54, 60 }, { "Lower Blackrock Spire", "LBRS", 55, 60 },
+  { "Upper Blackrock Spire", "UBRS", 55, 60 }, { "Blackmaw Hold", "BMH", 55, 60 }, { "Shaper's Terrace", "SHT", 58, 60 },
+  { "Stratholme", "Strat", 58, 60 }, { "Scholomance", "Scholo", 58, 60 },
+}
+local SHORT = {}
+for _, d in ipairs(DUNGEONS) do SHORT[d[1]] = d[2] end
+SHORT["Dire Maul"] = "Dire Maul"   -- "DM" is the Deadmines
 local LFG_EVERY, LFG_STALE = 240, 600
-local lfg = {}       -- full name = when they last said so
-ui.myLfg = false
+local lfg = {}       -- full name = { when they last said so, the dungeon or nil }
+ui.myLfg = false     -- and ui.myLfgFor, the dungeon, or nil for anything
 local lfgSent = 0
-ui.isLfg = function(name) return lfg[name] ~= nil and now() - lfg[name] <= LFG_STALE end
-local function sayLfg() lfgSent = now(); ui.sendSpot(ui.myLfg and "Q~1" or "Q~0") end
-ui.setLfg = function(on)
+ui.isLfg = function(name) return lfg[name] ~= nil and now() - lfg[name][1] <= LFG_STALE end
+ui.lfgFor = function(name) return ui.isLfg(name) and lfg[name][2] or nil end
+ui.lfgShort = function(what) return what and SHORT[what] or nil end
+local function sayLfg() lfgSent = now(); ui.sendSpot(ui.myLfg and ("Q~1" .. (ui.myLfgFor and "~" .. ui.myLfgFor or "")) or "Q~0") end
+ui.setLfg = function(on, what)
   on = on and true or false
-  if on == ui.myLfg then return end
-  ui.myLfg = on; sayLfg(); k.refresh()
+  if not on then what = nil end
+  if on == ui.myLfg and what == ui.myLfgFor then return end
+  ui.myLfg, ui.myLfgFor = on, what; sayLfg(); k.refresh()
 end
 ui.heardLfg = function(from, msg)
   local _, name = guildie(from)
   if not name then return end
-  local was = ui.isLfg(name)
-  lfg[name] = msg == "Q~1" and now() or nil
-  if was ~= ui.isLfg(name) then k.refresh() end
+  local was, what = ui.isLfg(name), ui.lfgFor(name)
+  local on, dungeon = msg:match("^Q~(%d)~?(.*)$")
+  lfg[name] = on == "1" and { now(), SHORT[dungeon] and dungeon or nil } or nil
+  if was ~= ui.isLfg(name) or what ~= ui.lfgFor(name) then k.refresh() end
+end
+-- The list that opens from the tick, a plain menu like the game's own: anything, or a dungeon around your level.
+ui.lfgChoices = function()
+  local lv, out = UnitLevel and UnitLevel("player") or 60, {}
+  for _, d in ipairs(DUNGEONS) do if lv >= d[3] and lv <= d[4] then out[#out + 1] = d end end
+  return out
+end
+ui.pickLfg = function(anchor)
+  local m = ui.lfgPick
+  if m and m:IsShown() then m:Hide(); return end
+  if not m then
+    m = CreateFrame("Frame", "BloodAndTearsScribeLfg", k.win, BackdropTemplateMixin and "BackdropTemplate" or nil); ui.lfgPick = m
+    m:SetFrameStrata("TOOLTIP"); m:EnableMouse(true); m:SetClampedToScreen(true)
+    if m.SetBackdrop then
+      m:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+        tile = true, tileSize = 16, edgeSize = 16, insets = { left = 4, right = 4, top = 4, bottom = 4 } })
+      m:SetBackdropColor(0.06, 0.07, 0.08, 0.97); m:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+    end
+    m.title = k.text(m, "GameFontNormalSmall"); m.title:SetPoint("TOPLEFT", 12, -10); m.title:SetText("What for?")
+    m.b = {}
+    if UISpecialFrames then table.insert(UISpecialFrames, "BloodAndTearsScribeLfg") end
+    k.win:HookScript("OnHide", function() m:Hide() end)
+  end
+  local list = ui.lfgChoices(); table.insert(list, 1, { "Anything" })
+  for i = 1, math.max(#list, #m.b) do
+    local b, d = m.b[i], list[i]
+    if not b then
+      b = CreateFrame("Button", nil, m); m.b[i] = b
+      b:SetSize(192, 20); b:SetPoint("TOPLEFT", 4, -26 - (i - 1) * 20)
+      b.hl = b:CreateTexture(nil, "HIGHLIGHT"); b.hl:SetAllPoints(); b.hl:SetColorTexture(1, 0.82, 0, 0.15)
+      b.name = k.text(b, "GameFontHighlightSmall"); b.name:SetPoint("LEFT", 8, 0)
+      b.lv = k.text(b, "GameFontDisableSmall", "RIGHT"); b.lv:SetPoint("RIGHT", -8, 0)
+      b:SetScript("OnClick", function(self) m:Hide(); ui.setLfg(true, self.what) end)
+    end
+    b:SetShown(d ~= nil)
+    if d then b.name:SetText(d[1]); b.lv:SetText(d[3] and (d[3] .. " to " .. d[4]) or ""); b.what = d[3] and d[1] or nil end
+  end
+  m:SetSize(200, 34 + #list * 20)
+  m:ClearAllPoints(); m:SetPoint("TOPRIGHT", anchor, "BOTTOMRIGHT", 90, -2)
+  m:Show()
 end
 C_Timer.NewTicker(30, function() if ui.myLfg and now() - lfgSent >= LFG_EVERY then sayLfg() end end)
 
@@ -143,7 +203,20 @@ ui.raidLines = function(r)
   local line = n.going .. " going" .. (#bits > 0 and (" (" .. table.concat(bits, ", ") .. ")") or "") .. (n.maybe > 0 and (", " .. n.maybe .. " maybe") or "")
   local me = r.who and mine(r)
   if r.who then line = line .. "  " .. (me and (((me == "going" or me == "late") and "|cff33ff33" or DIM) .. ANSWER[me] .. "|r") or (DIM .. "You haven't signed up|r")) end
-  local tip = { "|cffffd100" .. r.title .. "|r", ui.whenText(r.t) }
+  local tip = { "|cffffd100" .. r.title .. "|r", (ui.whenText(r.t):gsub("^%l", string.upper)) }
+  local missing, unknown = ui.raidMissing(r)
+  if missing then
+    local short, on, off = {}, {}, {}
+    for i, m in ipairs(missing) do
+      if i <= 3 then short[i] = nameIn(m.name:match("^%S+"), m.class) end
+      table.insert(m.on and on or off, nameIn(m.name, m.class))
+    end
+    line = #missing > 0 and ("|cffff8040" .. #missing .. " missing|r  " .. table.concat(short, ", ") .. (#missing > 3 and ("  " .. DIM .. "+" .. (#missing - 3) .. "|r") or ""))
+      or #unknown > 0 and (n.going .. " going, " .. #unknown .. " can't be checked") or "|cff33ff33Everyone who signed up is here|r"
+    if #on > 0 then tip[#tip + 1] = "|cffff8040Missing, online|r  " .. table.concat(on, ", ") end
+    if #off > 0 then tip[#tip + 1] = "|cffff8040Missing, offline|r  " .. table.concat(off, ", ") end
+    if #unknown > 0 then tip[#tip + 1] = DIM .. "Not matched to a character  " .. table.concat(unknown, ", ") .. "|r" end
+  end
   local sd = ui.siteData()
   for _, x in ipairs(ROLES) do
     local names = {}
@@ -158,8 +231,25 @@ ui.raidLines = function(r)
   local other = {}
   for _, w in ipairs(r.who or {}) do if w[3] == "maybe" or w[3] == "bench" then other[#other + 1] = w[1] .. (w[3] == "bench" and " (bench)" or "") end end
   if #other > 0 then tip[#tip + 1] = DIM .. "Maybe  " .. table.concat(other, ", ") .. "|r" end
-  if r.who then tip[#tip + 1] = DIM .. "Sign up in the guild's Discord.|r" end
+  if r.who and not me and r.t > now() then tip[#tip + 1] = DIM .. "Sign up in the guild's Discord.|r" end
   return r.title .. ", " .. ui.whenText(r.t), line, tip
+end
+-- On the night, in a raid group: the sign-ups who aren't in it yet, and the names no character is known for. From half
+-- an hour before the start to three hours after. Someone who came on an alt counts as there.
+ui.raidMissing = function(r)
+  if not (r and r.who and IsInRaid and IsInRaid()) or now() < r.t - 1800 or now() > r.t + 3 * 3600 then return nil end
+  local sd = ui.siteData()
+  local chars = sd and type(sd.chars) == "table" and sd.chars or {}
+  local function person(name) return chars[name] and chars[name].main or name end
+  local there, out, unknown = {}, {}, {}
+  for name in pairs(ui.grouped()) do there[person(name)] = true end
+  for _, w in ipairs(r.who) do
+    if (w[3] == "going" or w[3] == "late") and not ui.isMe(w[1]) and not there[person(w[1])] then
+      if chars[w[1]] then out[#out + 1] = { name = w[1], class = chars[w[1]].cls, on = isOn(w[1]) } else unknown[#unknown + 1] = w[1] end
+    end
+  end
+  table.sort(out, function(a, b) if a.on ~= b.on then return a.on end return a.name < b.name end)
+  return out, unknown
 end
 -- Passed on to scribes without the site's file: the time, the title and the numbers.
 ui.raidMsg = function()
@@ -182,5 +272,8 @@ local f = CreateFrame("Frame")
 f:RegisterEvent("PLAYER_LOGIN"); f:RegisterEvent("GROUP_ROSTER_UPDATE")
 f:SetScript("OnEvent", function(_, event)
   if event == "PLAYER_LOGIN" then pcall(hook)
-  elseif ui.myLfg and GetNumGroupMembers and (GetNumGroupMembers() or 0) >= 5 then pcall(ui.setLfg, false) end
+  else
+    if ui.myLfg and GetNumGroupMembers and (GetNumGroupMembers() or 0) >= 5 then pcall(ui.setLfg, false) end
+    if IsInRaid and IsInRaid() and k.win:IsShown() then k.refresh() end   -- who's missing has changed
+  end
 end)
