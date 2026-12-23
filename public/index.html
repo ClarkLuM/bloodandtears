@@ -3729,7 +3729,8 @@ function viewRoster(){
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} lately`},"+"+gain):null),
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof",title:p},profIc(p)?[profIc(p),h("span",{class:"visually-hidden"},p+" ")]:(PROF_SHORT[p]||p),h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       // Not on the armory yet is left blank here; the reason is in the details and on their page.
-      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))),
+      h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},// Seen in game but not on the armory yet (under level 10) still shows when.
+        st.k==="fresh"||st.k==="quiet"||((st.k==="wait"||st.k==="none")&&seenOf(m))?h("span",{class:"sync "+(st.k==="fresh"?"fresh":"quiet"),title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))),
           // Beside a parse ring there's less room: "13h ago" on one line.
           h("span",{class:"seen-md"},(x=>/\d[mhd]$/.test(x)?x+" ago":x)(agoShort(seenOf(m)))))
         :st.k==="wait"||st.k==="none"?h("span",{class:"ter seen-none",title:st.t},h("span",{class:"seen-lg"},"Not seen yet"),h("span",{class:"seen-sm"},"—")):syncChip(m),
