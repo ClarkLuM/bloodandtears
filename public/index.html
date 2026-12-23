@@ -1587,7 +1587,7 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .title-pick{display:flex;flex-direction:column;align-items:center;gap:.5rem;width:100%}
 .tp-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem}
 .tp-sw{width:3.5rem;height:4.5rem;box-sizing:border-box;border:0;border-radius:var(--r-xl);padding:0 0 .375rem;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;box-shadow:inset 0 0 0 2px rgb(15 10 9 / .45)}
-.tp-sw span{font:600 var(--fs-eyebrow)/1 var(--display);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgb(0 0 0 / .9);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .125rem}
+.tp-sw span{font:600 .5625rem/1 var(--display);letter-spacing:0;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgb(0 0 0 / .9);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 .125rem}
 .tp-sw[aria-pressed="true"]{outline:3px solid var(--accent-text);outline-offset:2px}
 .tp-sw:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 @media (hover:hover) and (pointer:fine){.tp-sw:hover{filter:brightness(1.12)}}
@@ -1631,8 +1631,8 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .wn-btn{position:relative}.wn-ic{font-size:var(--fs-body-sm);color:var(--gold-hi)}
 .wn-pip{position:absolute;top:.25rem;right:.25rem;width:.5rem;height:.5rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .wn-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wn{display:flex;flex-direction:column;gap:.75rem;width:min(36rem,calc(100vw - 3rem))}
-.wn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:min(60vh,32rem);overflow:auto}
+.wn{display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.wn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .wn-list li{display:grid;grid-template-columns:3.75rem minmax(0,1fr);gap:.75rem;padding:.625rem 0;border-top:1px solid var(--sep)}.wn-list li:first-child{border-top:0}
 .wn-list time{font-size:var(--fs-caption);color:var(--ter);padding-top:.125rem}.wn-list p{margin:.125rem 0 0;font-size:var(--fs-body-sm);color:var(--sec);line-height:1.45}
 .wn-list a{font-size:var(--fs-caption);font-weight:600;color:var(--accent-text)}
@@ -2959,6 +2959,15 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 .rn-who .tight .rsu-g{background:none;border:0;border-top:1px solid var(--sep);border-radius:0;padding:.625rem 0;flex-direction:row;gap:.25rem 1rem;align-items:flex-start}.rn-who .tight .rsu-g:first-child{border-top:0}
 .tight .rsu-g h3{min-height:2.5rem;flex:0 0 7rem}.tight .rsu-list{flex:1;min-width:0}.tight .rsu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:.25rem 1rem}.tight .rsu-row{border-top:0;padding:0;min-height:2.5rem}
 @media (max-width:640px){.night-best{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1rem}.rn-who .tight .rsu-g{flex-direction:column;align-items:stretch}.tight .rsu-g h3{min-height:0;flex:none}.tight .rsu-row .crew-f{width:1.5rem;height:1.5rem;margin:0}.tight .rsu-row{gap:.375rem}.tight .rsu-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .5rem}}
+/* One frame for every pop-up (23 Dec 2026): close cross in the corner, one title size, the main buttons always in reach */
+.dlg-top{position:sticky;top:0;height:0;z-index:5;display:flex;justify-content:flex-end}
+.dlg-x{all:unset;box-sizing:border-box;flex:none;width:2.75rem;height:2.75rem;margin:.5rem .5rem 0 0;display:grid;place-items:center;border-radius:50%;color:var(--sec);background:var(--overlay);cursor:pointer}.dlg-x:focus-visible{outline:2px solid var(--gold-hi)}
+@media (hover:hover) and (pointer:fine){.dlg-x:hover{color:var(--text);background:var(--subtle)}}
+#dlgForm>:first-child{padding-right:2.5rem}#dlgForm>.wn,#dlgForm>.card-dlg,.srch-dlg #dlgForm>:first-child{padding-right:0}#dlgForm>.wn>:first-child,#dlgForm>.card-dlg>:first-child{padding-right:2.5rem}
+#dlgForm h1,#dlgForm>h2:first-child,#dlgForm>.spread:first-child>h2,#dlgForm>div:first-child>.spread:first-child>h2{font-size:1.5rem!important;line-height:2rem!important}
+#dlg .dlg-actions{position:sticky;bottom:0;z-index:4;margin:0 -1.5rem -1.5rem;padding:.75rem 1.5rem;background:var(--overlay)}
+/* Pick-one buttons are the same size on every page on phones */
+@media (max-width:640px){.seg button,.seg.dg-band button,.ch-jump button,.q-chip,.rf-pick{height:2.25rem;min-height:2.25rem;font-size:var(--fs-body-sm)}.btn.sm{height:2.25rem}}
 .rc-ask{color:var(--sec)}.rc-ask.yes{font-weight:600;color:#8fd08a}:root[data-theme="light"] .rc-ask.yes{color:#23603a}
 .rc-ws{display:none}.rc-chip.away{opacity:.7;font-style:italic}.rc.none .rc-name{opacity:.85}
 @media (max-width:640px){.rc-wl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rc-ws{display:inline}.rf-picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}.rf-picks::-webkit-scrollbar{display:none}.rf-pick{flex:none;min-height:2.25rem}.rc .rc-chev{width:2.75rem;height:2.75rem}}
@@ -3012,7 +3021,7 @@ function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;
   d.querySelector("button").onclick=()=>location.reload();if(b){const s=b.querySelector("span");if(s)s.remove();b.append(d)}else document.body.append(d)}
 setTimeout(bootHelp,15000);addEventListener("DOMContentLoaded",()=>{if(!navigator.onLine)setTimeout(bootHelp,3000)});
 </script>
-<dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
+<dialog id="dlg"><div class="dlg-top"><button type="button" class="dlg-x" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><form id="dlgForm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
@@ -3444,11 +3453,13 @@ const wnSeen=()=>{try{return localStorage.getItem("wnSeen")||""}catch(e){return"
 const wnFresh=()=>WHATS_NEW.filter(x=>x[0]>wnSeen());
 function openWhatsNew(){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const seen=wnSeen(),fresh=wnFresh().length;
   const fmt=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
-  const done=()=>{try{localStorage.setItem("wnSeen",WN_LATEST)}catch(e){}dlg.close();render()};
-  f.replaceChildren(h("div",{class:"wn"},h("div",{class:"spread"},h("h2",{style:"margin:0"},"What's new on the site"),h("span",{class:"small ter"},fresh?fresh+(fresh===1?" since you last looked":" since you last looked"):"You're up to date")),
-    h("ul",{class:"wn-list"},WHATS_NEW.filter(([d])=>Date.now()-Date.parse(d+"T00:00:00+08:00")<30*864e5).map(([d,t,p,href])=>h("li",{},h("time",{datetime:d},fmt(d)),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
-      href?h("a",{href,onclick:()=>done()},"Take a look →"):null)))),
-    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn primary",onclick:done},"Got it"))));
+  const done=()=>dlg.close();dlg.addEventListener("close",()=>{try{localStorage.setItem("wnSeen",WN_LATEST)}catch(e){}render()},{once:true});
+  // The last month, newest eight first; the rest wait behind a button.
+  const list=WHATS_NEW.filter(([d])=>Date.now()-Date.parse(d+"T00:00:00+08:00")<30*864e5),item=([d,t,p,href])=>h("li",{},h("time",{datetime:d},fmt(d)),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
+      href?h("a",{href,onclick:()=>done()},"Take a look →"):null)),ul=h("ul",{class:"wn-list"},list.slice(0,8).map(item));
+  f.replaceChildren(h("div",{class:"wn"},h("div",{class:"spread"},h("h2",{style:"margin:0"},"What's New"),h("span",{class:"small ter"},fresh?fresh+(fresh===1?" since you last looked":" since you last looked"):"You're up to date")),
+    ul,list.length>8?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:e=>{ul.append(...list.slice(8).map(item));e.currentTarget.remove()}},"See all "+list.length):null
+    ),h("div",{class:"dlg-actions"},h("span"),h("button",{type:"button",class:"btn primary",onclick:done},"Got it")));
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 
 /* ---------- Feedback ---------- */
@@ -3479,7 +3490,7 @@ function openFeedback(fromCard){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)
   const ta=h("textarea",{id:"fb-text",rows:"5",maxlength:"1000",required:true,placeholder:"What's missing, wrong, confusing or annoying? Or what do you like?"});
   const who=h("select",{id:"fb-who"},h("option",{value:""},"Don't say who"),mine.map(m=>h("option",{value:nameOf(m)},nameOf(m))));if(mine[0])who.value=nameOf(mine[0]);
   const send=h("button",{type:"submit",class:"btn primary"},"Send");
-  f.replaceChildren(h("h2",{style:"margin:0"},"Tell me what to improve"),
+  f.replaceChildren(h("h2",{style:"margin:0"},"Send Feedback"),
     h("p",{class:"small ter",style:"margin:0"},"Goes straight to the site's officers. Only they can read it."),
     h("label",{class:"f"},"Your feedback",ta),
     h("label",{class:"f"},"Sign it as",who),
@@ -3595,18 +3606,19 @@ function searchFind(idx,q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);
   const order={Character:0,Page:1,City:2,Zone:2,Dungeon:3,Raid:3,Recipe:4,Drop:5},seen=new Set();
   return idx.filter(x=>{const l=x.l.toLowerCase();return w.every(y=>l.includes(y))}).map(x=>{const l=x.l.toLowerCase();return[x,(l===w.join(" ")?0:l.startsWith(w[0])?1:2)*10+order[x.t]]})
     .sort((a,b)=>a[1]-b[1]||a[0].l.localeCompare(b[0].l)).map(x=>x[0]).filter(x=>{const k=x.t+"|"+x.l;if(seen.has(k))return false;seen.add(k);return true}).slice(0,12)}
+const SRCH_HINT=matchMedia("(hover:hover) and (pointer:fine)").matches?"Type a name. Arrow keys to move, Enter to go.":"Try a guildie, a recipe or a boss.";
 function openSearch(){
   const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;loadRecipes();
   let idx=searchIndex(),hits=[],cur=0;
-  const inp=h("input",{type:"search",id:"srch-in",class:"srch-in",placeholder:"Characters, zones, dungeons, recipes, drops…",autocomplete:"off",spellcheck:"false",
+  const inp=h("input",{type:"search",id:"srch-in",class:"srch-in",placeholder:matchMedia("(max-width:640px)").matches?"Names, recipes, drops…":"Characters, zones, dungeons, recipes, drops…",autocomplete:"off",spellcheck:"false",
     role:"combobox","aria-expanded":"false","aria-controls":"srch-list","aria-autocomplete":"list","aria-label":"Search the site"});
-  const list=h("ul",{id:"srch-list",class:"srch-list",role:"listbox","aria-label":"Results"}),hint=h("p",{class:"small ter srch-hint"},"Type a name. Arrow keys to move, Enter to go.");
+  const list=h("ul",{id:"srch-list",class:"srch-list",role:"listbox","aria-label":"Results"}),hint=h("p",{class:"small ter srch-hint"},SRCH_HINT);
   const pick=x=>{dlg.close();x.go()};
   const draw=()=>{const q=inp.value.trim();if(recipesState==="ok"&&!idx.some(x=>x.t==="Recipe"))idx=searchIndex();hits=searchFind(idx,q);cur=Math.min(cur,Math.max(0,hits.length-1));
     inp.setAttribute("aria-expanded",String(!!hits.length));inp.setAttribute("aria-activedescendant",hits.length?"srch-o"+cur:"");
     list.replaceChildren(...hits.map((x,i)=>h("li",{id:"srch-o"+i,role:"option","aria-selected":String(i===cur),class:"srch-o",onmousedown:e=>{e.preventDefault();pick(x)},onmousemove:()=>{if(cur!==i){cur=i;draw()}}},
       h("span",{class:"srch-t"},x.t),h("span",{class:"srch-main"},h("b",{class:x.q?"q"+x.q:"",style:x.cc?`color:${x.cc}`:null},x.l),h("span",{class:"small ter"},x.sub)))));
-    hint.textContent=!q?"Type a name. Arrow keys to move, Enter to go.":hits.length?"":"Nothing found for “"+q+"”."+(recipesState!=="ok"?" Recipes are still loading.":"")};
+    hint.textContent=!q?SRCH_HINT:hits.length?"":"Nothing found for “"+q+"”."+(recipesState!=="ok"?" Recipes are still loading.":"")};
   inp.addEventListener("input",()=>{cur=0;draw()});
   inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();cur=Math.min(hits.length-1,cur+1);draw();document.getElementById("srch-o"+cur)?.scrollIntoView({block:"nearest"})}
     else if(e.key==="ArrowUp"){e.preventDefault();cur=Math.max(0,cur-1);draw();document.getElementById("srch-o"+cur)?.scrollIntoView({block:"nearest"})}
@@ -4383,7 +4395,7 @@ let _gPhoto=null;
 const guildPhotoBlob=()=>_gPhoto||(_gPhoto=guildPhotoPng().catch(()=>null).then(b=>{if(!b)_gPhoto=null;return b}));
 function openGuildPhoto(){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;
   const make=guildPhotoBlob,box=h("div",{class:"gp-box",role:"status"},"Getting everyone in position\u2026");
-  f.replaceChildren(h("div",{class:"spread"},h("h2",{style:"margin:0"},"Guild Photo"),h("button",{type:"button",class:"btn ghost",onclick:()=>dlg.close()},"Close")),box,
+  f.replaceChildren(h("div",{class:"spread"},h("h2",{style:"margin:0"},"Guild Photo")),box,
     h("div",{class:"spread"},h("p",{class:"small ter",style:"margin:0"},"Everyone with an armory picture. Gear refreshes when the site is updated."),copyBtn(()=>copyPng(make,"blood-and-tears-guild-photo","guild photo"),"Copy the guild photo for Discord")));
   f.onsubmit=e=>e.preventDefault();dlg.classList.add("gp-dlg");let url="";
   dlg.addEventListener("close",()=>{dlg.classList.remove("gp-dlg");if(url)URL.revokeObjectURL(url)},{once:true});dlg.showModal();
@@ -4419,7 +4431,7 @@ function guildNumbers(){
   return{top,facts:facts.slice(0,8),cols:[["Classes",classes.map(([a,b])=>[a,b,cc(a)])],["Professions",profs.map(([a,b])=>[a,b,gold])],["Races",races.map(([a,b])=>[a,b,gold])],["Top builds",builds.map(([a,b])=>[a,b,cc(buildCls.get(a))])]].filter(c=>c[1].length)}}
 function openGuildNumbers(){const dlg=$("#dlg"),f=$("#dlgForm"),d=guildNumbers();if(dlg.open||!d)return;
   const col=([t,l])=>{const hi=Math.max(...l.map(x=>x[1]));return h("section",{},h("h3",{},t),l.map(([n,v,c])=>h("div",{class:"gn-r"},h("span",{title:n},n),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(v/hi*100)}%;background:${c}`})),h("b",{},String(v)))))},[a,b,...rest]=d.cols;
-  f.replaceChildren(h("div",{class:"spread"},h("h2",{style:"margin:0"},"Guild in Numbers"),h("button",{type:"button",class:"btn ghost",onclick:()=>dlg.close()},"Close")),
+  f.replaceChildren(h("div",{class:"spread"},h("h2",{style:"margin:0"},"Guild in Numbers")),
     h("div",{class:"gn-top"},d.top.map(([v,l])=>h("div",{},h("b",{},v),h("span",{},l)))),
     h("div",{class:"gn-cols"},a?col(a):null,b?col(b):null,rest.length?h("div",{class:"gn-two"},rest.map(col)):null),
     d.facts.length?h("section",{},h("h3",{},"Did you know?"),h("ul",{class:"gn-f"},d.facts.map(([v,t,g])=>h("li",{},h("b",{},v),h("span",{},t,g?qLink(g):null))))):null,
@@ -6524,7 +6536,7 @@ function openRhArt(e){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open||!isOffice
     write(setDoc(doc(db,"guild","rhArt"),body,{merge:true}),n?"Picture set to "+n:"Back to the automatic picture");dlg.close()};
   const seen=new Set(),others=Object.keys(DG_ART).filter(n=>!RAIDS.some(([r])=>r===n)&&!seen.has(DG_ART[n])&&seen.add(DG_ART[n]));
   const tile=n=>h("button",{type:"button",class:"ap-tile"+(n===cur?" on":""),"aria-pressed":String(n===cur),style:`--art:url("${dgArt(n,1)}")`,onclick:()=>save(n)},h("span",{},n));
-  f.replaceChildren(h("h2",{style:"margin:0"},"Change the picture"),
+  f.replaceChildren(h("h2",{style:"margin:0"},"Change the Picture"),
     h("p",{class:"small ter",style:"margin:0"},"For “"+e.title+"”. Only changes the site; Discord and Raid Helper stay as they are."),
     h("h3",{class:"gt-eb",style:"margin:.25rem 0 0"},"Raids"),h("div",{class:"ap-grid"},RAIDS.map(([n])=>tile(n))),
     h("details",{class:"ap-more"},h("summary",{},"Other pictures"),h("div",{class:"ap-grid"},others.map(tile))),
@@ -6923,7 +6935,7 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
   const ri=n=>{const i=RAIDS.findIndex(r=>r[0]===n);return i<0?99:i},bi=b=>(where.get(b)||{i:99}).i;
   const open=S.ui.wlcOpen||{},fold=(key,sum,body)=>h("details",{class:"wlc-fold",open:!!open[key],ontoggle:e=>{if(e.target.open!==!!open[key])setUi({wlcOpen:{...open,[key]:e.target.open}})}},h("summary",{},sum),body);
   const grid=wclParseGrid(x),chart=wclParseChart(x);
-  return h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raid logs"),
+  return h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raid Logs"),
     h("div",{class:"wlc-tiles"},x.parse!=null?tile(String(x.parse),"best parse",parseCol(x.parse)):null,avg!=null&&x.parses.length>1?tile(String(avg),"average parse",parseCol(avg)):null,
       x[k]?tile(fmtN(x[k].v),"best "+k):null,tile(String(x.deaths),x.deaths===1?"death":"deaths")),
     wclRivalLine(m),
@@ -7761,7 +7773,7 @@ function viewChar(coll,id){
   // The card itself opens from the "Show card" button by their name.
   // On computers the Stats table and the Trophy Shelf move into the narrow column, so both columns end near each other.
   const wide=!matchMedia("(max-width:900px)").matches,stBox=wide?statsBox(m):null;
-  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your story":"Their story","story-h",[levelCard(m),attendCard(m),journeyCard]),raid:wclCharCard(m),
+  const C={gear:gearCard(m),story:mergeCards(owns(m)?"Your Story":"Their Story","story-h",[levelCard(m),attendCard(m),journeyCard]),raid:wclCharCard(m),
     ach:mergeCards("Achievements","ach-h",[wide?null:trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
     tal:talentsCard(m),stats:stBox?h("section",{class:"card stats-side","aria-labelledby":"stats-h"},h("h2",{id:"stats-h"},"Stats"),stBox):null,
     troph:wide?trophyCard(m):null};
@@ -7913,8 +7925,7 @@ function gearRow(m,name,side){const g=(m.gear||{})[name];
 // top of the character page, so it doesn't take a whole block of the page.
 function openCard(m){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const sec=cardSection(m);
   f.replaceChildren(h("div",{class:"card-dlg"},...sec.childNodes),
-    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",title:"A link that shows "+nameOf(m)+"'s card when you paste it in Discord",onclick:()=>copyCharLink(m)},"Copy link"),
-      h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close")));
+    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",title:"A link that shows "+nameOf(m)+"'s card when you paste it in Discord",onclick:()=>copyCharLink(m)},"Copy link")));
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
@@ -7923,7 +7934,7 @@ function attendCard(m){const rh=rhPast().filter(e=>rhCame(e).going.some(x=>x.m==
   const all=[...Object.values(S.raidAttendance||{}).filter(a=>a&&(a.ids||[]).includes(m.id)),...rh].sort((a,b)=>a.at<b.at?1:-1);
   if(!all.length)return null;
   const day=t=>new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
-  return h("section",{class:"card","aria-labelledby":"att-h"},h("h2",{id:"att-h"},"Raid nights"),
+  return h("section",{class:"card","aria-labelledby":"att-h"},h("h2",{id:"att-h"},"Raid Nights"),
     h("p",{class:"small",style:"margin:0"},h("b",{},all.length+(all.length===1?" raid night":" raid nights")),
       " · last: "+all.slice(0,3).map(a=>((raidByKey(a.raid)||[a.raid||"Raid"])[0])+" "+day(a.at)).join(", ")))}
 function mergeCards(title,id,parts){parts=parts.filter(Boolean);if(!parts.length)return null;
@@ -8045,8 +8056,7 @@ function openTalTrees(m,trees,low){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.op
     h("div",{class:"spread"},h("h2",{style:"margin:0"},nameOf(m)+"'s talents"),h("span",{class:"small ter"},trees.map(x=>x.pts).join(" / "))),
     info,
     h("div",{class:"tt-cols"},trees.map(t=>{const T=talTools(t,low);
-      return h("div",{class:"tt-col"},h("div",{class:"spread",style:"flex-wrap:nowrap"},h("b",{},t.name),h("span",{class:"small ter"},t.pts+(t.pts===1?" point":" points"))),T.grid("",x=>show(T,x,t)))})),
-    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close"))));
+      return h("div",{class:"tt-col"},h("div",{class:"spread",style:"flex-wrap:nowrap"},h("b",{},t.name),h("span",{class:"small ter"},t.pts+(t.pts===1?" point":" points"))),T.grid("",x=>show(T,x,t)))}))));
   // Clicking outside the window closes it too.
   dlg.onclick=e=>{if(e.target===dlg)dlg.close()};dlg.addEventListener("close",()=>{dlg.onclick=null},{once:true});
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
@@ -8452,7 +8462,7 @@ function openPrivacy(){
       h("p",{},"This is a fan site made by guildies for fun. World of Warcraft, its names and its art belong to Blizzard Entertainment. The site isn't made, endorsed or supported by Blizzard. Character details come from Blizzard's public armory."),
       isOfficer()?[h("h2",{},"Old data (officers)"),h("p",{},"Features that were removed can leave old fields and records behind. Check for them, then remove them if you like."),
         h("button",{class:"btn sm",type:"button",onclick:e=>run(false,e.currentTarget)},"Check for old data"),out]:null),
-    h("div",{class:"dlg-actions"},h("span",{}),h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Close")));
+    );
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 /* ---------- Opting out ---------- */
 // For a player who doesn't want to be on the site. Their character, or an officer, can take it off for good.
@@ -8480,7 +8490,7 @@ function openOptOutList(){
     h("p",{class:"sub"},"These characters are kept off the site. Only officers see this list."),
     l.length?h("ul",{class:"oo-off"},l.map(([k,v])=>h("li",{},h("span",{},h("b",{},v.name||k),h("span",{class:"small ter"}," · since "+dayMonth(v.at))),
       h("button",{class:"btn sm",type:"button",onclick:e=>back(k,v.name||k,e.currentTarget)},"Let back in")))):h("p",{class:"empty"},"Nobody has opted out."),
-    h("div",{class:"dlg-actions"},h("span",{}),h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Close")));
+    );
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 /* ---------- duplicates ---------- */
 // Two entries with the same name (say, one from the guild list and one added by hand). Merging keeps the one synced
@@ -8808,6 +8818,12 @@ const openAnim=k=>{S.anim=k};
 document.addEventListener("click",e=>{const sm=e.target.closest("summary"),d=sm&&sm.parentElement;
   if(d instanceof HTMLDetailsElement&&!d.open){d.classList.add("opening");setTimeout(()=>d.classList.remove("opening"),300)}},true);
 let rq=0;const schedule=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(!$("#dlg").open)render();else schedule._pending=true})};
+// Every pop-up shares one frame: a close cross that stays in the corner, opening at the top, and a tap outside closes the
+// ones with nothing to fill in.
+{const d=$("#dlg"),show=d.showModal.bind(d);d.showModal=()=>{show();d.scrollTop=0};
+  d.querySelector(".dlg-x").onclick=()=>d.close();
+  let down=false;d.addEventListener("pointerdown",e=>{down=e.target===d});
+  d.addEventListener("click",e=>{if(e.target===d&&down&&!d.querySelector("input,textarea,select"))d.close()})}
 $("#dlg").addEventListener("close",()=>{if(schedule._pending){schedule._pending=false;render()}});
 let syncTimer=0;
 function setPending(p){S.pending=p;if(!p){clearTimeout(syncTimer);syncTimer=0;if(S.slowSync){S.slowSync=false;schedule()}return}
