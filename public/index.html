@@ -3075,7 +3075,9 @@ const DUNGEONS=[["Ragefire Chasm","13–18"],["Hall of Thanes","13–20"],["Ruin
 // Dungeon drops (public/dungeon-loot.json, built by tools/dungeon-loot/build.py): passport stamps from loot, What Drops
 // and item links. Kept out of the page so it loads faster; fetched straight away, and everything redraws when it lands.
 let DUNGEON_LOOT={};
-fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{DUNGEON_LOOT=d||{};if(typeof schedule==="function")schedule()}).catch(()=>{});
+// After the page itself, so it doesn't hold up the roster on a slow phone connection.
+{const go=()=>fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{DUNGEON_LOOT=d||{};if(typeof schedule==="function")schedule()}).catch(()=>{});
+  if(document.readyState==="complete")go();else addEventListener("load",go,{once:true})}
 // The raids opening on 9 December (Blizzard's WoW Forever raid overview): size, the group we aim for, and any attunement.
 const RAIDS=[["Barrow Deeps",10,{Tank:2,Healer:3,DPS:5},""],["Hyjal Summit",20,{Tank:3,Healer:5,DPS:12},""],
   ["Onyxia's Lair",40,{Tank:5,Healer:10,DPS:25},"Needs the Drakefire Amulet in your bags. The Horde quest chain starts with Warlord Goretooth in the Badlands."]];
@@ -3215,9 +3217,9 @@ function claimBanner(){
   const free=S.members.filter(m=>!Array.isArray(m.owners));
   if(!free.length)return null;
   return h("section",{class:"card claim-banner","aria-labelledby":"claim-h"},
-    h("div",{style:"display:flex;flex-direction:column;gap:2px;min-width:0"},h("h2",{id:"claim-h",style:"font-size:1.1875rem;line-height:1.625rem"},"Claim Your Character"),
-      h("span",{class:"sub wide-only"},"Everyone in the guild is already on the roster. Claiming links your character to this device so you can pick your role and stamp your passport. It doesn't change who's listed."),
-      h("span",{class:"sub phone-only"},"Link your character to this phone to pick your role and stamp your passport.")),
+    h("div",{style:"display:flex;flex-direction:column;gap:2px;min-width:0"},h("h2",{id:"claim-h",style:"font-size:1.1875rem;line-height:1.625rem"},"In the Guild? Find Yourself"),
+      h("span",{class:"sub wide-only"},"You're already on the roster. Tap your name and this device becomes yours: your own page, your raid nights and your dungeon stamps. No sign-up or password."),
+      h("span",{class:"sub phone-only"},"You're already on here. Tap your name to get your own page. No sign-up or password.")),
     h("div",{class:"row"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character"),isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Not listed? Add it"):h("span",{class:"small ter",style:"align-self:center"},"Not listed? New guildies show up within the hour."),
       h("button",{class:"btn ghost",type:"button",onclick:()=>{setUi({claimHide:true},true);toast("Hidden. Claim any time from a character's page.")}},"Not now")))}
 const charLink=m=>h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m));
@@ -3404,6 +3406,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-23","Easier on your phone","Pop-ups have a close button that stays put, and Save is always in reach. On the raid calendar you can tap the whole day, past nights show who really came, and raid pages say if you're going. The site also opens faster on mobile data.","#raids"],
   ["2026-12-23","Professions moved into Records","Need something made? Tap the row at the top of Records to find a crafter. Search and old links still find it too.","#records"],
   ["2026-12-23","Less scrolling","Dungeons, Raids and Records are shorter. The dungeon list ticks off the ones you have stamped, raid nights open one boss at a time on phones, and long lists on Records fold up until you tap them.","#lfg"],
   ["2026-12-23","A tidier roster","The list now starts near the top, with full names and professions as icons. Tap Tanks, Healers or DPS above it to show just those people. Streaks and statuses moved inside each opened row.","#roster"],
@@ -3454,7 +3457,9 @@ const WHATS_NEW=[
   ["2026-11-20","Guild news, and bragging rights","Big moments from the last few days scroll along the top of every page: epics, guild firsts, level 50s and 60s, titles and milestones. The guild's first epic and first level 60 also get a gold spot on the Roster for a week, and a gold ribbon on their character page for good.",null]];
 // The newest date in the list, wherever it sits (the list isn't always in date order), so "seen" covers every entry.
 const WN_LATEST=WHATS_NEW.reduce((a,x)=>x[0]>a?x[0]:a,"");
-const wnSeen=()=>{try{return localStorage.getItem("wnSeen")||""}catch(e){return""}};
+// A brand-new visitor has nothing to catch up on, so their first visit counts as up to date (no red dot, no long list).
+const FIRST_VISIT=(()=>{try{return localStorage.getItem("wnSeen")==null&&localStorage.getItem("lg-wn-pg")==null}catch(e){return false}})();
+const wnSeen=()=>{try{let v=localStorage.getItem("wnSeen");if(v==null&&!FIRST_VISIT)return"";if(v==null){v=WN_LATEST;localStorage.setItem("wnSeen",v)}return v}catch(e){return""}};
 const wnFresh=()=>WHATS_NEW.filter(x=>x[0]>wnSeen());
 function openWhatsNew(){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const seen=wnSeen(),fresh=wnFresh().length;
   const fmt=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
@@ -8843,10 +8848,12 @@ $("#dlg").addEventListener("close",()=>{if(schedule._pending){schedule._pending=
 let syncTimer=0;
 function setPending(p){S.pending=p;if(!p){clearTimeout(syncTimer);syncTimer=0;if(S.slowSync){S.slowSync=false;schedule()}return}
   if(!syncTimer)syncTimer=setTimeout(()=>{syncTimer=0;if(S.pending&&navigator.onLine){S.slowSync=true;schedule()}},2000)}
+const beenBefore=()=>{try{return localStorage.getItem("lg-been")==="1"}catch(e){return true}};
+const route0=()=>location.hash.replace(/^#(roster)?/,"");
 function subscribe(){
   S.unsub.forEach(u=>u());S.unsub=[];S.loaded=false;S.error="";
   const fail=e=>{S.error=e&&e.code==="permission-denied"?"You don't have access to the roster.":"The roster stopped updating. Reload the page to reconnect.";schedule()};
-  const live=(name,fn)=>S.unsub.push(onSnapshot(collection(db,name),{includeMetadataChanges:true},snap=>{fn(snap.docs.map(d=>{const x={id:d.id,...d.data()};if(x.profs&&Object.keys(x.profs).some(p=>CLASS_SKILLS[p])){x.profs={...x.profs};for(const p in CLASS_SKILLS)delete x.profs[p]}return x}));if(name==="members"){setPending(snap.metadata.hasPendingWrites);S.loaded=true}schedule()},name==="members"?fail:()=>{}));
+  const live=(name,fn)=>S.unsub.push(onSnapshot(collection(db,name),{includeMetadataChanges:true},snap=>{fn(snap.docs.map(d=>{const x={id:d.id,...d.data()};if(x.profs&&Object.keys(x.profs).some(p=>CLASS_SKILLS[p])){x.profs={...x.profs};for(const p in CLASS_SKILLS)delete x.profs[p]}return x}));if(name==="members"){setPending(snap.metadata.hasPendingWrites);S.loaded=true;if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;requestAnimationFrame(()=>setTimeout(f))}}schedule()},name==="members"?fail:()=>{}));
   // Real names stay off the site: clear the Google name the first version saved, wherever you're allowed to.
   const stripped=new Set();
   const strip=list=>{for(const m of list){if(!canEdit(m)||stripped.has(m.id)||!("player" in m))continue;
@@ -8856,12 +8863,17 @@ function subscribe(){
   const once=list=>{for(const m of list)if(Array.isArray(m.journey)){const had=new Set();m.journey=m.journey.slice().reverse().filter(j=>{const id=j&&j.item&&j.item.id&&/^Equipped /.test(String(j.t||""))?String(j.item.id):null;if(!id)return true;if(had.has(id))return false;had.add(id);return true}).reverse()}return list};
   live("members",x=>{S.members=once(x);strip(x);setTimeout(checkLinkHash)});
   live("alts",x=>{S.alts=once(x.map(a=>({...a,isAlt:true})));strip(S.alts)});
-  S.unsub.push(onSnapshot(doc(db,"guild","helpers"),snap=>{S.helpers=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","officers"),snap=>{S.officers=snap.exists()?snap.data():null;schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","itemIds"),snap=>{S.itemIds=snap.exists()?snap.data().items||{}:{};S.itemIdsReady=true;schedule()},()=>{S.itemIdsReady=true}));
   S.unsub.push(onSnapshot(doc(db,"guild","roster"),snap=>{S.guildRoster=snap.exists()?snap.data():null;schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","armory"),snap=>{S.armoryAll=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","info"),snap=>{S.guild=snap.exists()?snap.data():{};schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?rhTidyDoc(snap.data()):{};schedule()},()=>{}));
+  // The first time someone opens the site there's nothing saved on their phone, so the roster comes down by itself and the
+  // rest follows once it's showing. After that it's all read from the phone at once, so there's no need to wait.
+  const mine=S.unsub,first=!route0()&&!beenBefore();
+  const more=()=>{if(more.done||S.unsub!==mine)return;more.done=true;try{localStorage.setItem("lg-been","1")}catch(e){}
+  S.unsub.push(onSnapshot(doc(db,"guild","helpers"),snap=>{S.helpers=snap.exists()?snap.data():{};schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","itemIds"),snap=>{S.itemIds=snap.exists()?snap.data().items||{}:{};S.itemIdsReady=true;schedule()},()=>{S.itemIdsReady=true}));
+  S.unsub.push(onSnapshot(doc(db,"guild","armory"),snap=>{S.armoryAll=snap.exists()?snap.data():null;schedule()},()=>{}));
   // Only officers can read the opt-out list; for everyone else this quietly fails.
   S.unsub.push(onSnapshot(doc(db,"guild","optout"),snap=>{S.optout=snap.exists()?(snap.data().names||{}):{};schedule()},()=>{S.optout=null}));
   // Raid sign-ups and planned raid nights. Until the server's rules allow them, the Raids page says they're coming.
@@ -8870,7 +8882,6 @@ function subscribe(){
   S.raidPlans=[];
   // Discord raid bot answers (empty until the bot is switched on; an error just means none to show).
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidAttendance":"raidAttendance"),snap=>{S.raidAttendance=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?rhTidyDoc(snap.data()):{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","rhArt"),snap=>{S.rhArt=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","discordLinks"),snap=>{S.discordLinks=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","raidhelperPast"),snap=>{S.raidHelperPast=snap.exists()?rhTidyDoc(snap.data()):{};schedule()},()=>{}));
@@ -8882,6 +8893,8 @@ function subscribe(){
   S.unsub.push(onSnapshot(doc(db,"guild","recaps"),snap=>{S.recapWeeks=snap.exists()?(snap.data().weeks||{}):{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","records"),snap=>{S.recDays=snap.exists()?(snap.data().days||{}):{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","firsts"),snap=>{const d=snap.exists()?snap.data():{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true;schedule()},()=>{S.firstsReady=true;schedule()}));
+  };
+  if(first){S.afterRoster=more;setTimeout(more,6000)}else more();
 }
 addEventListener("online",render);addEventListener("offline",render);
 // Refresh who's online every minute while the page is open.
@@ -8972,6 +8985,6 @@ else render();
 // The site used to register an empty service worker (sw.js). It did nothing, so it's gone; this lets go of old copies.
 if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 </script>
-<script src="ui-extras.js" defer></script>
+<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="ui-extras.js";document.body.append(s)})</script>
 </body>
 </html>
