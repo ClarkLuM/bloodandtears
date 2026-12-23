@@ -284,7 +284,6 @@ label.check{display:flex;align-items:center;gap:.5rem;min-height:2.5rem;color:va
 .rl-col{display:flex;flex-direction:column;gap:1.5rem;min-width:0}.rl-col>.r-tools-wrap{margin-bottom:-.75rem}
 @media (max-width:980px){.roster-layout{grid-template-columns:minmax(0,1fr);gap:1.25rem}.rl-col{display:contents}.rl-col>*{order:var(--o,50)}.rl-col>.r-tools-wrap{margin-bottom:-.5rem}}
 .tablebox{background:var(--raised);border:1px solid var(--sep);border-radius:var(--r-xl);container-type:inline-size;overflow:hidden}
-@container (min-width:641px) and (max-width:780px){.roster-t th:nth-child(4),.roster-t td:nth-child(4){display:none}}
 table{border-collapse:collapse;width:100%}
 th{font-size:var(--fs-caption);line-height:1rem;font-weight:600;color:var(--ter);text-align:left;padding:.75rem 1rem;border-bottom:1px solid var(--sep);white-space:nowrap}
 td{padding:.625rem 1rem;border-top:1px solid var(--sep);vertical-align:middle}
@@ -307,10 +306,9 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
   td:first-child>*{text-align:left}
   /* The roster: two or three tight lines per person instead of a label for every value */
   .roster-t tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto 2rem;grid-template-areas:"name lv x" "prof seen x";gap:.25rem .75rem;padding:.625rem .5rem .625rem .875rem;align-items:center}
-  .roster-t td:nth-child(4){display:none!important}
   .roster-t .l2{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .roster-t .r-profs{flex-direction:row!important;flex-wrap:wrap}
-  .roster-t td:nth-child(6){grid-area:x;align-self:center}
+  .roster-t td:nth-child(5){grid-area:x;align-self:center}
   .roster-t tbody tr.r-more{display:block;padding:0}.roster-t tr.r-more>td{display:block;padding:.25rem .875rem 1rem}
   .roster-t tbody tr.r-group{display:block;padding:0}.roster-t tr.r-group>td{display:block;padding:.5rem .875rem}
   .roster-t td{display:block;padding:0;font-size:var(--fs-body-sm);line-height:1.125rem}
@@ -319,10 +317,9 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
   .roster-t td:nth-child(1){grid-area:name;font-size:var(--fs-body-sm);line-height:1.25rem}
   .roster-t td:nth-child(2){grid-area:lv;justify-self:end}
   .roster-t td:nth-child(3){grid-area:prof}
-  .roster-t td:nth-child(4){grid-area:loot}
-  .roster-t td:nth-child(5){grid-area:seen;justify-self:end;align-self:start;color:var(--ter);white-space:nowrap;font-size:var(--fs-caption)}
+  .roster-t td:nth-child(4){grid-area:seen;justify-self:end;align-self:start;color:var(--ter);white-space:nowrap;font-size:var(--fs-caption)}
   .roster-t tbody td[data-label="Last seen"] .sync{display:inline-flex;padding-left:0}.roster-t tbody td[data-label="Last seen"] .sync i{position:static}
-  .roster-t td:nth-child(5) .ter{color:inherit}
+  .roster-t td:nth-child(4) .ter{color:inherit}
   .roster-t .seen-l,.roster-t .seen-lg{display:none}.roster-t .seen-sm{display:inline}
   .roster-t td.none{display:none}
   .roster-t tr.alt{padding-left:1.75rem}
@@ -735,8 +732,6 @@ nav.bottom{display:none}
 /* Totals: how far to the next guild milestone */
 .total{position:relative}
 a.total-open{text-decoration:none;align-items:baseline}a.total-open b{font-size:var(--fs-body);color:var(--accent-text)}@media (hover:hover) and (pointer:fine){a.total-open:hover b{text-decoration:underline}}
-.r-loot .item-link{white-space:normal;overflow-wrap:break-word}
-@media (min-width:761px){.r-loot .item-link.q4,.r-loot .item-link.q5,.r-loot .item-link.q6{padding:4px 0 4px 5px;margin:-4px 0 -4px -5px}.roster-t td.r-loot{max-width:10.5rem}.r-loot .item-link{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}}
 main:focus{outline:none}
 .mk-about{display:flex;flex-direction:column;padding-top:.75rem;margin-top:.25rem;border-top:1px solid var(--sep)}.mk-about h3{margin:0;font-size:var(--fs-body)}
 .mk-about>div:not(.spread){border-top:0!important;padding:.375rem 0 0!important}
@@ -1144,7 +1139,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .roster-t th,.roster-t td{padding-left:.75rem;padding-right:.75rem}
 .roster-t th:first-child,.roster-t td:first-child{padding-left:1rem}
 .roster-t td{padding-top:.5rem;padding-bottom:.5rem}
-.roster-t th:nth-child(2){width:4.75rem}.roster-t th:nth-child(3){width:9.75rem}.roster-t th:nth-child(4){width:10rem}.roster-t th:nth-child(5){width:7.5rem}.roster-t th:nth-child(6){width:3.75rem}
+.roster-t th:nth-child(2){width:4.75rem}.roster-t th:nth-child(3){width:9.75rem}.roster-t th:nth-child(4){width:7.5rem}.roster-t th:nth-child(5){width:3.75rem}
 .roster-t .l2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r-profs{flex-direction:column;align-items:flex-start}
 }
@@ -2675,21 +2670,14 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .prof-ic{display:inline-block;width:1rem;height:1rem;flex:none;border-radius:3px;object-fit:cover;vertical-align:-3px;box-shadow:0 0 0 1px rgb(0 0 0/.45)}
 .r-prof{align-items:center}.r-prof .prof-ic{margin-right:.125rem}
 .pbar-n{display:inline-flex;align-items:center;gap:.375rem}
-.r-pph{display:inline-flex;align-items:center;gap:.1875rem;margin-left:.5rem;white-space:nowrap}
-.r-pph b{color:var(--sec);font-weight:600;font-variant-numeric:tabular-nums}
-.r-pph .prof-ic{width:.875rem;height:.875rem}
-.r-pph .prof-ic+.r-pph-n{display:none}
-.l2-ph.fit1 .r-pcls{display:none}.l2-ph.fit2 .r-pph+.r-pph{display:none}
+.l2-ph.fit1 .r-pcls{display:none}
 /* Opened roster row on phones: the page and section buttons share one line. */
 @media (max-width:640px){.r-acts{flex-wrap:nowrap;gap:.25rem;overflow-x:auto;scrollbar-width:none}.r-acts::-webkit-scrollbar{display:none}
   .r-acts .btn{flex:1 0 auto!important;padding-inline:.625rem;white-space:nowrap}.r-acts-lg{display:none}}
 /* Roster on a computer: the arrow column is gone, so best loot gets the room and shows its whole name (wrapping onto
    up to three short lines, which still fit inside the row's height, so the row doesn't grow). */
 @media (min-width:761px){
-  .roster-t th:nth-child(4){width:13.5rem}.roster-t th:nth-child(6),.roster-t td:nth-child(6){width:0;padding:0;overflow:hidden}
-  .roster-t td.r-loot{max-width:none}
-  .r-loot .item-link{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;white-space:normal;overflow:hidden;max-width:100%;line-height:1rem;font-size:var(--fs-body-sm)}
-  .r-loot .item-link img{vertical-align:-3px}}
+  .roster-t th:nth-child(5),.roster-t td:nth-child(5){width:0;padding:0;overflow:hidden}}
 /* Character pages: the class colour carries through the top of the page. */
 main.ch-page .page-head h1::after{background:linear-gradient(90deg,var(--pcc,var(--gilt)),transparent) center/100% 1px no-repeat}
 .ch-sub{display:flex;align-items:center;gap:.375rem;flex-wrap:wrap}.ch-sub .cls-ic{width:1.125rem;height:1.125rem}
@@ -2727,7 +2715,7 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
   .roster-t thead{position:static;display:block;width:auto;height:auto;overflow:visible;clip:auto}
   .roster-t thead tr,.roster-t tr.r-row{display:grid;grid-template-columns:minmax(0,1fr) 6.25rem 9.5rem 10.5rem 8.25rem}
   .roster-t thead th{position:static;width:auto!important;background:none;box-shadow:none;padding:0 .5rem .375rem;font:600 var(--fs-eyebrow)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--ter);text-align:left;border:0;border-left:1px solid transparent}
-  .roster-t thead th:first-child{padding-left:calc(1.25rem + 3px)}.roster-t thead th:nth-child(6){display:none}}
+  .roster-t thead th:first-child{padding-left:calc(1.25rem + 3px)}.roster-t thead th:nth-child(5){display:none}}
 /* Talent tabs on phones: the tree's name over its points, so long names like Assassination fit. */
 @media (max-width:640px){.tt-tab{flex-direction:column;align-items:flex-start;gap:0;padding:.375rem .5rem}.tt-tab span{font-size:var(--fs-caption);line-height:1rem;max-width:100%}.tt-tab b{font-size:var(--fs-body);line-height:1.25rem}}
 /* Recipe book: one line per profession, name on the left, counts on the right. */
@@ -2825,6 +2813,29 @@ html.vt-theme::view-transition-old(root){z-index:0}html.vt-theme::view-transitio
 }
 @media (prefers-reduced-motion:reduce){.rrc:hover,.nx:hover,.rp-tiles>:hover,.dg-item.has-art:not(.open):hover{transform:none}}
 
+/* Roster: people not seen for two weeks fold into one line. */
+.roster-t tr.r-quiet>td{padding:0;text-transform:none;letter-spacing:0}
+.r-quiet button{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.75rem;padding:.5rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);background:none;color:var(--sec);font:inherit;font-size:var(--fs-body-sm);text-align:left;cursor:pointer}
+.r-quiet button span{color:var(--ter)}.r-quiet button i{margin-left:auto;margin-right:.25rem;width:.4375rem;height:.4375rem;border-right:2px solid var(--ter);border-bottom:2px solid var(--ter);transform:rotate(45deg);transition:transform var(--dur-2) cubic-bezier(.23,1,.32,1)}
+.r-quiet button[aria-expanded="true"] i{transform:rotate(-135deg)}.r-quiet button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.r-quiet button:hover{color:var(--text);background:var(--subtle)}}
+/* Character pages on phones: sections that start as one line. */
+.ch-fold{display:none;align-items:center;gap:.75rem;width:100%;min-height:3.5rem;padding:.5rem 1rem;border:0;background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.ch-fold b{font-family:"Marcellus SC",Marcellus,serif;font-weight:400;font-size:1.125rem;flex:none}
+.ch-fold span{flex:1;min-width:0;text-align:right;color:var(--ter);font-size:var(--fs-caption);line-height:1rem}
+.ch-fold i{flex:none;width:.4375rem;height:.4375rem;margin-top:-.25rem;border-right:2px solid var(--gilt);border-bottom:2px solid var(--gilt);transform:rotate(45deg)}
+.ch-fold:focus-visible{outline:2px solid var(--focus);outline-offset:-2px;border-radius:var(--r-xl)}.foldable h2:focus{outline:none}
+.ch-less{align-self:center;margin-top:.5rem}
+main .card.card.folded{padding:0!important;border:0!important;background:none;box-shadow:none;margin:-.5rem 0 0}main .card.folded>*{display:none!important}main .card.folded>.ch-fold{display:flex!important;border:1px solid var(--sep);border-radius:var(--r-xl);background:var(--raised)}
+main .card.folded::before,main section.card.folded::after{content:none!important}
+/* Fingers: names, items and small links take a tap a little above and below the word too. */
+@media (pointer:coarse){main :is(.linkish,.item-link,.title-tag,.ft-tag,.rank-l,a.small,.foot-link){position:relative}
+  main :is(.linkish:not(.r-name),.item-link,.title-tag:not(.shine),.ft-tag,.rank-l,a.small)::before{content:"";position:absolute;inset:-.625rem -.25rem}}
+:is(.du-t,.cm-tog,.dg-name,.item-link):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.claim-code{border-top:1px solid var(--sep);padding-top:.75rem}.claim-code summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:600}.claim-code[open]{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
+/* The site couldn't load: what to do about it. */
+.boot-help{display:flex;flex-direction:column;align-items:center;gap:.75rem;max-width:20rem;padding:0 1rem;text-align:center;color:var(--text)}
+.boot-help.bar{position:fixed;z-index:101;left:1rem;right:1rem;bottom:5.5rem;max-width:none;padding:.875rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);background:var(--raised);box-shadow:0 8px 24px rgb(0 0 0/.45)}
 /* Polish pass, 23 Dec 2026 */
 /* Phones: the header keeps the same room under its buttons as above them, now the page tabs live along the bottom. */
 @media (max-width:760px){header.top .wrap{padding-bottom:.625rem}
@@ -2874,12 +2885,11 @@ main .card.rn-card::before,main section.card.rn-card::after{content:none!importa
 .r-st{display:inline;margin:0}.rd-streak .flame{margin-right:.125rem}
 @media (min-width:761px){
   .r-count.sort-only,.r-count .r-sortnow{display:none}
-  .roster-t thead tr,.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 5.75rem 7.5rem 9.5rem 8rem}
+  .roster-t thead tr,.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 6.5rem 9rem 8.5rem}
   .roster-t tr.r-row{min-height:4.5rem}.roster-t tr.r-row>td{padding-top:.5rem;padding-bottom:.5rem}
   .roster-t .r-profs{flex-direction:row;flex-wrap:nowrap;gap:.625rem}
   .r-seen{flex-wrap:nowrap}.r-seen .sync{white-space:nowrap!important}
   .r-seen:has(.r-ring){grid-template-areas:"t r"}}
-@container (min-width:641px) and (max-width:780px){.roster-t thead tr,.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 5.75rem 7.5rem 8rem}}
 .rs-bar{display:flex;align-items:center;gap:.75rem;padding:.75rem .875rem;border-radius:var(--r-xl);border:1px solid var(--sep);color:#fff;text-decoration:none;background:linear-gradient(90deg,rgb(20 14 13/.55),rgb(20 14 13/.8)),var(--art,none) center 35%/cover,#2a1614}
 .rs-bar-t{flex:1;min-width:0;display:flex;flex-direction:column}.rs-bar .rs-n{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs-bar .rs-d{font-size:var(--fs-caption)}
 .rs-bar-c{flex:none;font-size:var(--fs-caption);font-weight:600}
@@ -2921,6 +2931,11 @@ try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.par
   // Only a copy saved by this same version of the site: after an update, an old copy could flash the old layout.
   if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b==="__BUILD__"){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.add("shell");a.inert=true;
     const b=document.getElementById("boot");if(b)b.remove()}}catch(e){}
+// No signal, or the scripts are blocked: the page itself never starts. Say so with a button instead of spinning forever.
+function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;const b=document.getElementById("boot"),d=document.createElement("div");
+  d.className="boot-help"+(b?"":" bar");d.setAttribute("role","alert");d.innerHTML='<p style="margin:0">Can\'t reach the site right now. Check your internet, then try again.</p><button type="button" class="btn primary">Try again</button>';
+  d.querySelector("button").onclick=()=>location.reload();if(b){const s=b.querySelector("span");if(s)s.remove();b.append(d)}else document.body.append(d)}
+setTimeout(bootHelp,15000);addEventListener("DOMContentLoaded",()=>{if(!navigator.onLine)setTimeout(bootHelp,3000)});
 </script>
 <dialog id="dlg"><form id="dlgForm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -2932,6 +2947,7 @@ import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import * as cfg from "./firebase-config.js";
+window.btUp=true;for(const b of document.querySelectorAll(".boot-help"))b.remove();
 const firebaseConfig=cfg.firebaseConfig;
 // Officers are listed by character ID (shown on your own character page). Keep in sync with firestore.rules.
 const OFFICER_CHARS=Array.isArray(cfg.OFFICER_CHARS)?cfg.OFFICER_CHARS:[];
@@ -3612,6 +3628,7 @@ const dingsToday=m=>{const d=perthDay(Date.now()),lv=new Set(),cur=+m.level||1;
   for(const j of Array.isArray(m.journey)?m.journey:[])if(/^Reached level \d+/.test(j.t||"")&&perthDay(Date.parse(j.at||""))===d)lv.add(+String(j.t).replace(/\D/g,""));
   for(const[l,at]of Object.entries(m.lvlog||{}))if(perthDay(Date.parse(at||""))===d)lv.add(+l);
   return[...lv].filter(l=>l>=2&&l<=cur).length};
+const QUIET_MS=14*864e5;
 const onLately=m=>Date.now()-(Date.parse(seenOf(m)||"")||0)<36e5;
 // The hover card for a character name (see the tooltip code): face, name, level and class, title, last seen.
 function charPeek(m){const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),t=shownTitle(m),sc=scribeOf(m),seen=seenOf(m);
@@ -3686,8 +3703,8 @@ function viewRoster(){
     filtered?h("span",{class:"r-cnt"},`Showing ${list.length} of ${usual} characters`):null,sorted?h("span",{class:"r-sortnow"},"Sorted: "+sortL):null,
     filtered?h("button",{class:"linkish small",type:"button",onclick:clear},"Clear filters"):null);
   const PROF_SHORT={Mining:"Mine",Leatherworking:"LW",Blacksmithing:"Smith",Jewelcrafting:"JC",Engineering:"Eng",Enchanting:"Ench",Alchemy:"Alch",Herbalism:"Herb",Tailoring:"Tailor",Skinning:"Skin"};
-  // One tidy line each: face, name in class colour with their top title, level, professions with skill, best loot, last seen.
-  const row=m=>{const loot=bestLoot(m),open=u.rOpen===m.id,st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),avg=wclReports().length?wclAvg(wclOf(m)):null;
+  // One tidy line each: face, name in class colour with their top title, level, professions with skill, last seen. Best gear is in the opened row.
+  const row=m=>{const open=u.rOpen===m.id,st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),avg=wclReports().length?wclAvg(wclOf(m)):null;
     // Raiders only: their average Warcraft Logs parse as a small ring filled to the parse, in its colour. By last seen on
     // computers, beside the name on phones (so every row there is the same height).
     const ring=cls=>avg==null?null:h("span",{class:"r-ring "+cls,style:`--p:${parseCol(avg)};--v:${Math.max(0,Math.min(100,avg))}`,title:"Average raid parse: better than "+avg+"% of players",role:"img","aria-label":"Average raid parse "+avg},
@@ -3701,19 +3718,16 @@ function viewRoster(){
         h("div",{style:"min-width:0"},
           // One tag at most beside the name (You, then Guild Master, Officer, Not in the guild), so the line under it has room.
           h("span",{class:"row r-l1",style:"gap:.375rem;flex-wrap:nowrap"},h("a",{class:"linkish r-name",style:`--cc:${cc}`,href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)),isMine(m)?null:pinBtn(m),annivBadge(m),null,isMine(m)?h("span",{class:"tag gold"},"You"):rosterTag(m)),
-          h("span",{class:"l2 l2-wide"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,[classLine(m)||"—",roleText(m)].filter(Boolean).join(" · ")),
-          // Phones: one line for everything under the name (title, class, role, top two professions), so the name gets the room.
-          // Each profession is its icon and skill (the short name if the icon can't load). A title takes the role's place.
-          // If the line is still too long for the screen, fitPhoneLines drops the class word, then the second profession.
-          h("span",{class:"l2 l2-ph","aria-hidden":"true"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t),h("span",{class:"r-pcls"}," · ",m.cls||"")]
-              :m.cls?[m.cls,roleText(m)?h("span",{class:"r-pcls"}," · ",roleText(m)):null]:roleText(m)||"—",
-            pr.slice(0,2).map(([p,v])=>h("span",{class:"r-pph"},profIc(p)?[profIc(p),h("span",{class:"r-pph-n"},PROF_SHORT[p]||p)]:h("span",{},PROF_SHORT[p]||p)," ",h("b",{},String(+v||0)))))),ring("ph"))),
+          h("span",{class:"l2 l2-wide"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t)," · "]:null,[(tt?[specOf(m),m.cls].filter(Boolean).join(" "):classLine(m))||"—",roleText(m)].filter(Boolean).join(" · ")),
+          // Phones: the same short line under every name, "Title · Class" or "Class · Role" ("Top Druid · Tank", so the class isn't said twice). Professions are in the opened row.
+          // If a long title doesn't fit beside the class, fitPhoneLines drops the class word.
+          h("span",{class:"l2 l2-ph","aria-hidden":"true"},tt?[h("b",{class:"r-title"+(tt.past?" past":"")},tt.t),h("span",{class:"r-pcls"}," · ",(m.cls&&!tt.t.includes(m.cls)?m.cls:roleText(m))||m.cls||"")]
+              :m.cls?[m.cls,roleText(m)?h("span",{class:"r-pcls"}," · ",roleText(m)):null]:roleText(m)||"—")),ring("ph"))),
       h("td",{"data-label":"Level"},// The level is plain text: tapping it opens the card like the rest of the row (Clark, 13 Dec 2026; the old levelling
         // pace quick look kept getting in the way). Levelling pace is on the character page.
         h("span",{class:"r-lv"},h("b",{},String(m.level||1)),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(lv/60*100)}%`}))),
         gain?h("span",{class:"r-up",title:`Up ${gain} level${gain===1?"":"s"} lately`},"+"+gain):null),
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof",title:p},profIc(p)?[profIc(p),h("span",{class:"visually-hidden"},p+" ")]:(PROF_SHORT[p]||p),h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
-      h("td",{"data-label":"Best loot",class:"r-loot"+(loot?"":" none")},loot?qLink(loot):h("span",{class:"ter"},"—")),
       // Not on the armory yet is left blank here; the reason is in the details and on their page.
       h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},st.k==="fresh"||st.k==="quiet"?h("span",{class:"sync "+st.k,title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))),
           // Beside a parse ring there's less room: "13h ago" on one line.
@@ -3722,17 +3736,22 @@ function viewRoster(){
         // Their streak and status ("On a tear") are in the opened row, so this column says one thing.
         ring("lg"))),
       h("td",{},h("button",{class:"r-x",type:"button","aria-expanded":String(open),"aria-label":(open?"Hide details for ":"More about ")+nameOf(m),onclick:toggle})));
-    return open?[tr,h("tr",{class:"r-more"+anim("r:"+m.id)},h("td",{colspan:"6"},rosterDetail(m)))]:[tr]};
+    return open?[tr,h("tr",{class:"r-more"+anim("r:"+m.id)},h("td",{colspan:"5"},rosterDetail(m)))]:[tr]};
   let body;
   if(view==="class"){
     const groups=new Map();for(const m of list){const k=m.cls||"Unknown";(groups.get(k)||groups.set(k,[]).get(k)).push(m)}
-    body=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([c,ms])=>[h("tr",{class:"r-group r-cls",style:`--cc:${CLASSES[c]||"#bfaea9"}`},h("td",{colspan:"6"},h("span",{class:"r-group-in"},classIcon(c),h("span",{class:"r-cls-n"},c+(c==="Unknown"?"":"s")),h("span",{class:"r-cls-c"},String(ms.length))))),...ms.flatMap(row)]);
+    body=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([c,ms])=>[h("tr",{class:"r-group r-cls",style:`--cc:${CLASSES[c]||"#bfaea9"}`},h("td",{colspan:"5"},h("span",{class:"r-group-in"},classIcon(c),h("span",{class:"r-cls-n"},c+(c==="Unknown"?"":"s")),h("span",{class:"r-cls-c"},String(ms.length))))),...ms.flatMap(row)]);
   }else{const isOut=m=>!isMine(m)&&rosterEntry(m)===null,inG=list.filter(m=>!isOut(m)),out=list.filter(isOut);
-        body=[...inG.flatMap(row),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"6"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
+        // Anyone not seen for two weeks folds into one line under the list, so it's mostly people who are around. Any
+        // search or filter looks through everyone, and your own characters and pinned friends never fold.
+        const quiet=filtered?[]:inG.filter(m=>!isMine(m)&&!isPinned(m)&&!(Date.now()-Date.parse(seenOf(m)||"")<QUIET_MS)),fold=quiet.length>3&&quiet.length<inG.length,near=fold?inG.filter(m=>!quiet.includes(m)):inG;
+        const quietRow=fold?h("tr",{class:"r-group r-quiet"},h("td",{colspan:"5"},h("button",{type:"button","aria-expanded":String(!!u.rQuiet),onclick:()=>setUi({rQuiet:!u.rQuiet})},
+          "Not seen for 2 weeks",h("span",{},String(quiet.length)),h("i",{"aria-hidden":"true"})))):null;
+        body=[...near.flatMap(row),...(fold?[quietRow,...(u.rQuiet?quiet.flatMap(row):[])]:[]),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"5"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
   const empty=h("div",{class:"card"},h("h3",{},total?"Nobody matches":"No one's on the roster yet"),
     total?h("p",{class:"sub"},"Try fewer filters, or a different search."):emptyArt("banner",h("p",{class:"sub"},"The guild list from the armory fills this in within the hour.")),total?h("div",{},h("button",{class:"btn sm",type:"button",onclick:clear},"Clear filters")):null);
   const results=!list.length?empty:view==="cards"?[cardOfWeek(),h("div",{class:"binder"},list.map(binderIt))]
-    :h("div",{class:"tablebox"},h("table",{class:"roster-t"},h("thead",{},h("tr",{},[...["Character","Level","Professions","Best loot","Last seen"].map(t=>h("th",{scope:"col"},t)),h("th",{scope:"col"},h("span",{class:"visually-hidden"},"Details"))])),h("tbody",{},body)));
+    :h("div",{class:"tablebox"},h("table",{class:"roster-t"},h("thead",{},h("tr",{},[...["Character","Level","Professions","Last seen"].map(t=>h("th",{scope:"col"},t)),h("th",{scope:"col"},h("span",{class:"visually-hidden"},"Details"))])),h("tbody",{},body)));
   const tools=h("div",{class:"r-tools-wrap"+(u.rFiltersOpen?" open":"")},rosterFilters(),roles,count);
   // The search, sort and column titles stay at the top while scrolling the list (desktop). The column titles sit just
   // under the tools, so the tools' height is measured.
@@ -3748,10 +3767,10 @@ function viewRoster(){
   return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(tools,3),at(results,4)),
     h("div",{class:"rl-col"},at(rosterRaid(!wideR),2),at(myRaidNight(),5),at(guildFeed(),6),at(spotlight(),7),at(aboutIfAny(),8),at(officerTools(),9),at(discordBox(),10)))]}
 
-// Phone roster rows: the line under the name stays one line. When it doesn't fit, the class word goes first (the
-// colours already say it), then the second profession.
-function fitPhoneLines(){for(const el of document.querySelectorAll(".roster-t .l2-ph")){if(!el.offsetParent)continue;el.classList.remove("fit1","fit2");
-    const over=()=>el.scrollWidth>el.clientWidth+1;if(over())el.classList.add("fit1");if(over())el.classList.add("fit2")}
+// Phone roster rows: the line under the name stays one line. When it doesn't fit, the class word goes (the colours
+// already say it).
+function fitPhoneLines(){for(const el of document.querySelectorAll(".roster-t .l2-ph")){if(!el.offsetParent)continue;el.classList.remove("fit1");
+    if(el.scrollWidth>el.clientWidth+1)el.classList.add("fit1")}
   if(!fitPhoneLines.on){fitPhoneLines.on=true;let t;addEventListener("resize",()=>{clearTimeout(t);t=setTimeout(fitPhoneLines,150)})}}
 // Their best equipped item: highest quality first (green and up).
 // Best loot: the rarest quality first (epic, then rare, then uncommon), then the highest item level, then the best stats.
@@ -7601,6 +7620,12 @@ function viewChar(coll,id){
     ach:mergeCards("Achievements","ach-h",[wide?null:trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
     tal:talentsCard(m),stats:stBox?h("section",{class:"card stats-side","aria-labelledby":"stats-h"},h("h2",{id:"stats-h"},"Stats"),stBox):null,
     troph:wide?trophyCard(m):null};
+  // On phones only Gear and Raid logs start open. The rest are one line each, with what's inside, and open on a tap
+  // (or from the shortcuts bar), so the page is a few screens instead of nine.
+  if(!wide){const profs=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]),tro=m.isAlt?0:trophiesOf(m).length,trees=(ar.talents||[]).map(x=>+x.points||0);
+    foldCard(C.tal,"tal",trees.some(Boolean)?trees.join(" / "):"");foldCard(C.profs,"profs",profs.map(([p,v])=>p+" "+v).join(" · "));
+    foldCard(C.story,"story",jdays.length?"Levels, raids and loot":"");foldCard(C.ach,"ach",[tro?tro+(tro===1?" trophy":" trophies"):"",m.isAlt?"":passportOf(m).length+" of "+DUNGEONS.length+" dungeons"].filter(Boolean).join(" · "));
+    foldCard(C.spells,"spells","Level "+(m.level||1)+" abilities")}
   const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.raid,2),o(C.profs,4),o(C.ach,6),o(C.spells,11)),
     h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.stats,3),o(C.story,5),o(C.troph,6))];
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
@@ -7616,7 +7641,7 @@ function viewChar(coll,id){
     const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const k=e.target.id.slice(4);
       for(const b of btns){const on=b.dataset.k===k;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}}},{rootMargin:"-25% 0px -65% 0px"});
     for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
-  const goTo=(k,smooth)=>{const el=document.getElementById("sec-"+k);if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
+  const goTo=(k,smooth)=>{const el=document.getElementById("sec-"+k);if(el&&el.openFold)el.openFold();if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
   // Computers: once the page is drawn, the Spellbook and then Professions move to the narrow column, each only if that
   // brings the two columns closer to the same height (moved back if not).
   requestAnimationFrame(()=>{if(matchMedia("(max-width:900px)").matches)return;const[mc,sc]=cells;if(!mc.isConnected)return;
@@ -7630,6 +7655,13 @@ function viewChar(coll,id){
   // Arriving from a roster shortcut (Gear, Talents, Professions): go straight to that section once the page is drawn.
   if(viewChar.jumpTo){const k=viewChar.jumpTo;viewChar.jumpTo=null;setTimeout(()=>goTo(k,false),350)}
   return out}
+// A section that starts as one line on phones: its name, what's inside, and an arrow. Opening it shows the usual card with
+// a "Show less" at the end. What's open stays open while you look around, on any character.
+function foldCard(el,k,sum){if(!el)return;const h2=el.querySelector("h2");if(!h2)return;const title=h2.textContent.trim();
+  const set=on=>{S.ui.chOpen={...(S.ui.chOpen||{}),[k]:on};el.classList.toggle("folded",!on)};
+  const btn=h("button",{type:"button",class:"ch-fold","aria-expanded":"false",onclick:()=>{set(true);h2.tabIndex=-1;h2.focus({preventScroll:true})}},h("b",{},title),h("span",{},sum||""),h("i",{"aria-hidden":"true"}));
+  el.append(btn,h("button",{type:"button",class:"btn ghost sm ch-less","aria-label":"Show less of "+title,onclick:()=>{set(false);btn.focus({preventScroll:true});el.scrollIntoView({block:"nearest"})}},"Show less"));
+  el.classList.add("foldable");el.classList.toggle("folded",!(S.ui.chOpen||{})[k]);el.openFold=()=>set(true)}
 /* ---------- Character pages: this week, dungeon buddies, the trophy shelf ---------- */
 // The week starts Monday, Perth time: the same week as the kills count and Records' arrows.
 const weekStartMs=()=>Date.parse(weekKey()+"T00:00:00+08:00");
@@ -8400,13 +8432,20 @@ function openLink(pre,auto){
   const code=h("input",{id:"l-code",maxlength:"80",autocomplete:"off",autocapitalize:"characters",spellcheck:"false",placeholder:"ABC234",value:pre||"",style:"text-transform:uppercase;letter-spacing:.12em;max-width:12.5rem"});
   const err=h("span",{class:"field-err",hidden:true},"");
   const free=S.members.filter(m=>!Array.isArray(m.owners)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+  // New guildies come here first, so it opens on the names: type a few letters, tap yours, done. The code for a second
+  // phone or computer is folded underneath (open if a code came with the link, or if everyone's claimed).
+  const names=h("div",{class:"row"}),q=h("input",{id:"l-q",type:"search",placeholder:"Type your character's name","aria-label":"Find your character",autocomplete:"off"});
+  const draw=()=>{const s=q.value.trim().toLowerCase(),l=free.filter(m=>!s||nameOf(m).toLowerCase().includes(s));
+    names.replaceChildren(...(l.length?l.map(m=>h("button",{class:"btn sm",type:"button",onclick:()=>{claim(m);dlg.close();location.hash="#char/members/"+m.id}},classIcon(m.cls),nameOf(m)))
+      :[h("p",{class:"small ter",style:"margin:0"},"Nobody unclaimed by that name. New guildies show up within the hour. If yours is already claimed, ask "+officerNames()+" to free it up.")]))};
+  q.oninput=draw;draw();const byCode=!!pre||!free.length;
   f.replaceChildren(...[h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},"Claim Your Character"),
-    free.length?h("div",{style:"display:flex;flex-direction:column;gap:.5rem"},h("span",{class:"sub"},"Pick yours from the guild list. Your character is already on the roster; this links it to this device."),
-      h("div",{class:"row"},free.map(m=>h("button",{class:"btn sm",type:"button",onclick:()=>{claim(m);dlg.close();location.hash="#char/members/"+m.id}},nameOf(m))))):null,
-    h("label",{class:"f"},free.length?"Already claimed it on another device? Type the code from there":"Code from your other device",code,err,h("span",{class:"small ter"},"On the device you used before, open your character and tap Use on another device.")),
-    h("p",{class:"small ter",style:"margin:0"},"Can't see yours"+(free.length?" in the list":"")+"? It's already claimed on another device. Ask "+officerNames()+" to free it up, then pick it here."),
-    h("div",{class:"dlg-actions"},h("span"),h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Cancel"),h("button",{class:"btn primary",type:"submit"},"Link this device")))].filter(Boolean));
-  f.onsubmit=async e=>{e.preventDefault();const raw=code.value.trim(),fromUrl=/#link\/([A-Za-z0-9]{6})/.exec(raw),c=(fromUrl?fromUrl[1]:raw.replace(/[^A-Za-z0-9]/g,"")).toUpperCase();
+    free.length?h("div",{style:"display:flex;flex-direction:column;gap:.75rem"},h("span",{class:"sub"},"Tap your character. No sign-up or password needed."),free.length>8?q:null,names):null,
+    h("details",{class:"claim-code",open:byCode||null},h("summary",{},"Already claimed it on another device?"),
+      h("label",{class:"f"},"Code from your other device",code,err,h("span",{class:"small ter"},"On that device, open your character, tap the menu, then \u201cUse on another device\u201d.")),
+      h("button",{class:"btn primary",type:"submit"},"Link this device")),
+    h("div",{class:"dlg-actions"},h("span"),h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Cancel")))].filter(Boolean));
+  f.onsubmit=async e=>{e.preventDefault();if(!f.querySelector(".claim-code").open)return;const raw=code.value.trim(),fromUrl=/#link\/([A-Za-z0-9]{6})/.exec(raw),c=(fromUrl?fromUrl[1]:raw.replace(/[^A-Za-z0-9]/g,"")).toUpperCase();
     if(c.length!==6){err.textContent=raw.length>6&&(S.members.some(m=>m.id===raw)||raw.length>=20)
       ?"That's the Character ID. Instead, on your other device tap Use on another device: it gives you a 6-letter code."
       :"Codes are 6 letters and numbers, like ABC234.";err.hidden=false;return}
@@ -8417,7 +8456,7 @@ function openLink(pre,auto){
       deleteDoc(doc(db,"links",c)).catch(()=>{});
       dlg.close();toast("This device can edit "+nameOf(m)+" now");location.hash="#char/members/"+m.id}
     catch(x){err.textContent=navigator.onLine?"That code didn't work. Make a new one on your other device.":"You need a connection to link a device.";err.hidden=false}};
-  dlg.showModal();code.focus();if(auto&&pre)f.requestSubmit()}
+  dlg.showModal();if(byCode)code.focus();else if(HOVER&&free.length>8)q.focus();else{const t=f.querySelector("h1");t.tabIndex=-1;t.style.outline="none";t.focus()}if(auto&&pre)f.requestSubmit()}
 // Opening a #link/CODE address links this device straight away.
 function checkLinkHash(){const m=/^#link\/([A-Za-z0-9]{6})$/.exec(location.hash);if(!m||!S.user||!S.members.length)return;
   history.replaceState(null,"","#roster");render();openLink(m[1],true)}
@@ -8542,7 +8581,7 @@ function render(){
   // Boxes that scroll on their own (long recipe lists) keep their place through a redraw, e.g. opening a recipe.
   const scrolls={};for(const el of app.querySelectorAll("[data-ks]"))scrolls[el.dataset.ks]=el.scrollTop;
   if(!configured){app.replaceChildren(h("main",{class:"wrap"},h("div",{class:"note warn"},"This copy isn't connected to Firebase yet. Paste your project's config into firebase-config.js.")));return}
-  if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn"},S.authError)));return}
+  if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn spread",role:"alert"},h("span",{},S.authError),h("button",{class:"btn sm",type:"button",onclick:()=>location.reload()},"Try again"))));return}
   // A saved page is showing: leave it up until the guild has loaded, then the live page takes over.
   if(app.classList.contains("shell")){if(!S.user||!S.loaded)return;app.classList.remove("shell");app.inert=false}
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
@@ -8552,16 +8591,19 @@ function render(){
   const views={discord:viewDiscord,roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
   const body=r.page==="char"?viewChar(r.coll,r.id):r.page==="activity"?viewActivity(r.tab):views[r.page]();
   document.documentElement.classList.add("gl-ember");
+  // The tab says which page it is, for screen readers and anyone with a few tabs open.
+  const tc=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,tn={lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records"}[r.page]||(tc?nameOf(tc):"");
+  document.title=(tn?tn+" · ":"")+"Blood and Tears";
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.
   const net=!navigator.onLine?(S.pending?"You're offline. Your changes are saved on this device and will sync when you reconnect.":"You're offline. Showing the last copy saved on this device."):S.slowSync?"Still syncing your changes…":"";
   app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="activity"?"roster":r.page),
     newsTicker(),net?h("div",{class:"netbar",role:"status"},net):null,winterVeil(),
     (()=>{const cm=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,pcc=cm&&CLASSES[cm.cls];
       return h("main",{class:"wrap"+(pcc?" ch-page":""),style:pcc?`--pcc:${pcc}`:null},
-    S.error?h("div",{class:"note warn"},S.error):null,
+    S.error?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.error),h("button",{class:"btn sm",type:"button",onclick:()=>location.reload()},"Try again")):null,
     S.saveErr?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.saveErr),h("button",{class:"btn sm",onclick:()=>{S.saveErr="";render()}},"OK")):null,
-    !S.loaded&&!S.error?h("div",{class:"note"},"Loading the roster…"):null,
-    body)})(),
+    // Until the guild is in, the page only says it's loading. It used to say "No one's on the roster yet" on slow phones.
+    !S.members.length&&(!S.loaded||S.error)?(S.error?null:h("div",{class:"note",role:"status"},"Still loading the guild. This can take a little while on a slow connection.")):body)})(),
     h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("span",{class:"foot-links"},h("button",{type:"button",class:"foot-link",onclick:()=>openFeedback(false)},"Send feedback"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out")),h("span",{class:"foot-legal"},"Fan site, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and its art are trademarks of Blizzard Entertainment, Inc."))].filter(Boolean));
   for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||el.closest("dialog"))continue;el.value=v}
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
@@ -8734,7 +8776,7 @@ if(configured){onAuthStateChanged(auth,u=>{S.user=u;
   if(u){subscribe();render()}
   else signInAnonymously(auth).catch(e=>{S.authError=e&&e.code==="auth/operation-not-allowed"
     ?"Anonymous sign-in is turned off. In the Firebase console go to Authentication, Sign-in method, and turn on Anonymous."
-    :navigator.onLine?"Couldn't connect. Reload the page to try again.":"You need a connection the first time you open the site.";render()})})}
+    :navigator.onLine?"Can't reach the guild's data right now. Check your internet, then try again.":"You need a connection the first time you open the site.";render()})})}
 else render();
 // The site used to register an empty service worker (sw.js). It did nothing, so it's gone; this lets go of old copies.
 if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
