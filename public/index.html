@@ -844,15 +844,11 @@ main:focus{outline:none}
 @keyframes apRise{from{opacity:0;transform:translateY(12px)}}
 @media (prefers-reduced-motion:reduce){.ap.rise .ap-p{animation:apFade var(--dur-3) ease both}}
 @keyframes apFade{from{opacity:0}}
-.rec-link{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem;text-decoration:none;color:inherit}
-@media (hover:hover) and (pointer:fine){.rec-link:hover{border-color:var(--b-def)}}.rec-link-go{color:var(--accent-text);font-size:var(--fs-body-sm)}
 .hot-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
 @media (max-width:1100px){.hot-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.hot-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Records: This Week beside the leaderboards, the Hall of Titles full width, the two links side by side */
 .rec-a{grid-template-columns:minmax(0,1fr) minmax(0,27rem);align-items:stretch}
-.rec-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
-@media (max-width:760px){.rec-links{grid-template-columns:minmax(0,1fr)}}
 .hot-tile{background:var(--sunken);border:1px solid var(--sep);border-radius:var(--r-xl);min-width:0}
 .hot-tile.open{grid-column:1/-1;border-color:var(--accent-b)}.hot-tile.me{border-color:color-mix(in srgb,var(--accent) 55%,var(--sep))}
 .hot-btn{display:flex;align-items:center;gap:.5rem;width:100%;padding:.5rem .5625rem;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:var(--r-xl);min-height:2.75rem}
@@ -1991,13 +1987,11 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 /* Phones and tablets: This Week above the leaderboards (the two-column rule above was winning on small screens) */
 @media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr)}}
 /* Records top: This Week and the page links on the left, the leaderboards on the right */
-.rec-a{grid-template-columns:minmax(0,27rem) minmax(0,1fr);grid-template-areas:"lb right" "links links";grid-template-rows:auto auto;align-items:start;gap:1.25rem 2rem}
+.rec-a{grid-template-columns:minmax(0,27rem) minmax(0,1fr);grid-template-areas:"lb right";align-items:start;gap:1.25rem 2rem}
 .rec-a>.rec-left{grid-area:lb}.rec-a>.rec-right{grid-area:right}.rec-right{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
 /* This Week sits under the Leaderboards in the left column (13 Dec 2026, Clark). */
-.rec-left{display:flex;flex-direction:column;gap:1.25rem;min-width:0}.rec-a>.rec-links{grid-area:links;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 2rem}
-@media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr);grid-template-areas:"lb" "right" "links";grid-template-rows:auto;row-gap:1.25rem}}
-@media (max-width:640px){.rec-a>.rec-links{grid-template-columns:minmax(0,1fr)}}
-.rec-a .rec-link{flex-direction:column;align-items:flex-start;gap:.25rem}
+.rec-left{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
+@media (max-width:960px){.rec-a{grid-template-columns:minmax(0,1fr);grid-template-areas:"lb" "right";grid-template-rows:auto;row-gap:1.25rem}}
 
 /* Phones vs wider screens: some parts come in two versions and only one shows. */
 .phone-only{display:none}
@@ -2187,7 +2181,7 @@ main .rl-col>aside.card.gt>.gt-sec{padding-left:0;padding-right:0}
 main .rl-col>aside.card.gt>.gt-sec:first-child{padding-top:0;border-top:0}
 main .rl-col>aside.card.gt>.gt-sec:last-child{padding-bottom:0}
 /* Every other information panel sits on the page with a hairline above it; boxes stay for things you tap. */
-main section.card:not(.ap):not(.rr):not(.spot):not(.ask):not(.rec-link):not(.dg-list):not(.pt):not(.flex-first){background:none;border:0;border-top:1px solid var(--sep);border-radius:0;box-shadow:none;padding:1.25rem 0 0}
+main section.card:not(.ap):not(.rr):not(.spot):not(.ask):not(.dg-list):not(.pt):not(.flex-first){background:none;border:0;border-top:1px solid var(--sep);border-radius:0;box-shadow:none;padding:1.25rem 0 0}
 /* On phones the raid countdown stays on the page so the raid cards aren't a box in a box. */
 @media (max-width:640px){main .card.rr,:root[data-theme="light"] main .card.rr{background:none;border:0;box-shadow:none;padding:0}}
 main .rl-col>section.totals{background:none;border:0;border-radius:0;box-shadow:none;border-top:1px solid var(--sep);border-bottom:1px solid var(--sep);padding:.875rem 0;gap:0}
@@ -2706,7 +2700,7 @@ main.ch-page .ch-jump button[aria-current]{border-color:var(--pcc,var(--gilt));b
 /* Look round 2 (10 Dec 2026) */
 /* Gold corners: panels that sit flat on the page (a hairline on top, no box) keep only the two top corners, framing the
    heading, so no corner lands on the last line of text or stacks against the next section's corners. */
-main section.card:not(.ap):not(.rr):not(.spot):not(.ask):not(.rec-link):not(.dg-list):not(.pt):not(.flex-first)::after,
+main section.card:not(.ap):not(.rr):not(.spot):not(.ask):not(.dg-list):not(.pt):not(.flex-first)::after,
 main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 /* Computer character page: Stats sits in the narrow column, in two columns of numbers. */
 .stats-side .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2875,10 +2869,9 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 .wl-behind{color:#e98a8a}.wl-ahead{color:#8fc98a}
 /* The gold clasp marks a section with a heading. The numbers strip right under a page banner, and the lone link at the
    foot of Records, go without. */
-main .card.rd-nums::before,main section.card.rd-nums::after,main .card.rec-link::before,main .card.rec-link::after{content:none!important}
+main .card.rd-nums::before,main section.card.rd-nums::after{content:none!important}
 /* A raid's own page opens with its picture, which used to cut the gold clasp in half. */
 main .card.rn-card::before,main section.card.rn-card::after{content:none!important}
-.rec-link.card{background:none;border:0;box-shadow:none;padding:0}
 /* Tidier roster (23 Dec 2026): one short strip on top, one line per person, role buttons over the list */
 .page-head.gh{flex-direction:row;align-items:center;justify-content:space-between;text-align:left;flex-wrap:nowrap;padding:0 0 1rem;gap:1rem}
 .gh::before{left:0;transform:none}
@@ -2956,6 +2949,9 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 .rrc.slim{display:flex;align-items:center;position:relative}.rrc.slim .rrc-hero{flex:1;min-height:4.5rem;border-right:0}.rrc.slim .rr-l-go{position:absolute;right:1rem;color:#f6e7c8}
 /* Who Can Make It: each craft is its name, where it's from, then who to ask, with the arrow in the same place on every row. */
 .rc-top{flex-wrap:nowrap;align-items:center}.rc-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:.0625rem}.rc-chev{flex:none;border-color:transparent}.rc-meta{white-space:normal}
+.rec-craft{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;padding:.5rem .875rem;border:1px solid var(--sep);border-radius:var(--r-lg);color:var(--sec);text-decoration:none}
+.rec-craft b{color:var(--text);font-weight:600}.rec-craft-i,.rec-craft-i svg{display:block;width:1.25rem;height:1.25rem;flex:none;color:var(--gilt)}.rec-craft-t{flex:1;min-width:0}.rec-craft-go{color:var(--gilt)}
+@media (hover:hover) and (pointer:fine){.rec-craft:hover{border-color:var(--gilt)}}
 .rc-ask{color:var(--sec)}.rc-ask.yes{font-weight:600;color:#8fd08a}:root[data-theme="light"] .rc-ask.yes{color:#23603a}
 .rc-ws{display:none}.rc-chip.away{opacity:.7;font-style:italic}.rc.none .rc-name{opacity:.85}
 @media (max-width:640px){.rc-wl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rc-ws{display:inline}.rf-picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}.rf-picks::-webkit-scrollbar{display:none}.rf-pick{flex:none;min-height:2.25rem}.rc .rc-chev{width:2.75rem;height:2.75rem}}
@@ -3064,6 +3060,8 @@ const RAIDS=[["Barrow Deeps",10,{Tank:2,Healer:3,DPS:5},""],["Hyjal Summit",20,{
   ["Onyxia's Lair",40,{Tank:5,Healer:10,DPS:25},"Needs the Drakefire Amulet in your bags. The Horde quest chain starts with Warlord Goretooth in the Badlands."]];
 const DISCORD_RE=/^https:\/\/(discord\.gg|(www\.)?discord\.com\/invite)\/[A-Za-z0-9-]+\/?$/;
 const PAGES=[["roster","Roster"],["lfg","Dungeons"],["raids","Raids"],["professions","Professions"],["records","Records"]];
+// The menus. Professions has no tab of its own (23 Dec 2026, Clark: hardly pressed); it opens from Records and lights that tab up.
+const NAV=PAGES.filter(p=>p[0]!=="professions"),navOn=page=>page==="professions"?"records":page;
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 function h(tag,attrs,...kids){const el=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null||v===false)continue;if(k==="class")el.className=v;else if(k==="style")el.style.cssText=v;else if(k.startsWith("on"))el.addEventListener(k.slice(2),v);else if(k==="value"&&(tag==="input"||tag==="textarea"||tag==="select"))el.value=v;else el.setAttribute(k,v===true?"":v)}for(const k of kids.flat(Infinity)){if(k==null||k===false)continue;el.append(k.nodeType?k:document.createTextNode(String(k)))}return el}
@@ -3496,7 +3494,7 @@ function feedbackList(){loadFeedback();if(!S.feedback)return h("p",{class:"small
 /* ---------- New on this page ---------- */
 // A gold dot on a menu item when something new on the site (a What's new entry) lives on that page and you haven't
 // opened it since. Guild happenings have the news strip and Today; this is only for new things to try.
-const WN_PAGE=href=>{const k=String(href||"").replace(/^#/,"").split("/")[0];return!k?null:["today","recap","guild","char"].includes(k)?"roster":["history","activity"].includes(k)?"roster":k};
+const WN_PAGE=href=>{const k=String(href||"").replace(/^#/,"").split("/")[0];return!k?null:["today","recap","guild","char"].includes(k)?"roster":["history","activity"].includes(k)?"roster":navOn(k)};
 let WC=null;
 function wcRead(){if(WC)return WC;try{WC=JSON.parse(localStorage.getItem("lg-wn-pg")||"null")}catch(e){WC=null}
   if(!WC||typeof WC!=="object"){WC={};for(const[k]of PAGES)WC[k]=WN_LATEST;wcSave()}
@@ -3529,16 +3527,16 @@ const previewStrip=()=>RAID_TEST?h("div",{class:"preview-strip",role:"note"},h("
 
 /* ---------- header ---------- */
 function header(page){
-  const dots=wcDots(page),dotted=k=>dots[k]?{"data-wc":"",title:"New here: "+dots[k].join(", ")}:{};
+  const dots=wcDots(navOn(page)),dotted=k=>dots[k]?{"data-wc":"",title:"New here: "+dots[k].join(", ")}:{};
   const navLabel=(k,l)=>dots[k]?l+" (new on this page)":l;
   const dc=S.guild.discord&&DISCORD_RE.test(S.guild.discord)?S.guild.discord:"";
   return h("header",{class:"top"},h("div",{class:"wrap"},
     h("a",{class:"skip",href:"#",onclick:e=>{e.preventDefault();const m=document.querySelector("main");if(m){m.setAttribute("tabindex","-1");m.focus()}}},"Skip to content"),
     h("a",{class:"brand gl-ring",href:"#roster","aria-label":"Blood and Tears, back to the Roster"},h("i",{class:"brand-mk"},h("img",{class:"brand-logo",src:"logo.svg",alt:"",width:"40",height:"40"})),h("b",{},"Blood and Tears"),h("span",{},"Horde · WoW Forever")),
     // The marker under the current page is its own element, so a page change can slide it to the new tab.
-    h("nav",{class:"main","aria-label":"Main"},PAGES.map(([k,l])=>h("a",{href:"#"+k,"aria-current":page===k?"page":null,"aria-label":navLabel(k,l),...dotted(k)},l,page===k?h("i",{class:"nav-pill","aria-hidden":"true"}):null))),
+    h("nav",{class:"main","aria-label":"Main"},NAV.map(([k,l])=>h("a",{href:"#"+k,"aria-current":navOn(page)===k?"page":null,"aria-label":navLabel(k,l),...dotted(k)},l,navOn(page)===k?h("i",{class:"nav-pill","aria-hidden":"true"}):null))),
     // On phones the menu is a bar along the bottom (lost by accident on 19 Dec with the side-menu test, back 21 Dec).
-    h("nav",{class:"bottom","aria-label":"Main"},PAGES.map(([k,l])=>h("a",{href:"#"+k,"aria-current":page===k?"page":null,"aria-label":navLabel(k,l),...dotted(k)},page===k?h("i",{class:"nb-pill","aria-hidden":"true"}):null,navIcon(k),h("span",{class:"nb-l"},l),h("span",{class:"nb-s","aria-hidden":"true"},NAV_SHORT[k]||l)))),
+    h("nav",{class:"bottom","aria-label":"Main"},NAV.map(([k,l])=>h("a",{href:"#"+k,"aria-current":navOn(page)===k?"page":null,"aria-label":navLabel(k,l),...dotted(k)},navOn(page)===k?h("i",{class:"nb-pill","aria-hidden":"true"}):null,navIcon(k),h("span",{class:"nb-l"},l),h("span",{class:"nb-s","aria-hidden":"true"},l)))),
     h("div",{class:"hdr-tools"},
       h("button",{class:"btn quiet srch-btn",type:"button",onclick:openSearch,"aria-label":"Search the site",title:"Search (press /)"},
         srchIcon(),h("span",{class:"srch-l"},"Search"),h("span",{class:"srch-ph","aria-hidden":"true"},h("span",{class:"sp-long"},"Search guildies, items, recipes"),h("span",{class:"sp-short"},"Search")),h("kbd",{class:"srch-k"},"/")),
@@ -3561,7 +3559,6 @@ function header(page){
 // dungeon drops and pages, and goes
 // straight there. Recipes are loaded the first time it opens.
 // The bottom bar's icons on phones (simple line drawings in the text colour).
-const NAV_SHORT={professions:"Crafts"};
 const NAV_IC={
   roster:'<circle cx="8" cy="7" r="3"/><path d="M2.5 17c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="14.5" cy="6.5" r="2.25"/><path d="M14 11.2c2 .1 3.5 1.6 4 4.3"/>',
   lfg:'<path d="M4 18V8a6 6 0 0 1 12 0v10"/><path d="M2.5 18h15"/><path d="M8 18v-5h4v5"/>',
@@ -3569,6 +3566,8 @@ const NAV_IC={
   professions:'<path d="M3 17 11 9"/><path d="M10 4.5 15.5 10l2-2-5.5-5.5z"/><path d="M12 6.5l-2.5 2.5"/>',
   records:'<path d="M6 3h8v4a4 4 0 0 1-8 0z"/><path d="M6 4.5H3.5a2.5 2.5 0 0 0 2.6 3M14 4.5h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M10 11v3.5M6.5 17.5h7l-.6-3h-5.8z"/>',
   raids:'<path d="M3.5 3.5 13 13"/><path d="M16.5 3.5 7 13"/><path d="M11 15l4-4M9 15l-4-4"/><path d="M14.5 14.5l2 2M5.5 14.5l-2 2"/>'};
+// One slim row that opens a page with no tab of its own.
+const pageRow=(k,lead,rest)=>h("a",{class:"rec-craft",href:"#"+k},h("span",{class:"rec-craft-i","aria-hidden":"true"},navIcon(k)),h("span",{class:"rec-craft-t"},h("b",{},lead)," "+rest),h("span",{class:"rec-craft-go","aria-hidden":"true"},"›"));
 const navIcon=k=>{const x=h("span",{class:"nb-ic","aria-hidden":"true"});x.innerHTML=`<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${NAV_IC[k]||""}</svg>`;return x};
 const chatIcon=()=>{const x=h("span",{class:"dc-ic","aria-hidden":"true"});x.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/></svg>';return x};
 const srchIcon=()=>{const x=h("span",{class:"srch-ic","aria-hidden":"true"});x.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';return x};
@@ -5883,6 +5882,8 @@ function raidRecaps(){const ev=rhPast().slice(0,3);if(!ev.length)return null;
           h("span",{class:"rrc-c"},h("b",{},g.going.length),R&&R[1]?" of "+R[1]:""," came")),h("span",{class:"rr-l-go","aria-hidden":"true"},"›"))}))}
 function viewRecords(){
   return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/spire.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory.")))),
+    // The way in to Professions, which has no tab of its own.
+    pageRow("professions","Need something made?","See who can craft it."),
     // The Leaderboards first with This Week under them (left on a computer, first on a phone); the Podium tops the right column,
     // then Raid Recaps, Title history and the page links.
     // The page order matches what you see, so keyboards and screen readers go the same way.
@@ -5892,7 +5893,7 @@ function viewRecords(){
       if(race)requestAnimationFrame(()=>{if(matchMedia("(max-width:960px)").matches||!left.isConnected||race.parentNode!==left)return;
         const before=Math.abs(left.offsetHeight-right.offsetHeight),rc=right.querySelector(":scope>.rrc-card"),at=rc?rc.nextSibling:right.firstChild;
         right.insertBefore(race,at);if(Math.abs(left.offsetHeight-right.offsetHeight)>=before)left.append(race)});
-      return h("div",{class:"rec-top rec-a"},left,right,h("div",{class:"rec-links"},h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),),h("span",{class:"rec-link-go"},"Open Professions →"))))})(),
+      return h("div",{class:"rec-top rec-a"},left,right)})(),
     h("p",{class:"small ter"},"Current guild members only. Numbers are from each character's last sync.")]}
 // When the guild plays: how many guildies are online by day of the week and hour (Perth), from the guild scribe's
 // five-minute checks. It only knows hours when the scribe was online, so blank cells are "not watched", not "empty".
@@ -6243,9 +6244,8 @@ function viewProfessions(){
   const whoHas=h("section",{class:"card pl","aria-labelledby":"pt-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"pt-h"},"Who Has What"),h("span",{class:"small ter"},matchMedia("(hover:hover) and (pointer:fine)").matches?"click for everyone":"tap for everyone")),
     h("ul",{class:"pl-list"},[...GATHERING,...PRIMARY.filter(p=>!GATHERING.includes(p)),...SECONDARY].map(row)),
     whereFrom((missing.length?"Nobody has "+missing.join(", ")+" yet. ":"")+"Skills come from the armory. Medals go to the top three; the wooden spoon to the lowest, once there are four."));
-  if(S.ui.profJump){S.ui.profJump=0;requestAnimationFrame(()=>{const e=document.getElementById("pt-h");if(e)e.scrollIntoView({block:"start"})})}
   // The finder first, then Who Has What (two columns of professions on computers).
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/dalaran.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Professions"),h("p",{class:"sub"},"Who to whisper for crafts and mats.")))),
+  return[h("div",{},h("a",{class:"btn ghost sm cal-back",href:"#records"},"‹ Back to Records")),h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/dalaran.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Professions"),h("p",{class:"sub"},"Who to whisper for crafts and mats.")))),
     h("div",{class:"pf-two"},recipeFinder(),whoHas)]}
 
 /* ---------- Raids ---------- */
@@ -8889,10 +8889,10 @@ if("scrollRestoration" in history)history.scrollRestoration="manual";
     const t=e.touches[0];st={x:t.clientX,y:t.clientY,at:Date.now()}},{passive:true});
   addEventListener("touchend",e=>{if(!st)return;const t=e.changedTouches[0],dx=t.clientX-st.x,dy=t.clientY-st.y,dt=Date.now()-st.at;st=null;
     if(dt>700||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;
-    const here=route().page,i=PAGES.findIndex(p=>p[0]===here);if(i<0)return;
-    const j=i+(dx<0?1:-1);if(j<0||j>=PAGES.length)return;
+    const here=route().page,i=NAV.findIndex(p=>p[0]===here);if(i<0)return;
+    const j=i+(dx<0?1:-1);if(j<0||j>=NAV.length)return;
     document.documentElement.dataset.swipe=dx<0?"next":"prev";setTimeout(()=>{delete document.documentElement.dataset.swipe},400);
-    location.hash="#"+PAGES[j][0]},{passive:true})})();
+    location.hash="#"+NAV[j][0]},{passive:true})})();
 // A read-only peek at names, classes and levels for a little something in tok.js.
 window.btPeople=()=>({chars:S.members.filter(m=>memberState(m)==="current").map(m=>{const e=rosterEntry(m);return{name:nameOf(m),cls:m.cls||"",race:m.race||"",gender:genderOf(m),pic:charPic(m,"avatar"),href:"#char/members/"+encodeURIComponent(m.id),level:+m.level||0,gm:!!(e&&e.rank===0)}}),me:(m=>m?{name:nameOf(m)}:null)(me())});
 // No sign-in screen: each browser quietly gets its own anonymous ID, and characters remember which IDs can edit them.
