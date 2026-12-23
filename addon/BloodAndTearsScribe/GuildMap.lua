@@ -1,6 +1,6 @@
 -- Blood and Tears Scribe: guildies on the world map (0.24.0).
 -- Two things are drawn. The guild list says which zone everyone online is in, so on a continent map (or all of Azeroth) they get a dot in
--- that zone or at their dungeon's entrance, and on a zone map a line in the corner says who else is there: that needs
+-- that zone or at their dungeon's entrance, and on a zone map a line by the scribe's button says who else is there: that needs
 -- nothing from them.
 -- A guildie who runs the scribe and shares where they are is a dot in the right spot instead.
 -- Sharing goes to the guild only and stops inside dungeons, raids and battlegrounds. Everything here is on until it's
@@ -293,9 +293,9 @@ local function setup()
     p:SetPoint("CENTER", canvas, "TOPLEFT", x * canvas:GetWidth() / scale, -y * canvas:GetHeight() / scale)
     p:Show()
   end
-  -- The corner line on a zone map, for guildies who are somewhere in this zone but don't share a spot.
+  -- The line on a zone map, next to the scribe's button (the bottom-left corner has the game's coordinates), for guildies who are somewhere in this zone but don't share a spot.
   local note = CreateFrame("Frame", nil, holder); note:SetFrameStrata("HIGH"); note:SetFrameLevel((holder:GetFrameLevel() or 1) + 50)
-  note:SetPoint("BOTTOMLEFT", 8, 8); note:EnableMouse(true); note:Hide()
+  note:EnableMouse(true); note:Hide()
   local bg = note:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(0, 0, 0, 0.6)
   note.t = note:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); note.t:SetPoint("LEFT", 8, 0)
   note:SetScript("OnEnter", function(self)
@@ -342,6 +342,7 @@ local function setup()
 
   -- The button on the map: click shows or hides guildies, right-click shares where you are.
   local b = CreateFrame("Button", nil, holder); b:SetSize(28, 28); b:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -6, 78)
+  note:SetPoint("RIGHT", b, "LEFT", -6, 0)
   b:SetFrameStrata("HIGH"); b:SetFrameLevel((holder:GetFrameLevel() or 1) + 50)
   b.ring = disc(b, "BACKGROUND", 0, 0.85, 0.66, 0.3)
   b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetPoint("TOPLEFT", 3, -3); b.icon:SetPoint("BOTTOMRIGHT", -3, 3)
