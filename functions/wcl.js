@@ -61,7 +61,7 @@ module.exports = function wcl({ db, REGION, logger }) {
       fights(killType:Encounters){id encounterID name kill startTime endTime fightPercentage}}}}`, { c: code });
     const r = d.reportData.report;
     const fights = (r.fights || []).filter(f => f.encounterID);
-    const one = { v: READ_V, code: r.code, title: String(r.title || "").slice(0, 100), start: +r.startTime, end: +r.endTime, zone: r.zone ? String(r.zone.name || "") : "", bosses: ((r.zone && r.zone.encounters) || []).map(e => String(e.name || "").slice(0, 60)).filter(Boolean), host, fights: [] };
+    const one = { v: READ_V, code: r.code, title: String(r.title || "").slice(0, 100), start: +r.startTime, end: +r.endTime, zone: r.zone ? String(r.zone.name || "") : "", bosses: ((r.zone && r.zone.encounters) || []).map(e => String(e.name || "").slice(0, 60)).filter(Boolean), host, fights: [], readAt: Date.now() };
     if (!fights.length) return one;
     // Damage, healing and deaths for every pull, wipes too (the site shows a wipe's numbers when you tap it), in one question.
     const parts = fights.map(f => `d${f.id}:table(dataType:DamageDone,fightIDs:[${f.id}]) h${f.id}:table(dataType:Healing,fightIDs:[${f.id}]) x${f.id}:table(dataType:Deaths,fightIDs:[${f.id}])`).join(" ");
@@ -131,7 +131,8 @@ module.exports = function wcl({ db, REGION, logger }) {
     // checked too: a log only leaves the site if Warcraft Logs says it's gone, never because a listing skipped it.
     // Logs officers added by hand on the Raids page (guild/rhArt.logs), for raids someone else uploaded, like a pug
     // night (19 Dec 2026). A new one counts as newest until it's read, so it isn't cut off by the keep limit.
-    const added = Object.keys(((await db().doc("guild/rhArt").get()).data() || {}).logs || {}).filter(c => /^[A-Za-z0-9]{8,40}$/.test(c));
+    const addedAt = ((await db().doc("guild/rhArt").get()).data() || {}).logs || {};
+    const added = Object.keys(addedAt).filter(c => /^[A-Za-z0-9]{8,40}$/.test(c));
     for (const c of [WCL.seed, ...(old.reports || []).map(r => r.code), ...added]) if (!list.some(r => r.code === c)) {
       const o = (old.reports || []).find(r => r.code === c);
       list.push({ code: c, startTime: o ? o.start : Date.now(), endTime: o ? o.end : 0 });
@@ -145,7 +146,9 @@ module.exports = function wcl({ db, REGION, logger }) {
       // Warcraft Logs can take a while to rank a log (or rank it only once it's public), so a log with kills but no
       // parses yet keeps being checked for three days (19 Dec 2026, the Hyjal pug had none on the night).
       const noParses = o && (o.fights || []).some(f => f.kill) && !(o.fights || []).some(f => f.kill && (f.parse || []).length);
-      if (o && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3 && !(noParses && Date.now() - o.end < 72 * 3600e3)) { reports.push(o); continue; }
+      // An officer pasting a log again on the Raids page asks for it to be read again (23 Dec 2026).
+      const askedAgain = o && addedAt[r.code] && Date.parse(addedAt[r.code]) > (o.readAt || 0);
+      if (o && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3 && !(noParses && Date.now() - o.end < 72 * 3600e3) && !askedAgain) { reports.push(o); continue; }
       try { reports.push(await readReport(tok, r.code)); } catch (e) { logger.error(`Warcraft Logs report ${r.code}`, String(e).slice(0, 400)); if (o) reports.push(o); }
     }
     reports.sort((a, b) => b.start - a.start);

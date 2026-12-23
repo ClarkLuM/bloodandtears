@@ -6598,9 +6598,23 @@ function wclReports(){if(_wrFor===S.wcl)return _wr;_wrFor=S.wcl;
   const all=bossSpellings(((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code&&knownRaid(r.zone))),home=new Map(),lists=new Map();
   for(const r of all){const z=knownRaid(r.zone)[0];if((r.bosses||[]).length&&!lists.has(z))lists.set(z,r.bosses);for(const b of r.bosses||[])if(!home.has(b))home.set(b,z)}
   const raidOf=(r,b)=>(r.bosses||[]).includes(b)?knownRaid(r.zone)[0]:home.get(b)||(/^onyxia$/i.test(b)?"Onyxia's Lair":knownRaid(r.zone)[0]);
-  return _wr=all.flatMap(r=>{const by=new Map();for(const f of r.fights||[]){const z=raidOf(r,f.boss);(by.get(z)||by.set(z,[]).get(z)).push(f)}
+  return _wr=logOverlap(all.flatMap(r=>{const by=new Map();for(const f of r.fights||[]){const z=raidOf(r,f.boss);(by.get(z)||by.set(z,[]).get(z)).push(f)}
     if(!by.size||by.size===1&&by.has(knownRaid(r.zone)[0]))return[r];
-    return[...by].map(([z,fights])=>({...r,zone:z,fights,bosses:zoneKey(z)===zoneKey(r.zone)?r.bosses:lists.get(z)||[...new Set(fights.map(f=>f.boss))]}))})}
+    return[...by].map(([z,fights])=>({...r,zone:z,fights,bosses:zoneKey(z)===zoneKey(r.zone)?r.bosses:lists.get(z)||[...new Set(fights.map(f=>f.boss))]}))}))}
+// Two people can log the same raid night (a full log and one started part way, 23 Dec 2026). Where two logs of the
+// same raid overlap in time, each boss is kept from one log only, so nothing counts twice: the log with more pulls of
+// it (the fuller one), ties to the earlier log. If the kept kill has no parses and the other log's kill does, those
+// parses are borrowed, so a public part-way log can fill in parses for an unlisted full one.
+function logOverlap(list){const out=list.map(r=>({...r,fights:(r.fights||[]).slice()}));
+  for(let i=0;i<out.length;i++)for(let j=i+1;j<out.length;j++){const a=out[i],b=out[j];
+    if(zoneKey(a.zone)!==zoneKey(b.zone)||!(a.start<(b.end||b.start)&&b.start<(a.end||a.start)))continue;
+    for(const boss of new Set(a.fights.map(f=>f.boss).filter(x=>b.fights.some(f=>f.boss===x)))){
+      const na=a.fights.filter(f=>f.boss===boss).length,nb=b.fights.filter(f=>f.boss===boss).length;
+      const [keep,drop]=na>nb||(na===nb&&a.start<=b.start)?[a,b]:[b,a];
+      const dk=drop.fights.find(f=>f.boss===boss&&f.kill&&(f.parse||[]).length);
+      if(dk)keep.fights=keep.fights.map(f=>f.boss===boss&&f.kill&&!(f.parse||[]).length?{...f,parse:dk.parse}:f);
+      drop.fights=drop.fights.filter(f=>f.boss!==boss)}}
+  return out}
 const wclUrl=r=>(r.host||"https://titan.warcraftlogs.com")+"/reports/"+r.code;
 // A character's in-game name is the log's name: their full site name, their character name, or its first word.
 const wclKeys=m=>[...new Set([nameOf(m),m.char,m.first].filter(Boolean).map(x=>String(x).trim().toLowerCase()))];
@@ -7186,10 +7200,11 @@ function rdAddLog(){const added=Object.keys((S.rhArt||{}).logs||{}),have=new Set
   const waiting=added.filter(c=>!have.has(c));
   const save=ev=>{ev.preventDefault();const f=ev.target,v=f.elements.log.value.trim(),m=v.match(/reports\/([A-Za-z0-9]{8,40})/)||v.match(/^([A-Za-z0-9]{8,40})$/);
     if(!m){toast("That doesn't look like a Warcraft Logs link");return}
-    if(have.has(m[1])||added.includes(m[1])){toast("That log is already on the site");return}
-    write(setDoc(doc(db,"guild","rhArt"),{logs:{[m[1]]:new Date().toISOString()}},{merge:true}),"Log added. It shows within the hour");f.reset()};
+    // A log already on the site is read again at the next check (say it was made public later, so its parses show).
+    const again=have.has(m[1])||added.includes(m[1]);
+    write(setDoc(doc(db,"guild","rhArt"),{logs:{[m[1]]:new Date().toISOString()}},{merge:true}),again?"That log is already on the site. It'll be read again within the hour":"Log added. It shows within the hour");f.reset()};
   return h("details",{class:"rr-addlog small"},h("summary",{class:"ter"},"Officers: add a Warcraft Logs link"+(waiting.length?" ("+waiting.length+" waiting)":"")),
-    h("p",{class:"ter",style:"margin:.4rem 0"},"For raids the site didn't find, like a pug night someone else logged. Only guildies show in the numbers."),
+    h("p",{class:"ter",style:"margin:.4rem 0"},"For raids the site didn't find, like a pug night someone else logged. Only guildies show in the numbers. Paste a log that's already here to have it read again (say it's been made public since, so its parses show)."),
     h("form",{class:"row",style:"gap:.4rem;flex-wrap:wrap",onsubmit:save},
       h("input",{name:"log",type:"text",inputmode:"url",autocomplete:"off",placeholder:"https://…warcraftlogs.com/reports/…","aria-label":"Warcraft Logs link",style:"flex:1;min-width:12rem"}),
       h("button",{type:"submit",class:"btn sm"},"Add log")),
