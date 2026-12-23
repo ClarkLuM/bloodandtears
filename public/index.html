@@ -2877,6 +2877,44 @@ html.vt-theme::view-transition-old(root){z-index:0}html.vt-theme::view-transitio
   .rrc:hover,.nx:hover,.rp-tiles>:hover,.dg-item.has-art:not(.open):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgb(0 0 0/.35);border-color:var(--gilt)}
 }
 @media (prefers-reduced-motion:reduce){.rrc:hover,.nx:hover,.rp-tiles>:hover,.dg-item.has-art:not(.open):hover{transform:none}}
+
+/* Polish pass, 23 Dec 2026 */
+/* Phones: the header keeps the same room under its buttons as above them, now the page tabs live along the bottom. */
+@media (max-width:760px){header.top .wrap{padding-bottom:.625rem}
+/* Professions: the profession filter gets its own line under the search, and the arrows stay inside the page. */
+  .rf .r-top{flex-wrap:wrap}.rf .r-top .r-search{flex:1 1 100%!important}
+  .rf .r-sort{display:flex;flex:1 1 100%;width:auto;height:auto;border:0;background:none;place-items:initial;align-items:center;gap:.75rem}
+  .rf .r-sort select{position:static;opacity:1;flex:1;width:auto!important;height:2.75rem;font-size:1rem}
+  .pl-sum{grid-template-columns:1.25rem auto minmax(0,1fr) auto 2.75rem}}
+/* Title tiles show the whole title and holder at every width. */
+.hot-txt b,.hot-txt>span{white-space:normal;overflow:visible;text-overflow:clip}
+@media (min-width:1101px){.hot-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Calendar: raid names take a second line before they're cut. */
+.cal-ev b.cal-name{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
+/* Gear: the weapons read as one line, "sword · dagger · bow". */
+.gs-wnames .gs-name{display:inline}
+/* Raid logs on a character page: every bar starts and stops at the same place, with or without a parse. */
+.wlc-list li{grid-template-columns:minmax(7rem,1.2fr) 2fr 4.75rem 2.125rem}.wlc-list li>.wl-v{text-align:right;white-space:nowrap}.wlc-list li>.parse{margin-left:0}
+@media (max-width:640px){.wlc-list li{grid-template-columns:minmax(0,1fr) 4.75rem 2.125rem}}
+/* Recent raids: names start right under the picture, so cards in a row line up. */
+.rr-c .rr-foot{margin-top:0}
+/* Purple and blue parses are easier to read on the dark panels. */
+:root:not([data-theme="light"]) .parse{color:color-mix(in srgb,var(--pc) 72%,#fff)}
+/* Light mode: words that were too pale to read. */
+:root[data-theme="light"] .wlc-t b[style]{color:color-mix(in oklab,var(--tc,currentColor) 45%,#2a1d1a)!important}
+:root[data-theme="light"] .wl-tr.up{color:#23703a}:root[data-theme="light"] :is(.wl-tr.down,.wl-behind){color:#a3302c}
+:root[data-theme="light"] .wlc-chart [style*="--tc"]{fill:color-mix(in oklab,var(--tc) 45%,#2a1d1a)}
+:root[data-theme="light"] .ft-tag:not(.big){color:#7a4a1c;border-color:#c79a4a}
+:root[data-theme="light"] .rp-tag.gold{background:#f0cf8b;color:#2a1d1a}
+:root[data-theme="light"] .rh-tag{background:#e3e5ff;color:#2f3799;border-color:#7c86ff}
+:root[data-theme="light"] .rrc{background:var(--raised)}:root[data-theme="light"] .rrc-p{color:var(--text)}
+.wl-behind{color:#e98a8a}
+/* The gold clasp marks a section with a heading. The numbers strip right under a page banner, and the lone link at the
+   foot of Records, go without. */
+main .card.rd-nums::before,main section.card.rd-nums::after,main .card.rec-link::before,main .card.rec-link::after{content:none!important}
+/* A raid's own page opens with its picture, which used to cut the gold clasp in half. */
+main .card.rn-card::before,main section.card.rn-card::after{content:none!important}
+.rec-link.card{background:none;border:0;box-shadow:none;padding:0}
 </style>
 </head>
 <body>
@@ -6201,7 +6239,7 @@ function viewProfessions(){
         l.length?h("span",{class:"cm-tog pl-chev","aria-hidden":"true"}):h("span",{})),
       open?h("ol",{class:"pt-ppl pl-ppl"+(l.length>5?" pf-scroll":"")+anim("p:"+p)},l.map((x,i)=>chip(x,p,l.length>3&&i===l.length-1))):null)};
   const missing=PRIMARY.filter(p=>!by[p]);
-  const whoHas=h("section",{class:"card pl","aria-labelledby":"pt-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"pt-h"},"Who Has What"),h("span",{class:"small ter"},"click for everyone")),
+  const whoHas=h("section",{class:"card pl","aria-labelledby":"pt-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"pt-h"},"Who Has What"),h("span",{class:"small ter"},matchMedia("(hover:hover) and (pointer:fine)").matches?"click for everyone":"tap for everyone")),
     h("ul",{class:"pl-list"},[...GATHERING,...PRIMARY.filter(p=>!GATHERING.includes(p)),...SECONDARY].map(row)),
     whereFrom((missing.length?"Nobody has "+missing.join(", ")+" yet. ":"")+"Skills come from the armory. Medals go to the top three; the wooden spoon to the lowest, once there are four."));
   if(S.ui.profJump){S.ui.profJump=0;requestAnimationFrame(()=>{const e=document.getElementById("pt-h");if(e)e.scrollIntoView({block:"start"})})}
@@ -6534,9 +6572,16 @@ function classGap(g){const have=new Set(g.going.map(x=>x.m.cls).filter(Boolean))
 // Only the guild's raids: the logs follow whoever uploaded the first one (Rakruar), so their other logs are left out.
 // One log can hold two raids from the same evening (Onyxia and Barrow Deeps, 20 Dec 2026), and Warcraft Logs only names
 // one of them, so each log is split by which raid its bosses belong to. Kept per copy of the logs.
+// The game has renamed a boss by one letter between raids (Sonya Darkhollow, then Darkhallow, Dec 2026), which counted
+// it twice. Long names in the same raid that differ by one changed letter are one boss, spelled as in the newest log.
+function bossSpellings(all){const known=new Map(),near=(a,b)=>a.length===b.length&&a.length>7&&[...a].filter((c,i)=>c!==b[i]).length===1;
+  const fix=(z,b)=>{const l=known.get(z)||known.set(z,[]).get(z),x=l.find(k=>k===b||near(k,b));if(x)return x;l.push(b);return b};
+  const by=new Map();for(const r of all.slice().sort((a,b)=>b.start-a.start)){const z=zoneKey(r.zone);
+    by.set(r,{...r,bosses:r.bosses&&[...new Set(r.bosses.map(b=>fix(z,b)))],fights:(r.fights||[]).map(f=>({...f,boss:fix(z,f.boss)}))})}
+  return all.map(r=>by.get(r))}
 let _wrFor=null,_wr=[];
 function wclReports(){if(_wrFor===S.wcl)return _wr;_wrFor=S.wcl;
-  const all=((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code&&knownRaid(r.zone)),home=new Map(),lists=new Map();
+  const all=bossSpellings(((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code&&knownRaid(r.zone))),home=new Map(),lists=new Map();
   for(const r of all){const z=knownRaid(r.zone)[0];if((r.bosses||[]).length&&!lists.has(z))lists.set(z,r.bosses);for(const b of r.bosses||[])if(!home.has(b))home.set(b,z)}
   const raidOf=(r,b)=>(r.bosses||[]).includes(b)?knownRaid(r.zone)[0]:home.get(b)||(/^onyxia$/i.test(b)?"Onyxia's Lair":knownRaid(r.zone)[0]);
   return _wr=all.flatMap(r=>{const by=new Map();for(const f of r.fights||[]){const z=raidOf(r,f.boss);(by.get(z)||by.set(z,[]).get(z)).push(f)}
@@ -6555,9 +6600,9 @@ let _wcsM=null,_wcsR=null;
 // The newest raid night's reports (every log that started on the same Perth day as the newest one).
 const wclLastNight=()=>{const l=wclReports();if(!l.length)return[];const d=perthDay(Math.max(...l.map(r=>r.start)));return l.filter(r=>perthDay(r.start)===d)};
 // range "last": only the newest raid night (Records' Last raid switch). Everything else is all time.
-function wclStats(range){const d=S.wcl,rg=range==="last"?"last":"all";if(_wcsFor===d&&_wcsM===S.members&&_wcsR===rg&&_wcs)return _wcs;
+function wclStats(range){const d=S.wcl,rg=range==="last"?"last":"all";if(_wcsFor===d&&_wcsM&&wclSame(_wcsM,wclKey())&&_wcsR===rg&&_wcs)return _wcs;
   if(rg==="last"){const keep=[_wcs,_wcsFor,_wcsM,_wcsR];_wcs=null;_wcsR="last";const st=wclStatsOf(wclLastNight());[_wcs,_wcsFor,_wcsM,_wcsR]=keep;return st}
-  _wcsFor=d;_wcsM=S.members;_wcsR="all";return _wcs=wclStatsOf(wclReports())}
+  _wcsFor=d;_wcsM=wclKey();_wcsR="all";return _wcs=wclStatsOf(wclReports())}
 function wclStatsOf(reps){const st=new Map();
   let cur=null;const get=n=>{const m=cur&&wclMember(cur,n),k=m?"id:"+m.id:String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,first:0,parse:null,parses:[],ph:[],bosses:{}});return st.get(k)};
   for(const r of reps)for(const f of(cur=r,r.fights||[])){
@@ -6620,8 +6665,10 @@ function wclMvp(rs){const by=new Map();for(const r of rs)for(const f of r.fights
 // So each hidden player is matched to who was really in the raid that day (the guild scribe's note, else Raid Helper
 // sign-ups): one guildie of that class there, or one of that class and spec, or the one healer of that class.
 // Players it can't be sure of stay as "Player (3)". Real names are matched to the roster by name as before.
-let _wm=new WeakMap(),_wmFor=null;
-function wclMatch(r){if(_wmFor!==S.members){_wm=new WeakMap();_wmFor=S.members}if(_wm.has(r))return _wm.get(r);
+// The match is kept until the roster, the scribe's notes or the Raid Helper lists change, since those can arrive after the logs.
+let _wm=new WeakMap(),_wmFor=[];
+const wclKey=()=>[S.members,S.scribe,S.raidHelper,S.raidHelperPast],wclSame=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function wclMatch(r){const k=wclKey();if(!wclSame(_wmFor,k)){_wm=new WeakMap();_wmFor=k}if(_wm.has(r))return _wm.get(r);
   const out=new Map(),day=perthDay(r.start),there=new Map();
   for(const n of scribeRaids().filter(x=>x.day===day))for(const id of n.ids||[]){const m=memberById(id);if(m)there.set(m.id,m)}
   // Raid Helper sign-ups (Going) for that night are a second list, used for anyone the scribe's list can't settle.
@@ -6677,7 +6724,7 @@ function wclRaidCard(t,inner,raid){const rs=wclFor(t,raid);if(!rs.length)return 
         h("span",{},out?"Left out of the picture":"In the picture"+(wipe?" (pull "+pullNo(b.r,f)+", the wipe)":""))):null,
       h("div",{class:"wl-head"},h("div",{},h("h3",{},b.boss),h("p",{class:"small",style:"margin:0"},kill?[h("b",{class:"wl-gold"},"Killed in "+mss(kill.ms)),b.pulls.length>1?" on pull "+pullNo(b.r,kill):" first try"]:[h("b",{},"Not down yet"),", best try "+Math.min(...b.pulls.map(f=>f.pct||100))+"% left"],
           deaths?" · "+deaths+(deaths===1?" death":" deaths"):null)),
-        h("div",{class:"wl-pulls",role:"group","aria-label":"Pulls: tap one to see its numbers"},
+        b.pulls.length<2?null:h("div",{class:"wl-pulls",role:"group","aria-label":"Pulls: tap one to see its numbers"},
           b.pulls.map((p,i)=>h("button",{type:"button",class:"wl-pull"+(p.kill?" k":"")+(f&&p.id===f.id?" sel":""),"aria-pressed":String(!!(f&&p.id===f.id)),onclick:()=>pick(p),style:"--hp:"+(p.kill?0:Math.min(100,p.pct||100))+"%",title:"Pull "+(i+1)+": "+(p.kill?"kill, "+mss(p.ms):"wipe at "+p.pct+"%, "+mss(p.ms))},h("i",{}),h("span",{},p.kill?"✓":String(Math.round(p.pct))))))),
       wipe?h("p",{class:"small wl-wipe"},h("b",{},"Pull "+pullNo(b.r,f)+": wipe at "+f.pct+"% left"),", "+mss(f.ms)+" in",died.length?" · down in order: "+died.map(nameOf).join(", "):null,
         kill?[" · ",h("button",{type:"button",class:"linkish small",onclick:()=>pick(kill)},"Back to the kill")]:null):null,
@@ -6752,9 +6799,9 @@ function wclRival(m){const x=wclOf(m),me=wclAvg(x);if(me==null)return null;const
   return best}
 function wclRivalLine(m){const r=wclRival(m);if(!r)return null;const mine=isMine(m),gap=r.me-r.v;
   const what=r.same?"closest "+(r.m.cls||"").toLowerCase():r.heal?"closest healer":"closest damage dealer";
-  return h("p",{class:"wl-rival small"},h("span",{class:"wl-rival-k"},"⚔ Rival"),charLink(r.m),
-    h("span",{class:"ter"}," · "+what+" by average parse: "+r.v+(mine?" against your ":" against their ")+r.me+" · "),
-    h("b",{style:"color:"+(gap>0?"var(--success-text,#8fc98a)":gap<0?"#e98a8a":"inherit")},gap>0?gap+" ahead":gap<0?(-gap)+" behind":"dead level"))}
+  return h("p",{class:"wl-rival small",title:"Rival: the "+what+" by average parse"},h("span",{class:"wl-rival-k"},"⚔ Rival"),charLink(r.m),
+    h("span",{class:"ter"},"averages "+r.v+", "+(mine?"you":String(nameOf(m)).split(" ")[0])+(mine?" average ":" averages ")+r.me),
+    h("b",{class:gap<0?"wl-behind":null,style:gap>0?"color:var(--success-text,#8fc98a)":null},gap>0?gap+" ahead":gap<0?(-gap)+" behind":"dead level"))}
 // Your last raid night, on the Roster for your own character (Clark, 21 Dec 2026): your parse on each boss, deaths,
 // where you placed in your role by average parse, new personal bests, and a Copy picture for Discord. For a week.
 // It's the newest logged night they were in, on any of their characters. A log can come without parses (the Hyjal pug,
@@ -6813,7 +6860,7 @@ function wclBossRaids(){const m=new Map();for(const r of wclReports()){const R=k
 function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!x.deaths)return null;
   const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),k=heal?"hps":"dps",rows=Object.entries(x.bosses).filter(([,v])=>v[k]);
   const avg=x.parses.length?Math.round(x.parses.reduce((a,b)=>a+b,0)/x.parses.length):null,cc=CLASSES[m.cls]||"#bfaea9";
-  const tile=(v,l,col)=>h("div",{class:"wlc-t"},h("b",{style:col?"color:"+col:null},v),h("span",{},l)),nbs=wclNewBests(x),where=wclBossRaids();
+  const tile=(v,l,col)=>h("div",{class:"wlc-t"},h("b",{style:col?"color:"+col+";--tc:"+col:null},v),h("span",{},l)),nbs=wclNewBests(x),where=wclBossRaids();
   const row=([b,v])=>h("li",{style:`--w:${Math.max(4,Math.round(v[k]/(v[k+"Top"]||v[k])*100))}%;--cc:${cc}`},
       h("span",{class:"wlc-b"},h("b",{},b," ",wclPbChip(nbs.find(n=>n.b===b))),h("span",{class:"small ter"},ordinal(v[k+"R"])+" of "+v[k+"Of"]+" on the night",wclTrend(v[k+"H"]))),
       h("span",{class:"wlc-bar"},h("i",{})),h("span",{class:"wl-v"},fmtN(v[k]),h("small",{}," "+k)),parseTag(v.parse));
@@ -6841,7 +6888,7 @@ function wclParseChart(x){const n=wclByNight(x).slice(-10);if(n.length<2)return 
   const day=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
   const svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Average parse each raid night">'+[50,75,95].map(v=>'<line x1="'+L+'" x2="'+(W-Rp)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+parseCol(v)+'" stroke-opacity=".22" stroke-dasharray="3 4"/>').join("")+
     '<polyline fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.5" points="'+pts.map(([,p],i)=>X(i)+","+Y(p)).join(" ")+'"/>'+
-    pts.map(([d,p],i)=>'<circle cx="'+X(i)+'" cy="'+Y(p)+'" r="4.5" fill="'+parseCol(p)+'"><title>'+day(d)+': '+p+' average parse</title></circle><text x="'+X(i)+'" y="'+(Y(p)-8)+'" text-anchor="middle" font-size="10" font-weight="700" fill="'+parseCol(p)+'">'+p+'</text>').join("")+
+    pts.map(([d,p],i)=>'<circle cx="'+X(i)+'" cy="'+Y(p)+'" r="4.5" style="--tc:'+parseCol(p)+'" fill="'+parseCol(p)+'"><title>'+day(d)+': '+p+' average parse</title></circle><text x="'+X(i)+'" y="'+(Y(p)-8)+'" text-anchor="middle" font-size="10" font-weight="700" style="--tc:'+parseCol(p)+'" fill="'+parseCol(p)+'">'+p+'</text>').join("")+
     '<text x="'+L+'" y="'+(H-3)+'" font-size="10" fill="currentColor" fill-opacity=".6">'+day(pts[0][0])+'</text><text x="'+(W-Rp)+'" y="'+(H-3)+'" text-anchor="end" font-size="10" fill="currentColor" fill-opacity=".6">'+day(pts[pts.length-1][0])+'</text></svg>';
   const box=h("div",{class:"wlc-chart"});box.innerHTML=svg;
   return h("div",{class:"wlc-sec"},h("h3",{class:"gt-eb"},"Parse each raid night"),box)}
@@ -7019,6 +7066,8 @@ function scribeRaids(){const byDay=new Map();
 // a bar per boss from the logs) and Recent Raids as picture cards. Replaces Raid Firsts and the plain Raid Nights list.
 const rdDay=(d,o)=>new Date(d+"T00:00:00Z").toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:o||"short",timeZone:"UTC"});
 // Every finished raid night the site knows of, newest first: Raid Helper events, plus scribe notes Raid Helper didn't have.
+// Guildies found in a night's logs.
+function logIds(logs){const ids=new Set();for(const y of logs)for(const f of y.fights||[])for(const row of [...(f.dmg||[]),...(f.heal||[])]){const m=wclMember(y,row[0]);if(m&&!m.isAlt)ids.add(m.id)}return ids}
 function pastRaids(){const out=[],days=new Set();
   for(const e of rhPast()){const t=e.start*1000,R=rhRaid(e),g=rhCame(e),day=perthDay(t);days.add(day+"|"+zoneKey(R?R[0]:e.title));
     out.push({t,day,key:e.id,name:R?R[0]:e.title||"Raid",art:rhArt(e,true),ids:g.going.map(x=>x.m&&x.m.id).filter(Boolean),n:g.going.length,href:"#raids/rh/"+e.id,logs:wclFor(t,R&&R[0])})}
@@ -7031,13 +7080,14 @@ function pastRaids(){const out=[],days=new Set();
       kill=((S.scribe&&S.scribe.kills)||[]).some(x=>x&&x.at&&perthDay(Date.parse(x.at))===r.day&&zoneKey(x.zone)===zoneKey(name));
     if(!lg&&!kill&&(r.ids||[]).length<Math.ceil(k[1]*.7))continue;
     days.add(r.day+"|"+zoneKey(name));
-    out.push({t,day:r.day,name,key,art:dgArt(name,true),ids:r.ids||[],n:(r.ids||[]).length,href:"#raids/day/"+key,logs:wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name))})}
+    // The scribe's note can miss people who are in the logs (Onyxia, 20 Dec 2026: the MVP wasn't on the list), so both count.
+    const logs=wclReports().filter(x=>perthDay(x.start)===r.day&&zoneKey(x.zone)===zoneKey(name)),ids=[...new Set([...(r.ids||[]),...logIds(logs)])];
+    out.push({t,day:r.day,name,key,art:dgArt(name,true),ids,n:ids.length,href:"#raids/day/"+key,logs})}
   // A night only Warcraft Logs saw (no Raid Helper event, no scribe note yet), like a pug raid someone else logged
   // (19 Dec 2026). Who came = the guildies in the log.
   for(const x of wclReports()){const k=knownRaid(x.zone),day=perthDay(x.start);if(!k||days.has(day+"|"+zoneKey(k[0])))continue;
     const key="w-"+day+"-"+zoneKey(k[0]);if(rdHidden(key))continue;days.add(day+"|"+zoneKey(k[0]));
-    const logs=wclReports().filter(y=>perthDay(y.start)===day&&zoneKey(y.zone)===zoneKey(k[0])),ids=new Set();
-    for(const y of logs)for(const f of y.fights||[])for(const row of [...(f.dmg||[]),...(f.heal||[])]){const m=wclMember(y,row[0]);if(m&&!m.isAlt)ids.add(m.id)}
+    const logs=wclReports().filter(y=>perthDay(y.start)===day&&zoneKey(y.zone)===zoneKey(k[0])),ids=logIds(logs);
     out.push({t:Math.min(...logs.map(y=>y.start)),day,name:k[0],key,art:dgArt(k[0],true),ids:[...ids],n:ids.size,href:"#raids/day/"+key,logs})}
   return out.sort((a,b)=>b.t-a.t)}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
@@ -7060,7 +7110,7 @@ function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids
       h("span",{class:"small ter"},started+" of "+RAIDS.length+" raids started")),
     h("div",{class:"rp-tiles"},RAIDS.map(([name])=>{const f=firstIn(name),b=wclBosses(name),art=dgArt(name),cd=b.cleared?clearDay(name):null;
       const tag=b.cleared?h("span",{class:"rp-tag gold"},"Cleared"):b.total?h("span",{class:"rp-tag"},b.down+" of "+b.total):f?h("span",{class:"rp-tag"},"Started"):h("span",{class:"rp-tag"},"Up for grabs");
-      const line=!f?"Not started yet":[cd?"Cleared "+rdDay(cd):"First in "+rdDay(f.day),f.n+" there the first night",!b.total?"no logs yet":null].filter(Boolean).join(" · ");
+      const line=!f?"Not started yet":[cd?"Cleared "+rdDay(cd):"First in "+rdDay(f.day),f.n+(f.n===1?" guildie":" guildies")+" the first night",!b.total?"no logs yet":null].filter(Boolean).join(" · ");
       return h(f&&f.href?"a":"div",{class:"rp-t"+(f?"":" todo"),href:f&&f.href||null,style:art?`--art:url("${art}")`:null},tag,h("b",{},name),
         b.total?h("span",{class:"rp-pips",role:"img","aria-label":b.down+" of "+b.total+" bosses down"},Array.from({length:b.total},(_,i)=>h("i",{class:i<b.down?"on":""}))):null,
         h("span",{class:"rp-s"},line))})),
@@ -7075,7 +7125,7 @@ function recentRaids(){const past=pastRaids();if(!past.length)return null;
       const v=r.logs.length?wclMvp(r.logs):null;
       return h(r.href?"a":"div",{class:"rrc rr-c",href:r.href},
         h("div",{class:"rrc-hero"+(r.art?" art":""),style:r.art?`--art:url(${r.art})`:null},h("span",{class:"rrc-d"},rdDay(r.day)),h("b",{class:"rrc-n"},r.name),
-          h("span",{class:"rrc-c"},h("b",{},r.n)," came",bs.size?" · "+dn.size+" of "+bs.size+(bs.size===1?" boss":" bosses"):"")),
+          h("span",{class:"rrc-c"},h("b",{},r.n),r.n===1?" guildie":" guildies",bs.size?" · "+dn.size+" of "+Math.max(bs.size,wclBosses(r.name).total)+(bs.size===1?" boss":" bosses"):"")),
         h("div",{class:"rr-foot small"},v?h("span",{class:"rr-mvp"},h("span",{class:"ter"},"MVP "),classIcon(v.m.cls),h("b",{},nameOf(v.m)),parseTag(v.p,"Average parse over "+v.n+" boss kills")):null,
           (ppl=>ppl.length?h("span",{class:"rr-who"},ppl.slice(0,10).map(m=>h("span",{class:"rrc-p",style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},classIcon(m.cls),nameOf(m))),
             ppl.length>10?h("span",{class:"small ter"},"+"+(ppl.length-10)+" more"):null):null)(r.ids.map(memberById).filter(Boolean)),
@@ -7362,7 +7412,7 @@ function timesCard(){
 // Raid nights an officer has planned: when, and who's going. Answers live on each player's raider doc.
 const perthFmt=(t,o)=>new Date(t).toLocaleString("en-AU",{timeZone:"Australia/Perth",...o});
 const ownClockIn=(t,tz)=>new Date(t).toLocaleTimeString("en-AU",{timeZone:tz,hour:"numeric",minute:new Date(t).getMinutes()?"2-digit":undefined}).replace(/\s/g,"").toLowerCase();
-const untilText=t=>{const d=t-Date.now();if(d<0)return"Under way";if(d<36e5)return"Starting soon";if(d<864e5){const n=Math.round(d/36e5);return"In "+n+(n===1?" hour":" hours")}const n=Math.round(d/864e5);return n===1?"Tomorrow":"In "+n+" days"};
+const untilText=t=>{const d=t-Date.now();if(d<-6*36e5)return"Finished";if(d<0)return"Under way";if(d<36e5)return"Starting soon";if(d<864e5){const n=Math.round(d/36e5);return"In "+n+(n===1?" hour":" hours")}const n=Math.round(d/864e5);return n===1?"Tomorrow":"In "+n+" days"};
 function planAnswers(p){
   // One answer per person: site answers (raiders' rsvp) and Discord bot answers (raidDiscord) for the same character
   // count once, the newer one winning (keeping the older one's role if the newer has none).
