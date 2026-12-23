@@ -100,6 +100,16 @@ local function now() return (GetServerTime and GetServerTime()) or time() end
 local function dayOf(t) return date("!%Y-%m-%d", t + PERTH) end
 local function hourOf(t) return date("!%Y-%m-%d %H", t + PERTH) end
 local function short(n) return n and (Ambiguate and Ambiguate(n, "none") or n:gsub("%-.*$", "")) end
+-- The scribe only notes and shares while this character is in Blood and Tears (0.23.0), the same name check the site
+-- does on upload. On a character in another guild (or none) it rests: nothing is noted, sent or taken in, so another
+-- guild's members can never get into the notes or reach other scribes.
+local function inOurGuild()
+  if not IsInGuild() then return false end
+  local g = GetGuildInfo("player")
+  return type(g) == "string" and (g:lower():gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s+", " ")) == "blood and tears"
+end
+local GUILD_ONLY = { GUILD_ROSTER_UPDATE = true, GROUP_ROSTER_UPDATE = true, ZONE_CHANGED_NEW_AREA = true, PLAYER_ENTERING_WORLD = true,
+  ENCOUNTER_END = true, CHAT_MSG_LOOT = true, CHAT_MSG_SYSTEM = true, CHAT_MSG_ADDON = true }
 
 local function init()
   BloodAndTearsScribeDB = BloodAndTearsScribeDB or {}
@@ -188,13 +198,13 @@ local setShowOffline = SetGuildRosterShowOffline or (C_GuildInfo and C_GuildInfo
 local putBack = false
 
 local function askRoster()
-  if not IsInGuild() then return end
+  if not inOurGuild() then return end
   if showOffline and setShowOffline and not showOffline() then putBack = true; setShowOffline(true) end
   if C_GuildInfo and C_GuildInfo.GuildRoster then C_GuildInfo.GuildRoster() elseif GuildRoster then GuildRoster() end
 end
 
 local function readRoster()
-  if not db or not IsInGuild() then return end
+  if not db or not inOurGuild() then return end
   local n = GetNumGuildMembers() or 0
   if n == 0 then return end
   -- A list without the offline guildies is only half the picture: note the people online, but don't mark anyone gone.
@@ -556,6 +566,10 @@ ui.siteData = siteData
 f:SetScript("OnEvent", function(_, event, ...)
   -- Never pop a Lua error at the player: anything that goes wrong is kept (the last 10) in the saved notes instead.
   local ok, err = pcall(function(a1, a2, a3, a4, a5)
+  if GUILD_ONLY[event] and not inOurGuild() then
+    if event == "PLAYER_ENTERING_WORLD" and (a1 or a2) then loginAt = now() end
+    return
+  end
   if event == "ADDON_LOADED" and a1 == ADDON then
     init()
   elseif event == "PLAYER_LOGIN" then
@@ -1308,7 +1322,8 @@ local function fillScribe()
   local n = 0; for _, m in pairs(db.members) do if not m.gone then n = n + 1 end end
   local hs = ui.heard and ui.heard() or {}
   scribeInfo:SetText(n .. " guildies on the list, " .. #db.kills .. " boss kills noted" .. (firstDay and (", notes back to " .. firstDay) or "") .. ". "
-    .. (not db.ui.share and "Sharing with other scribes is off." or #hs > 0 and ("Sharing with " .. table.concat(hs, ", ") .. ".") or "No other scribes heard from this session.")
+    .. (not inOurGuild() and "This character isn't in Blood and Tears, so the scribe is resting: nothing is noted or shared."
+      or not db.ui.share and "Sharing with other scribes is off." or #hs > 0 and ("Sharing with " .. table.concat(hs, ", ") .. ".") or "No other scribes heard from this session.")
     )
   if ui.fillUpload then pcall(ui.fillUpload) end
 end
@@ -1416,7 +1431,7 @@ do
   t:SetText(GOLD .. "Settings|r  Now on Options > AddOns > Blood and Tears Scribe (Shift-click in the addons menu).\n"
     .. GOLD .. "Site news for all|r  Scribes pass the site's news and raid countdown to each other, so you don't need the site's file.\n"
     .. GOLD .. "Kept through updates|r  The site's data is saved with your notes, so updating the addon doesn't lose it.\n"
-    .. GOLD .. "Sharing|r  Above: which guildies' scribes yours is sharing notes with.")
+    .. GOLD .. "Blood and Tears only|r  On a character in another guild the scribe rests: nothing is noted or shared.")
 end
 
 -------------------------------------------------------------------- logging in
@@ -1466,7 +1481,7 @@ if reg then pcall(reg, PREFIX) end
 local heard = {}          -- who we've heard from this session, and when (for the Scribe tab)
 local queue, qset = {}, {}
 local function send(msg)
-  if not (db and db.ui.share and sendRaw and IsInGuild()) then return end
+  if not (db and db.ui.share and sendRaw and inOurGuild()) then return end
   if #queue > 600 then return end
   queue[#queue + 1] = msg:sub(1, 250)
 end
@@ -1626,7 +1641,7 @@ local function addKill(t, zone, boss, who)
   table.sort(db.kills, function(a, b) return a.t < b.t end)
 end
 ui.addonMsg = function(prefix, msg, channel, sender)
-  if prefix ~= PREFIX or channel ~= "GUILD" or not db or not db.ui.share or type(msg) ~= "string" then return end
+  if prefix ~= PREFIX or channel ~= "GUILD" or not db or not db.ui.share or type(msg) ~= "string" or not inOurGuild() then return end
   local from = short(sender)
   if not from or from == UnitName("player") then return end
   local firstTime = not heard[from] or now() - heard[from] > 1800
