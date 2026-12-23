@@ -2927,6 +2927,21 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 .dg-been{margin-left:auto;font-size:var(--fs-caption);font-weight:600;color:#a9d6a0}:root[data-theme="light"] .dg-been{color:#23603a}
 .dg-item .dg-you{margin-left:auto}
 .dg-x,.pl-chev{border-color:transparent}
+/* An open dungeon: its loading screen is the heading (no second name above it), with the arrow on the picture. */
+@media (min-width:900px){.dg-grid{grid-auto-flow:dense}}
+.dg-item.has-art.open .dg-sum{position:absolute;z-index:2;top:1.25rem;right:1.75rem;left:auto;width:auto;min-height:0;padding:0 0 0 .75rem!important;display:flex;align-items:center;gap:.25rem;border-radius:var(--r-pill);background:rgb(12 6 6/.78)!important}
+.dg-item.has-art.open .dg-name{padding:0}.dg-item.has-art.open .dg-name :is(b,.small,.tag){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dg-item.has-art.open .dg-x{color:#fff}.dg-item.has-art.open .dg-been{color:#a9d6a0}.dg-item.has-art.open .dg-you{color:#ffc98a}
+.dg-item.has-art.open .dgl{margin-top:.75rem}
+.dgl-art{aspect-ratio:auto;height:clamp(11rem,26vw,18rem)}.dgl-who .gfy-fs .crew-f{width:1.625rem;height:1.625rem;font-size:var(--fs-micro)}.dgl-who .gfy-fs .crew-f+.crew-f{margin-left:-.375rem}.dgl-who>span:last-child{margin-left:.125rem}
+.dgl-bosses{display:block;margin:0;color:var(--sec);line-height:1.375rem}.dgl-bosses b{color:var(--text);margin-right:.5rem}.dgl-bosses span+span::before{content:"· ";color:var(--ter);margin-left:.25rem}.dgl-bosses span{margin-right:.0625rem}
+.dg-item.open .dg-sum:focus-within:has(:focus-visible){outline:2px solid var(--focus);outline-offset:2px}.dg-item.has-art.open .dg-name:focus-visible{outline:none}
+.dg-roles.same .dg-pl{display:none}
+/* Its three folds look and space the same. */
+.dg-detail{gap:0;padding-top:.75rem}.dg-detail>.dg-block{padding:.75rem 0}.dg-detail>details.dg-block{padding:0}.dg-detail>details[open].dg-block{padding-bottom:.875rem}
+.dg-detail>details>summary{min-height:2.75rem;gap:.625rem}.dg-detail>details>summary,.dg-detail>details>summary h3{font-size:var(--fs-body);font-weight:600}.dg-detail summary .small{font-weight:400}
+.dg-own{margin-left:.375rem}
+@media (max-width:640px){.dg-rl{grid-template-columns:minmax(0,1fr);gap:.125rem}.dgl{margin-inline:.75rem}.dg-item.has-art.open .dg-sum{top:1.125rem;right:1.125rem}.dg-item.has-art.open .dg-x{width:2.75rem;height:2.75rem}.dg-detail{padding-inline:1rem}}
 /* Raids: weeks with nothing on are short. */
 @media (min-width:641px){.cal-d.quiet{min-height:2.5rem}}
 .rr-m4{display:none}.wl-tog,.wl-best{display:none}.wl-best{margin:0}
@@ -2937,12 +2952,13 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 :root[data-theme="light"] .rsu-n .linkish{color:color-mix(in oklab,var(--cc,#6b4a3a) 40%,#2a1d1a)!important}
 @media (max-width:640px){
   .gfy-l{gap:.5rem}
+  .gfy-i{text-shadow:0 1px 3px #000}.gfy-i::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,rgb(8 5 4/.72),transparent 60%)}
   .dg-grid .dg-item:not(.open) .dg-name{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .75rem;align-content:center}
   .dg-item:not(.open) .dg-name b{grid-area:1/1;line-height:1.25}.dg-item:not(.open) .dg-name .small{grid-area:2/1}.dg-item:not(.open) .dg-name :is(.dg-been,.dg-you){grid-area:1/2/3/3}
   .dg-item:not(.open) .dg-name .tag{grid-column:1/-1;justify-self:start;margin-top:.25rem}
   .gfy-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.125rem .75rem;align-items:center;min-height:4.25rem;padding:.625rem 1rem}
   .gfy-i b{grid-area:1/1;font-size:var(--fs-h4)}.gfy-i>.gfy-m:not(.gfy-who){grid-area:2/1}.gfy-i>.gfy-who{grid-area:1/2;margin:0;justify-self:end;font-size:var(--fs-caption)}
-  .gfy-foot{grid-area:2/2;margin:0;justify-self:end}.gfy-ask,.gfy-fs{display:none}.gfy-i .gfy-st{background:none;padding:0}
+  .gfy-foot{grid-area:2/2;margin:0;justify-self:end}.gfy-ask,.gfy .gfy-fs{display:none}.gfy-i .gfy-st{background:none;padding:0}
   .seg.dg-band{display:flex}.seg.dg-band button{flex:1 1 auto;flex-direction:row;gap:.25rem;padding:.25rem .375rem}
   .rd-nums{grid-template-columns:repeat(4,auto);justify-content:space-between}.rd-num{padding:0 0 0 .625rem}.rd-num:nth-child(3){border-left:1px solid var(--sep);padding-left:.625rem}
   .rd-num b{font-size:1.25rem;white-space:nowrap}.rd-num span{letter-spacing:0;text-transform:none;white-space:nowrap}
@@ -5357,13 +5373,13 @@ function whereBody(){
 
 // A dungeon opened on the Dungeons page becomes its loading screen: the art big, the name over it, its bosses below.
 function dgLoad(o){const art=dgArt(o.name);if(!art)return null;
-  const bosses=[];if(DUNGEON_LOOT)for(const v of Object.values(DUNGEON_LOOT))if(Array.isArray(v)&&v[0]===o.name&&v[1]&&!bosses.includes(v[1])&&!/^(trash|zone drop|world drop)$/i.test(v[1]))bosses.push(v[1]);
-  const done=[...S.members,...S.alts].filter(m=>memberState(m)!=="former"&&passportOf(m).some(p=>p.name===o.name));
+  const bosses=[];for(const v of Object.values(DUNGEON_LOOT||{}).filter(v=>Array.isArray(v)&&v[0]===o.name&&v[1]).sort((a,b)=>a[3]-b[3]))if(!bosses.includes(v[1])&&!/^(trash|zone drop|world drop)$/i.test(v[1]))bosses.push(v[1]);
+  const done=[...S.members,...S.alts].filter(m=>(isMine(m)||memberState(m)==="current")&&passportOf(m).some(p=>p.name===o.name)).sort((a,b)=>isMine(b)-isMine(a)||(+b.level||0)-(+a.level||0));
   return h("div",{class:"dgl",style:`--art:url("${art}")`},
-    h("div",{class:"dgl-art"},h("div",{class:"dgl-t"},h("span",{class:"dgl-eb"},"Levels "+o.range),h("h3",{},o.name),
-      h("span",{class:"dgl-who"},done.slice(0,8).map(m=>h("span",{class:"dgl-f",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`,title:nameOf(m)},nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase())),
+    h("div",{class:"dgl-art"},h("div",{class:"dgl-t"},h("span",{class:"dgl-eb"},"Levels "+o.range+(DG_ALLIANCE.includes(o.name)?" · Alliance-side, no Legacy points":"")),h("h3",{},o.name),
+      h("span",{class:"dgl-who"},done.length?h("span",{class:"gfy-fs"},done.slice(0,6).map(crewFace)):null,
         h("span",{},done.length?done.length+(done.length===1?" guildie has":" guildies have")+" cleared it":"Nobody in the guild has cleared it yet")))),
-    bosses.length?h("div",{class:"dgl-bosses"},h("span",{class:"dgl-eb"},"Bosses"),h("div",{},bosses.slice(0,12).map(b=>h("span",{class:"dgl-b"},b)))):null)}
+    bosses.length?h("p",{class:"dgl-bosses small"},h("b",{},bosses.length===1?"Boss":bosses.length+" bosses"),bosses.map(b=>h("span",{},b))):null)}
 /* ---------- Discord online box ---------- */
 // Uses Discord's public server widget (Server Settings > Widget > Enable Server Widget). No bot or login needed.
 // It shows Discord names, not character names, and leaves out anyone set to invisible.
@@ -5410,13 +5426,15 @@ function viewLfg(){
   return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/blackfathom.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Open one to see who's in range, who's been and what drops.")))),
     goodForYou(),rangeBoard()]}
 // Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
+// ones where the most guildies in range still need the stamp (somewhere you can help), then the
 // ones nearest the middle of their range. Each says how many guildies are in range; tapping one opens it below.
 function goodForYou(){const my=me();if(!my)return null;const lv=+my.level||1,stamped=new Set(passportOf(my).map(p=>p.name));
   const cur=[...S.members,...S.alts].filter(m=>(isMine(m)||memberState(m)==="current")&&!isAway(m));
   const l=DUNGEONS.filter(([n])=>!DG_ALLIANCE.includes(n)).map(([name,range])=>{const r=rangeOf(range);if(!r||lv<r[0]-1||lv>r[1])return null;
     const ppl=cur.filter(m=>m.id!==my.id&&(+m.level||1)>=r[0]&&(+m.level||1)<=r[1]);
-    return{name,range,r,done:stamped.has(name),fit:Math.abs(lv-(r[0]+r[1])/2),n:ppl.length,ppl}})
-    .filter(Boolean).sort((a,b)=>(a.done-b.done)||(a.fit-b.fit)).slice(0,3);
+    const done=stamped.has(name),need=done?ppl.filter(m=>!passportOf(m).some(p=>p.name===name)).length:0;
+    return{name,range,r,done,need,fit:Math.abs(lv-(r[0]+r[1])/2),n:ppl.length,ppl}})
+    .filter(Boolean).sort((a,b)=>(a.done-b.done)||(b.need-a.need)||(a.fit-b.fit)).slice(0,3);
   if(!l.length)return null;
   const band=n=>(DG_GROUPS.find(g=>g[2]&&g[2].includes(n))||DG_GROUPS[DG_GROUPS.length-1])[0];
   const go=n=>{setUi({dgGroup:band(n),rangeD:n},true);requestAnimationFrame(()=>{const el=[...document.querySelectorAll(".dg-item")].find(x=>x.dataset.dg===n);if(el)el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})})};
@@ -5425,7 +5443,7 @@ function goodForYou(){const my=me();if(!my)return null;const lv=+my.level||1,sta
       h("b",{},o.name),h("span",{class:"gfy-m"},"Levels "+o.r[0]+"\u2013"+o.r[1]),
       // Simpler page (19 Dec 2026): faces of who's in range, and "Who to ask" opens the dungeon's In Range list below.
       h("span",{class:"gfy-m gfy-who"},o.n?h("span",{class:"gfy-fs"},o.ppl.slice(0,4).map(crewFace)):null,o.n?o.n+(o.n===1?" guildie in range":" guildies in range"):"Nobody else in range yet"),
-      h("span",{class:"gfy-foot"},o.n?h("span",{class:"gfy-ask"},"Who to ask ›"):null,h("span",{class:"gfy-st"+(o.done?" done":"")},o.done?"✓ Stamped":"Not stamped yet")))})))}
+      h("span",{class:"gfy-foot"},o.n?h("span",{class:"gfy-ask"},"Who to ask ›"):null,h("span",{class:"gfy-st"+(o.done&&!o.need?" done":""),title:o.need?"You have the stamp. These guildies are the right level and don't yet.":null},!o.done?"Not stamped yet":o.need?o.need+(o.need===1?" still needs it":" still need it"):"✓ Stamped")))})))}
 // Who's the right level for a dungeon. Pick one from the list; people are sorted into tank, healer and DPS.
 function rangeBoard(){
   const chars=[...S.members,...S.alts],my=me();
@@ -5455,7 +5473,7 @@ function rangeBoard(){
     // Simpler page (19 Dec 2026): one plain line per dungeon (name, levels, "You need this"), two across on computers.
     // The Legacy achievement banner, level tracks and the In range / Been / Need it columns are gone; opening a dungeon shows all that.
     h("div",{class:"dg-grid"},opts.map(o=>dgRow(o))),
-    other.length?h("details",{class:"dg-other",open:other.some(o=>x&&o.name===x.name)||null},h("summary",{},"Other · Alliance-side ("+other.length+")"),h("div",{class:"dg-grid"},other.map(o=>dgRow(o)))):null);
+    other.length?h("details",{class:"dg-other",open:other.some(o=>x&&o.name===x.name)||null},h("summary",{},"Alliance-side dungeons ("+other.length+")"),h("div",{class:"dg-grid"},other.map(o=>dgRow(o)))):null);
   // Tag only the dungeons one of your characters is the right level for and hasn't done yet.
   function dgRow(o){const open=x&&o.name===x.name,mine=o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
       const art=dgArt(o.name),been=!mine&&has(o.name);
@@ -5489,16 +5507,17 @@ const beenCount=name=>[...S.members,...S.alts].filter(m=>(isMine(m)||memberState
 // The open dungeon: who's in range by role, who's been, what drops.
 function rangeDetail(x){
   // People as plain name links (class dot, name, level), not boxed chips, so a busy dungeon still reads as a list.
-  const cols=h("div",{class:"dg-roles"},ROLES.map(r=>{const ps=x.ppl.filter(p=>(p.role||"DPS")===r);
+  // Everyone the same level (a level 60 dungeon, usually): say it once in the heading instead of beside every name.
+  const lvs=new Set(x.ppl.map(p=>+p.level||1)),same=x.ppl.length>1&&lvs.size===1;
+  const cols=h("div",{class:"dg-roles"+(same?" same":"")},ROLES.map(r=>{const ps=x.ppl.filter(p=>(p.role||"DPS")===r);
     return h("div",{class:"dg-rl"},h("span",{class:"dg-rl-h"},(r==="DPS"?"DPS":r+"s"),h("span",{class:"ter"}," "+ps.length)),
       ps.length?h("div",{class:"dg-ppl"},ps.map(dgPerson)):h("span",{class:"small ter"},"Nobody yet"))}));
   const away=x.ppl.length-x.active.length;
   return h("div",{class:"dg-detail"},
-    away?h("p",{class:"small ter",style:"margin:0"},away+" in italics: not seen in game for two weeks"):null,
-    h("div",{class:"dg-block"},h("h3",{class:"dg-h"},"In Range",h("span",{class:"small ter"},x.active.length+(away?" + "+away+" away":""))),cols),
+    h("div",{class:"dg-block"},h("h3",{class:"dg-h"},"In Range",h("span",{class:"small ter"},x.active.length+(same?", all level "+[...lvs][0]:"")+(away?" · "+away+" more in italics, not seen for two weeks":""))),cols),
     // Who's been and who out-levelled it fold away, so an open dungeon starts with just who's in range (Clark, 19 Dec 2026).
     dgDrop(x.name+"|been","Who's Been",dungeonBeen(x.name)),
-    x.over&&x.over.length?dgDrop(x.name+"|over","Out-levelled It, Still Need the Stamp",[String(x.over.length),h("div",{class:"dg-ppl"},x.over.map(dgPerson)),
+    x.over&&x.over.length?dgDrop(x.name+"|over","Higher Level, Still Need It",[String(x.over.length),h("div",{class:"dg-ppl"},x.over.map(dgPerson)),
       h("p",{class:"small ter",style:"margin:0"},"Higher level than the dungeon but no stamp yet, so it still counts toward their Spelunker achievement.")]):null,
     dungeonLoot(x.name))}
 const dgPerson=p=>h("a",{class:"dg-p"+(isAway(p)?" away":""),href:`#char/${p.isAlt?"alts":"members"}/${p.id}`,title:isAway(p)?"Not seen in game for over two weeks":seenOf(p)?"Last seen in game "+ago(seenOf(p)):""},
@@ -5528,8 +5547,8 @@ function dungeonLoot(name){
     h("summary",{},h("h3",{class:"dg-h"},"What Drops",h("span",{class:"small ter"},items.length+" items from "+bosses.length+(bosses.length===1?" boss":" bosses")))),
     h("div",{class:"dg-bosses"},bosses.map(([b,list])=>h("div",{class:"dg-boss"},h("b",{},b),
       h("ul",{},list.map(it=>{const who=owned.get(it.toLowerCase())||[];
-        return h("li",{},itemRef(it),who.length?h("span",{class:"dg-own"}," · "+who.map(nameOf).join(", ")+(who.length===1?" has it":" have it")):null)}))))),
-    h("p",{class:"small ter",style:"margin:0"},"Boss drops from WoW Forever's loot tables, leaving out random world drops. Owning one stamps this dungeon in that character's passport."))}
+        return h("li",{},itemRef(it),who.length?h("span",{class:"dg-own",title:who.map(nameOf).join(", ")+(who.length===1?" has it":" have it")},"✓ "+who.map(m=>nameOf(m).split(/\s+/)[0]).join(", ")):null)}))))),
+    h("p",{class:"small ter",style:"margin:0"},"✓ is who in the guild has it. Boss drops from WoW Forever's loot tables, leaving out random world drops. Owning one stamps this dungeon in that character's passport."))}
 
 /* ---------- Professions ---------- */
 // "Who can make it?": recipes from public/recipes.json (built by tools/recipes/build.py) matched against everyone's
