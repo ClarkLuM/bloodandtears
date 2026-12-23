@@ -6559,10 +6559,12 @@ function wclMvp(rs){const by=new Map();for(const r of rs)for(const f of r.fights
 // Logs that aren't public come with names hidden ("Player (3)"), but each player's class and spec are still there.
 // So each hidden player is matched to who was really in the raid that day (the guild scribe's note, else Raid Helper
 // sign-ups): one guildie of that class there, or one of that class and spec, or the one healer of that class.
-// Players it can't be sure of stay as "Player (3)". Real names are matched to the roster by name as before.
+// Players it can't be sure of stay as "Player (3)". A real name is matched to the roster by name only: a stranger's
+// name is never guessed at, or a pug's numbers land on a guildie of the same class (Onyxia, 20 Dec 2026).
 // The match is kept until the roster, the scribe's notes or the Raid Helper lists change, since those can arrive after the logs.
 let _wm=new WeakMap(),_wmFor=[];
 const wclKey=()=>[S.members,S.scribe,S.raidHelper,S.raidHelperPast],wclSame=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+const wclHidden=n=>/^Player \(\d+\)$/.test(n);
 function wclMatch(r){const k=wclKey();if(!wclSame(_wmFor,k)){_wm=new WeakMap();_wmFor=k}if(_wm.has(r))return _wm.get(r);
   const out=new Map(),day=perthDay(r.start),there=new Map();
   for(const n of scribeRaids().filter(x=>x.day===day))for(const id of n.ids||[]){const m=memberById(id);if(m)there.set(m.id,m)}
@@ -6574,12 +6576,12 @@ function wclMatch(r){const k=wclKey();if(!wclSame(_wmFor,k)){_wm=new WeakMap();_
     for(const[n,c,v,sp]of f.heal||[]){const o=pl.get(n)||{c,sp,d:0,h:0};o.h+=v;if(sp)o.sp=sp;pl.set(n,o)}}
   const left=new Map(there);
   for(const n of pl.keys()){const m=wclWho(n);if(m){out.set(n,m);left.delete(m.id)}}
-  for(let pass=0;pass<3;pass++)for(const[n,o]of pl){if(out.has(n))continue;let c=[...left.values()].filter(m=>m.cls===o.c);
+  for(let pass=0;pass<3;pass++)for(const[n,o]of pl){if(out.has(n)||!wclHidden(n))continue;let c=[...left.values()].filter(m=>m.cls===o.c);
     if(c.length>1&&o.sp)c=c.filter(m=>String(specOf(m)||"").toLowerCase().includes(o.sp.toLowerCase()));
     if(c.length>1)c=c.filter(m=>(m.role==="Healer")===(o.h>o.d));
     if(c.length===1){out.set(n,c[0]);left.delete(c[0].id)}}
   // Still unsure: if the scribe saw fewer of that class than the log has, the missing one may be a sign-up it didn't see.
-  for(const[n,o]of pl){if(out.has(n))continue;const taken=new Set([...out.values()].map(m=>m.id));
+  for(const[n,o]of pl){if(out.has(n)||!wclHidden(n))continue;const taken=new Set([...out.values()].map(m=>m.id));
     let c=[...signed.values()].filter(m=>m.cls===o.c&&!taken.has(m.id));
     const sameCls=[...pl.entries()].filter(([k,q])=>q.c===o.c&&!out.has(k)).length;
     if(c.length>1&&o.sp)c=c.filter(m=>String(specOf(m)||"").toLowerCase().includes(o.sp.toLowerCase()));
