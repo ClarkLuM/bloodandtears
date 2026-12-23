@@ -969,7 +969,7 @@ if win.SetClampRectInsets then win:SetClampRectInsets(-10, 0, 10, 0) end   -- th
 win.title:SetText("Blood and Tears Scribe")
 ui.ver = (GetAddOnMetadata or (C_AddOns and C_AddOns.GetAddOnMetadata) or function() return "" end)(ADDON, "Version") or ""
 win.sub:SetText("Guild scribe " .. ui.ver)
-ui.grip(win, "scale", function() if ui.onScale then ui.onScale() end end)
+ui.grip(win, "scale", function() ui.readSync() end)
 local pages, tabs, current = {}, {}, "today"
 local function page(key)
   local p = CreateFrame("Frame", nil, win); p:SetPoint("TOPLEFT", 4, -112); p:SetPoint("BOTTOMRIGHT", -4, 4); p:Hide()
@@ -1126,7 +1126,7 @@ do
     local cat = Settings.RegisterCanvasLayoutCategory(pg, pg.name); Settings.RegisterAddOnCategory(cat); pg.category = cat
   elseif InterfaceOptions_AddCategory then InterfaceOptions_AddCategory(pg) end
   ui.setWin = pg
-  ui.setPage = CreateFrame("Frame", nil, pg); ui.setPage:SetSize(W, 282)
+  ui.setPage = CreateFrame("Frame", nil, pg); ui.setPage:SetSize(W, 190)
   ui.setPage:SetPoint("TOPLEFT", open, "BOTTOMLEFT", -16, 8)   -- under the button, however many lines the text above takes
   ui.openSettings = function()
     if SettingsPanel and SettingsPanel:IsShown() and HideUIPanel then HideUIPanel(SettingsPanel); return end
@@ -1498,43 +1498,15 @@ mainBtn:SetScript("OnClick", function()
   refresh()
 end)
 ui.mainBtn = function() local mn = myMain(); mainLabel:SetText("Your main:"); mainBtn:SetText(mn and fullName(mn) or "Log in on it once"); mainHint:SetShown(next(db.mine) ~= nil and next(db.mine, (next(db.mine))) ~= nil) end
--- Window size: drag the slider (or roll the mouse wheel over it); the window resizes when you let go.
-do
-  local p = ui.setPage
-  local l = text(p, "GameFontHighlightSmall"); l:SetPoint("TOPLEFT", 16, -196)
-  local sl = CreateFrame("Slider", nil, p)
-  sl:SetOrientation("HORIZONTAL"); sl:SetSize(220, 16); sl:SetPoint("TOPLEFT", 16, -216)
-  sl:SetMinMaxValues(70, 150); sl:SetValueStep(5)
-  if sl.SetObeyStepOnDrag then sl:SetObeyStepOnDrag(true) end
-  local track = tex(sl, "BACKGROUND", 0.25, 0.25, 0.25, 1); track:SetPoint("LEFT", 0, 0); track:SetPoint("RIGHT", 0, 0); track:SetHeight(4)
-  sl:SetThumbTexture("Interface\\Buttons\\UI-SliderBar-Button-Horizontal")
-  local hint = text(p, "GameFontDisableSmall"); hint:SetPoint("TOPLEFT", 16, -238); hint:SetText("70% to 150%. You can also drag the corner of the window.")
-  local function pct() return math.max(70, math.min(150, math.floor((sl:GetValue() or 100) / 5 + 0.5) * 5)) end
-  local dirty = false
-  local function apply()
-    dirty = false
-    db.ui.scale = pct() / 100
-    win:SetScale(db.ui.scale)
-    ui.readSync()
-  end
-  sl:SetScript("OnValueChanged", function() l:SetText("Window size: " .. pct() .. "%"); if db and pct() / 100 ~= (db.ui.scale or 1) then dirty = true end end)
-  -- Resizing while the thumb is held would move the slider under the cursor, so wait for the button to come up.
-  sl:SetScript("OnUpdate", function() if dirty and not (IsMouseButtonDown and IsMouseButtonDown("LeftButton")) then apply() end end)
-  sl:EnableMouseWheel(true)
-  sl:SetScript("OnMouseWheel", function(_, d) sl:SetValue(pct() + (d > 0 and 5 or -5)) end)
-  local reset = wowButton(CreateFrame("Button", nil, p, "UIPanelButtonTemplate"), 60, 22, "Reset"); reset:SetPoint("LEFT", sl, "RIGHT", 12, 0)
-  reset:SetScript("OnClick", function() sl:SetValue(100) end)
-  ui.fillSettings = function()
-    for k, c in pairs(checks) do c:SetChecked(db.ui[k] and true or false) end
-    -- Sharing your spot is part of the map, so it greys out with it.
-    checks.mapShare:SetEnabled(db.ui.mapOn); checks.mapShare:SetAlpha(db.ui.mapOn and 1 or 0.4)
-    sl:SetValue(math.floor((db.ui.scale or 1) * 100 + 0.5)); l:SetText("Window size: " .. pct() .. "%")
-    if ui.mainBtn then ui.mainBtn() end
-  end
-  ui.setWin:HookScript("OnShow", function() if db then ui.fillSettings() end end)
-  ui.onScale = function() if ui.setWin:IsShown() then sl:SetValue(math.floor((db.ui.scale or 1) * 100 + 0.5)) end; ui.readSync() end
-  ui.applyScale = function() local sc = tonumber(db.ui.scale) or 1; if sc < 0.7 or sc > 1.5 then sc = 1 end; db.ui.scale = sc; win:SetScale(sc) end
+ui.fillSettings = function()
+  for k, c in pairs(checks) do c:SetChecked(db.ui[k] and true or false) end
+  -- Sharing your spot is part of the map, so it greys out with it.
+  checks.mapShare:SetEnabled(db.ui.mapOn); checks.mapShare:SetAlpha(db.ui.mapOn and 1 or 0.4)
+  ui.mainBtn()
 end
+ui.setWin:HookScript("OnShow", function() if db then ui.fillSettings() end end)
+-- The window's size comes from the grip in its corner; this puts the saved one back at login.
+ui.applyScale = function() local sc = tonumber(db.ui.scale) or 1; if sc < 0.7 or sc > 1.5 then sc = 1 end; db.ui.scale = sc; win:SetScale(sc) end
 -- What's new, on the Scribe tab. The tab says "(new)" after an update until it's been looked at.
 do
   local head = label(pScribe, "What's new", 0); ui.newsHead = head
