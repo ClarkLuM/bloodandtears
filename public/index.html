@@ -887,7 +887,7 @@ main:focus{outline:none}
 .wk{gap:.75rem}.wk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .wk-list li{display:flex;align-items:center;gap:.75rem;min-height:2.5rem;padding:.25rem 0;border-top:1px solid var(--sep)}.wk-list li:first-child{border-top:0}
 .wk-b{flex:none;display:inline-grid;place-items:center;min-width:3rem;height:1.5rem;padding:0 .375rem;border-radius:var(--r-pill);font-size:var(--fs-caption);font-weight:600;font-variant-numeric:tabular-nums;background:var(--sunken);color:var(--sec)}
-.wk-b.crown{background:none;padding:0}.wk-b.up{color:var(--c-wk-1)}:root[data-theme="light"] .wk-b.up{color:var(--q2)}
+.wk-b.crown{background:none;padding:0}.wk-b.up{color:var(--c-wk-1)}:root[data-theme="light"] .wk-b.up{color:color-mix(in oklab,var(--q2) 85%,#000)}:root[data-theme="light"] .th-t{color:color-mix(in oklab,var(--gilt) 85%,#000)}
 .titles{display:flex;flex-wrap:wrap;gap:.375rem;margin-top:.25rem}
 .title-tag{display:inline-flex;align-items:center;gap:.375rem;padding:.125rem .625rem .125rem .5rem;border-radius:var(--r-pill);font-size:var(--fs-body-sm);font-weight:600;text-decoration:none;color:var(--c-title-1);background:rgb(226 181 82/.12);border:1px solid rgb(226 181 82/.35)}
 :root[data-theme="light"] .title-tag{color:var(--gold-hi);background:rgb(226 181 82/.18);border-color:rgb(184 140 40/.5)}
@@ -5303,13 +5303,13 @@ const FIRSTS=[["lv10","Level 10"],["lv20","Level 20"],["lv30","Level 30"],["lv40
 const dayMonth=at=>new Date(at).toLocaleDateString("en-AU",{day:"numeric",month:"short"});
 function firstsList(){
   const L=S.firsts||{};
-  return[h("div",{style:"display:flex;flex-direction:column"},FIRSTS.map(([k,label])=>{const f=L[k],m=f&&memberById(f.id);
+  return[h("p",{class:"small ter",style:"margin:0"},"The first in the guild to each of these, for good."),h("div",{style:"display:flex;flex-direction:column"},FIRSTS.map(([k,label])=>{const f=L[k],m=f&&memberById(f.id);
     return h("div",{class:"first-row"},h("span",{class:"ter"},label),
       f?h("span",{class:"who"},h("span",{class:"row",style:"gap:.375rem;flex-wrap:nowrap;min-width:0"},classIcon(f.cls||(m&&m.cls)),m?charLink(m):h("b",{},f.name)),
           f.item&&f.item.id?h("span",{class:"small"},qLink(f.item)):f.note?h("span",{class:"small ter"},f.note):null)
         :h("span",{class:"ter"},"Up for grabs"),
       f?h("span",{class:"small ter",style:"white-space:nowrap",title:f.by?"Already there when the site first saw them":""},(f.by?"by ":"")+dayMonth(f.at)):h("span"))})),
-    h("p",{class:"small ter",style:"margin:0"},"\u201cBy\u201d means they were already there when the site first saw them.")]}
+    FIRSTS.some(([k])=>L[k]&&L[k].by)&&h("p",{class:"small ter",style:"margin:0"},"\u201cBy\u201d means they were already there when the site first saw them.")]}
 // Levels gained in the last 7 days, from each character's "Reached level" history.
 // Everyone started at level 1 on launch day (Thu 5 Nov, Perth time). So a character added to the site in launch week
 // also gets the levels from 1 up to where the site first saw them, while launch day is inside the 7 days.
@@ -5334,19 +5334,18 @@ function raceCard(){
   const head=h("div",{class:"spread",style:"gap:.5rem 1rem"},h("h2",{id:"race-h"},"This Week"),seg("Show",tabs,tab,k=>setUi({raceTab:k},true)));
   if(tab==="moves"){const c=weekCard();c.replaceChild(head,c.firstChild);c.setAttribute("aria-labelledby","race-h");return c}
   if(tab==="firsts")return h("section",{class:"card","aria-labelledby":"race-h"},head,...firstsList());
-  const all=(tab==="week"&&gearMode?S.members.filter(m=>base.row[m.id]).map(m=>[m,lootPts(m)-(+base.row[m.id][2]||0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])))
-    :tab==="week"?S.members.map(m=>[m,weekGained(m,since)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||(+b[0].level||0)-(+a[0].level||0))
-    :withHk.map(m=>[m,+m.armory.hk||0]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])))),rows=all.slice(0,5);
+  const all=(base?weekGains(base,...(tab==="hk"?[1,REC_BOARDS[0][2]]:gearMode?[2,lootPts]:[0,REC_BOARDS[1][2]]))
+    :tab==="week"?S.members.map(m=>[m,weekGained(m,since)]):withHk.map(m=>[m,hkWeekOf(m)])).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0]))),rows=all.slice(0,5);
   const top=rows.length?rows[0][1]:1;
-  const label=(m,v)=>tab==="week"&&gearMode?"+"+v+(v===1?" loot point":" loot points"):tab==="week"?"+"+v+(v===1?" level":" levels"):v.toLocaleString("en-AU")+(v===1?" kill":" kills")+(hkWeekOf(m)?" · +"+hkWeekOf(m)+" this week":"");
+  const label=(m,v)=>tab==="week"&&gearMode?"+"+v+(v===1?" loot point":" loot points"):tab==="week"?"+"+v+(v===1?" level":" levels"):"+"+v.toLocaleString("en-AU")+(v===1?" kill":" kills");
   return h("section",{class:"card","aria-labelledby":"race-h"},head,
     rows.length?rows.map(([m,v],i)=>h("div",{style:"display:flex;flex-direction:column;gap:.25rem;padding:.375rem 0"},
       h("span",{class:"spread",style:"flex-wrap:nowrap"},h("span",{class:"row",style:"gap:.5rem;flex-wrap:nowrap;min-width:0"},h("span",{class:"small ter",style:"width:1.2em"},String(i+1)),classIcon(m.cls),charLink(m)),
         h("span",{class:"small",title:tab==="hk"?pvpRank(+m.armory.rank||0):null,style:"white-space:nowrap;color:"+(i===0?"var(--accent-text)":"var(--sec)")},label(m,v))),
       h("span",{class:"track","aria-hidden":"true"},h("i",{class:i===0?"max":"",style:`width:${Math.max(4,v/top*100).toFixed(0)}%`}))))
-    :emptyArt(tab==="week"&&gearMode?"chest":tab==="week"?"hourglass":"swords",tab==="week"&&gearMode?"No new loot this week yet.":tab==="week"?"Nobody's levelled this week yet.":"Nobody has an honourable kill yet. Go gank something."),
+    :emptyArt(tab==="week"&&gearMode?"chest":tab==="week"?"hourglass":"swords",tab==="week"&&gearMode?"No new loot this week yet.":tab==="week"?"Nobody's levelled this week yet.":"No honourable kills this week yet. Go gank something."),
     youLine(all,(v,m)=>label(m,v),"",5),
-    tab==="hk"?h("p",{class:"small ter",style:"margin:0"},"From the armory, so it's only as up to date as the last logout."):null)}
+    h("p",{class:"small ter",style:"margin:0"},(base?"Gained since "+shortDate(wk.base.key+"T12:00:00+08:00")+".":"Gained in the last seven days.")+(tab==="hk"?" From the armory, so it's as fresh as each person's last logout.":"")))}
 // The roster's side box: just the week's top three moves, and a way to the rest on Records.
 // Where everyone is: the world map with each guildie's face in the zone the guild scribe last saw them in.
 function wherePlace(z){const W=ZMAPS.world||{w:860,h:660,ek:[470,10]},off={kalimdor:[0,0],ek:W.ek,zephras:[0,0]};
@@ -5755,10 +5754,10 @@ const recLine=([m,v,pl],fmt,cls="",max=0)=>h("li",{class:"rec-row "+cls+(max?" b
 const recOpen=k=>!!(S.ui.recOpen||{})[k];
 const recToggle=k=>setUi({recOpen:{...(S.ui.recOpen||{}),[k]:!recOpen(k)}},true);
 // Top 3, then your character and the wooden spoon after a gap. "See all" lists everyone.
-function recList(k,rows,fmt,n=3,total=0,max=0){const open=recOpen(k),top=open?rows:rows.slice(0,n);
-  const mine=open?[]:rows.filter(r=>isMine(r[0])&&!top.includes(r)),last=!open&&rows.length>n?rows[rows.length-1]:null;
+function recList(k,rows,fmt,n=3,total=0,max=0,spoon=true){const open=recOpen(k),top=open?rows:rows.slice(0,n);
+  const mine=open?[]:rows.filter(r=>isMine(r[0])&&!top.includes(r)),last=spoon&&!open&&rows.length>n?rows[rows.length-1]:null;
   const gap=sp=>h("li",{class:"rec-gap","aria-hidden":"true"},sp?"··· Wooden spoon":"···");
-  return[h("ol",{class:"rec-list"+(max?" bars":"")},top.map((r,i)=>[open&&i===rows.length-1&&rows.length>n?gap(1):null,recLine(r,fmt,open&&i===rows.length-1&&rows.length>n?"spoon":"",max)]),
+  return[h("ol",{class:"rec-list"+(max?" bars":"")},top.map((r,i)=>[spoon&&open&&i===rows.length-1&&rows.length>n?gap(1):null,recLine(r,fmt,spoon&&open&&i===rows.length-1&&rows.length>n?"spoon":"",max)]),
       mine.map(r=>[gap(r===last),recLine(r,fmt,r===last?"spoon me":"me",max)]),last&&!mine.includes(last)?[gap(1),recLine(last,fmt,"spoon",max)]:null),
     rows.length>n+1?h("button",{type:"button",class:"btn ghost sm rec-more","aria-expanded":String(open),onclick:()=>recToggle(k)},open?(total?"Show fewer":"Show top 3"):"See all "+(total||rows.length)):null]}
 // A Records board as a picture for Discord: the top ten, each with their place, class icon, name in class colour,
@@ -5787,6 +5786,7 @@ function recBoards(){
     youLine(rows,fmt,null,5),
     // A ranked list, not a second podium: the title podium at the top of the page is the showpiece.
     rows.length?recList(k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
+    (n=>n>5?h("p",{class:"small ter",style:"margin:0"},n+" characters share 1st place."):null)(rows.filter(r=>r[2]===1).length),
     recGaps(k,rows),REC_PREV[k]&&rows.length?h("p",{class:"small ter fn",style:"margin:0"},"Arrows show the change since Monday."):null)}finally{recMove=null}}
 // "You: 4th of 23": where your best character sits on this board, even when they're below the top five.
 // of: what they're counted among ("of 4 Shamans"); skipTop: say nothing when you're already in the first skipTop rows.
@@ -5892,8 +5892,8 @@ function viewRecords(){
       if(race)requestAnimationFrame(()=>{if(matchMedia("(max-width:960px)").matches||!left.isConnected||race.parentNode!==left)return;
         const before=Math.abs(left.offsetHeight-right.offsetHeight),rc=right.querySelector(":scope>.rrc-card"),at=rc?rc.nextSibling:right.firstChild;
         right.insertBefore(race,at);if(Math.abs(left.offsetHeight-right.offsetHeight)>=before)left.append(race)});
-      return h("div",{class:"rec-top rec-a"},left,right,h("div",{class:"rec-links"},h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),h("span",{class:"small ter"}," · top three and the wooden spoon in every profession")),h("span",{class:"rec-link-go"},"On the Professions page →"))))})(),
-    h("p",{class:"small ter"},"Characters who've left the guild aren't counted. Honour and professions are only as fresh as each character's last sync.")]}
+      return h("div",{class:"rec-top rec-a"},left,right,h("div",{class:"rec-links"},h("a",{class:"card rec-link",href:"#professions",onclick:()=>{S.ui.profJump=1}},h("span",{},h("b",{},"Profession leaderboards"),),h("span",{class:"rec-link-go"},"Open Professions →"))))})(),
+    h("p",{class:"small ter"},"Current guild members only. Numbers are from each character's last sync.")]}
 // When the guild plays: how many guildies are online by day of the week and hour (Perth), from the guild scribe's
 // five-minute checks. It only knows hours when the scribe was online, so blank cells are "not watched", not "empty".
 const inPerth=()=>{try{return new Date().getTimezoneOffset()===-480}catch(e){return true}};
@@ -6118,6 +6118,9 @@ function weekBase(){const days=S.recDays||{},keys=Object.keys(days).sort(),today
   const past=keys.filter(k=>k<today);if(!past.length)return null;
   const target=new Date(Date.parse(today)-7*864e5).toISOString().slice(0,10);
   const k=past.filter(x=>x<=target).pop()||past[0];return{key:k,row:days[k],days:Math.round((Date.parse(today)-Date.parse(k))/864e5)}}
+// Gains since that day, biggest first: [[member, gain]]. Every tab of the This Week card counts from here, so they agree.
+// i: 0 level, 1 kills, 2 loot points. Anyone who joined since then has nothing to compare with and is left out.
+const weekGains=(base,i,get)=>recPool().filter(m=>base.row[m.id]).map(m=>[m,(get(m)||0)-(+base.row[m.id][i]||0)]).sort((a,b)=>b[1]-a[1]||nameOf(a[0]).localeCompare(nameOf(b[0])));
 function weekMoves(){
   const base=weekBase();if(!base)return null;
   const pool=recPool().filter(m=>base.row[m.id]),out=[];
@@ -6129,12 +6132,11 @@ function weekMoves(){
     if(solo&&oldSolo&&lead[0].id!==oldLead[0].id&&k!=="level")out.push({w:100,kind:"crown",m:lead[0],parts:[charLink(lead[0])," took the top spot in "+(k.startsWith("p:")?label:label.replace(/^Best/,"best"))+" from ",charLink(oldLead[0])]});
     // Climbs of two places or more into the top five.
     for(const[m]of now.l){const a=was.mp.get(m.id),b=now.mp.get(m.id);
-      if(a&&b<=5&&a-b>=2&&!(solo&&lead[0].id===m.id&&oldSolo&&oldLead[0].id!==m.id))out.push({w:a-b,kind:"up",n:a-b,m,parts:[charLink(m)," climbed from "+ordinal(a)+" to "+ordinal(b)+" in "+(k.startsWith("p:")?label:k==="gear"?"best geared":label)]})}}
+      if(a&&b<=5&&a-b>=2&&!(solo&&lead[0].id===m.id&&oldSolo&&oldLead[0].id!==m.id))out.push({w:a-b,kind:"up",n:a-b,m,parts:[charLink(m)," climbed from "+ordinal(a)+" to "+([...now.mp.values()].filter(v=>v===b).length>1?"joint ":"")+ordinal(b)+" in "+(k.startsWith("p:")?label:k==="gear"?"best geared":label)]})}}
   // The biggest grind of the week for kills and levels.
-  const gain=(i,get)=>pool.map(m=>[m,(get(m)||0)-(base.row[m.id][i]||0)]).sort((a,b)=>b[1]-a[1])[0];
-  const hk=gain(1,REC_BOARDS[0][2]),lv=gain(0,REC_BOARDS[1][2]);
-  if(hk&&hk[1]>=10)out.push({w:50,kind:"gain",m:hk[0],n:"+"+hk[1].toLocaleString("en-AU"),parts:[charLink(hk[0])," got the most honourable kills: "+hk[1].toLocaleString("en-AU")]});
-  if(lv&&lv[1]>=2)out.push({w:49,kind:"gain",m:lv[0],n:"+"+lv[1],parts:[charLink(lv[0])," gained the most levels: "+lv[1]]});
+  const hk=weekGains(base,1,REC_BOARDS[0][2])[0],lv=weekGains(base,0,REC_BOARDS[1][2])[0];
+  if(hk&&hk[1]>=10)out.push({w:50,kind:"gain",m:hk[0],n:"+"+hk[1].toLocaleString("en-AU"),parts:[charLink(hk[0])," got the most honourable kills"]});
+  if(lv&&lv[1]>=2)out.push({w:49,kind:"gain",m:lv[0],n:"+"+lv[1],parts:[charLink(lv[0])," gained the most levels"]});
   return{base,list:out.sort((a,b)=>b.w-a.w)}}
 function weekCard(){
   const x=weekMoves(),open=S.ui.weekAll;
@@ -6145,7 +6147,7 @@ function weekCard(){
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wk-h"},"This Week"),x?h("span",{class:"small ter"},"Since "+shortDate(x.base.key+"T12:00:00+08:00")):null),
     !x?emptyArt("hourglass","This fills in after the first day: the site saves everyone's numbers once a day and compares."):
     !list.length?emptyArt("hourglass","No big moves "+since+". Somebody go grind."):
-    [h("ul",{class:"wk-list"},shown.map(e=>h("li",{},badge(e),h("span",{},e.parts)))),
+    [h("p",{class:"small ter",style:"margin:0"},"What changed "+since+"."),h("ul",{class:"wk-list"},shown.map(e=>h("li",{},badge(e),h("span",{},e.parts)))),
      list.length>5?h("button",{type:"button",class:"btn ghost sm rec-more","aria-expanded":String(!!open),onclick:()=>setUi({weekAll:!open},true)},open?"Show fewer":"See all "+list.length):null])}
 
 /* ---------- Titles ---------- */
@@ -6939,7 +6941,7 @@ function wclBoards(){if(!wclReports().length)return wclStatus();
       h("a",{class:"small",href:wclUrl(last),target:"_blank",rel:"noopener"},"Latest log ↗")),
     seg("Board",WCL_BOARDS.map(b=>[b[0],b[1]]),k,v=>setUi({wclBoard:v},true)),
     h("div",{class:"spread wl-range"},h("p",{class:"lb-title small ter"},title),seg("When",[["last","Last raid"],["all","All time"]],rg,v=>setUi({wclRange:v},true))),youLine(rows,fmt,null,5),
-    rows.length?recList("wcl-"+rg+k,rows,fmt,5,rows.length,rows[0][1]):emptyArt("podium","Nobody on this board yet."),
+    rows.length?recList("wcl-"+rg+k,rows,fmt,5,rows.length,rows[0][1],k==="dps"||k==="hps"):emptyArt("podium",rg==="last"?(k==="first"?"No guildie was first to die that night.":k==="deaths"?"No guildie died that night.":"No guildie numbers from that night."):"Nobody on this board yet."),
     h("p",{class:"small ter fn",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")+(rg==="all"?" Titles go by all time.":"")),
     wclFastest().length?h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Fastest kills"),wclFastestByRaid().map(([raid,list])=>recFold("fk:"+raid,raid,list.length+(list.length===1?" boss":" bosses"),h("ul",{class:"wl-mine wl-kt"},list.map(([b,x])=>{const tr=wclKillTimes(b),gain=tr.length>1?tr[0][1]-tr[tr.length-1][1]:0;
         return h("li",{},h("span",{class:"wl-kt-b"},h("span",{},b),tr.length>1?h("span",{class:"small ter"},tr.length+" nights"+(Math.abs(gain)>=1000?" · "+mss(Math.abs(gain))+(gain>0?" faster":" slower"):"")):null),
