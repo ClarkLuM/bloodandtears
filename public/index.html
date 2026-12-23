@@ -152,10 +152,10 @@ nav.main a[aria-current="page"]{color:var(--text);background:var(--accent-subtle
 /* Wide: the "Horde · WoW Forever" line sits under the name, so brand, menu and tools stay on one row */
 @media (min-width:1321px){.brand{display:grid;grid-template-columns:auto auto;column-gap:.75rem;row-gap:0;align-items:center}.brand-logo{grid-row:1/3}.brand b{line-height:1.625rem}.brand span{line-height:1rem}}
 /* Laptops: a little tighter, so the name, menu and buttons fit on one row */
-@media (min-width:1200px){.srch-k{display:none}nav.main{gap:0}nav.main a{padding-inline:.625rem}header.top .wrap{column-gap:1rem;flex-wrap:nowrap}}
+@media (min-width:1000px){.srch-k{display:none}nav.main{gap:0}nav.main a{padding-inline:.625rem}header.top .wrap{column-gap:1rem;flex-wrap:nowrap}}
 /* The tools always stay on the right of the first row */
 .hdr-tools{margin-left:auto}
-@media (max-width:1199px){
+@media (max-width:999px){
   header.top .wrap{padding-bottom:0}
   nav.main{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto;margin:0 -.75rem;padding:0 .75rem .5rem;scrollbar-width:none}
   nav.main a{white-space:nowrap}
@@ -399,8 +399,10 @@ dialog legend{font-weight:600;font-size:var(--fs-body);line-height:1.5rem;paddin
 .lg-stats+.lg-ft{margin:auto .75rem .5rem;padding:.375rem 0 .3125rem;border-top:1px solid rgb(212 166 92 / .28)}
 .lg-ft .lg-no{display:flex;flex-direction:column;align-items:flex-end;line-height:.75rem}.lg-no small{font-size:var(--fs-eyebrow);line-height:.75rem;color:var(--frame-text-4)}.lg-no b{font-size:var(--fs-caption);line-height:.875rem}
 @keyframes lgHolo{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-.lg-holo{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgb(255 255 255 / .1) 35%,rgb(255 214 140 / .16) 45%,rgb(160 220 255 / .12) 55%,transparent 70%);background-size:200% 100%;animation:lgHolo 4s linear infinite;mix-blend-mode:screen}
-@media (prefers-reduced-motion:reduce){.lg-holo{animation:none}}
+.lg-holo{animation-play-state:paused!important;position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,rgb(255 255 255 / .1) 35%,rgb(255 214 140 / .16) 45%,rgb(160 220 255 / .12) 55%,transparent 70%);background-size:200% 100%;animation:lgHolo 4s linear infinite;mix-blend-mode:screen}
+/* The sheen only moves on the card you're pointing at or have open, not on a whole page of cards at once. */
+.card-dlg .lg-holo,.cr .lg-holo{animation-play-state:running!important}@media (hover:hover) and (pointer:fine){.lg-card:hover .lg-holo{animation-play-state:running!important}}
+@media (prefers-reduced-motion:reduce){.lg-holo{animation:none!important}}
 /* The character pane and its stats sit side by side when the card is wide enough, stacked when it isn't */
 .gear-card{container:gear/inline-size}
 .gear-body{display:flex;flex-direction:column;gap:.75rem;align-items:stretch}
@@ -625,7 +627,7 @@ main.ch-page .card{position:relative}
 .lg-flip .lg-back{transform:rotateY(180deg)}
 @media (prefers-reduced-motion:reduce){.lg-flip-in{transition:none}}
 .lg-bsec{padding:.4375rem .75rem 0}
-.lg-bsec h4{margin:0 0 .1875rem;font-size:var(--fs-eyebrow);line-height:.625rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--frame-text-4)}
+.lg-bsec h4{display:flex;align-items:center;gap:.5rem;margin:0 0 .125rem;font:400 var(--fs-small)/.875rem "Marcellus SC",var(--display);letter-spacing:.05em;color:var(--gilt)}.lg-bsec h4::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgb(212 166 92 / .45),transparent)}
 .lg-bgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:.75rem}
 .lg-br{display:flex;justify-content:space-between;align-items:baseline;gap:.375rem;font-size:var(--fs-eyebrow);line-height:.9375rem;color:var(--frame-text-2);min-width:0}
 .lg-br span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -659,7 +661,7 @@ button.pass-st{cursor:pointer}@media (hover:hover) and (pointer:fine){button.pas
 .pass-st small{font-size:var(--fs-eyebrow);line-height:.875rem;color:var(--ter)}
 @media (max-width:600px){.pass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem .25rem}.pass-seal{width:2.75rem;height:2.75rem;font-size:var(--fs-eyebrow)}}.pass-st.on small{color:var(--lvl)}
 .lg-none{margin:0;font-size:var(--fs-eyebrow);line-height:.9375rem;color:var(--frame-text-4)}
-.lg-back .lg-ft{margin-top:auto}
+.lg-back .lg-ft{margin-top:auto}.lg-back .lg-hd{align-items:center;padding:.625rem .875rem .375rem}.lg-back .lg-ft,.lg-back .lg-bsec{padding-inline:.875rem}
 /* Ding: your own card turns to face you and the new level is pressed on as a seal. Stays until closed. */
 .cr{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:1rem;overflow:auto}
 .cr-scrim{position:absolute;inset:0;background:radial-gradient(circle at 50% 36%,rgb(74 52 24 / .42),rgb(74 52 24 / 0) 52%),rgb(8 7 7 / .92);animation:crFade var(--dur-4) ease-out both}
@@ -667,10 +669,15 @@ button.pass-st{cursor:pointer}@media (hover:hover) and (pointer:fine){button.pas
 .cr-card{position:relative;margin:.25rem 0 1.5rem}
 .cr-card::before{content:"";position:absolute;inset:-4.5rem;background:radial-gradient(closest-side,rgb(230 188 119 / .32),rgb(230 188 119 / 0));z-index:-1;pointer-events:none}
 .cr-card .lg-card{box-shadow:0 22px 48px rgb(0 0 0 / .65)}.cr-card .lg-flip{cursor:default}
-.cr-seal{position:absolute;right:-2.125rem;top:3.25rem;width:4.875rem;height:4.875rem;border-radius:50%;display:grid;place-items:center;align-content:center;font:600 2.125rem/1 var(--display);color:var(--c-cr-7);text-shadow:0 1px 0 var(--c-cr-1);
+.cr-card .lg-card:not(.lg-back) .lg-lv{visibility:hidden}
+.cr-rays{position:absolute;left:50%;top:50%;width:44rem;height:44rem;margin:-22rem 0 0 -22rem;z-index:-1;pointer-events:none;border-radius:50%;background:repeating-conic-gradient(rgb(240 197 140 / .17) 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(closest-side,#000 30%,transparent);mask-image:radial-gradient(closest-side,#000 30%,transparent);animation:crRays 40s linear infinite,crFade .8s ease-out .5s both}
+@keyframes crRays{to{transform:rotate(1turn)}}
+.cr-next{display:flex;flex-direction:column;align-items:center;gap:.375rem;width:15rem;margin-top:.75rem;font-size:var(--fs-small);color:var(--c-cr-5);animation:crRise var(--dur-3) cubic-bezier(.23,1,.32,1) 880ms both}
+.cr-bar{display:block;width:100%;height:.5rem;border-radius:.25rem;background:rgb(255 255 255 / .1);box-shadow:inset 0 0 0 1px rgb(212 166 92 / .35);overflow:hidden}.cr-bar i{display:block;height:100%;border-radius:inherit;transform-origin:left;animation:crFill .7s cubic-bezier(.23,1,.32,1) 1.1s both}@keyframes crFill{from{transform:scaleX(0)}}
+.cr-seal{position:absolute;right:-1.75rem;top:-1.5rem;width:4.875rem;height:4.875rem;border-radius:50%;display:grid;place-items:center;align-content:center;font:600 2.125rem/1 var(--display);color:var(--c-cr-7);text-shadow:0 1px 0 var(--c-cr-1);
   background:radial-gradient(circle at 36% 30%,var(--c-cr-4),var(--c-cr-3) 46%,var(--c-cr-2) 100%);box-shadow:0 0 0 3px var(--frame-gold),0 0 0 7px rgb(15 10 9 / .55),0 10px 22px rgb(0 0 0 / .55);transform:rotate(-11deg);animation:crSeal var(--dur-4) cubic-bezier(.23,1,.32,1) 720ms both}
 .cr-seal small{display:block;font:600 var(--fs-eyebrow)/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--c-cr-6);margin-bottom:.1875rem}
-.cr-t{margin:0;font:600 var(--fs-h2)/1.75rem var(--body);color:var(--c-cr-8);text-wrap:balance;animation:crRise var(--dur-3) cubic-bezier(.23,1,.32,1) 820ms both}
+.cr-t{margin:0;font:400 1.75rem/2.125rem var(--display);color:var(--c-cr-8);text-wrap:balance;animation:crRise var(--dur-3) cubic-bezier(.23,1,.32,1) 820ms both}
 .cr-s{margin:.25rem 0 0;font:400 var(--fs-body-sm)/1.375rem var(--body);color:var(--c-cr-5);text-wrap:balance;animation:crRise var(--dur-3) cubic-bezier(.23,1,.32,1) 860ms both}
 .cr-act{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-top:1.125rem;animation:crRise var(--dur-3) cubic-bezier(.23,1,.32,1) 900ms both}
 .cr-act .btn:not(.primary){color:var(--frame-text);border-color:var(--frame-line-strong)}@media (hover:hover) and (pointer:fine){.cr-act .btn:not(.primary):hover{background:var(--frame-subtle)}}
@@ -680,7 +687,7 @@ button.pass-st{cursor:pointer}@media (hover:hover) and (pointer:fine){button.pas
 @keyframes crIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}@keyframes crOut{to{opacity:0;transform:scale(.96)}}
 @keyframes crSeal{from{opacity:0;transform:rotate(-26deg) scale(1.35)}to{opacity:1;transform:rotate(-11deg) scale(1)}}
 @keyframes crRise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (max-width:599px){.cr-card{transform:scale(.86);margin:-1.5rem 0 -.375rem}.cr-seal{right:-1.625rem}.cr-t{font-size:var(--fs-h4);line-height:1.5rem}.cr-s{font-size:var(--fs-body-sm);line-height:1.25rem}}
+@media (max-width:599px){.cr-card{transform:scale(.86);margin:-1.5rem 0 -.375rem}.cr-seal{right:-1.5rem}.cr-t{font-size:1.5rem;line-height:1.875rem}.cr-s{font-size:var(--fs-body-sm);line-height:1.25rem}}
 /* Guild milestones: a toast shaped like the in-game player frame. Closes after 4 seconds, waits while pointed at, swipes away. */
 .uf{position:fixed;z-index:41;right:calc(2rem + env(safe-area-inset-right,0px));bottom:calc(2rem + env(safe-area-inset-bottom,0px));width:24rem;display:flex;gap:1rem;align-items:center;padding:1rem 1rem 1.125rem;border-radius:var(--r-xl);
   background:var(--raised);border:1px solid var(--b-def);box-shadow:0 14px 36px rgb(0 0 0 / .45),0 0 0 4px rgb(230 188 119 / .08);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;animation:ufIn var(--dur-5) ease both}
@@ -704,7 +711,7 @@ button.pass-st{cursor:pointer}@media (hover:hover) and (pointer:fine){button.pas
 @media (max-width:700px){.uf{left:calc(1rem + env(safe-area-inset-left,0px));right:calc(1rem + env(safe-area-inset-right,0px));width:auto;bottom:calc(4.75rem + env(safe-area-inset-bottom,0px))}}
 /* Reduced motion: no movement, a short fade (STD-accessibility-motion-02) */
 @media (prefers-reduced-motion:reduce){
-  .cr-scrim,.cr-stage,.cr-seal,.cr-t,.cr-s,.cr-act,.uf{animation:rmFade var(--dur-3) ease both!important}
+  .cr-bar i{animation:none}.cr-scrim,.cr-stage,.cr-rays,.cr-seal,.cr-t,.cr-s,.cr-next,.cr-act,.uf{animation:rmFade var(--dur-3) ease both!important}
   .uf.in{animation:none!important}
   .cr.out .cr-scrim,.cr.out .cr-stage,.uf.out{animation:rmFadeOut var(--dur-3) ease both!important}
   .uf-xp i{animation:none;transform:none}.uf-time{display:none}.uf.back,.uf.gone{transition:opacity var(--dur-3) ease!important}
@@ -741,6 +748,8 @@ main:focus{outline:none}
 .dg-other>summary::before{content:"";flex:none;width:.4375rem;height:.4375rem;border-right:2px solid var(--ter);border-bottom:2px solid var(--ter);transform:rotate(-45deg);transition:transform var(--dur-2) cubic-bezier(.23,1,.32,1)}.dg-other[open]>summary::before{transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){.dg-other>summary::before{transition:none}}@media (hover:hover) and (pointer:fine){.dg-other>summary:hover{color:var(--text)}}
 /* Feed and history */
+.feed-l{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:.5rem 0;border-top:1px solid var(--sep)}.feed-l>:first-child{min-width:0}.feed-l>:last-child{white-space:nowrap;flex:none}
+.feed-l.top{background:linear-gradient(90deg,color-mix(in srgb,var(--gilt) 16%,transparent),transparent 75%);box-shadow:inset 3px 0 0 var(--gilt);padding-left:.75rem}
 .feed-now{color:var(--lvl)!important;font-weight:600}
 .hist-mark{display:flex;align-items:center;gap:.75rem;padding:.75rem 0 .5rem;font-size:var(--fs-caption);line-height:1rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text)}
 .hist-mark::before,.hist-mark::after{content:"";flex:1;height:1px;background:var(--accent-b)}
@@ -1182,14 +1191,12 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 
 .binder{justify-content:start;grid-template-columns:repeat(auto-fill,11.375rem);gap:1rem 1.125rem}
 .binder .lg-flip{zoom:.7}
-.binder-it{gap:.25rem}
-.binder-link{font-size:var(--fs-caption);line-height:1.75rem;color:var(--ter);text-decoration:none;padding:0 .5rem}
-@media (hover:hover) and (pointer:fine){.binder-link:hover{color:var(--accent-text);text-decoration:underline}}
-/* "Open page" stays out of the way: it shows on hover or keyboard focus, and under a card once it's flipped (touch screens). */
-.binder-link{opacity:0;transition:opacity var(--dur-2)}
-.binder-link:focus-visible,.lg-flip.on~.binder-link{opacity:1}@media (hover:hover) and (pointer:fine){.binder-it:hover .binder-link{opacity:1}}
-@media (hover:none){.binder-link{pointer-events:none}.lg-flip.on~.binder-link{pointer-events:auto}}
-@media (prefers-reduced-motion:reduce){.binder-link{transition:none}}
+.binder-it{display:block;padding:0;border:0;background:none;color:inherit;font:inherit}
+.binder .lg-stats,.binder .lg-ft{display:none}.binder .lg-art{height:auto;flex:1}
+.binder .lg-foot{bottom:.25rem}.binder .lg-foot .lg-nm b{font-size:1.5625rem;line-height:2.125rem}.binder .lg-type{font-size:1.0625rem;line-height:1.5rem}
+.binder .lg-title{height:1.75rem;margin:.375rem .5rem 1.375rem;font-size:1.0625rem;line-height:1.625rem;letter-spacing:.02em}.binder .lg-title>span{padding:0 .625rem}
+.binder .lg-lv{width:2.75rem;height:2.75rem;font-size:1.1875rem}.binder .lg-stamp{width:auto;min-width:2rem;height:2rem;padding:0 .375rem;border-radius:1rem;font-size:1rem}.binder .lg-stamps{right:3.75rem}.binder .lg-pvp{top:3.75rem;right:.875rem}
+.binder .on-card,.binder .lg-flav{display:none}.binder .lg-art:has(+.lg-flav) .lg-foot{bottom:1.25rem}.binder .long .lg-foot .lg-nm b{font-size:1.25rem}.binder .lg-rank{font-size:1.0625rem}
 @media (max-width:600px){
   .binder{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem .75rem;justify-items:center}
   .binder .lg-flip{zoom:.64}
@@ -1713,6 +1720,7 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 @media (max-width:900px){.srch-k{display:none}}@media (max-width:640px){.srch-l{display:none}}
 dialog.srch-dlg{width:min(36rem,calc(100vw - 2rem));margin-top:12vh}
 dialog.srch-dlg form{padding:1rem;gap:.5rem}
+.srch-dlg .srch-box{margin-right:2.75rem}dialog#dlg.srch-dlg{margin-block:10vh auto}@media (max-width:640px){dialog#dlg.srch-dlg{margin-block:.75rem auto}}#dlg.srch-dlg #dlgForm>.srch{padding-right:0}
 .srch-box{display:flex;align-items:center;gap:.5rem;padding:0 .75rem;border:1px solid var(--b-def);border-radius:var(--r-xl);background:var(--sunken);color:var(--ter)}
 .srch-box:focus-within{border-color:var(--focus)}
 .srch-in{flex:1;min-width:0;height:3rem;border:0;background:none;color:var(--text);font:inherit;font-size:var(--fs-body);outline:none}
@@ -1720,9 +1728,9 @@ dialog.srch-dlg form{padding:1rem;gap:.5rem}
 .srch-list{list-style:none;margin:0;padding:0;max-height:min(26rem,55vh);overflow:auto;display:flex;flex-direction:column;gap:.125rem}
 .srch-o{display:flex;align-items:center;gap:.75rem;padding:.5rem .625rem;border-radius:var(--r-xl);cursor:pointer;min-height:2.75rem;box-sizing:border-box}
 .srch-o[aria-selected="true"]{background:var(--subtle);box-shadow:inset 3px 0 0 var(--accent-text)}
-.srch-t{flex:none;width:4.75rem;font-size:var(--fs-eyebrow);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ter)}
+.srch-t{flex:none;margin-left:auto;font-size:var(--fs-caption);color:var(--ter)}.srch-i{flex:none;width:1.5rem;display:grid;place-items:center;color:var(--gilt)}.srch-i .cls-ic{width:1.375rem;height:1.375rem}.srch-i .nb-ic svg{width:1.25rem;height:1.25rem;display:block}
 .srch-main{display:flex;flex-direction:column;min-width:0}.srch-main b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.srch-main .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srch-main b.q2{color:var(--q2,var(--wow-q2))}.srch-main b.q3{color:var(--q3,var(--wow-q3-bright))}.srch-main b.q4{color:var(--q4,var(--c-srch-1))}
+.srch-main b.cc{color:var(--cc)}:root[data-theme="light"] .srch-main b.cc{color:color-mix(in oklab,var(--cc) 40%,#2a1d1a)}.srch-main b.q2{color:var(--q2,var(--wow-q2))}.srch-main b.q3{color:var(--q3,var(--wow-q3-bright))}.srch-main b.q4{color:var(--q4,var(--c-srch-1))}
 #boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;background:var(--base);color:var(--ter);font-size:var(--fs-body-sm);transition:opacity var(--dur-5) ease,visibility var(--dur-5)}
 #boot.gone{opacity:0;visibility:hidden;pointer-events:none}
 .boot-gb{width:7rem;height:7rem;filter:drop-shadow(0 6px 14px rgb(0 0 0 / .45));transform-origin:center;transform-box:fill-box}
@@ -2084,7 +2092,7 @@ html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 1
 .nt-tag.n-veil{background:linear-gradient(90deg,var(--c-veil-1),var(--c-veil-2));color:var(--c-veil-4);box-shadow:inset 0 0 0 1px var(--c-veil-3)}.nt-veil img{flex:none}
 .nt-tag.n-big{background:linear-gradient(90deg,var(--c-nt-8),var(--c-nt-12));color:var(--c-nt-1)}.nt-tag.n-epic{background:var(--c-nt-7);color:#fff}.nt-tag.n-first{background:rgb(230 188 119/.2);color:var(--c-nt-12)}
 .nt-tag.n-ding{background:rgb(127 212 138/.16);color:var(--c-nt-10)}.nt-tag.n-title{background:rgb(240 197 140/.14);color:var(--c-nt-11)}.nt-tag.n-ms{background:rgb(165 13 44/.3);color:var(--c-nt-13)}
-.nt-tx .item-link{white-space:nowrap}.nt-when{font-size:var(--fs-caption);color:var(--ter)}
+.nt-tx .item-link{white-space:nowrap}.nt-tx .item-ic{margin-left:.2em}.nt-when{font-size:var(--fs-caption);color:var(--ter)}
 :root[data-theme="light"] .news{background:color-mix(in srgb,var(--raised) 92%,var(--c-news-1))}
 @media (prefers-reduced-motion:reduce){.nt-run{animation:none}.nt-run>.nt-track+.nt-track{display:none}.nt-view{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.nt-dot{animation:none}}
 @media (max-width:640px){.nt-label{padding:0 .625rem;font-size:0}.nt-label .nt-dot{width:.625rem;height:.625rem}.nt-label::after{content:"News";font-size:var(--fs-micro)}.news{font-size:var(--fs-small)}}
@@ -2703,7 +2711,7 @@ main.ch-page .ch-jump button[aria-current]{border-color:var(--pcc,var(--gilt));b
   main.ch-page>.wk-strip{margin-top:-1.5rem!important;border-top:1px dashed var(--sep);border-color:color-mix(in srgb,var(--pcc,var(--sep)) 26%,var(--sep));border-top-color:var(--sep);border-radius:0 0 var(--r-xl) var(--r-xl);padding:.375rem .625rem}
   main.ch-page>.arm-line{margin-top:-.75rem!important}
   main.ch-page>.ch-jump{margin-top:-.75rem}}
-@media (min-width:641px){main.ch-page>.ch-nums .total{padding:.625rem 1rem .5rem!important;align-items:flex-start}
+@media (min-width:641px){main.ch-page>.ch-nums .total{padding:.625rem 1rem .5rem!important;align-items:flex-start;flex-direction:column;flex-wrap:nowrap}
   main.ch-page>.ch-nums .total b{font-size:var(--fs-h4)!important;line-height:1.75rem!important}
   main.ch-page>.wk-strip{padding:.5rem 1rem}}
 @media (max-width:640px){
@@ -2958,7 +2966,7 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 .wl-b.shut .wl-tog::after{content:"";position:absolute;inset:0}
 .rn-page .rsu-row .rsu-n>*{white-space:normal}.rsu-n>*{line-height:1.25rem}
 .rn-when{flex-direction:row;flex-wrap:wrap;gap:0 .375rem;align-items:baseline}
-.cal-row .cal-roles{width:100%;order:6;margin:.125rem 0 .125rem}
+.cal-row .cal-roles{width:100%;order:6;margin:.125rem 0 .125rem}@media (min-width:641px) and (max-width:899px){.cal-row{white-space:nowrap}.cal-row .cal-roles{width:auto;order:0;margin:0 0 0 auto}.cal-row .rr-l-go{margin-left:.25rem;order:7}}
 .rrc.slim{display:flex;align-items:center;position:relative}.rrc.slim .rrc-hero{flex:1;min-height:4.5rem;border-right:0}.rrc.slim .rr-l-go{position:absolute;right:1rem;color:#f6e7c8}
 /* Who Can Make It: each craft is its name, where it's from, then who to ask, with the arrow in the same place on every row. */
 .rc-top{flex-wrap:nowrap;align-items:center}.rc-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:.0625rem}.rc-chev{flex:none;border-color:transparent}.rc-meta{white-space:normal}
@@ -3421,6 +3429,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
   ["2026-12-23","Join with the Scribe","The guild's own addon is on CurseForge. Install it, play as normal, and your recipes, dungeon runs and drops find their way to the site.","#scribe"],
+  ["2026-12-23","Better cards and search","Dinging now shows how far you are from your next card frame and which dungeons just came into range. In the Cards view, tap a card to open it full size. Search finds people by class, forgives small typos and remembers what you opened last.","#roster/cards"],
   ["2026-12-23","Easier on your phone","Pop-ups have a close button that stays put, and Save is always in reach. On the raid calendar you can tap the whole day, past nights show who really came, and raid pages say if you're going. The site also opens faster on mobile data. Character cards, and the gear and professions pictures, have a new look too.","#raids"],
   ["2026-12-23","Professions moved into Records","Need something made? Tap the row at the top of Records to find a crafter. Search and old links still find it too.","#records"],
   ["2026-12-23","Less scrolling","Dungeons, Raids and Records are shorter. The dungeon list ticks off the ones you have stamped, raid nights open one boss at a time on phones, and long lists on Records fold up until you tap them.","#lfg"],
@@ -3620,30 +3629,47 @@ const SRCH_PAGES=[["Roster","#roster"],["Dungeons","#lfg"],["Raids","#raids"],["
 function searchIndex(){
   const out=[],go=(hash,ui)=>()=>{if(ui)Object.assign(S.ui,ui);if(location.hash===hash)render();else location.hash=hash};
   for(const m of [...S.members,...S.alts])if(isMine(m)||memberState(m)!=="former")
-    out.push({t:"Character",l:nameOf(m),sub:"Level "+(m.level||1)+" · "+([m.race,m.cls].filter(Boolean).join(" ")||"Unknown class"),cc:CLASSES[m.cls],go:go(`#char/${m.isAlt?"alts":"members"}/${m.id}`)});
+    out.push({t:"Character",l:nameOf(m),sub:"Level "+(m.level||1)+" · "+([m.race,m.cls].filter(Boolean).join(" ")||"Unknown class"),cc:CLASSES[m.cls],cls:m.cls,go:go(`#char/${m.isAlt?"alts":"members"}/${m.id}`)});
   for(const[n,r]of DUNGEONS)out.push({t:"Dungeon",l:n,sub:"Levels "+r,go:go("#lfg",{rangeD:n,dgGroup:"All"})});
   for(const[n,size]of RAIDS)out.push({t:"Raid",l:n,sub:size+"-player raid",go:go("#raids")});
   for(const v of Object.values(DUNGEON_LOOT))out.push({t:"Drop",l:v[2],sub:v[0]+" · "+v[1],q:v[5],go:go("#lfg",{rangeD:v[0],dgGroup:"All",dgLoot:{...(S.ui.dgLoot||{}),[v[0]]:true}})});
   for(const[p,rows]of Object.entries(S.recipes||{}))for(const x of rows)out.push({t:"Recipe",l:x[0],sub:p+" · "+(x[3]?"about ":"")+x[1],q:x[5],go:go("#professions",{pq:x[0]})});
   for(const[l,hash]of SRCH_PAGES)out.push({t:"Page",l,sub:"Go to "+l,go:go(hash)});
   return out}
-function searchFind(idx,q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return[];
-  const order={Character:0,Page:1,City:2,Zone:2,Dungeon:3,Raid:3,Recipe:4,Drop:5},seen=new Set();
-  return idx.filter(x=>{const l=x.l.toLowerCase();return w.every(y=>l.includes(y))}).map(x=>{const l=x.l.toLowerCase();return[x,(l===w.join(" ")?0:l.startsWith(w[0])?1:2)*10+order[x.t]]})
-    .sort((a,b)=>a[1]-b[1]||a[0].l.localeCompare(b[0].l)).map(x=>x[0]).filter(x=>{const k=x.t+"|"+x.l;if(seen.has(k))return false;seen.add(k);return true}).slice(0,12)}
-const SRCH_HINT=matchMedia("(hover:hover) and (pointer:fine)").matches?"Type a name. Arrow keys to move, Enter to go.":"Try a guildie, a recipe or a boss.";
+// Apostrophes and accents don't matter ("onyxias" finds Onyxia's Lair). Names come first; after those, anything whose
+// details match (a class, a profession, the boss that drops it).
+const srchNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f'\u2019`]/g,"");
+const SRCH_ORDER={Character:0,Page:1,Dungeon:3,Raid:3,Recipe:4,Drop:5};
+function searchFind(idx,q){const w=srchNorm(q).split(/\s+/).filter(Boolean);if(!w.length)return[];const seen=new Set(),out=[];
+  for(const x of idx){const l=srchNorm(x.l);let s;if(w.every(y=>l.includes(y)))s=l===w.join(" ")?0:l.startsWith(w[0])?1:2;
+    else{const all=l+" "+srchNorm(x.sub);if(w.join("").length<3||!w.every(y=>all.includes(y)))continue;s=3}
+    out.push([x,s*10+SRCH_ORDER[x.t]])}
+  return out.sort((a,b)=>a[1]-b[1]||a[0].l.localeCompare(b[0].l)).map(x=>x[0]).filter(x=>{const k=x.t+"|"+x.l;if(seen.has(k))return false;seen.add(k);return true}).slice(0,12)}
+// Nothing matched: the closest names by spelling, for a slip of the thumb.
+function searchNear(idx,q){const a=srchNorm(q).replace(/\s+/g,"");if(a.length<3)return[];
+  const dist=(a,b,max)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(Math.min(...c)>max)return 99;p=c}return p[b.length]};
+  const max=a.length>6?2:1,out=[],seen=new Set();for(const x of idx){const l=srchNorm(x.l),d=Math.min(dist(a,l.replace(/\s+/g,""),max),...l.split(/\s+/).map(y=>dist(a,y,max)));
+    if(d<=max&&!seen.has(x.l)){seen.add(x.l);out.push([x,d*10+SRCH_ORDER[x.t]])}}
+  return out.sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0])}
+// The last few things opened from Search on this device, shown before you type.
+const srchPast=()=>{try{const l=JSON.parse(localStorage.getItem("lg-srch")||"[]");return Array.isArray(l)?l:[]}catch(e){return[]}};
+const srchKey=x=>x.t+"|"+x.l;
+const srchIcOf=x=>x.t==="Character"?classIcon(x.cls):navIcon({Raid:"raids",Recipe:"professions",Page:{Roster:"roster",Dungeons:"lfg",Raids:"raids",Cards:"cards",Professions:"professions",Records:"records"}[x.l]||"records"}[x.t]||"lfg");
+const SRCH_HINT="Try a guildie, a class, a recipe or a boss.";
 function openSearch(){
   const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;loadRecipes();
   let idx=searchIndex(),hits=[],cur=0;
-  const inp=h("input",{type:"search",id:"srch-in",class:"srch-in",placeholder:matchMedia("(max-width:640px)").matches?"Names, recipes, drops…":"Characters, zones, dungeons, recipes, drops…",autocomplete:"off",spellcheck:"false",
+  const inp=h("input",{type:"search",id:"srch-in",class:"srch-in",placeholder:matchMedia("(max-width:640px)").matches?"Names, recipes, drops…":"Guildies, dungeons, recipes, drops…",autocomplete:"off",spellcheck:"false",
     role:"combobox","aria-expanded":"false","aria-controls":"srch-list","aria-autocomplete":"list","aria-label":"Search the site"});
   const list=h("ul",{id:"srch-list",class:"srch-list",role:"listbox","aria-label":"Results"}),hint=h("p",{class:"small ter srch-hint"},SRCH_HINT);
-  const pick=x=>{dlg.close();x.go()};
-  const draw=()=>{const q=inp.value.trim();if(recipesState==="ok"&&!idx.some(x=>x.t==="Recipe"))idx=searchIndex();hits=searchFind(idx,q);cur=Math.min(cur,Math.max(0,hits.length-1));
+  const pick=x=>{try{localStorage.setItem("lg-srch",JSON.stringify([srchKey(x),...srchPast().filter(k=>k!==srchKey(x))].slice(0,5)))}catch(e){}dlg.close();x.go()};
+  // Before typing: what you opened last, then the pages.
+  const start=()=>{const by=new Map(idx.map(x=>[srchKey(x),x])),past=srchPast().map(k=>by.get(k)).filter(Boolean);return[...past,...idx.filter(x=>x.t==="Page"&&!past.includes(x))].slice(0,7)};
+  const draw=()=>{const q=inp.value.trim();if(recipesState==="ok"&&!idx.some(x=>x.t==="Recipe"))idx=searchIndex();hits=q?searchFind(idx,q):start();const near=q&&!hits.length;if(near)hits=searchNear(idx,q);cur=Math.min(cur,Math.max(0,hits.length-1));
     inp.setAttribute("aria-expanded",String(!!hits.length));inp.setAttribute("aria-activedescendant",hits.length?"srch-o"+cur:"");
     list.replaceChildren(...hits.map((x,i)=>h("li",{id:"srch-o"+i,role:"option","aria-selected":String(i===cur),class:"srch-o",onmousedown:e=>{e.preventDefault();pick(x)},onmousemove:()=>{if(cur!==i){cur=i;draw()}}},
-      h("span",{class:"srch-t"},x.t),h("span",{class:"srch-main"},h("b",{class:x.q?"q"+x.q:"",style:x.cc?`color:${x.cc}`:null},x.l),h("span",{class:"small ter"},x.sub)))));
-    hint.textContent=!q?SRCH_HINT:hits.length?"":"Nothing found for “"+q+"”."+(recipesState!=="ok"?" Recipes are still loading.":"")};
+      h("span",{class:"srch-i","aria-hidden":"true"},srchIcOf(x)),h("span",{class:"srch-main"},h("b",{class:x.q?"q"+x.q:x.cc?"cc":"",style:x.cc?`--cc:${x.cc}`:null},x.l),x.t==="Page"?null:h("span",{class:"small ter"},x.sub)),h("span",{class:"srch-t"},x.t))));
+    hint.textContent=!q?SRCH_HINT:near?"Nothing called “"+q+"”."+(recipesState!=="ok"?" Recipes are still loading.":hits.length?" Did you mean:":" Check the spelling, or try part of the name."):""};
   inp.addEventListener("input",()=>{cur=0;draw()});
   inp.addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();cur=Math.min(hits.length-1,cur+1);draw();document.getElementById("srch-o"+cur)?.scrollIntoView({block:"nearest"})}
     else if(e.key==="ArrowUp"){e.preventDefault();cur=Math.max(0,cur-1);draw();document.getElementById("srch-o"+cur)?.scrollIntoView({block:"nearest"})}
@@ -3902,24 +3928,25 @@ function rankGear(m){const l=Object.values(m.gear||{}).filter(g=>g&&g.id&&+g.q>=
 const bestLoot=m=>rankGear(m)[0]||null;
 
 /* ---------- Cards (the Roster's Cards view) ---------- */
-const binderIt=m=>h("div",{class:"binder-it"},flipCard(m),h("a",{class:"binder-link",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,"aria-label":"Open "+nameOf(m)+"'s page"},"Open page"));
+// In the Cards view each card is just the picture, name and title, big enough to read at that size. Press one and the full
+// card opens, with its stats, its back and a link to their page.
+const binderIt=m=>{const card=cardEl(m,true);if(nameOf(m).length>17)card.classList.add("long");card.removeAttribute("role");card.removeAttribute("aria-label");card.setAttribute("aria-hidden","true");
+  const el=h("button",{type:"button",class:"binder-it lg-flip","aria-label":"Open "+nameOf(m)+"'s card, level "+(m.level||1)+" "+classLine(m),onclick:()=>openCard(m,true)},h("div",{class:"lg-flip-in"},card));addTilt(el);return el};
 /* ---------- Card of the week ---------- */
 // The week's biggest mover from Records (a new number one first), shown big with why, their numbers and professions.
 // Falls back to whoever gained the most levels this week.
 function cardOfWeek(){
   const wk=weekMoves(),e=wk&&wk.list.find(x=>x.m&&S.members.includes(x.m));
   let m=e&&e.m,why=e?e.parts:null;
-  if(!m){const best=S.members.map(x=>[x,weekGained(x)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];if(!best)return null;m=best[0];why=[charLink(m)," gained "+best[1]+(best[1]===1?" level":" levels")+" this week"]}
-  const a=m.armory||{},t=titlesOf(m);
-  const nums=[["Level",String(m.level||1)],["Kills",(+a.hk||0).toLocaleString("en-AU")],["Dungeons",passportOf(m).length+" of "+DUNGEONS.length],["Gear score",fmtN(gearScore(m))]];
-  const profs=Object.entries(m.profs||{}).filter(([p,v])=>!CLASS_SKILLS[p]&&+v>0).sort((x,y)=>(PRIMARY.includes(y[0])-PRIMARY.includes(x[0]))||+y[1]-+x[1]).slice(0,4);
+  // The heading already has the name, so the reason starts at what they did.
+  if(why&&typeof why[1]==="string"&&why[1].trim()){const w=why[1].trim();why=[w[0].toUpperCase()+w.slice(1)+" ",...why.slice(2)]}
+  if(!m){const best=S.members.map(x=>[x,weekGained(x)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];if(!best)return null;m=best[0];why=["Gained "+best[1]+(best[1]===1?" level":" levels")+" this week"]}
+  const t=titlesOf(m);
   return h("section",{class:"card cow","aria-labelledby":"cow-h",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`},
     h("div",{class:"cow-card"},flipCard(m)),
     h("div",{class:"cow-info"},
       h("span",{class:"pf-kind"},"Card of the Week"),h("h2",{id:"cow-h"},nameOf(m)),h("p",{class:"cow-why"},why),
       t.length?h("div",{class:"titles"},t.map(x=>h("a",{class:"title-tag",href:"#records"},h("span",{class:"title-ic","aria-hidden":"true"}),x.t))):null,
-      h("div",{class:"cow-nums"},nums.map(([l,v])=>h("div",{},h("b",{},v),h("span",{class:"small ter"},l)))),
-      profs.length?h("div",{class:"cow-profs"},profs.map(([p,v])=>profBar(p,v))):null,
       h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:()=>copyCard(m)},"Copy for Discord"),h("a",{class:"btn ghost",href:`#char/members/${m.id}`},"See their page"))))}
 
 /* ---------- Who you ran with ---------- */
@@ -4038,9 +4065,9 @@ function swipeProps(onPrev,onNext,{canPrev=true,canNext=true}={}){
 
 /* ---------- Gold burst ---------- */
 // For the rare big ones only (a ding to 60, a guild first): gold sparks fly out from the card's seal, once.
-function goldBurst(el){if(!el||reducedMotion())return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+function goldBurst(el,n=30){if(!el||reducedMotion())return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
   const layer=h("div",{class:"cele","aria-hidden":"true"});document.body.append(layer);
-  for(let i=0;i<30;i++){const a=Math.PI*2*i/30+Math.random()*.4,d=80+Math.random()*140,dot=h("i",{style:`left:${cx}px;top:${cy}px`});layer.append(dot);
+  for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random()*.4,d=80+Math.random()*140,dot=h("i",{style:`left:${cx}px;top:${cy}px`});layer.append(dot);
     const to=`translate(calc(-50% + ${(Math.cos(a)*d).toFixed(1)}px),calc(-50% + ${(Math.sin(a)*d).toFixed(1)}px))`;
     // Out fast and slowing (ease-out), then drift down a touch and fade: bright for most of the flight.
     dot.animate([{transform:"translate(-50%,-50%) scale(1)",opacity:1,easing:"cubic-bezier(.23,1,.32,1)"},{transform:to+" scale(.8)",opacity:1,offset:.55,easing:"ease-in"},{transform:to.replace(/px\)\)$/,"px + 24px))")+" scale(.3)",opacity:0}],
@@ -4286,7 +4313,7 @@ function officerTools(){
     bad?h("span",{class:"off-bad small"},bad+(bad===1?" thing needs":" things need")+" a look"):null,h("i",{"aria-hidden":"true"}));
   return h("div",{class:"off"+(open?" open":"")},bar,open?[
     h("div",{class:"row"},h("button",{class:"btn sm",onclick:()=>openEdit(null,{self:true})},me()?"Add another character":"Add a character"),h("button",{class:"btn sm",onclick:()=>openEdit(null,{})},"Add someone else")),
-    armoryAllLine(),aboutCard(),siteUse(),health]:null)}
+    armoryAllLine(),health,siteUse(),aboutCard()]:null)}
 // About the Guild for everyone, once it says more than who the Guild Master is (the crown in the list shows that).
 const aboutIfAny=()=>{const gi=S.guild||{};return!isOfficer()&&["officers","loot","events"].some(k=>gi[k])?aboutCard():null};
 function siteUse(){
@@ -4758,10 +4785,12 @@ function cardData(m){
   const rarity=TIER_MARK[tier[1]]||"○";
   return{bg:charPic(m,"bg")||genericBg(m),render:renderPic(m)||genericFg(m),renderFull:charPic(m,"render")||genericFg(m),avatar:charPic(m,"avatar"),fg:genericFg(m),lv,tier,cc,
     art:[mix(cc,"#000000",.55),mix(cc,"#000000",.25),"#0f0a09"],rows,hp:typeof st.health==="number"?Math.round(st.health):0,
-    name:nameOf(m),line:["Level "+lv,classLine(m),roleText(m)].filter(Boolean).join(" · "),
+    name:nameOf(m),// A long race and spec ("Windshaper Skyborne Enhancement Shaman") leaves the race off so the line isn't cut.
+    line:["Level "+lv,classLine(m).length>28&&m.race?classLine(m).replace(m.race+" ",""):classLine(m),roleText(m)].filter(Boolean).join(" · "),
     initials:nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),
     mini,num,rarity,flav:flavourOf(m),stamps:trimStamps(stampsOf(m).filter(s=>!/^\d+d$/.test(s[0]))),streak:streakOf(m),frame,first:firstEd(m),gm:isGM(m),pvp:+(m.armory||{}).rank||0}}
-function cardEl(m){
+// small: the version in the Cards view, with just the spec and class under the name.
+function cardEl(m,small){
   const d=cardData(m),[,tname,f,edge]=d.tier;
   const artStyle=d.bg?`background-image:radial-gradient(circle at 50% 45%,${d.cc}40,transparent 60%),linear-gradient(180deg,${d.art[0]}33,${d.art[2]}99),url(${d.bg})`:`background:linear-gradient(160deg,${d.art[0]},${d.art[1]} 55%,${d.art[2]})`;
   const shine=TIER_SHINE[tname]||(d.frame?"rgb(255 255 255 / .32)":undefined);
@@ -4776,7 +4805,7 @@ function cardEl(m){
         h("div",{class:"lg-foot"},
           d.gm?(()=>{const e=h("span",{class:"lg-rank"},h("span",{}),"Guild Master");e.firstChild.innerHTML=CROWN;return e})():null,
           h("span",{class:"lg-nm"},h("b",{},d.name),d.streak?flameEl(d.streak,"on-card"):null),
-          h("span",{class:"lg-type",style:`color:${mix(d.cc,"#ffffff",.3)}`},d.line.replace(/^Level \d+ · /,"")))),
+          h("span",{class:"lg-type",style:`color:${mix(d.cc,"#ffffff",.3)}`},small?[specOf(m),m.cls].filter(Boolean).join(" "):d.line.replace(/^Level \d+ \u00b7 /,"")))),
       titlesOf(m).length?h("p",{class:"lg-title",title:"Top of the guild: "+titlesOf(m).map(x=>x.t).join(", ")},h("span",{},titlesOf(m)[0].t+(titlesOf(m).length>1?" +"+(titlesOf(m).length-1):""))):h("p",{class:"lg-flav"},d.flav),
       h("div",{class:"lg-stats"},d.rows.map(x=>h("div",{class:"lg-st"},h("b",{},x.val),h("span",{},x.label),
         h("u",{},h("s",{style:`width:${x.pct.toFixed(0)}%;background:${edge}`}))))),
@@ -5295,12 +5324,16 @@ function groupFeed(items,byDay){const out=[],at=new Map();
     else parts=[who," trained ",...andList(b)];
     return{...g,parts,n:b.length}})}
 function guildFeed(){
-  const items=groupFeed(feedItems()),races=raceItems(),n=S.ui.feedAll?40:5;
-  const line=(parts,when,now)=>h("div",{class:"spread",style:"padding:.5rem 0;border-top:1px solid var(--sep);flex-wrap:nowrap;align-items:baseline"},h("span",{style:"min-width:0"},parts),h("span",{class:"small ter"+(now?" feed-now":""),style:"white-space:nowrap"},when));
-  return h("section",{class:"card","aria-labelledby":"feed-h",style:"gap:0"},h("div",{class:"spread",style:"padding-bottom:.5rem"},h("h2",{id:"feed-h"},"Guild Feed"),h("span",{class:"small ter"},"What everyone's been up to")),
-    races.map(x=>line(x.parts,"now",true)),
-    items.length?items.slice(0,n).map(x=>line(x.parts,rel(new Date(x.t).toISOString()))):races.length?null:emptyArt("scroll","Nothing yet. Level up or loot something good and it shows up here."),
-    h("div",{class:"row",style:"margin-top:.5rem"},items.length>5?h("button",{class:"btn ghost sm",onclick:()=>setUi({feedAll:!S.ui.feedAll})},S.ui.feedAll?"Show less":"Show more"):null,
+  // The first few lines leave out ordinary loot (green and below), so a good moment isn't pushed off by a pair of boots.
+  // Show more and Full history have everything. Epics, firsts, titles and 60s wear a gold edge.
+  const all=groupFeed(feedItems()),more=!!S.ui.feedAll,q=b=>b&&b.className?+((/\bq(\d)/.exec(b.className)||[])[1]||0):0,best=x=>x.k==="loot"?Math.max(0,...(x.bits||[x.bit]).map(q)):0;
+  const top=x=>x.big||x.k==="title"||best(x)>=4||(x.k==="level"&&(x.bits||[x.bit]).some(v=>+v>=60));
+  const items=more?all.slice(0,40):all.filter(x=>x.k!=="loot"||best(x)>=3).slice(0,5),races=raceItems();
+  const line=(parts,when,cls)=>h("div",{class:"feed-l"+(cls||"")},h("span",{},parts),h("span",{class:"small ter"+(cls===" now"?" feed-now":"")},when));
+  return h("section",{class:"card","aria-labelledby":"feed-h",style:"gap:0"},h("h2",{id:"feed-h",style:"margin-bottom:.375rem"},"Guild Feed"),
+    races.map(x=>line(x.parts,"now"," now")),
+    items.length?items.map(x=>line(x.parts,agoShort(new Date(x.t).toISOString()),top(x)?" top":"")):races.length?null:emptyArt("scroll","Nothing yet. Level up or loot something good and it shows up here."),
+    h("div",{class:"row",style:"margin-top:.5rem"},all.length>5?h("button",{class:"btn ghost sm",onclick:()=>setUi({feedAll:!more})},more?"Show less":"Show more"):null,
       h("a",{class:"btn ghost sm",href:"#history"},"Full history")))}
 
 /* ---------- Today ---------- */
@@ -8015,9 +8048,9 @@ function gearRow(m,name,side){const g=(m.gear||{})[name];
       g&&g.id?h("span",{class:"gs-slot"},slotBase(name)):null))}
 // "Show card": the trading card (with its Copy for Discord, title pick and flavour text) opens in a pop-up from the
 // top of the character page, so it doesn't take a whole block of the page.
-function openCard(m){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const sec=cardSection(m);
+function openCard(m,page){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const sec=cardSection(m);
   f.replaceChildren(h("div",{class:"card-dlg"},...sec.childNodes),
-    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",title:"A link that shows "+nameOf(m)+"'s card when you paste it in Discord",onclick:()=>copyCharLink(m)},"Copy link")));
+    h("div",{class:"row",style:"justify-content:flex-end"},page?h("a",{class:"btn ghost",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,onclick:()=>dlg.close()},"Open their page"):null,h("button",{type:"button",class:"btn",title:"A link that shows "+nameOf(m)+"'s card when you paste it in Discord",onclick:()=>copyCharLink(m)},"Copy link")));
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
@@ -8780,15 +8813,17 @@ function showDing({m,lv,from}){
   const tier=tierOf(lv)[1],tierUp=tier!==tierOf(from)[1]?tier:"",next=TIERS.slice().reverse().find(x=>x[0]>lv);
   const firstN=MILESTONES.filter(n=>n>from&&n<=lv).reverse().find(n=>{const f=S.firsts&&S.firsts["lv"+n];return f&&f.id===m.id});
   const lines=[lv-from>1?`Up ${lv-from} levels since you last looked.`:"",firstN?`First in the guild to level ${firstN}.`:"",tierUp?`Your card is ${tierUp.toLowerCase()} now.`:""].filter(Boolean);
-  if(!lines.length)lines.push(lv>=60?"Max level.":next?`${next[0]-lv} levels to a ${next[1].toLowerCase()} card.`:"");
-  celebrate({kind:"ding",m,lv,lines})}
+  // Dungeons whose level range starts somewhere in the levels just gained.
+  const open=DUNGEONS.filter(d=>{const lo=parseInt(d[1],10);return lo>from&&lo<=lv}).map(d=>d[0]);
+  if(open.length&&lv-from<10)lines.push((open.length>3?open.slice(0,3).join(", ")+" and "+(open.length-3)+" more are":andList(open).join("")+(open.length>1?" are":" is"))+" in range now.");
+  celebrate({kind:"ding",m,lv,lines,next})}
 // Celebrations show one at a time: each waits for the one before to close.
 const cheers=[];let cheering=false;
 function celebrate(c){cheers.push(c);if(!cheering)nextCheer()}
 function nextCheer(){const c=cheers.shift();if(!c){cheering=false;return}cheering=true;(c.kind==="guild"?milestoneToast:cardReveal)(c,()=>nextCheer())}
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 // A ding: your card starts face down and turns over, the level is pressed on, and it stays until closed (it has a button).
-function cardReveal({m,lv,lines},after){const big=lv>=60||(lines||[]).some(l=>/^First in the guild/.test(l));
+function cardReveal({m,lv,lines,next},after){const big=lv>=60||(lines||[]).some(l=>/^First in the guild/.test(l));
   const R=reducedMotion();let done=false;
   const front=cardEl(m),back=cardBack(m);back.inert=true;back.setAttribute("aria-hidden","true");
   const flip=h("div",{class:"lg-flip"+(R?"":" on")},h("div",{class:"lg-flip-in"},front,back));
@@ -8796,16 +8831,19 @@ function cardReveal({m,lv,lines},after){const big=lv>=60||(lines||[]).some(l=>/^
   else addTilt(flip);
   const close=()=>{if(done)return;done=true;root.classList.add("out");document.removeEventListener("keydown",onKey);setTimeout(()=>{root.remove();after()},200)};
   const dlg=h("div",{class:"cr-stage",role:"dialog","aria-modal":"true","aria-labelledby":"cr-t",tabindex:"-1"},
-    h("div",{class:"cr-card"},flip,h("span",{class:"cr-seal","aria-hidden":"true"},h("span",{},h("small",{},"Level"),String(lv)))),
-    h("p",{class:"cr-t",id:"cr-t"},nameOf(m)+" reached level "+lv),lines.length&&lines[0]?h("p",{class:"cr-s"},lines.join(" ")):null,
+    h("div",{class:"cr-card"},h("i",{class:"cr-rays","aria-hidden":"true"}),flip,h("span",{class:"cr-seal","aria-hidden":"true"},h("span",{},h("small",{},"Level"),String(lv)))),
+    h("p",{class:"cr-t",id:"cr-t"},nameOf(m)+" reached level "+lv),lines.length&&lines[0]?h("p",{class:"cr-s"},lines.join(" ")):lv>=60?h("p",{class:"cr-s"},"That's the lot. Max level."):null,
+    // How far to the next card metal, filling up in that metal's own colours.
+    next?(()=>{const lo=tierOf(lv)[0],n=next[0]-lv;return h("div",{class:"cr-next"},h("span",{class:"cr-bar","aria-hidden":"true"},h("i",{style:`width:${Math.max(6,Math.round((lv-lo)/(next[0]-lo)*100))}%;background:linear-gradient(90deg,${next[2][1]},${next[2][0]} 60%,${next[2][2]})`})),
+      h("span",{},n+(n===1?" level":" levels")+" to a "+next[1].toLowerCase()+" card"))})():null,
     h("div",{class:"cr-act"},h("button",{class:"btn primary",type:"button",onclick:()=>copyCard(m)},"Copy for Discord"),h("button",{class:"btn",type:"button",onclick:close},"Close")));
   const root=h("div",{class:"cr"},h("div",{class:"cr-scrim",onclick:close}),dlg);
   const onKey=e=>{if(e.key==="Escape"){e.preventDefault();close();return}
     if(e.key==="Tab"){const f=[...dlg.querySelectorAll("button")],i=f.indexOf(document.activeElement);
       if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}};
   document.addEventListener("keydown",onKey);document.body.append(root);setTimeout(()=>{if(!done)dlg.focus({preventScroll:true})},60)
-  // The big ones get a burst of gold as the seal lands.
-  if(big)setTimeout(()=>{if(!done)goldBurst(root.querySelector(".cr-seal"))},R?0:1000)}
+  // A burst of gold as the seal lands, bigger for the big ones.
+  setTimeout(()=>{if(!done)goldBurst(root.querySelector(".cr-seal"),big?30:10)},R?0:1000)}
 // A guild milestone: the player-frame toast with the guild's blood drop. Waits while pointed at, focused, dragged or in a hidden tab.
 function milestoneToast({badge,title,sub},after){
   let done=false,left=4400,t0=0,timer=0;const why=new Set();
