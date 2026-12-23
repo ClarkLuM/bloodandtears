@@ -13,13 +13,13 @@
 <meta property="og:title" content="Blood and Tears">
 <meta property="og:description" content="Horde guild on WoW Forever. Roster, dungeons, professions, records and the Hall of Firsts.">
 <meta property="og:url" content="https://bloodandtears.web.app/">
-<meta property="og:image" content="https://bloodandtears.web.app/og-gingerbread.png">
+<meta property="og:image" content="https://bloodandtears.web.app/og-gingerbread.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Blood and Tears, a Horde guild on WoW Forever">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://bloodandtears.web.app/og-gingerbread.png">
+<meta name="twitter:image" content="https://bloodandtears.web.app/og-gingerbread.png?v=2">
 <script>try{const t=localStorage.getItem("lg-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -6815,38 +6815,40 @@ function raidRecapPng(rs,picked){const every=wlBossList(rs),bosses=picked?every.
   const top=(r,f,list,n,heal)=>(list||[]).filter(x=>wclMember(r,x[0])&&(!heal||x[2]>(((f.dmg||[]).find(d=>d[0]===x[0])||[])[2]||0))).sort((a,b)=>b[2]-a[2]).slice(0,n);
   for(const b of bosses){b.kill=b.pulls.find(f=>f.kill);b.show=wlShown(b);const f=b.show&&(b.show.dmg||[]).length?b.show:null;
     b.heal=f?top(b.r,f,f.heal,6,1):[];b.dmg=f?top(b.r,f,f.dmg,10).filter(d=>!b.heal.some(x=>x[0]===d[0])):[];b.rows=Math.max(b.dmg.length,b.heal.length)}
-  const r0=rs[0],rowH=26,W=720,hOf=b=>44+(b.rows?b.rows*rowH+8:0)+10,mvp=wclMvp(rs),H=104+(mvp?44:0)+bosses.reduce((a,b)=>a+hOf(b),0)+56;
-  const down=new Set(every.filter(b=>b.pulls.some(f=>f.kill)).map(b=>b.boss)).size,total=Math.max(down,...rs.map(r=>(r.bosses||[]).length)),deaths=every.reduce((a,b)=>a+b.pulls.reduce((s,f)=>s+(f.dead||[]).filter(n=>wclMember(b.r,n)).length,0),0);
+  // Six bosses or more go two across, so a long night isn't a tall thin strip Discord shrinks until nobody can read it.
+  const two=bosses.length>5,lines=[];for(let i=0;i<bosses.length;i+=two?2:1)lines.push(bosses.slice(i,i+(two?2:1)));
+  const r0=rs[0],rowH=26,W=two?1240:720,cw=two?(W-48-16)/2:W-48,hOf=l=>44+Math.max(...l.map(b=>b.rows?b.rows*rowH+8:0))+10,mvp=wclMvp(rs),H=104+(mvp?44:0)+lines.reduce((a,l)=>a+hOf(l),0)+(two?6*(lines.length-1):0)+56;
+  const down=new Set(every.filter(b=>b.pulls.some(f=>f.kill)).map(b=>b.boss)).size,total=Math.max(down,wclBosses(r0.zone).total),deaths=every.reduce((a,b)=>a+b.pulls.reduce((s,f)=>s+(f.dead||[]).filter(n=>wclMember(b.r,n)).length,0),0);
   const day=new Date(r0.start).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"});
-  const sub=[day,down+(total?" of "+total:"")+(down===1&&!total?" boss":" bosses")+" down",deaths?deaths+(deaths===1?" death":" deaths"):null].filter(Boolean).join(" · ");
+  const sub=[day,down+(total?" of "+total:"")+((total||down)===1?" boss":" bosses")+" down",deaths?deaths+(deaths===1?" guildie death":" guildie deaths"):null].filter(Boolean).join(" · ");
   return pngSheet({sheet:{name:(knownRaid(r0.zone)||[r0.zone||r0.title])[0],sub}},W,H,"Raid recap",async({x,W,rr,body,disp,top:y0})=>{
     const all=bosses.flatMap(b=>[...b.dmg,...b.heal].map(([n,c])=>{const m=wclMember(b.r,n);return m?m.cls:c})),icon={};
     await Promise.all([...new Set(all)].filter(c=>CLASSES[c]).map(async c=>{icon[c]=await pngImg(`https://wow.zamimg.com/images/wow/icons/medium/classicon_${String(c).toLowerCase()}.jpg`)}));
-    let y=y0;const colW=(W-72-16)/2;
+    let y=y0;const colW=(cw-24-16)/2;
     // Raid MVP: best average parse of the night, on a gold strip above the bosses.
     if(mvp){const cc=CLASSES[mvp.m.cls]||"#bfaea9",my=y+17;rr(24,y,W-48,34,10);x.fillStyle="rgba(212,166,92,.14)";x.fill();x.lineWidth=1;x.strokeStyle="rgba(212,166,92,.55)";x.stroke();
       x.textBaseline="middle";x.fillStyle="#e8c987";x.font=body(800,12);x.fillText("RAID MVP",38,my+1);let nx=38+x.measureText("RAID MVP").width+14;
       const ico=CLASSES[mvp.m.cls]?await pngImg(`https://wow.zamimg.com/images/wow/icons/medium/classicon_${mvp.m.cls.toLowerCase()}.jpg`):null;
       if(ico){x.save();x.beginPath();x.arc(nx+8,my,8,0,7);x.clip();x.drawImage(ico,nx,my-8,16,16);x.restore();nx+=22}
       x.fillStyle=cc;x.font=body(700,15);x.fillText(nameOf(mvp.m),nx,my+1);
-      x.textAlign="right";x.fillStyle="#bfaea9";x.font=body(500,13);const tail=" average parse over "+mvp.n+(mvp.n===1?" kill":" kills"),tw=x.measureText(tail).width;x.fillText(tail,W-38,my+1);
+      x.textAlign="right";x.fillStyle="#bfaea9";x.font=body(500,13);const tail=mvp.n===1?" parse on the one ranked kill":" average parse over "+mvp.n+" kills",tw=x.measureText(tail).width;x.fillText(tail,W-38,my+1);
       x.fillStyle=parseCol(mvp.p);x.font=body(800,15);x.fillText(String(mvp.p),W-38-tw-2,my+1);x.textAlign="left";x.textBaseline="alphabetic";y+=44}
     const row=(b,[n,c,v],X,yy,max,kind)=>{const m=wclMember(b.r,n),cls=m?m.cls:c,cc=CLASSES[cls]||"#bfaea9",p=((b.show.parse||[]).find(z=>z[0]===n)||[])[1];
       rr(X,yy,colW,rowH-4,6);x.fillStyle="rgba(255,255,255,.03)";x.fill();rr(X,yy,Math.max(14,colW*v/max),rowH-4,6);x.fillStyle=cc+"30";x.fill();
       const my=yy+(rowH-4)/2;let nx=X+6;if(icon[cls]){x.save();x.beginPath();x.arc(nx+8,my,8,0,7);x.clip();x.drawImage(icon[cls],nx,my-8,16,16);x.restore();nx+=22}
-      x.textBaseline="middle";x.textAlign="left";x.fillStyle=cc;x.font=body(600,13);x.fillText(pngFit(x,m?nameOf(m):n,colW-(nx-X)-120),nx,my+1);
-      x.textAlign="right";let rx=X+colW-8;if(p!=null){x.fillStyle=parseCol(p);x.font=body(800,13);x.fillText(String(p),rx,my+1);rx-=28}
+      x.textBaseline="middle";x.textAlign="left";x.fillStyle=cc==="#0070dd"||cls==="Shaman"?"#4aa3ff":cc;x.font=body(600,13);x.fillText(pngFit(x,m?nameOf(m):n,colW-(nx-X)-(p!=null?104:76)),nx,my+1);
+      x.textAlign="right";let rx=X+colW-8;if(p!=null){x.fillStyle=({"#0070ff":"#4aa3ff","#a335ee":"#c07bf5"})[parseCol(p)]||parseCol(p);x.font=body(800,13);x.fillText(String(p),rx,my+1);rx-=28}
       x.fillStyle="#efe6e2";x.font=body(700,13);x.fillText(fmtN(perSec(v,b.show.ms))+" "+kind,rx,my+1);x.textAlign="left";x.textBaseline="alphabetic"};
-    for(const b of bosses){const hh=hOf(b)-10,gold=b.show&&b.show.kill;rr(24,y,W-48,hh,10);x.fillStyle=gold?"rgba(212,166,92,.07)":"rgba(255,255,255,.03)";x.fill();x.lineWidth=1;x.strokeStyle=gold?"rgba(212,166,92,.45)":"rgba(255,255,255,.08)";x.stroke();
-      x.fillStyle=gold?"#e8c987":"#efe6e2";x.font=disp(19);x.fillText(pngFit(x,b.boss,W-330),38,y+28);
+    for(const l of lines){for(const[k,b]of l.entries()){const X=24+k*(cw+16),R=X+cw-14,hh=hOf(l)-10,gold=b.show&&b.show.kill;rr(X,y,cw,hh,10);x.fillStyle=gold?"rgba(212,166,92,.07)":"rgba(255,255,255,.03)";x.fill();x.lineWidth=1;x.strokeStyle=gold?"rgba(212,166,92,.45)":"rgba(255,255,255,.08)";x.stroke();
+      x.fillStyle=gold?"#e8c987":"#efe6e2";x.font=disp(19);x.fillText(pngFit(x,b.boss,cw-282),X+14,y+28);
       x.textAlign="right";x.font=body(600,13);
-      if(b.show&&!b.show.kill&&b.kill){x.fillStyle="#bfaea9";x.fillText("Pull "+pullNo(b.r,b.show)+" · wipe at "+Math.round(b.show.pct||100)+"% left · "+mss(b.show.ms)+" in",W-38,y+27)}
-      else if(b.kill){x.fillStyle="#d4a65c";x.fillText("Killed in "+mss(b.kill.ms)+(b.pulls.length>1?" · pull "+pullNo(b.r,b.kill):" · first try"),W-38,y+27)}
-      else{x.fillStyle="#bfaea9";x.fillText("Not down yet · best "+Math.round(Math.min(...b.pulls.map(f=>f.pct||100)))+"% left · "+b.pulls.length+(b.pulls.length===1?" pull":" pulls"),W-38,y+27)}
+      if(b.show&&!b.show.kill&&b.kill){x.fillStyle="#bfaea9";x.fillText("Pull "+pullNo(b.r,b.show)+" · wipe at "+Math.round(b.show.pct||100)+"% left · "+mss(b.show.ms)+" in",R,y+27)}
+      else if(b.kill){x.fillStyle="#d4a65c";x.fillText("Killed in "+mss(b.kill.ms)+(b.pulls.length>1?" · pull "+pullNo(b.r,b.kill):" · first try"),R,y+27)}
+      else{x.fillStyle="#bfaea9";x.fillText("Not killed · best "+Math.round(Math.min(...b.pulls.map(f=>f.pct||100)))+"% left · "+b.pulls.length+(b.pulls.length===1?" pull":" pulls"),R,y+27)}
       x.textAlign="left";
       if(b.rows){const yy=y+42,dm=b.dmg.length?b.dmg[0][2]:1,hm=b.heal.length?b.heal[0][2]:1;
-        b.dmg.forEach((e,i)=>row(b,e,36,yy+i*rowH,dm,"dps"));b.heal.forEach((e,i)=>row(b,e,36+colW+16,yy+i*rowH,hm,"hps"))}
-      y+=hOf(b)}})}
+        b.dmg.forEach((e,i)=>row(b,e,X+12,yy+i*rowH,dm,"dps"));b.heal.forEach((e,i)=>row(b,e,X+12+colW+16,yy+i*rowH,hm,"hps"))}
+      }y+=hOf(l)+(two?6:0)}})}
 // Getting better: their last kill of a boss against the one before, as a green or red arrow and a percentage.
 function wclTrend(hist){const l=(hist||[]).slice().sort((a,b)=>a.t-b.t);if(l.length<2)return null;const a=l[l.length-2].v,b=l[l.length-1].v;if(!a)return null;
   const d=Math.round((b-a)/a*100);if(!d)return h("span",{class:"wl-tr"},"Same as last kill");
