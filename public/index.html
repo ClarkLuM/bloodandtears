@@ -2849,13 +2849,13 @@ html.vt-theme::view-transition-old(root){z-index:0}html.vt-theme::view-transitio
 :root:not([data-theme="light"]) .parse{color:color-mix(in srgb,var(--pc) 72%,#fff)}
 /* Light mode: words that were too pale to read. */
 :root[data-theme="light"] .wlc-t b[style]{color:color-mix(in oklab,var(--tc,currentColor) 45%,#2a1d1a)!important}
-:root[data-theme="light"] .wl-tr.up{color:#23703a}:root[data-theme="light"] :is(.wl-tr.down,.wl-behind){color:#a3302c}
+:root[data-theme="light"] :is(.wl-tr.up,.wl-ahead){color:#23703a}:root[data-theme="light"] :is(.wl-tr.down,.wl-behind){color:#a3302c}
 :root[data-theme="light"] .wlc-chart [style*="--tc"]{fill:color-mix(in oklab,var(--tc) 45%,#2a1d1a)}
 :root[data-theme="light"] .ft-tag:not(.big){color:#7a4a1c;border-color:#c79a4a}
 :root[data-theme="light"] .rp-tag.gold{background:#f0cf8b;color:#2a1d1a}
 :root[data-theme="light"] .rh-tag{background:#e3e5ff;color:#2f3799;border-color:#7c86ff}
 :root[data-theme="light"] .rrc{background:var(--raised)}:root[data-theme="light"] .rrc-p{color:var(--text)}
-.wl-behind{color:#e98a8a}
+.wl-behind{color:#e98a8a}.wl-ahead{color:#8fc98a}
 /* The gold clasp marks a section with a heading. The numbers strip right under a page banner, and the lone link at the
    foot of Records, go without. */
 main .card.rd-nums::before,main section.card.rd-nums::after,main .card.rec-link::before,main .card.rec-link::after{content:none!important}
@@ -6698,7 +6698,7 @@ function wclRivalLine(m){const r=wclRival(m);if(!r)return null;const mine=isMine
   const what=r.same?"closest "+(r.m.cls||"").toLowerCase():r.heal?"closest healer":"closest damage dealer";
   return h("p",{class:"wl-rival small",title:"Rival: the "+what+" by average parse"},h("span",{class:"wl-rival-k"},"⚔ Rival"),charLink(r.m),
     h("span",{class:"ter"},"averages "+r.v+", "+(mine?"you":String(nameOf(m)).split(" ")[0])+(mine?" average ":" averages ")+r.me),
-    h("b",{class:gap<0?"wl-behind":null,style:gap>0?"color:var(--success-text,#8fc98a)":null},gap>0?gap+" ahead":gap<0?(-gap)+" behind":"dead level"))}
+    h("b",{class:gap<0?"wl-behind":gap>0?"wl-ahead":null},gap>0?gap+" ahead":gap<0?(-gap)+" behind":"dead level"))}
 // Your last raid night, on the Roster for your own character (Clark, 21 Dec 2026): your parse on each boss, deaths,
 // where you placed in your role by average parse, new personal bests, and a Copy picture for Discord. For a week.
 // It's the newest logged night they were in, on any of their characters. A log can come without parses (the Hyjal pug,
