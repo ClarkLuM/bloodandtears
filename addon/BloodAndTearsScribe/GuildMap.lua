@@ -1,6 +1,6 @@
 -- Blood and Tears Scribe: guildies on the world map (0.24.0).
 -- Two things are drawn. The guild list says which zone everyone online is in, so on a continent map (or all of Azeroth) they get a dot in
--- that zone or at their dungeon's entrance, and on a zone map a line by the scribe's button says who else is there: that needs
+-- that zone or at their dungeon's entrance, and on a zone map hovering the scribe's button names who else is there: that needs
 -- nothing from them.
 -- A guildie who runs the scribe and shares where they are is a dot in the right spot instead.
 -- Sharing goes to the guild only and stops inside dungeons, raids and battlegrounds. Everything here is on until it's
@@ -294,21 +294,10 @@ local function setup()
     p:SetPoint("CENTER", canvas, "TOPLEFT", x * canvas:GetWidth() / scale, -y * canvas:GetHeight() / scale)
     p:Show()
   end
-  -- The line on a zone map, next to the scribe's button (the bottom-left corner has the game's coordinates), for guildies who are somewhere in this zone but don't share a spot.
-  local note = CreateFrame("Frame", nil, holder); note:SetFrameStrata("HIGH"); note:SetFrameLevel((holder:GetFrameLevel() or 1) + 50)
-  note:EnableMouse(true); note:Hide()
-  local bg = note:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(); bg:SetColorTexture(0, 0, 0, 0.6)
-  note.t = note:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); note.t:SetPoint("LEFT", 8, 0)
-  note:SetScript("OnEnter", function(self)
-    tip:SetOwner(self, "ANCHOR_TOPLEFT"); tip:SetText("Somewhere in this zone", 1, 0.82, 0)
-    for _, o in ipairs(self.who) do tip:AddLine(line(o), 1, 1, 1) end
-    tip:Show()
-  end)
-  note:SetScript("OnLeave", function() tip:Hide() end)
-
+  local inZone = {}   -- on a zone map: guildies somewhere in it whose spot isn't known, for the button's hover
   local function redraw()
     for i = 1, #pins do pins[i]:Hide() end
-    used = 0; note:Hide()
+    used = 0; inZone = {}
     if not map:IsShown() then return end
     local shown = map:GetMapID()
     if not shown then return end
@@ -332,18 +321,13 @@ local function setup()
       end
       put(p, b.x, b.y)
     end
-    if #here > 0 then
-      note.who = here
-      note.t:SetText(#here == 1 and (nameIn(here[1].name, here[1].class) .. " is in this zone") or (#here .. " guildies are in this zone"))
-      note:SetSize(note.t:GetStringWidth() + 16, 20); note:Show()
-    end
+    inZone = here
   end
   draw = function() if map:IsShown() then pcall(redraw) end end
   ui.drawMap = redraw
 
   -- The button on the map: click shows or hides guildies, right-click shares where you are.
   local b = CreateFrame("Button", nil, holder); b:SetSize(28, 28); b:SetPoint("BOTTOMRIGHT", holder, "BOTTOMRIGHT", -6, 78)
-  note:SetPoint("RIGHT", b, "LEFT", -6, 0)
   b:SetFrameStrata("HIGH"); b:SetFrameLevel((holder:GetFrameLevel() or 1) + 50)
   b.ring = disc(b, "BACKGROUND", 0, 0.85, 0.66, 0.3)
   b.icon = b:CreateTexture(nil, "ARTWORK"); b.icon:SetPoint("TOPLEFT", 3, -3); b.icon:SetPoint("BOTTOMRIGHT", -3, 3)
@@ -360,6 +344,13 @@ local function setup()
     local db = DB(); if not db then return end
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("Guildies on the map")
+    if #inZone > 0 then
+      GameTooltip:AddLine("Somewhere in this zone:", 0.6, 0.6, 0.6)
+      for i, o in ipairs(inZone) do
+        if i > 15 then GameTooltip:AddLine("and " .. (#inZone - 15) .. " more", 0.6, 0.6, 0.6); break end
+        GameTooltip:AddLine(line(o), 1, 1, 1)
+      end
+    end
     GameTooltip:AddLine(db.ui.mapShow ~= false and "Click: hide them" or "Click: show them", 1, 1, 1)
     GameTooltip:AddLine(db.ui.mapShare and "Right-click: stop sharing where you are" or "Right-click: share where you are", 1, 1, 1)
     GameTooltip:AddLine(db.ui.mapShare and "Guildies with the scribe see your spot, except in dungeons, raids and battlegrounds."
