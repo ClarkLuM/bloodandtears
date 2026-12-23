@@ -2482,6 +2482,12 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .btn.primary{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gilt) 55%,transparent)}
 
 /* Feedback card: a gold-framed note that slides up from the bottom corner, like a quest-giver's popup */
+/* Join with the Scribe: three numbered steps in one card. */
+.sj{max-width:46rem}.sj-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.sj-step{display:flex;gap:1rem;padding:1.125rem 0;border-top:1px solid var(--sep)}.sj-step:first-child{border-top:0;padding-top:.25rem}.sj-step:last-child{padding-bottom:.25rem}
+.sj-n{flex:none;width:2rem;height:2rem;border:1px solid var(--gilt);border-radius:50%;display:grid;place-items:center;font:400 1.0625rem/1 var(--display,var(--body));color:var(--text)}
+.sj-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:.625rem}.sj-b h2{margin:0;line-height:2rem}.sj-b p{margin:0;max-width:36rem}
+@media (max-width:640px){.sj-step{gap:.75rem}}
 .foot-links{display:flex;gap:1.25rem;flex-wrap:wrap}
 .fb-card{position:fixed;z-index:19;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));width:min(26rem,calc(100vw - 2rem));
   display:flex;flex-direction:column;gap:.625rem;padding:1.125rem 1.25rem 1.25rem;background:linear-gradient(180deg,#1f1710,#130e0a);color:#efe4d2;
@@ -3414,6 +3420,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-23","Join with the Scribe","The guild's own addon is on CurseForge. Install it, play as normal, and your recipes, dungeon runs and drops find their way to the site.","#scribe"],
   ["2026-12-23","Easier on your phone","Pop-ups have a close button that stays put, and Save is always in reach. On the raid calendar you can tap the whole day, past nights show who really came, and raid pages say if you're going. The site also opens faster on mobile data. Character cards, and the gear and professions pictures, have a new look too.","#raids"],
   ["2026-12-23","Professions moved into Records","Need something made? Tap the row at the top of Records to find a crafter. Search and old links still find it too.","#records"],
   ["2026-12-23","Less scrolling","Dungeons, Raids and Records are shorter. The dungeon list ticks off the ones you have stamped, raid nights open one boss at a time on phones, and long lists on Records fold up until you tap them.","#lfg"],
@@ -3579,7 +3586,7 @@ function header(page){
       h("button",{class:"btn quiet srch-btn",type:"button",onclick:openSearch,"aria-label":"Search the site",title:"Search (press /)"},
         srchIcon(),h("span",{class:"srch-l"},"Search"),h("span",{class:"srch-ph","aria-hidden":"true"},h("span",{class:"sp-long"},"Search guildies, items, recipes"),h("span",{class:"sp-short"},"Search")),h("kbd",{class:"srch-k"},"/")),
       // Device requests waiting on you: a small key with a count, which opens them (they used to be a card on the Roster).
-      (()=>{const n=askList().length;return n?h("button",{class:"btn quiet ask-btn",type:"button",onclick:openAsks,"aria-label":n+(n===1?" device request":" device requests")+" waiting",title:"Device requests waiting"},
+      (()=>{const n=askList().length+scribeAskList().length;return n?h("button",{class:"btn quiet ask-btn",type:"button",onclick:openAsks,"aria-label":n+(n===1?" request":" requests")+" waiting",title:"Requests waiting"},
         ic("key","ask-ic"),h("span",{class:"ask-n"},String(n))):null})(),
       h("button",{class:"btn quiet wn-btn",type:"button",onclick:openWhatsNew,"aria-label":wnFresh().length?"What's new (new things to see)":"What's new",title:"What's new on the site"},
         ic("new","wn-ic"),h("span",{class:"wn-l"},"What's new"),wnFresh().length?h("span",{class:"wn-pip","aria-hidden":"true"}):null),
@@ -4172,7 +4179,7 @@ function markVisit(){if(visitMarked||!S.loaded||!S.user)return;visitMarked=true;
   for(const m of S.members.filter(owns))if(!(Date.parse(m.visitedAt||"")>now-12*36e5))updateDoc(charRef(m),{visitedAt:new Date(now).toISOString()}).catch(()=>{})}
 // Page opens: each device counts once per page per day (views/<Perth day>_<page>, n). Nothing about who is kept.
 // Only pages that still exist (Today, Weekly recap and Guild level were taken off the site).
-const VIEW_PAGES={roster:"Roster",lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",activity:"Activity",
+const VIEW_PAGES={scribe:"Join with the Scribe",roster:"Roster",lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",activity:"Activity",
   char:"Character pages"};
 function countView(page){
   if(!S.user||!VIEW_PAGES[page]||IS_PREVIEW)return;const day=perthDay();let seen={};
@@ -7644,6 +7651,40 @@ function viewDiscord(){const tok=(location.hash.match(/^#discord\/([\w-]{10,40})
   return h("section",{class:"card",style:"max-width:34rem;margin:2rem auto;gap:.75rem"},h("h2",{},"Link your Discord"),body)}
 async function linkDc(tok,id){S.dcLink={tok,busy:true};render();
   try{S.dcLink={tok,done:(await httpsCallable(fns,"linkDiscord")({token:tok,id})).data||{}}}catch(e){S.dcLink={tok,err:e.message||"That didn't work. Try again."}}render()}
+/* ---------- Join with the Scribe ---------- */
+// #scribe: how a guildie gets the Scribe addon and helps fill in the site (Clark, 23 Dec 2026, once it was on CurseForge).
+// Steps 1 and 2 are enough: Scribes share their notes in game, and whoever uploads carries them all. Step 3 is for people
+// who also want to upload from their own computer. An officer says yes first, since an upload can change anyone's page.
+const SCRIBE_CF="https://www.curseforge.com/wow/addons/blood-and-tears-scribe";
+async function askScribe(m,cancel){
+  if(!fns){toast("That isn't switched on yet.");return}
+  S.ui.scAsk=true;render();
+  try{const d=(await httpsCallable(fns,"askScribe")({id:m.id,cancel:!!cancel})).data||{};
+    toast(cancel?"Request cancelled":d.already?"You can upload already":"Asked. You can upload once an officer says yes")}
+  catch(x){toast(x&&x.message&&!/internal|not.found/i.test(x.message)?x.message:"Couldn't ask just now. Try again in a bit.")}
+  S.ui.scAsk=false;render()}
+function viewScribe(){const m=me(),can=isOfficer()||isScribe(),asked=m&&(S.scribeAsks||{})[m.id],busy=!!S.ui.scAsk;
+  const mine=S.user&&(S.helpers||{})[S.user.uid];
+  const step=(n,title,...kids)=>h("li",{class:"sj-step"},h("span",{class:"sj-n","aria-hidden":"true"},String(n)),h("div",{class:"sj-b"},h("h2",{},title),...kids));
+  let third;
+  if(can)third=[mine&&mine.up?h("p",{},h("i",{class:"on-dot","aria-hidden":"true"}),"It's working. Your last upload was "+ago(mine.up)+"."):
+      h("p",{},"You're set to upload. On the Windows computer you play on, download the helper and double-click it. It then sends your notes by itself."),
+    h("div",{class:"row"},h("button",{type:"button",class:mine&&mine.up?"btn":"btn primary",onclick:openAutoUpload},"Set up automatic upload"),scribePick())];
+  else if(!m)third=[h("p",{},"On the computer you play on, tell the site which character is yours. Then you can ask to upload."),claimPanel()];
+  else if(asked)third=[h("p",{role:"status"},"You asked as ",h("b",{},nameOf(m)),", "+(ago(asked)||"just now")+". It's waiting on "+officerNames()+" to say yes. After that, the upload button shows up here."),
+    h("div",{},h("button",{type:"button",class:"btn sm ghost",disabled:busy,onclick:()=>askScribe(m,true)},"Cancel"))];
+  else third=[h("p",{},"Want your own notes to go straight to the site? Ask once, and when an officer says yes you can set it up here."),
+    h("div",{},h("button",{type:"button",class:"btn",disabled:busy,onclick:()=>askScribe(m)},busy?"Asking…":"Ask to upload as "+nameOf(m)))];
+  return[h("div",{class:"page-head"},h("div",{},h("h1",{},"Join with the Scribe"),
+      h("p",{class:"sub"},"The Scribe is our guild's own addon. It notes who's on, dungeon runs, drops and recipes, and the site fills itself in from that."))),
+    h("section",{class:"card sj","aria-label":"How to join"},h("ol",{class:"sj-list"},
+      step(1,"Get the addon",h("p",{},"In the CurseForge app, search for ",h("b",{},"Blood and Tears Scribe")," and press Install."),
+        h("div",{},h("a",{class:"btn primary",href:SCRIBE_CF,target:"_blank",rel:"noopener"},"Get it on CurseForge"))),
+      step(2,"Play as normal",h("p",{},"Log in on your Blood and Tears character and open each of your profession windows once, so guildies can find you as a crafter."),
+        h("p",{},"That's all you need to do. When another guildie with the Scribe is online, the two share notes in game, and they reach the site from there.")),
+      step(3,can?"Upload your notes":"Upload your own notes (optional)",...third))),
+    h("p",{class:"small ter",style:"margin:0"},"It only notes what anyone in the guild can already see, plus your own professions, recipes and time played. You can switch sharing off in the addon. ",
+      h("button",{type:"button",class:"foot-link",style:"padding:0;min-height:0",onclick:openPrivacy},"What the site keeps"))]}
 /* ---------- About the guild ---------- */
 // Guild basics (officers edit them), shown on the roster.
 function aboutCard(inner){
@@ -7798,6 +7839,7 @@ function viewChar(coll,id){
         ["Copy link for Discord",()=>copyCharLink(m)],
         !m.isAlt&&owns(m)?["Add another of my characters",()=>openAddMine(m)]:null,
         !m.isAlt&&owns(m)?["Use on another device",()=>makeCode(m)]:null,
+        !m.isAlt&&owns(m)?["Join with the Scribe",()=>{location.hash="#scribe"}]:null,
         !m.isAlt&&(can||isOfficer())?["Take off the site (opt out)",()=>openOptOut(m)]:null,
         isOfficer()&&!m.isAlt?["",null,"Officers"]:null,
         isOfficer()&&!m.isAlt&&Array.isArray(m.owners)&&!owns(m)?[isOfficerChar(m)?"Remove officer":"Make officer",()=>setOfficer(m,!isOfficerChar(m))]:null,
@@ -8309,10 +8351,11 @@ function downloadAddonFile(){
   toast("Saved SiteData.lua. Put it in the BloodAndTearsScribe addon folder, replacing the one there, then /reload in game.")}
 // The guild scribe, for the sync Details panel: when its file was last uploaded, and the buttons (upload for officers
 // and guild scribes, the addon's data file for anyone).
+function scribePick(cls){
+  const inp=h("input",{type:"file",accept:".lua,text/plain",class:"visually-hidden",id:"scribe-file",onchange:e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(file)sendScribeFile(file)}});
+  return[inp,h("label",{for:"scribe-file",class:cls||"btn ghost",title:"In your WoW folder: _forever_\\WTF\\Account\\<account>\\SavedVariables\\BloodAndTearsScribe.lua"},"Upload the scribe file")]}
 function scribeParts(){const sc=S.scribe,can=isOfficer()||isScribe();
-  const tip="In your WoW folder: _forever_\\WTF\\Account\\<account>\\SavedVariables\\BloodAndTearsScribe.lua";
-  const up=!can?[]:(()=>{const inp=h("input",{type:"file",accept:".lua,text/plain",class:"visually-hidden",id:"scribe-file",onchange:e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(file)sendScribeFile(file)}});
-      return[inp,h("label",{for:"scribe-file",class:"btn sm ghost",title:tip},"Upload the scribe file")]})();
+  const up=!can?[h("a",{class:"btn sm ghost",href:"#scribe"},"Join with the Scribe")]:[scribePick("btn sm ghost")];
   return{file:sc&&sc.up?"From "+(sc.by||"an officer")+", uploaded "+ago(sc.up):can?"No file yet":null,helpers:helperParts(),
     btns:[...up,h("button",{class:"btn sm ghost",type:"button",title:"A snapshot of the site for the Scribe addon: passports, professions, recipes, alts, titles",onclick:downloadAddonFile},"Download for the addon"),
       can?h("button",{class:"btn sm ghost",type:"button",title:"A small helper for your Windows computer that uploads the scribe file and fetches the addon's site data by itself",onclick:openAutoUpload},"Set up automatic upload"):null]}}
@@ -8471,10 +8514,10 @@ const isOfficerChar=m=>!!(S.officers&&Array.isArray(S.officers.members)&&S.offic
 // Guild scribes: guildies an officer trusts to upload the addon's file, and nothing else (guild/officers.scribeUids).
 const isScribe=()=>!!S.user&&!!S.officers&&Array.isArray(S.officers.scribeUids)&&S.officers.scribeUids.includes(S.user.uid);
 const isScribeChar=m=>!!(S.officers&&Array.isArray(S.officers.scribes)&&S.officers.scribes.includes(m.id));
-async function setScribe(m,on){
-  if(!fns){toast("That isn't switched on yet.");return}
-  try{await httpsCallable(fns,"setScribe")({id:m.id,on});toast(on?nameOf(m)+" can upload the scribe file now, from any device they've linked.":nameOf(m)+" isn't a guild scribe any more.")}
-  catch(x){toast(x&&x.message&&!/internal/i.test(x.message)?x.message:"Couldn't change that. Try again in a bit.")}}
+async function setScribe(m,on){const was=isScribeChar(m);
+  if(!fns){toast("That isn't switched on yet.");return false}
+  try{await httpsCallable(fns,"setScribe")({id:m.id,on});toast(on?nameOf(m)+" can upload the scribe file now, from any device they've linked.":was?nameOf(m)+" isn't a guild scribe any more.":"Declined");return true}
+  catch(x){toast(x&&x.message&&!/internal/i.test(x.message)?x.message:"Couldn't change that. Try again in a bit.");return false}}
 async function setOfficer(m,on){
   if(!fns){toast("That isn't switched on yet.");return}
   toast(on?"Making "+nameOf(m)+" an officer…":"Removing "+nameOf(m)+" as an officer…");
@@ -8591,13 +8634,21 @@ const askRow=m=>{const r=reqOf(m);return h("div",{class:"ask-row"},h("span",{},h
   h("div",{class:"row"},h("button",{class:"btn sm primary",type:"button",onclick:e=>answerAsk(m,true,e.currentTarget.closest(".ask-row"))},"Approve"),h("button",{class:"btn sm ghost",type:"button",onclick:e=>answerAsk(m,false,e.currentTarget.closest(".ask-row"))},"Decline")))};
 // Requests waiting on you: officers see every one, everyone else sees the ones for their own characters.
 const askList=()=>S.members.filter(m=>reqOf(m)&&!myReq(m)&&(isOfficer()||owns(m)));
+// Guildies asking to upload their Scribe notes (#scribe). Only officers answer these.
+const scribeAskList=()=>isOfficer()?Object.keys(S.scribeAsks||{}).map(memberById).filter(m=>m&&!isScribeChar(m)&&!isOfficerChar(m)):[];
+const scribeAskRow=m=>{const go=on=>async e=>{const row=e.currentTarget.closest(".ask-row");for(const b of row.querySelectorAll("button"))b.disabled=true;
+    if(await setScribe(m,on)){delete S.scribeAsks[m.id];render()}if($("#dlg").open&&openAsks.fill)openAsks.fill()};
+  return h("div",{class:"ask-row"},h("span",{},h("b",{},nameOf(m)),h("span",{class:"small ter"}," · asked "+(ago(S.scribeAsks[m.id])||"just now"))),
+    h("div",{class:"row"},h("button",{class:"btn sm primary",type:"button",onclick:go(true)},"Approve"),h("button",{class:"btn sm ghost",type:"button",onclick:go(false)},"Decline")))};
 // They open from the key in the header, in the usual pop-up; it closes by itself once the last one is answered.
 function openAsks(){const dlg=$("#dlg"),f=$("#dlgForm");
-  const fill=()=>{const l=askList();if(!l.length){if(dlg.open)dlg.close();return}
-    f.replaceChildren(h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},"Device Requests"),
-      h("p",{class:"sub"},"Someone tapped \u201cThis is me\u201d on a character that's already claimed, from a phone or computer that can't edit it yet. Approve it if you know it's them."),
-      h("div",{class:"ask",style:"display:flex;flex-direction:column;gap:.625rem"},l.map(askRow)),
-      h("div",{class:"dlg-actions"},h("span",{}),h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Close")))};
+  const fill=()=>{const l=askList(),sl=scribeAskList();if(!l.length&&!sl.length){if(dlg.open)dlg.close();return}
+    f.replaceChildren(...[h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},l.length&&sl.length?"Requests":sl.length?"Scribe Requests":"Device Requests"),
+      sl.length?h("p",{class:"sub"},"These guildies want to upload their Scribe notes. Approve the ones you know: an upload can add levels, drops and dungeon runs to anyone's page."):null,
+      sl.length?h("div",{class:"ask",style:"display:flex;flex-direction:column;gap:.625rem"},sl.map(scribeAskRow)):null,
+      l.length?h("p",{class:"sub"},"Someone tapped \u201cThis is me\u201d on a character that's already claimed, from a phone or computer that can't edit it yet. Approve it if you know it's them."):null,
+      l.length?h("div",{class:"ask",style:"display:flex;flex-direction:column;gap:.625rem"},l.map(askRow)):null,
+      h("div",{class:"dlg-actions"},h("span",{}),h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Close"))].filter(Boolean))};
   fill();f.onsubmit=e=>e.preventDefault();openAsks.fill=fill;dlg.showModal()}
 // Your other characters (alts): every character this device can edit. Adding one gives it the same devices as this one.
 function myCharsCard(m){if(m.isAlt||!owns(m))return null;
@@ -8781,7 +8832,7 @@ function milestoneToast({badge,title,sub},after){
 /* ---------- render ---------- */
 function route(){const p=(location.hash||"#roster").slice(1).split("/");
   // The Cards page is now the Roster's Cards view: old links (and the old card games) land there.
-  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]==="history"))return{page:"activity",tab:"history"};if(p[0]==="activity"){history.replaceState(null,"","#history");return{page:"activity",tab:"history"}}if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
+  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]==="history"))return{page:"activity",tab:"history"};if(p[0]==="activity"){history.replaceState(null,"","#history");return{page:"activity",tab:"history"}}if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};if(p[0]==="scribe")return{page:"scribe"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
 // Saved pages: a copy of the last few pages seen goes on this device, a moment after each redraw, so the next visit
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
@@ -8808,11 +8859,11 @@ function render(){
   const r=route();
   keepSiteData();
   countView(r.page);requestAnimationFrame(()=>watchSections(r.page));
-  const views={discord:viewDiscord,roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
+  const views={discord:viewDiscord,scribe:viewScribe,roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
   const body=r.page==="char"?viewChar(r.coll,r.id):r.page==="activity"?viewActivity(r.tab):views[r.page]();
   document.documentElement.classList.add("gl-ember");
   // The tab says which page it is, for screen readers and anyone with a few tabs open.
-  const tc=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,tn={lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records"}[r.page]||(tc?nameOf(tc):"");
+  const tc=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,tn={lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",scribe:"Join with the Scribe"}[r.page]||(tc?nameOf(tc):"");
   document.title=(tn?tn+" · ":"")+"Blood and Tears";
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.
   const net=!navigator.onLine?(S.pending?"You're offline. Your changes are saved on this device and will sync when you reconnect.":"You're offline. Showing the last copy saved on this device."):S.slowSync?"Still syncing your changes…":"";
@@ -8824,7 +8875,7 @@ function render(){
     S.saveErr?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.saveErr),h("button",{class:"btn sm",onclick:()=>{S.saveErr="";render()}},"OK")):null,
     // Until the guild is in, the page only says it's loading. It used to say "No one's on the roster yet" on slow phones.
     !S.members.length&&(!S.loaded||S.error)?(S.error?null:h("div",{class:"note",role:"status"},"Still loading the guild. This can take a little while on a slow connection.")):body)})(),
-    h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("span",{class:"foot-links"},h("button",{type:"button",class:"foot-link",onclick:()=>openFeedback(false)},"Send feedback"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out")),h("span",{class:"foot-legal"},"Fan site, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and its art are trademarks of Blizzard Entertainment, Inc."))].filter(Boolean));
+    h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("span",{class:"foot-links"},h("a",{class:"foot-link",href:"#scribe"},"Join with the Scribe"),h("button",{type:"button",class:"foot-link",onclick:()=>openFeedback(false)},"Send feedback"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out")),h("span",{class:"foot-legal"},"Fan site, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and its art are trademarks of Blizzard Entertainment, Inc."))].filter(Boolean));
   for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||el.closest("dialog"))continue;el.value=v}
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
@@ -8902,6 +8953,7 @@ function subscribe(){
   const mine=S.unsub,first=!route0()&&!beenBefore();
   const more=()=>{if(more.done||S.unsub!==mine)return;more.done=true;try{localStorage.setItem("lg-been","1")}catch(e){}
   S.unsub.push(onSnapshot(doc(db,"guild","helpers"),snap=>{S.helpers=snap.exists()?snap.data():{};schedule()},()=>{}));
+  S.unsub.push(onSnapshot(doc(db,"guild","scribeAsks"),snap=>{S.scribeAsks=snap.exists()?(snap.data().asks||{}):{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","itemIds"),snap=>{S.itemIds=snap.exists()?snap.data().items||{}:{};S.itemIdsReady=true;schedule()},()=>{S.itemIdsReady=true}));
   S.unsub.push(onSnapshot(doc(db,"guild","armory"),snap=>{S.armoryAll=snap.exists()?snap.data():null;schedule()},()=>{}));
   // Only officers can read the opt-out list; for everyone else this quietly fails.

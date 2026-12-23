@@ -57,6 +57,7 @@ if(store.members&&store.members.u2)store.members.u2.played={34:262000};
 if(window.__seedPatch){store.guild=store.guild||{};store.guild.firsts=window.__seedPatch}
 if(window.__streaks){store.guild=store.guild||{};store.guild.streaks=window.__streaks}
 if(window.__officers){store.guild=store.guild||{};store.guild.officers=window.__officers}
+if(window.__scribeAsks){store.guild=store.guild||{};store.guild.scribeAsks={asks:window.__scribeAsks}}
 if(window.__helpers){store.guild=store.guild||{};store.guild.helpers=window.__helpers}
 const subs=[];
 const notify=()=>setTimeout(()=>subs.forEach(s=>s()),0);
@@ -85,6 +86,8 @@ export const getFunctions=()=>({});
 const CAT=[{id:"6471",name:"Blackened Defias Armor",q:2,icon:"",slot:"Chest",cls:"Armor",sub:"Leather"},{id:"4238",name:"Linen Bag",q:1,icon:"",slot:"",cls:"Container",sub:"Bag"},{id:"10399",name:"Blackened Defias Leggings",q:2,icon:"",slot:"Legs"},{id:"5191",name:"Cruel Barb",q:3,icon:"inv_sword_04",slot:"Two-Hand"},{id:"2169",name:"Buzzer Blade",q:3,icon:"",slot:"One-Hand"}];
 export const httpsCallable=(f,name)=>async d=>{window.__calls=(window.__calls||[]).concat([[name,d]]);
  if(name==="scribeKey")return{data:{key:"TESTKEY_abcdefghijklmnopqrstuvwx"}};
+ if(name==="askScribe"){store.guild=store.guild||{};const a={...((store.guild.scribeAsks||{}).asks||{})};if(d.cancel)delete a[d.id];else a[d.id]=new Date().toISOString();store.guild.scribeAsks={asks:a};notify();return{data:{ok:true}}}
+ if(name==="setScribe"){const a={...((store.guild.scribeAsks||{}).asks||{})};delete a[d.id];store.guild.scribeAsks={asks:a};notify();return{data:{ok:true}}}
  if(name==="saveSiteData")return{data:{ok:true}};
  if(name==="itemSearch")return{data:{items:CAT.filter(c=>c.name.toLowerCase().includes(d.q.toLowerCase()))}};
  if(name==="itemLookup"&&Array.isArray(d.names)){store.guild=store.guild||{};const cur=(store.guild.itemIds&&store.guild.itemIds.items)||{},found={};

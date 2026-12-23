@@ -424,6 +424,7 @@ exports.scribeKey = onCall({ region: REGION, maxInstances: 2 }, async req => {
 });
 // What the helper calls: POST the notes file as the body (or nothing, just to fetch the site data), with the key in
 // the x-scribe-key header. It answers with what the upload did and the site's latest data for SiteData.lua.
+let scribeTurn = Promise.resolve();
 exports.scribeAuto = onRequest({ region: REGION, maxInstances: 1, timeoutSeconds: 120, memory: "512MiB" }, async (req, res) => {
   res.set("Cache-Control", "no-store");
   if (req.method !== "POST") { res.status(405).json({ error: "Use POST." }); return; }
@@ -439,13 +440,16 @@ exports.scribeAuto = onRequest({ region: REGION, maxInstances: 1, timeoutSeconds
   const text = req.rawBody ? req.rawBody.toString("utf8") : "";
   let result = null, report = null;
   if (text.trim()) {
+    // One at a time: each upload adds to what's there, so two at once could lose one's notes.
+    const turn = scribeTurn; let done; scribeTurn = new Promise(r => { done = r; });
+    await turn;
     try { result = await scribeUploadAs(uid, text); report = { at: now, ok: true, text: uploadSummary(result) }; }
     catch (e) {
       // A problem with the file itself (wrong file, another guild's) goes back to the addon as a report, so the scribe
       // sees it in game. Anything else (the server having a bad moment) is an error, and the helper tries again later.
       if (!(e instanceof HttpsError && ["invalid-argument", "failed-precondition"].includes(e.code))) { res.status(400).json({ error: e.message || "Upload failed." }); return; }
       report = { at: now, ok: false, text: short(e.message || "The site couldn't read the notes file.", 200) };
-    }
+    } finally { done(); }
     if (report.ok) await q.docs[0].ref.set({ used: now }, { merge: true });
     await db().doc("guild/helpers").set({ [uid]: { seen: now, ...(report.ok ? { up: now } : {}), report } }, { merge: true });
   } else report = ((((await db().doc("guild/helpers").get()).data() || {})[uid]) || {}).report || null;
@@ -721,6 +725,27 @@ exports.setScribe = onCall({ region: REGION, maxInstances: 2 }, async req => {
   const ref = db().doc("guild/officerPicks"), cur = ((await ref.get()).data() || {}).scribes || [];
   await ref.set({ scribes: on ? [...new Set([...cur, id])] : cur.filter(x => x !== id), at: new Date().toISOString() }, { merge: true });
   await updateOfficers();
+  await setScribeAsk(id, null);   // answered, either way
+  return { ok: true };
+});
+// "Ask to upload" on the Join with the Scribe page (#scribe): a guildie with the addon asks to become a guild scribe,
+// for a character they've claimed. Officers see it behind the key in the header and answer with setScribe above.
+// Kept in guild/scribeAsks as { asks: { <character id>: when } }; only the server writes it. Asking again changes nothing.
+async function setScribeAsk(id, at) {
+  const ref = db().doc("guild/scribeAsks");
+  await db().runTransaction(async t => { const asks = { ...(((await t.get(ref)).data() || {}).asks || {}) };
+    if (at ? asks[id] : !asks[id]) return;
+    if (at) asks[id] = at; else delete asks[id];
+    t.set(ref, { asks }); });
+}
+exports.askScribe = onCall({ region: REGION, maxInstances: 2 }, async req => {
+  if (!req.auth) throw new HttpsError("unauthenticated", "Open the site first.");
+  const id = String((req.data && req.data.id) || "").slice(0, 60);
+  if (!id || id.includes("/")) throw new HttpsError("invalid-argument", "Pick a character first.");
+  const c = (await db().doc(`members/${id}`).get()).data();
+  if (!c || !(Array.isArray(c.owners) && c.owners.includes(req.auth.uid))) throw new HttpsError("permission-denied", "Claim your character first.");
+  if (await canScribe(req.auth.uid)) return { ok: true, already: true };
+  await setScribeAsk(id, req.data && req.data.cancel ? null : new Date().toISOString());
   return { ok: true };
 });
 // The guild's member list, from the same request the armory's guild page makes.
@@ -1101,7 +1126,9 @@ async function scribeUploadAs(uid, text) {
     ? "That's the addon itself, not its notes. Upload the one in WTF\\Account\\<account>\\SavedVariables instead." : "That isn't the scribe file. Look in WTF\\Account\\<account>\\SavedVariables.");
   let sv; try { sv = parseLuaSaved(text).BloodAndTearsScribeDB; } catch (e) { throw new HttpsError("invalid-argument", "That doesn't look like the scribe file: " + e.message); }
   if (!sv || typeof sv !== "object" || !sv.members) throw new HttpsError("invalid-argument", "That doesn't look like the scribe file (BloodAndTearsScribe.lua).");
-  if (sv.guild && keyOf(sv.guild).replace(/ /g, "-") !== GUILD_SLUG) throw new HttpsError("failed-precondition", `That file is from ${short(sv.guild, 40)}, not Blood and Tears.`);
+  // Only Blood and Tears' notes. The addon writes its guild next to the list it reads, so a file without one is refused too.
+  if (!sv.guild) throw new HttpsError("failed-precondition", "That file doesn't say which guild it's from. Play on your Blood and Tears character for a few minutes, log out and try again.");
+  if (keyOf(sv.guild).replace(/ /g, "-") !== GUILD_SLUG) throw new HttpsError("failed-precondition", `That file is from ${short(sv.guild, 40)}, not Blood and Tears.`);
   // Match the addon's character names to the site's characters. Opted-out names are skipped.
   const opt = ((await db().doc("guild/optout").get()).data() || {}).names || {};
   const byName = new Map(), docs = [], dataOf = new Map();
@@ -1110,6 +1137,8 @@ async function scribeUploadAs(uid, text) {
   const ref = db().doc("guild/scribe"), cur = (await ref.get()).data() || {};
   const members = { ...(cur.members || {}) }, days = { ...(cur.days || {}) }, hours = { ...(cur.hours || {}) }, raids = { ...(cur.raids || {}) };
   const iso = t => (+t > 1e9 ? new Date(+t * 1000).toISOString() : "");
+  // Several scribes upload, and someone can come back after weeks away: an older file never overwrites newer notes.
+  const fileAt = iso(sv.at), stale = !!(cur.at && fileAt && fileAt < cur.at);
   let matched = 0; const unknown = [], levelled = [], upNow = new Date().toISOString();
   for (const [name, m] of Object.entries(sv.members || {})) {
     const k = keyOf(name); if (opt[k]) continue;
@@ -1117,9 +1146,10 @@ async function scribeUploadAs(uid, text) {
     if (!m || typeof m !== "object") continue;
     matched++;
     const was = members[hit.id] || {}, last = iso(m.last);
-    members[hit.id] = { last: last && (!was.last || last > was.last) ? last : (was.last || ""), zone: m.zone ? short(m.zone, 60) : (was.zone || ""), gone: !!m.gone };
+    members[hit.id] = { last: last && (!was.last || last > was.last) ? last : (was.last || ""), zone: m.zone && !(was.zone && was.last && last < was.last) ? short(m.zone, 60) : (was.zone || ""), gone: stale && was.last ? !!was.gone : !!m.gone };
     const set = new Set([...(days[hit.id] || []), ...Object.keys(m.days || {}).filter(isDay)]);
-    days[hit.id] = [...set].sort().slice(-60);    // Levels: the scribe often sees a ding before the armory does (the armory only updates after a logout). When its
+    days[hit.id] = [...set].sort().slice(-60);
+    // Levels: the scribe often sees a ding before the armory does (the armory only updates after a logout). When its
     // level is higher than the site's, add "Reached level N" to the character's history, timed from when the scribe
     // first saw each new level (or this upload, if it didn't note a time). The armory only ever raises a level, so it
     // won't log the same ding again when it catches up. The Hall of Firsts reads this history.
@@ -1215,19 +1245,25 @@ async function scribeUploadAs(uid, text) {
       for (const [k, v] of Object.entries(ppl || {})) o[k] = Math.round(((+o[k] || 0) + (+v || 0)) * 10) / 10; zonesOld[zone] = o; }
     delete zones[day];
   }
+  // Two scribes in the same group note the same kill, drop or join a second or so apart, so close matches count once.
+  const near = (a, b, secs) => Math.abs(Date.parse(a) - Date.parse(b)) <= secs * 1000;
   const kills = Array.isArray(cur.kills) ? cur.kills.slice() : [], seenK = new Set(kills.map(x => x.at + "|" + x.boss));
   for (const x of Array.isArray(sv.kills) ? sv.kills : Object.values(sv.kills || {})) {
     if (!x || !x.boss) continue; const at = iso(x.t), boss = short(x.boss, 60), sig = at + "|" + boss;
     if (!at || seenK.has(sig)) continue; seenK.add(sig);
-    const ids = idsOf(x.who); if (ids.length) { kills.push({ at, boss, zone: short(x.zone, 60), ids }); added.kills++; }
+    const ids = idsOf(x.who), same = kills.find(k => k.boss === boss && near(k.at, at, 120) && k.ids.some(i => ids.includes(i)));
+    if (same) { same.ids = [...new Set([...same.ids, ...ids])]; continue; }
+    if (ids.length) { kills.push({ at, boss, zone: short(x.zone, 60), ids }); added.kills++; }
   }
   kills.sort((a, b) => (a.at < b.at ? -1 : 1));
   let newGood = false;
   const loot = Array.isArray(cur.loot) ? cur.loot.slice() : [], seenL = new Set(loot.map(x => x.at + "|" + x.id + "|" + x.item.id));
+  const oldLoot = loot.slice();
   for (const x of Array.isArray(sv.loot) ? sv.loot : Object.values(sv.loot || {})) {
     if (!x || !x.name || !(+x.id > 0) || !(+x.q >= 2)) continue;
     const hit = who(x.who), at = iso(x.t); if (!hit || !at) continue;
     const sig = at + "|" + hit.id + "|" + String(x.id); if (seenL.has(sig)) continue; seenL.add(sig);
+    if (oldLoot.some(o => o.id === hit.id && o.item.id === String(+x.id) && near(o.at, at, 10))) continue;
     added.loot++;
     loot.push({ at, id: hit.id, item: { id: String(+x.id), q: Math.min(7, +x.q), name: short(x.name, 120) }, zone: short(x.zone, 60) });
     if (+x.q >= 3) newGood = true;
@@ -1238,6 +1274,7 @@ async function scribeUploadAs(uid, text) {
   for (const e of Array.isArray(sv.events) ? sv.events : []) {
     if (!e || !["joined", "left", "removed"].includes(e.what) || !e.who || opt[keyOf(e.who)]) continue;
     const at = iso(e.t), sig = at + "|" + e.what + "|" + keyOf(e.who); if (!at || seenE.has(sig)) continue; seenE.add(sig);
+    if (events.some(o => o.what === e.what && keyOf(o.name) === keyOf(e.who) && near(o.at, at, 300))) continue;
     const hit = byName.get(keyOf(e.who));
     events.push({ at, what: e.what, name: short(e.who, 40), ...(hit ? { id: hit.id } : {}) }); added.events++;
   }
@@ -1277,7 +1314,7 @@ async function scribeUploadAs(uid, text) {
     for (const [l, t] of Object.entries(p)) { const lv = Math.floor(+l), v = Math.floor(+t); if (lv >= 1 && lv <= 60 && v >= 0 && v < 1e8) out[lv] = v; }
     if (JSON.stringify(out) !== JSON.stringify(have)) { await db().doc(`${hit.coll}/${hit.id}`).set({ played: out }, { merge: true }); playedChars++; }
   }
-  await ref.set({ clears: clears.slice(-300), stamps, members, days, hours, raids, runs, zones, zonesOld, kills: kills.slice(-300), loot: loot.slice(-300), events: events.slice(-200), at: iso(sv.at) || new Date().toISOString(), by: short((sv.by && listed.filter(n => keyOf(n).startsWith(keyOf(sv.by) + " ")).length === 1 ? listed.find(n => keyOf(n).startsWith(keyOf(sv.by) + " ")) : sv.by), 40), up: new Date().toISOString() });
+  await ref.set({ clears: clears.slice(-300), stamps, members, days, hours, raids, runs, zones, zonesOld, kills: kills.slice(-300), loot: loot.slice(-300), events: events.slice(-200), at: stale ? cur.at : fileAt || new Date().toISOString(), by: short((sv.by && listed.filter(n => keyOf(n).startsWith(keyOf(sv.by) + " ")).length === 1 ? listed.find(n => keyOf(n).startsWith(keyOf(sv.by) + " ")) : sv.by), 40), up: new Date().toISOString() });
   await saveStreaks().catch(err => logger.warn("streaks", err.message));
   if (levelled.length || newGood) await updateFirsts().catch(err => logger.warn("firsts", err.message));
   // New levels and recipe lists reach the addon's site data straight away, not at the next hourly rebuild.
