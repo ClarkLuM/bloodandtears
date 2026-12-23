@@ -2968,6 +2968,11 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 #dlg .dlg-actions{position:sticky;bottom:0;z-index:4;margin:0 -1.5rem -1.5rem;padding:.75rem 1.5rem;background:var(--overlay)}
 /* Pick-one buttons are the same size on every page on phones */
 @media (max-width:640px){.seg button,.seg.dg-band button,.ch-jump button,.q-chip,.rf-pick{height:2.25rem;min-height:2.25rem;font-size:var(--fs-body-sm)}.btn.sm{height:2.25rem}}
+/* Raid calendar by thumb: on phones a raid day fills its square, so the whole square is the button */
+.cal-c{display:none}.rn-you{display:flex;align-items:center;gap:.375rem;margin:0}.rn-you .ic{color:var(--success-text,#8fd08a)}
+@media (max-width:640px){.cal-d.has{padding:0;gap:1px}.cal-d.has .cal-n{position:absolute;top:.1875rem;left:.1875rem;z-index:1;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
+  .cal-d .cal-ev{flex:1;height:auto;min-height:1.75rem;align-items:flex-end;justify-content:flex-end;padding:.1875rem .25rem}.cal-d{min-height:3.25rem}.cal-ev>b.cal-name{display:none!important}.cal-ev>span.cal-c:not(.cal-pop){display:block;font-size:.75rem;font-weight:700;line-height:1;color:#fff;text-shadow:0 1px 2px #000}
+  .cal-nav .btn.sm{width:2.75rem;height:2.75rem;padding:0}.cal-mo{text-align:center}}
 .rc-ask{color:var(--sec)}.rc-ask.yes{font-weight:600;color:#8fd08a}:root[data-theme="light"] .rc-ask.yes{color:#23603a}
 .rc-ws{display:none}.rc-chip.away{opacity:.7;font-style:italic}.rc.none .rc-name{opacity:.85}
 @media (max-width:640px){.rc-wl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.rc-ws{display:inline}.rf-picks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-1rem;padding-inline:1rem}.rf-picks::-webkit-scrollbar{display:none}.rf-pick{flex:none;min-height:2.25rem}.rc .rc-chev{width:2.75rem;height:2.75rem}}
@@ -6418,21 +6423,27 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
   const rhSeen=new Set();for(const e of [...(rhD.events||[]),...((S.raidHelperPast||{}).events||[])])if(e&&e.start&&!rhSeen.has(e.id)){rhSeen.add(e.id);const k=calKey(new Date(e.start*1000));(rhDay[k]=rhDay[k]||[]).push(e)}
   const soon=[...next.map(p=>[Date.parse(p.at),p,null]),...(rhD.events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).map(e=>[e.start*1000,null,e])].sort((a,b)=>a[0]-b[0]).slice(0,5);
   // Raid Helper events (copied from Discord every 30 minutes): their own blue chip, opening the event in Discord.
-  const rhEv=e=>{const t=e.start*1000,g=rhAnswers(e),n=g.going.length,R=rhRaid(e),gone=t<Date.now()-3*36e5,art=rhArt(e,true);
+  const rhEv=e=>{// Once it's over, the count is who came, the same as on the raid's own page, not who signed up.
+    const t=e.start*1000,gone=t<Date.now()-3*36e5,g=gone?rhCame(e):rhAnswers(e),n=g.going.length,R=rhRaid(e),art=rhArt(e,true);
     const want=(R&&R[2])||{},have=r=>g.going.filter(x=>x.role===r).length;
-    return h("a",{class:"cal-ev rh"+(gone?" gone":"")+(art?" art":""),href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null},
-      h("b",{class:"cal-name"},gone?"✓ ":"",e.title),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R&&R[1]?"/"+R[1]:"")),
+    return h("a",{class:"cal-ev rh"+(gone?" gone":"")+(art?" art":""),href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null,
+      "aria-label":e.title+", "+ownClock(t)+", "+n+(gone?" came":" signed up")},
+      h("b",{class:"cal-name"},gone?"✓ ":"",e.title),h("span",{class:"cal-sub"},gone?n+(g.scribe?" came":" signed up"):ownClock(t)+" · "+n+(R&&R[1]?"/"+R[1]:"")),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R&&R[1]?"/"+R[1]:"")),
       h("span",{class:"cal-pop",role:"tooltip"},h("b",{},e.title),h("span",{class:"small"},"Raid Helper · "+new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(!gone&&startsIn(t)?" · "+startsIn(t):"")),
         !gone&&R?h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok")},ic(r),h("b",{},have(r)+"/"+want[r])))):null,
         n?ROLES.map(r=>{const l=g.going.filter(x=>x.role===r);return l.length?h("span",{class:"cal-pop-r"},ic(r),l.map(x=>x.m.char||nameOf(x.m)).join(", ")):null}):h("span",{class:"small ter"},"Nobody signed up yet"),
         g.maybe.length||g.bench.length?h("span",{class:"small ter"},[g.maybe.length?g.maybe.length+" tentative":"",g.bench.length?g.bench.length+" bench":""].filter(Boolean).join(" · ")):null))};
+  // Nights nobody posted in Discord (a pug, or a raid that just happened): only the scribe or the logs saw them.
+  const seenDay={};for(const x of pastRaids())if(/^[sw]-/.test(x.key)){const k=calKey(new Date(x.t));(seenDay[k]=seenDay[k]||[]).push(x)}
+  const seenEv=x=>h("a",{class:"cal-ev gone",href:x.href,onclick:()=>{S.fromRaids=true},style:x.art?`--art:url(${x.art})`:null,"aria-label":x.name+", "+x.n+" came"},
+    h("b",{class:"cal-name"},"✓ ",x.name),h("span",{class:"cal-sub"},x.n+" came"),h("span",{class:"cal-c","aria-hidden":"true"},"✓"));
   const weeks=Math.ceil(((first.getDay()+6)%7+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7),cells=[];
   // Weeks with nothing on are drawn shorter, so the weeks with raids stand out.
-  const quiet=w=>Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+w*7+i);return calKey(d)}).every(k=>!byDay[k]&&!rhDay[k]);
+  const quiet=w=>Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+w*7+i);return calKey(d)}).every(k=>!byDay[k]&&!rhDay[k]&&!seenDay[k]);
   for(let i=0;i<weeks*7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=calKey(d),ps=byDay[k]||[],rhs=rhDay[k]||[],past=d<new Date(now.getFullYear(),now.getMonth(),now.getDate());
-    cells.push(h("div",{class:"cal-d"+(d.getMonth()!==first.getMonth()?" out":"")+(k===calKey(now)?" today":"")+(past?" past":"")+(ps.length?" has":"")+(quiet(Math.floor(i/7))?" quiet":"")},
+    cells.push(h("div",{class:"cal-d"+(d.getMonth()!==first.getMonth()?" out":"")+(k===calKey(now)?" today":"")+(past?" past":"")+(ps.length||rhs.length||seenDay[k]?" has":"")+(quiet(Math.floor(i/7))?" quiet":"")},
       h("span",{class:"cal-n"},String(d.getDate())),
-      ps.map(calEv),(rhDay[k]||[]).map(rhEv)))}
+      ps.map(calEv),rhs.map(rhEv),(seenDay[k]||[]).map(seenEv)))}
   // List view: every upcoming raid as one compact row (picture, date, raid, time, roles, your answer). Suits phones.
   function calList(){const ups=upcomingPlans(),rhUp=(rhD.events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5);
     if(!ups.length&&!rhUp.length)return h("p",{class:"small ter",style:"margin:0"},"No raid nights planned yet.");
@@ -6458,7 +6469,7 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
       onpointerdown:e=>{if(e.pointerType!=="touch")return;timer=setTimeout(()=>{held=1;document.querySelectorAll(".cal-ev.peek").forEach(x=>x.classList.remove("peek"));el.classList.add("peek")},450)},
       onpointerup:()=>clearTimeout(timer),onpointerleave:()=>clearTimeout(timer),oncontextmenu:e=>{if(held)e.preventDefault()}},
       // One slim line in the calendar (time, raid, count); everything else lives in the preview.
-      h("b",{class:"cal-name"},gone?"✓ ":"",R[0]),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),
+      h("b",{class:"cal-name"},gone?"✓ ":"",R[0]),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R[1]?"/"+R[1]:"")),
       h("span",{class:"cal-pop",role:"tooltip"},h("b",{},R[0]),h("span",{class:"small"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(cd?" · "+cd:"")+(mine?" · you're going":"")),
         !gone&&(CAL_MOCK.gaps||CAL_MOCK.spots)?h("span",{class:"cal-roles"},CAL_MOCK.gaps?ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok"),title:have(r)+" of "+want[r]+" "+r},ic(r),h("b",{},have(r)+"/"+want[r]))):null,
           CAL_MOCK.spots&&R[1]?h("span",{class:"cal-spots"+(n>=R[1]?" full":"")},n>=R[1]?"Full":(R[1]-n)+(R[1]-n===1?" spot":" spots")):null):null,
@@ -7021,10 +7032,12 @@ function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
   if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];
   const R=rhRaid(e),g=rhCame(e),u=rhUrlOf(e),t=e.start*1000;
+  // Your own answer, when one of your characters has signed up, so you don't have to look for your name.
+  const find=l=>(l.find(x=>x.m&&x.m.id&&isMine(x.m))||{}).m,inG=find(g.going),inM=!inG&&find(g.maybe),inB=!inG&&!inM&&find(g.bench),meIn=inG||inM||inB,yours=inG?"You're going":inM?"You're a maybe":inB?"You're on the bench":"";
   // Once it's over, the logs (when there are any) sit between the picture header and Who Came.
   const logs=t<Date.now()?wclRaidCard(t,true,R&&R[0]):null;
   return[raidPage({R,t,g,back,logs,art:rhArt(e),title:e.title,note:e.desc,sub:e.leader?"led by "+e.leader:"",warn:R?readyWarn({raid:raidKey(R[0])},g):null,
-    acts:[u?h("a",{class:t>Date.now()?"btn primary":"linkish small",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?"Sign up in Discord ↗":"Open in Discord ↗"):null,
+    acts:[t>Date.now()?(a=>a?h("p",{class:"rn-you"},h("span",{class:"ic","aria-hidden":"true"},"✓"),h("b",{},a),h("span",{class:"small ter"}," as "+nameOf(meIn))):null)(yours):null,u?h("a",{class:t>Date.now()?(yours?"btn":"btn primary"):"linkish small",href:u,target:"_blank",rel:"noopener",style:"width:fit-content"},t>Date.now()?(yours?"Change it in Discord ↗":"Sign up in Discord ↗"):"Open in Discord ↗"):null,
       isOfficer()?h("button",{type:"button",class:"btn ghost sm",style:"width:fit-content",onclick:()=>openRhArt(e)},"🖼 Change picture"):null]}),logs?null:wclRaidCard(t,false,R&&R[0]),rhLinkCard(e)].flat().filter(Boolean)}
 // A raid night's page (ours or a Raid Helper event): picture header, when, actions, then Who's Coming in the sign-ups look.
 // A raid night with no Raid Helper event (19 Dec 2026, the Hyjal pug): only the scribe or the logs saw it. Same page
