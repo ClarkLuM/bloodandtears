@@ -180,7 +180,7 @@ end
 -- What to draw on a map w by h pixels big on screen: dots { o, x, y, about } for one guildie, badges { x, y, who } for
 -- several, and who's in this zone somewhere. Everyone gets a dot of their own if there's room. A number stands for
 -- people in the same dungeon, spots that would cover each other, and more guildies in a zone than fit as dots.
-local COVER, APART, MOST = 5, 8, 7   -- pixels: spots closer than this become one number; room each dot gets; dots per zone
+local COVER, APART, MOST = 6, 12, 7   -- pixels: spots closer than this become one number; room each dot gets; dots per zone
 ui.mapPlan = function(shown, w, h)
   local dots, badges, here = {}, {}, {}
   local db, i = DB(), mapInfo(shown)
@@ -268,13 +268,23 @@ local function setup()
   local holder = map.ScrollContainer
   local tip = CreateFrame("GameTooltip", "BloodAndTearsScribeMapTip", UIParent, "GameTooltipTemplate")
   local pins, used = {}, 0
+  -- The size the game draws your group's dots at on this map, so guildies match them.
+  local function groupDot()
+    for dp in pairs(type(map.dataProviders) == "table" and map.dataProviders or {}) do
+      local sizes = type(dp) == "table" and dp.unitPinSizes
+      local n = type(sizes) == "table" and tonumber(sizes.party)
+      if n then return math.max(8, math.min(20, n)) end
+    end
+    return 11
+  end
   local function pin(size, rim)
     used = used + 1
     local p = pins[used]
     if not p then
       p = CreateFrame("Frame", nil, canvas); p:SetFrameStrata("HIGH"); p:EnableMouse(true)
       p.ring = disc(p, "BACKGROUND", 0, 1, 1, 1)
-      p.back = disc(p, "BORDER", 2, 0.08, 0.06, 0.05)
+      p.gold = disc(p, "BORDER", 1, 1, 0.82, 0)
+      p.back = disc(p, "ARTWORK", 2, 0.08, 0.06, 0.05)
       p.n = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); p.n:SetPoint("CENTER", 0, 0)
       p:SetScript("OnEnter", function(self)
         tip:SetOwner(self, "ANCHOR_RIGHT")
@@ -303,17 +313,18 @@ local function setup()
     if not shown then return end
     local zoom = canvas:GetScale() or 1
     local dots, badges, here = ui.mapPlan(shown, canvas:GetWidth() * zoom, canvas:GetHeight() * zoom)
+    local size = groupDot()
     for _, d in ipairs(dots) do
-      local p, o = pin(7, 1), d.o   -- a plain dot in the class colour, like the game's own for a group
+      local p, o = pin(size, 2), d.o   -- in the class colour like the game's own for your group, with a gold rim to tell them apart
       local c = RAID_CLASS_COLORS and RAID_CLASS_COLORS[o.class] or { r = 1, g = 0.82, b = 0 }
-      p.ring:SetVertexColor(0, 0, 0, 0.8); p.back:SetVertexColor(c.r, c.g, c.b, 1); p.n:Hide()
+      p.ring:SetVertexColor(0, 0, 0, 0.8); p.gold:Show(); p.back:SetVertexColor(c.r, c.g, c.b, 1); p.n:Hide()
       p.lines = { line(o), DIM .. (d.about or "") .. (o.zone or "") .. "|r" }
       put(p, d.x, d.y)
     end
     for _, b in ipairs(badges) do
-      local p, zone = pin(14, 1.5), b.who[1].zone
+      local p, zone = pin(size + 5, 1.5), b.who[1].zone
       for _, o in ipairs(b.who) do if o.zone ~= zone then zone = nil; break end end
-      p.ring:SetVertexColor(1, 0.82, 0, 1); p.back:SetVertexColor(0.08, 0.06, 0.05, 1); p.n:SetText(#b.who); p.n:Show()
+      p.ring:SetVertexColor(1, 0.82, 0, 1); p.gold:Hide(); p.back:SetVertexColor(0.08, 0.06, 0.05, 1); p.n:SetText(#b.who); p.n:Show()
       p.lines = { zone or (#b.who .. " guildies here") }
       for i, o in ipairs(b.who) do
         if i > 15 then p.lines[#p.lines + 1] = DIM .. "and " .. (#b.who - 15) .. " more|r"; break end
