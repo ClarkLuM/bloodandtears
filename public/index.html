@@ -452,8 +452,8 @@ dialog legend{font-weight:600;font-size:var(--fs-body);line-height:1.5rem;paddin
 .hist-day[open]{padding-bottom:.5rem}
 @media (prefers-reduced-motion:reduce){.hist-day>summary::before{transition:none}}
 .hist-tools{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center;margin-top:.25rem}
-.hist-tools .r-sort select{min-width:9rem}
-@media (max-width:600px){.hist-tools .hist-q,.hist-tools .r-sort{flex:1 1 100%}}
+.hist-k{display:inline-flex;align-items:center;gap:.5rem;font-size:var(--fs-body-sm)}.hist-k select{height:2.5rem;min-width:9rem;padding:0 .625rem;font-size:var(--fs-body)}
+@media (max-width:600px){.hist-tools .hist-q,.hist-k{flex:1 1 100%}.hist-k select{flex:1}}
 .hist-q{flex:1 1 14rem}.hist-q input{width:100%;height:2.5rem;box-sizing:border-box;padding:0 .75rem;border-radius:var(--r-md);border:1px solid var(--b-def);background:var(--raised);color:var(--text);font:inherit;font-size:var(--fs-body)}
 .hist-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem;align-items:baseline;padding:.5rem 0;border-top:1px solid var(--sep)}
 /* More menu */
@@ -1307,9 +1307,6 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rrc{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--text);background:rgba(0,0,0,.18);transition:border-color .15s}
 .rrc:hover{border-color:var(--gold,#c9a45c)}
 /* Raids page: numbers strip, Raid Progress tiles, Recent Raids cards (18 Dec 2026) */
-.rd-nums{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));padding:.875rem 1.25rem}
-.rd-num{display:flex;flex-direction:column;gap:.125rem;padding:0 1rem;border-left:1px solid var(--sep);min-width:0}.rd-num:first-child{border-left:0;padding-left:0}
-.rd-num b{font:400 1.75rem/1.1 var(--display);color:var(--gold-hi)}.rd-num span{font-size:var(--fs-caption);color:var(--sec);letter-spacing:.06em;text-transform:uppercase}
 .rp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
 .rp-t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.25rem;min-height:9.5rem;padding:.875rem 1rem;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;color:#fff;text-decoration:none;
   background:linear-gradient(0deg,rgb(10 6 6/.92),rgb(10 6 6/.35) 70%),var(--art,linear-gradient(135deg,#3a1418,#1a0b0d)) center/cover;transition:border-color .15s}
@@ -1322,7 +1319,6 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .rr-foot{display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem .625rem;border-top:1px solid var(--b-sub);color:var(--sec);margin-top:auto}.rr-foot b{color:var(--text)}
 .rr-who{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}.rr-hide{align-self:flex-end;margin-top:-.25rem}.rr-mvp{display:flex;align-items:center;gap:.375rem;width:100%}.rr-foot{flex-direction:column;align-items:flex-start;gap:.5rem}
 @media (max-width:760px){.rp-tiles,.rr-grid{grid-template-columns:minmax(0,1fr)}.rp-t{min-height:7.5rem}}
-@media (max-width:640px){.rd-nums{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:.75rem}.rd-num:nth-child(3){border-left:0;padding-left:0}.rd-num b{font-size:1.5rem}}
 .rrc-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:.6rem .75rem;min-height:96px;background:linear-gradient(135deg,#3a1418,#1a0b0d)}
 .rrc-hero.art{background:linear-gradient(to top,rgba(10,4,5,.92) 15%,rgba(10,4,5,.35) 70%),var(--art) center/cover}
 .rrc-d{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold,#c9a45c);font-weight:600}
@@ -2869,7 +2865,6 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 .wl-behind{color:#e98a8a}.wl-ahead{color:#8fc98a}
 /* The gold clasp marks a section with a heading. The numbers strip right under a page banner, and the lone link at the
    foot of Records, go without. */
-main .card.rd-nums::before,main section.card.rd-nums::after{content:none!important}
 /* A raid's own page opens with its picture, which used to cut the gold clasp in half. */
 main .card.rn-card::before,main section.card.rn-card::after{content:none!important}
 /* Tidier roster (23 Dec 2026): one short strip on top, one line per person, role buttons over the list */
@@ -2990,8 +2985,7 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
   .gfy-i b{grid-area:1/1;font-size:var(--fs-h4)}.gfy-i>.gfy-m:not(.gfy-who){grid-area:2/1}.gfy-i>.gfy-who{grid-area:1/2;margin:0;justify-self:end;font-size:var(--fs-caption)}
   .gfy-foot{grid-area:2/2;margin:0;justify-self:end}.gfy-ask,.gfy .gfy-fs{display:none}.gfy-i .gfy-st{background:none;padding:0}
   .seg.dg-band{display:flex}.seg.dg-band button{flex:1 1 auto;flex-direction:row;gap:.25rem;padding:.25rem .375rem}
-  .rd-nums{grid-template-columns:repeat(4,auto);justify-content:space-between}.rd-num{padding:0 0 0 .625rem}.rd-num:nth-child(3){border-left:1px solid var(--sep);padding-left:.625rem}
-  .rd-num b{font-size:1.25rem;white-space:nowrap}.rd-num span{letter-spacing:0;text-transform:none;white-space:nowrap}
+
   .rp-t{min-height:6rem;padding:.625rem 1rem}
   .rr-who.long .rrc-p:nth-child(n+5),.rr-m10{display:none}.rr-m4{display:inline}
   .rr-c .rrc-hero{min-height:4.75rem}
@@ -3098,6 +3092,49 @@ main.ch-page .profile{row-gap:1.75rem}main.ch-page .profile .col{gap:1.75rem}
   .ch-page:has(.ch-bleed) .ch-hero{padding-top:9.5rem}
   .ch-line{gap:.875rem}.ch-figs{width:100%;justify-content:space-between}.ch-figs>div{flex:1 1 auto;padding:0 .75rem}.ch-figs b{font-size:1.5rem;line-height:1.875rem}
   main.ch-page .ch-jump button{padding:0 .75rem}.gs-row .gslot{width:2.75rem;height:2.75rem}}
+/* The other pages. Figures and the way back sit in the banner. */
+.page-head.ph-art .sub{max-width:34rem}
+:root[data-theme="light"] .rsu-row.me .rsu-n>a.linkish{color:#5a3a12!important}
+.ph-figs{position:relative;display:flex;margin:0;white-space:nowrap}
+.ph-figs::before{content:"";position:absolute;z-index:-1;inset:-2.5rem -3rem;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--base) 78%,transparent),transparent)}
+.ph-figs>span{display:flex;flex-direction:column;align-items:center;padding:0 1.375rem;font-size:var(--fs-caption);line-height:1rem;letter-spacing:.04em;color:var(--sec)}
+.ph-figs>span+span{border-left:1px solid color-mix(in srgb,var(--gilt) 38%,transparent)}
+.ph-figs>span:last-child{padding-right:0}
+.ph-figs b{font:400 1.875rem/2.25rem var(--display);color:var(--gold-hi)}
+:root:not([data-theme="light"]) .ph-figs>span{color:#dccfc8}
+.page-head.ph-art{align-items:center}
+.ph-back{display:inline-flex;align-items:center;min-height:1.75rem;margin-bottom:.125rem;color:var(--accent-text);font-size:var(--fs-body-sm);font-weight:600;text-decoration:none}
+@media (hover:hover) and (pointer:fine){.ph-back:hover{text-decoration:underline}}
+/* One gold frame a page: Good for You Now, the Raid Calendar, the Podium (it has its own) and Who Can Make It. The
+   other sections open on a short gold line. */
+main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy,.cal-card,.rf,.ap,.ask,.rn-card,.dg-list,.pt)::after{content:none!important}
+main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy,.cal-card,.rf,.ap,.ask,.rn-card,.dg-list,.pt)::before{top:-1px!important;left:0!important;width:min(16rem,60%)!important;height:2px!important;transform:none!important;-webkit-mask:none!important;mask:none!important;background:linear-gradient(90deg,var(--gilt),transparent)!important}
+/* Dungeons: the loading screens show, and the ones you still need stand out in gold. */
+.dg-item.has-art:not(.open) .dg-art::before{opacity:.95}
+.dg-item.has-art:not(.open) .dg-art::after{background:linear-gradient(90deg,var(--raised) 14%,color-mix(in srgb,var(--raised) 78%,transparent) 44%,color-mix(in srgb,var(--raised) 18%,transparent) 74%,color-mix(in srgb,var(--raised) 58%,transparent))}
+.dg-grid .dg-item.has-art:not(.open) .dg-sum{min-height:4.25rem}
+.dg-item.need:not(.open){border-color:color-mix(in srgb,var(--gilt) 34%,transparent);box-shadow:inset 3px 0 0 var(--gilt)}
+.dg-item:not(.open) .dg-you{padding:.125rem .5rem;border-radius:var(--r-pill);background:rgb(15 9 8/.72);color:var(--frame-gold)}
+@media (min-width:641px){.gfy-i{min-height:9rem}}
+@media (hover:hover) and (pointer:fine){.gfy-i{transition:transform var(--dur-3) var(--ease-out),border-color var(--dur-3),box-shadow var(--dur-3)}.gfy-i:hover{transform:translateY(-2px);border-color:var(--gilt);box-shadow:0 8px 20px rgb(0 0 0/.35)}}
+@media (prefers-reduced-motion:reduce){.gfy-i:hover{transform:none}}
+/* Raids: taller progress pictures, and a raid night opens on a banner like every other page. */
+@media (min-width:761px){.rp-t{min-height:12rem}.rp-t b{font-size:1.625rem}}
+.rn-page{margin-top:-2rem}main .rn-page>section.card.rn-card{overflow:visible;border:0!important;padding:0!important}
+.rn-hero{isolation:isolate;overflow:visible;border:0;background:none;padding:1.25rem 0 1.5rem}
+.rn-hero::after{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -1.5rem;pointer-events:none;background:linear-gradient(90deg,var(--base) 12%,color-mix(in srgb,var(--base) 55%,transparent) 48%,color-mix(in srgb,var(--base) 12%,transparent) 78%,color-mix(in srgb,var(--base) 45%,transparent)),var(--art,none) center 35%/cover;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
+/* Professions: who can craft it, by face. */
+.pl-sum{grid-template-columns:1.75rem auto minmax(0,1fr) auto 2.25rem;min-height:3.25rem;gap:.75rem;border-radius:var(--r-md)}
+.pl-ic,.pl-ic .prof-ic{width:1.75rem;height:1.75rem}
+.pl-who{display:flex;align-items:center;justify-content:flex-end;gap:.625rem;padding-left:3px}.pl-n{overflow:hidden;text-overflow:ellipsis;order:-1}
+.pl-fs{display:flex;flex:none;padding:3px}.pl-fs .crew-f{width:1.5rem;height:1.5rem;font-size:.5625rem}.pl-fs .crew-f+.crew-f{margin-left:-.375rem}
+@media (max-width:480px){.pl-n{display:none}}
+/* Guild History: the days hang off one gold thread. */
+@media (min-width:721px){.chr-day{position:relative;border-top:0}.chr-ents{position:relative;padding-left:2rem}
+  .chr-day::before{content:"";position:absolute;left:11.25rem;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--gilt) 32%,transparent)}
+  .chr-day::after{content:"";position:absolute;left:calc(11.25rem - 4px);top:1.75rem;width:.5625rem;height:.5625rem;background:var(--gilt);transform:rotate(45deg);box-shadow:0 0 0 4px var(--base)}}
+@media (max-width:900px){.page-head.ph-art:has(.ph-figs){flex-wrap:wrap}.ph-figs::before{inset:-1rem 0}.ph-figs{flex:1 1 100%}.ph-figs>span{align-items:flex-start;padding:0 1rem}.ph-figs>span:first-child{padding-left:0}}
+@media (max-width:640px){.ph-figs{justify-content:space-between}.ph-figs>span{padding:0 .75rem}.ph-figs b{font-size:1.5rem;line-height:1.875rem}}
 /* Names in the feed: a taller tap area without moving the text. */
 .feed-l a{padding-block:.3125rem}.foot-links{align-items:center}
 </style>
@@ -3506,7 +3543,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-24","A fresh look","Wide banners across the top of each page, bigger portraits on the Roster, character pages that open on the character and their numbers, and gold where it counts. When a guildie has dinged since your last visit, their level counts up as you scroll to them.","#roster"],
+  ["2026-12-24","A fresh look","Wide banners across the top of each page, bigger portraits on the Roster, character pages that open on the character and their numbers, brighter art on Dungeons and Raids, crafters' faces on Professions, and gold where it counts. When a guildie has dinged since your last visit, their level counts up as you scroll to them.","#roster"],
   ["2026-12-23","Join with the Scribe","The guild's own addon is on CurseForge. Install it, play as normal, and your recipes, dungeon runs and drops find their way to the site.","#scribe"],
   ["2026-12-23","Better cards and search","Dinging now shows how far you are from your next card frame and which dungeons just came into range. In the Cards view, tap a card to open it full size. Search finds people by class, forgives small typos and remembers what you opened last.","#roster/cards"],
   ["2026-12-23","Easier on your phone","Pop-ups have a close button that stays put, and Save is always in reach. On the raid calendar you can tap the whole day, past nights show who really came, and raid pages say if you're going. The site also opens faster on mobile data. Character cards, and the gear and professions pictures, have a new look too.","#raids"],
@@ -3657,6 +3694,11 @@ const IS_PREVIEW=/--[a-z0-9-]+\.web\.app$/.test(location.hostname);
 // real ones, for trying it out with a test Discord server. Only whoever opens such a link sees them.
 const RAID_TEST=/[?&]raidtest\b/.test(location.search);
 const previewStrip=()=>RAID_TEST?h("div",{class:"preview-strip",role:"note"},h("b",{},"Test raids"),h("span",{}," · raid nights from the Discord bot's test server, only on this link."),h("a",{href:location.pathname+location.hash},"Show the real ones")):IS_PREVIEW?h("div",{class:"preview-strip",role:"note"},h("b",{},"Preview copy"),h("span",{}," · not the live site. Same guild data: changes here are real."),h("a",{href:"https://bloodandtears.web.app"+location.hash},"Open the live site")):null;
+
+// The banner across the top of a page: game art behind the crest, the title and a line about it. A page can add a way
+// back above its title, and figures on the right (the Roster's guild numbers use the same look).
+const pageHead=(art,title,sub,back,figs)=>h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/"+art+".webp)"},
+  h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},back||null,h("h1",{},title),h("p",{class:"sub"},sub))),figs||null);
 
 /* ---------- header ---------- */
 function header(page){
@@ -5462,7 +5504,7 @@ function viewHistory(){
   return[actHead(),
     h("div",{class:"hist-tools"},
       h("label",{class:"hist-q"},h("span",{class:"visually-hidden"},"Find a character"),h("input",{id:"hist-q",type:"search",placeholder:"Find a character",value:S.ui.histQ||"",oninput:e=>setUi({histQ:e.target.value})})),
-      h("label",{class:"r-sort"},h("span",{class:"ter"},"Show"),h("select",{id:"hist-kind",onchange:e=>setUi({histKind:e.target.value})},HIST_KINDS.map(([v,l])=>h("option",{value:v,selected:kind===v},l))))),
+      h("label",{class:"hist-k"},h("span",{class:"ter"},"Show"),h("select",{id:"hist-kind",onchange:e=>setUi({histKind:e.target.value})},HIST_KINDS.map(([v,l])=>h("option",{value:v,selected:kind===v},l))))),
     // One fold per day: today is open (or the latest day, if nothing has happened today), the rest are rolled up.
     // Days opened or closed by hand stay that way while the page updates. The toggle compares with what's saved now,
     // not what was saved when the fold was drawn, so closing then reopening without a redraw is remembered too.
@@ -5635,7 +5677,7 @@ async function loadWidget(){
 // out in game and on Discord.
 function viewLfg(){
   const my=me();
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/blackfathom.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Dungeons"),h("p",{class:"sub"},"Open one to see who's in range, who's been and what drops.")))),
+  return[pageHead("blackfathom","Dungeons","Open one to see who's in range, who's been and what drops."),
     goodForYou(),rangeBoard()]}
 // Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
 // ones where the most guildies in range still need the stamp (somewhere you can help), then the
@@ -6025,8 +6067,7 @@ function hallOfTitles(inner){
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"hot-h"},"Every Title"),h("span",{class:"small ter"},held+" of "+l.length+" held")),body)}
 // Guild History's heading. #history, #activity and old #activity/... links all open it (route()).
 function actHead(){
-  return h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/lordaeron.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Guild History"),
-      h("p",{class:"sub"},"Everything the site has seen, newest first. The smallest moments fade out over time; the Hall of Firsts keeps the big ones."))))}
+  return pageHead("lordaeron","Guild History","Everything the site has seen, newest first.")}
 // Activity was trimmed on 21 Dec 2026 (Clark, from the card counts): Guild Growth, Where and When and The Last Seven
 // Days went, and Activity left the menu. Guild History stays, opened from the Roster's feed and the news strip.
 // wherePlays() and whenWePlay() are kept below, unused, in case the map or the hours come back somewhere else.
@@ -6082,7 +6123,7 @@ function raidRecaps(){const ev=rhPast().slice(0,3);if(!ev.length)return null;
           h("b",{class:"rrc-n"},e.title),
           h("span",{class:"rrc-c"},h("b",{},g.going.length),R&&R[1]?" of "+R[1]:""," came")),h("span",{class:"rr-l-go","aria-hidden":"true"},"›"))}))}
 function viewRecords(){
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/spire.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Records"),h("p",{class:"sub"},"Who's top of the guild, straight from the armory.")))),
+  return[pageHead("spire","Records","Who's top of the guild, straight from the armory."),
     // The way in to Professions, which has no tab of its own.
     pageRow("professions","Need something made?","Find a crafter."),
     // The Leaderboards first with This Week under them (left on a computer, first on a phone); the Podium tops the right column,
@@ -6438,7 +6479,7 @@ function viewProfessions(){
     const toggle=()=>{if(!open)openAnim("p:"+p);setUi({pfOpen:open?null:p})};
     return h("li",{class:"pl-row"+(open?" open":"")},
       h("button",{type:"button",class:"pl-sum","aria-expanded":String(open),onclick:toggle,disabled:!l.length||null},h("span",{class:"pl-ic"},profIc(p)),h("b",{},p),
-        h("span",{class:"pl-who"},top?nameOf(top.m).split(/\s+/)[0]+(l.length>1?" +"+(l.length-1)+" more":""):"nobody yet"),h("span",{class:"pl-v"+(top&&top.sk>=300?" max":"")},top?String(top.sk):"\u2013"),
+        h("span",{class:"pl-who"},top?h("span",{class:"pl-fs","aria-hidden":"true"},l.slice(0,3).map(x=>crewFace(x.m))):null,h("span",{class:"pl-n"},top?nameOf(top.m).split(/\s+/)[0]+(l.length>1?" +"+(l.length-1)+" more":""):"nobody yet")),h("span",{class:"pl-v"+(top&&top.sk>=300?" max":"")},top?String(top.sk):"\u2013"),
         l.length?h("span",{class:"cm-tog pl-chev","aria-hidden":"true"}):h("span",{})),
       open?h("ol",{class:"pt-ppl pl-ppl"+(l.length>5?" pf-scroll":"")+anim("p:"+p)},l.map((x,i)=>chip(x,p,l.length>3&&i===l.length-1))):null)};
   const missing=PRIMARY.filter(p=>!by[p]);
@@ -6446,7 +6487,7 @@ function viewProfessions(){
     h("ul",{class:"pl-list"},[...GATHERING,...PRIMARY.filter(p=>!GATHERING.includes(p)),...SECONDARY].map(row)),
     whereFrom((missing.length?"Nobody has "+missing.join(", ")+" yet. ":"")+"Skills come from the armory. Medals go to the top three; the wooden spoon to the lowest, once there are four."));
   // The finder first, then Who Has What (two columns of professions on computers).
-  return[h("div",{},h("a",{class:"btn ghost sm cal-back",href:"#records"},"‹ Back to Records")),h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/dalaran.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Professions"),h("p",{class:"sub"},"Who to whisper for crafts and mats.")))),
+  return[pageHead("dalaran","Professions","Who to whisper for crafts and mats.",h("a",{class:"ph-back",href:"#records"},"‹ Records")),
     h("div",{class:"pf-two"},recipeFinder(),whoHas)]}
 
 /* ---------- Raids ---------- */
@@ -6572,8 +6613,7 @@ function viewRaids(){
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
-  return[h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/onyxia.webp)"},h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},h("h1",{},"Raids"),h("p",{class:"sub"},"Raids posted with Raid Helper in Discord, and who's coming.")))),
-    raidNumbers(),
+  return[pageHead("onyxia","Raids","Raids posted with Raid Helper in Discord, and who's coming.",null,raidNumbers()),
     raidsCard(),
     raidTabs(tab),
     tab==="ready"?h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
@@ -7355,8 +7395,8 @@ function pastRaids(){const out=[],days=new Set();
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
   const ppl=new Set(past.flatMap(r=>r.ids)),kills=wclReports().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
   const bs=RAIDS.map(([n])=>wclBosses(n)),down=bs.reduce((n,b)=>n+b.down,0),total=bs.reduce((n,b)=>n+b.total,0);
-  const cell=(v,l,t)=>h("div",{class:"rd-num",title:t||null},h("b",{},String(v)),h("span",{},l));
-  return h("section",{class:"card rd-nums","aria-label":"The guild's raiding so far"},
+  const cell=(v,l,t)=>h("span",{title:t||null},h("b",{},String(v))," "+l);
+  return h("p",{class:"ph-figs",role:"group","aria-label":"The guild's raiding so far"},
     cell(past.length,past.length===1?"Raid run":"Raids run"),
     cell(down+(total>down?" of "+total:""),"Bosses down","Different raid bosses the guild has killed, from Warcraft Logs"),
     cell(ppl.size,ppl.size===1?"Raider":"Raiders","Guildies who've been on at least one raid"),
@@ -7808,8 +7848,7 @@ function viewScribe(){const m=me(),can=isOfficer()||isScribe(),asked=m&&(S.scrib
     h("div",{},h("button",{type:"button",class:"btn sm ghost",disabled:busy,onclick:()=>askScribe(m,true)},"Cancel"))];
   else third=[h("p",{},"Want your own notes to go straight to the site? Ask once, and when an officer says yes you can set it up here."),
     h("div",{},h("button",{type:"button",class:"btn",disabled:busy,onclick:()=>askScribe(m)},busy?"Asking…":"Ask to upload as "+nameOf(m)))];
-  return[h("div",{class:"page-head"},h("div",{},h("h1",{},"Join with the Scribe"),
-      h("p",{class:"sub"},"The Scribe is our guild's own addon. It notes who's on, dungeon runs, drops and recipes, and the site fills itself in from that."))),
+  return[pageHead("excavation","Join with the Scribe","The Scribe is our guild's own addon. It notes who's on, dungeon runs, drops and recipes, and the site fills itself in from that."),
     h("section",{class:"card sj","aria-label":"How to join"},h("ol",{class:"sj-list"},
       step(1,"Get the addon",h("p",{},"In the CurseForge app, search for ",h("b",{},"Blood and Tears Scribe")," and press Install."),
         h("div",{},h("a",{class:"btn primary",href:SCRIBE_CF,target:"_blank",rel:"noopener"},"Get it on CurseForge"))),
@@ -9014,7 +9053,7 @@ function render(){
   app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="activity"?"roster":r.page),
     newsTicker(),net?h("div",{class:"netbar",role:"status"},net):null,winterVeil(),
     (()=>{const cm=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,pcc=cm&&CLASSES[cm.cls];
-      return h("main",{class:"wrap"+(pcc?" ch-page":""),style:pcc?`--pcc:${pcc}`:null},
+      return h("main",{class:"wrap pg-"+r.page+(pcc?" ch-page":""),style:pcc?`--pcc:${pcc}`:null},
     S.error?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.error),h("button",{class:"btn sm",type:"button",onclick:()=>location.reload()},"Try again")):null,
     S.saveErr?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.saveErr),h("button",{class:"btn sm",onclick:()=>{S.saveErr="";render()}},"OK")):null,
     // Until the guild is in, the page only says it's loading. It used to say "No one's on the roster yet" on slow phones.
