@@ -241,6 +241,10 @@ html{scrollbar-color:var(--b-def) var(--base)}input,textarea{caret-color:var(--a
 h1,h2,h3{text-wrap:balance}
 /* Touch: no grey tap flash or double-tap wait, and every press visibly lands. */
 html{-webkit-tap-highlight-color:transparent}
+/* Holding a button down doesn't select its words, and the big tappable cards answer the press too. */
+button,summary,nav.bottom a{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+:is(.rs-bar,.rs-hero,a.rp-t,a.rrc,a.cal-row,a.cl-row,a.rec-craft,a.ap-p,.pl-sum,.dg-name,.tro-i,.sj-get a,.rs-last):active{scale:.985}
+@media (prefers-reduced-motion:reduce){:is(.rs-bar,.rs-hero,a.rp-t,a.rrc,a.cal-row,a.cl-row,a.rec-craft,a.ap-p,.pl-sum,.dg-name,.tro-i,.sj-get a,.rs-last):active{scale:none}}
 a,button,summary,label,select,[role="button"]{touch-action:manipulation}
 .btn,.seg button,.r-x,.chip,.q-chip,.hot-btn,.tt-tab,.zm-day,.dg-tabs a,nav.bottom a,details.more summary{transition:transform var(--dur-2) cubic-bezier(.23,1,.32,1),background-color var(--dur-2),border-color var(--dur-2),color var(--dur-2)}
 .btn:active:not([disabled]),.seg button:active,.r-x:active,.chip:active,.q-chip:active,.hot-btn:active,.tt-tab:active,.zm-day:active,.dg-tabs a:active,nav.bottom a:active,details.more summary:active{transform:scale(.97)}
@@ -356,7 +360,7 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
 .journey div:first-child{border-top:0}
 
 /* Dialog */
-dialog{border:1px solid var(--b-sub);border-radius:var(--r-xl);background:var(--overlay);color:var(--text);padding:0;width:min(40rem,calc(100vw - 2rem));max-height:calc(100vh - 3rem);box-shadow:0 1px 2px rgb(0 0 0 / .27),0 4px 12px rgb(0 0 0 / .23)}
+dialog{border:1px solid var(--b-sub);border-radius:var(--r-xl);background:var(--overlay);color:var(--text);padding:0;width:min(40rem,calc(100vw - 2rem));max-height:calc(100vh - 3rem);max-height:calc(100dvh - 3rem);box-shadow:0 1px 2px rgb(0 0 0 / .27),0 4px 12px rgb(0 0 0 / .23)}
 dialog::backdrop{background:var(--scrim)}
 dialog form{padding:1.5rem;display:flex;flex-direction:column;gap:1.25rem}
 dialog fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11.25rem),1fr));gap:.75rem 1rem}
@@ -645,7 +649,7 @@ button.pass-st{cursor:pointer}@media (hover:hover) and (pointer:fine){button.pas
 .crew-f{display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;overflow:hidden;flex:none;background:color-mix(in srgb,var(--cc) 30%,var(--c-crew-1));color:#fff;font:600 .5rem/1 var(--body);box-shadow:0 0 0 1.5px var(--cc),0 0 0 3px var(--base)}
 .crew-f img{width:100%;height:100%;object-fit:cover}
 .pass-crew{display:flex;align-items:center;justify-content:center;margin-top:.125rem}.pass-crew .crew-f+.crew-f{margin-left:-.3125rem}.pass-crew i{font-style:normal;font-size:var(--fs-eyebrow);color:var(--ter);margin-left:.25rem}
-.ap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem}.ap-tile{position:relative;aspect-ratio:16/9;border:1px solid var(--b-sub);border-radius:6px;padding:0;overflow:hidden;cursor:pointer;background:var(--art) center/cover,var(--raised);display:flex;align-items:flex-end;color:#fff;font:inherit;text-align:left}.ap-tile span{width:100%;padding:.25rem .4rem;font-size:.75rem;line-height:1.15;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}.ap-tile:hover,.ap-tile:focus-visible{border-color:var(--gilt)}.ap-tile.on{border:2px solid var(--gilt);box-shadow:0 0 0 2px color-mix(in srgb,var(--gilt) 35%,transparent)}.ap-more summary{cursor:pointer;margin:.25rem 0 .5rem;color:var(--sec)}
+.ap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:.5rem}.ap-tile{position:relative;aspect-ratio:16/9;border:1px solid var(--b-sub);border-radius:6px;padding:0;overflow:hidden;cursor:pointer;background:var(--art) center/cover,var(--raised);display:flex;align-items:flex-end;color:#fff;font:inherit;text-align:left}.ap-tile span{width:100%;padding:.25rem .4rem;font-size:.75rem;line-height:1.15;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}.ap-tile:focus-visible{border-color:var(--gilt)}@media (hover:hover) and (pointer:fine){.ap-tile:hover{border-color:var(--gilt)}}.ap-tile.on{border:2px solid var(--gilt);box-shadow:0 0 0 2px color-mix(in srgb,var(--gilt) 35%,transparent)}.ap-more summary{cursor:pointer;margin:.25rem 0 .5rem;color:var(--sec)}
 .run-pick{gap:.375rem}.run-chip{display:inline-flex;align-items:center;gap:.375rem}.run-chip.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--text)}
 .run-fixed{display:flex;flex-direction:column;gap:.375rem}.run-fx{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.run-fx .btn{margin-left:auto}
 .crew-line{margin:0;display:flex;flex-direction:column;gap:.5rem}
@@ -1232,7 +1236,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rsu-n{display:flex;flex-direction:column;min-width:0;flex:1}.rsu-n>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rsu-t{display:flex;align-items:center;gap:.375rem;flex-shrink:0}
 .rsu-x{all:unset;box-sizing:border-box;width:1.75rem;height:1.75rem;display:grid;place-items:center;border-radius:var(--r-md);color:var(--ter);cursor:pointer;font-size:1.125rem;line-height:1}
-.rsu-x:hover{background:var(--subtle);color:var(--text)}.rsu-x:focus-visible{outline:2px solid var(--gold-hi)}
+@media (hover:hover) and (pointer:fine){.rsu-x:hover{background:var(--subtle);color:var(--text)}}.rsu-x:focus-visible{outline:2px solid var(--gold-hi)}
 .rsu-cls{display:flex;flex-wrap:wrap;align-items:center;gap:.375rem .5rem}
 .rsu-chip{display:inline-flex;align-items:center;gap:.25rem;padding:.125rem .5rem;border:1px solid var(--sep);border-radius:var(--r-md);font-size:var(--fs-small);white-space:nowrap}
 .rsu-chip.maybe{border-style:dashed}
@@ -1258,7 +1262,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rh-pick-x{display:flex;gap:.4rem;flex-wrap:wrap}.rh-pick-x button,.rh-pick-o{border:1px solid var(--line,#3a2a2a);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:.85rem;padding:.3rem .55rem;cursor:pointer}
 .rh-pick-h{display:flex;align-items:center;gap:.35rem;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;margin:.2rem 0}
 .rh-pick-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.3rem}.rh-pick-g .rh-pick-h{grid-column:1/-1}
-.rh-pick-o{display:flex;align-items:center;gap:.4rem;text-align:left}.rh-pick-o:hover,.rh-pick-x button:hover{border-color:var(--gold,#c9a45c)}.rh-pick-o.sel{border-color:var(--gold,#c9a45c);background:rgba(201,164,92,.12)}
+.rh-pick-o{display:flex;align-items:center;gap:.4rem;text-align:left}@media (hover:hover) and (pointer:fine){.rh-pick-o:hover,.rh-pick-x button:hover{border-color:var(--gold,#c9a45c)}}.rh-pick-o.sel{border-color:var(--gold,#c9a45c);background:rgba(201,164,92,.12)}
 .rp-form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:.75rem}
 .rp-form label{display:flex;flex-direction:column;gap:.25rem}.rp-form .rp-note{flex:1 1 14rem}
 .rp-form select,.rp-form input{font:inherit;height:2.5rem;padding:0 .625rem;border-radius:var(--r-md);border:1px solid var(--sep);background:var(--raised);color:var(--text)}
@@ -1305,12 +1309,12 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .cal-ev.rh{background:linear-gradient(180deg,rgb(30 34 80/.6),rgb(20 22 60/.92));border-color:#7c86ff}.cal-ev.rh.art{background:linear-gradient(180deg,rgb(20 8 8/.25),rgb(20 8 8/.85)),var(--art) center 35%/cover}.cal-ev.rh .cal-pop{color:var(--text)}
 .cl-row.rh{background:linear-gradient(90deg,rgb(24 26 64/.96),rgb(36 40 96/.8));border-color:#7c86ff}.cl-row.rh.art{background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art) center 35%/cover}.rh-tag{background:rgb(88 101 242/.35);color:#dfe2ff;border-color:#7c86ff}
 .rrc{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--text);background:rgba(0,0,0,.18);transition:border-color .15s}
-.rrc:hover{border-color:var(--gold,#c9a45c)}
+@media (hover:hover) and (pointer:fine){.rrc:hover{border-color:var(--gold,#c9a45c)}}
 /* Raids page: numbers strip, Raid Progress tiles, Recent Raids cards (18 Dec 2026) */
 .rp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
 .rp-t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.25rem;min-height:9.5rem;padding:.875rem 1rem;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;color:#fff;text-decoration:none;
   background:linear-gradient(0deg,rgb(10 6 6/.92),rgb(10 6 6/.35) 70%),var(--art,linear-gradient(135deg,#3a1418,#1a0b0d)) center/cover;transition:border-color .15s}
-a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
+@media (hover:hover) and (pointer:fine){a.rp-t:hover{border-color:var(--gold,#c9a45c)}}.rp-t.todo{filter:saturate(.55)}
 .rp-t b{font:400 1.375rem/1.2 var(--display);color:#fff}.rp-s{font-size:var(--fs-caption);color:#e6d9c8}
 .rp-pips{display:flex;gap:.3rem;margin:.125rem 0}.rp-pips i{flex:1;height:.375rem;border-radius:3px;background:rgb(255 255 255/.2)}.rp-pips i.on{background:var(--gold-hi,#e8c987)}
 .rp-tag{position:absolute;top:.75rem;right:.75rem;font-size:var(--fs-caption);font-weight:600;padding:.125rem .5rem;border-radius:999px;background:rgb(0 0 0/.55);color:#e6d9c8;border:1px solid rgb(255 255 255/.2)}
@@ -1337,7 +1341,7 @@ a.rp-t:hover{border-color:var(--gold,#c9a45c)}.rp-t.todo{filter:saturate(.55)}
 .cal-pop{display:none;position:absolute;z-index:30;left:0;top:calc(100% + 4px);width:15rem;flex-direction:column;gap:.25rem;padding:.625rem .75rem;border-radius:var(--r-md);background:var(--raised);border:1px solid color-mix(in srgb,var(--gilt) 50%,var(--b-sub));box-shadow:0 10px 28px rgb(0 0 0/.5);color:var(--text);white-space:normal;pointer-events:none}
 .cal-pop b{font:400 1rem/1.2 var(--display)}.cal-pop span{white-space:normal;overflow:visible;font-size:.75rem;opacity:1}.cal-pop-r{display:flex;gap:.375rem;align-items:flex-start}.cal-pop-r .ic{flex:none;width:.875rem;height:.875rem;margin-top:.125rem}
 @media (hover:hover) and (pointer:fine){.cal-ev:hover .cal-pop,.cal-ev:focus-visible .cal-pop{display:flex}}
-.cal-ev.peek .cal-pop{display:flex}.cal-ev:hover,.cal-ev:focus-visible,.cal-ev.peek{z-index:20}
+.cal-ev.peek .cal-pop{display:flex}.cal-ev:focus-visible,.cal-ev.peek{z-index:20}@media (hover:hover) and (pointer:fine){.cal-ev:hover{z-index:20}}
 .cal-d:nth-child(7n) .cal-pop,.cal-d:nth-child(7n-1) .cal-pop{left:auto;right:0}
 @media (hover:hover) and (pointer:fine){.cal-ev:hover{border-color:var(--gold-hi);transform:translateY(-1px)}}
 .cal-mo{min-width:9rem;text-align:center;font-weight:600}
@@ -2507,10 +2511,10 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .fb-card p{margin:0;font-size:var(--fs-body-sm);line-height:1.45;color:#e6dccb}
 .fb-x{position:absolute;top:.625rem;right:.625rem;width:1.75rem;height:1.75rem;display:grid;place-items:center;padding:0;cursor:pointer;
   background:radial-gradient(circle at 40% 35%,#b0281a,#5c0d08);color:#f6d36b;font-size:.875rem;font-weight:700;border:1px solid #d4a65c;border-radius:var(--r-sm);box-shadow:0 0 0 1px #000}
-.fb-x:hover{filter:brightness(1.2)}
+@media (hover:hover) and (pointer:fine){.fb-x:hover{filter:brightness(1.2)}}
 .fb-go{align-self:flex-start;display:flex;align-items:center;gap:.75rem;min-height:3.25rem;padding:.5rem 1rem .5rem .5rem;cursor:pointer;background:rgb(255 255 255/.05);
   border:1px solid rgb(212 166 92/.25);border-radius:var(--r-md);color:#f2c94c;font:inherit;font-size:var(--fs-body);text-align:left}
-.fb-go:hover{background:rgb(255 255 255/.09);border-color:rgb(212 166 92/.5)}
+@media (hover:hover) and (pointer:fine){.fb-go:hover{background:rgb(255 255 255/.09);border-color:rgb(212 166 92/.5)}}
 .fb-go img{flex:none;width:2.25rem;height:2.25rem;border-radius:var(--r-sm);border:1px solid #000;box-shadow:0 0 0 1px rgb(212 166 92/.5)}
 @media (max-width:700px){.fb-card{left:.75rem;right:.75rem;width:auto;bottom:calc(4.75rem + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.fb-card{transition:opacity var(--dur-3) linear;transform:none}}
@@ -2645,7 +2649,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
   .r-ib-ic{display:grid;place-items:center;pointer-events:none}.r-ib-ic svg,.r-ficon svg{width:1.125rem;height:1.125rem}
   .r-sort select,.r-vsel select{position:absolute;inset:0;width:100%!important;height:100%;opacity:0;cursor:pointer;font-size:16px}
   .r-sort:focus-within,.r-vsel:focus-within{outline:2px solid var(--focus);outline-offset:1px}
-  .r-sortnow{display:inline}.r-sortnow{margin-left:-.5rem}.r-sortnow::before{content:"· "}
+  .r-sortnow{display:inline}.r-cnt+.r-sortnow{margin-left:-.5rem}.r-cnt+.r-sortnow::before{content:"· "}
   .r-count{justify-content:flex-start}.r-count>.row{margin-left:auto}
   .r-tools-wrap{gap:.5rem}
   /* Rows: name (full width) and one line under it; level with one small thing under it */
@@ -2726,13 +2730,13 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 .rs-raid,.rs-lead{gap:.625rem}
 .rs-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;padding:.75rem .875rem;min-height:112px;border-radius:var(--r-lg,.75rem);overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(135deg,#3a1418,#1a0b0d)}
 .rs-hero.art{background:linear-gradient(to top,rgba(10,4,5,.94) 20%,rgba(10,4,5,.3) 80%),var(--art) center 35%/cover}
-.rs-hero:hover .rs-n{text-decoration:underline}
+@media (hover:hover) and (pointer:fine){.rs-hero:hover .rs-n{text-decoration:underline}}
 .rs-cd{position:absolute;top:.5rem;right:.5rem;font:700 .75rem/1 var(--body);padding:.25rem .5rem;border-radius:999px;background:rgb(12 6 6/.82);border:1px solid rgb(255 255 255/.18)}
 .rs-n{font:1.25rem/1.2 var(--display)}.rs-d{font-size:var(--fs-body-sm);color:rgb(255 255 255/.82)}
 .rs-go{width:fit-content}
 .rs-later{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;font-size:var(--fs-body-sm)}
 .rs-later a,.rs-last{display:flex;justify-content:space-between;gap:.5rem;text-decoration:none;color:var(--text)}
-.rs-later a:hover span:first-child,.rs-last:hover{text-decoration:underline}
+@media (hover:hover) and (pointer:fine){.rs-later a:hover span:first-child,.rs-last:hover{text-decoration:underline}}
 .rs-last{display:block;border-top:1px solid var(--sep);padding-top:.5rem}
 /* Guild Feed: class icon, name and the rest of the line share one baseline. */
 .nt-ic{display:inline}.nt-ic .cls-ic{vertical-align:-2px;margin-right:.3125rem}
@@ -2812,7 +2816,7 @@ html.vt-theme::view-transition-old(root){z-index:0}html.vt-theme::view-transitio
   .rrc,.nx,.rp-tiles>*,.dg-item.has-art:not(.open){transition:transform var(--dur-3) cubic-bezier(.23,1,.32,1),box-shadow var(--dur-3) ease,border-color var(--dur-3) ease}
   .rrc:hover,.nx:hover,.rp-tiles>:hover,.dg-item.has-art:not(.open):hover{transform:translateY(-2px);box-shadow:0 8px 20px rgb(0 0 0/.35);border-color:var(--gilt)}
 }
-@media (prefers-reduced-motion:reduce){.rrc:hover,.nx:hover,.rp-tiles>:hover,.dg-item.has-art:not(.open):hover{transform:none}}
+@media (prefers-reduced-motion:reduce){@media (hover:hover) and (pointer:fine){.rrc:hover,.nx:hover,.rp-tiles>:hover,.dg-item.has-art:not(.open):hover{transform:none}}}
 
 /* Roster: people not seen for two weeks fold into one line. */
 .roster-t tr.r-quiet>td{padding:0;text-transform:none;letter-spacing:0}
@@ -3135,7 +3139,7 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 .dg-item:not(.open) .dg-you{padding:.125rem .5rem;border-radius:var(--r-pill);background:rgb(15 9 8/.72);color:var(--frame-gold)}
 @media (min-width:641px){.gfy-i{min-height:9rem}}
 @media (hover:hover) and (pointer:fine){.gfy-i{transition:transform var(--dur-3) var(--ease-out),border-color var(--dur-3),box-shadow var(--dur-3)}.gfy-i:hover{transform:translateY(-2px);border-color:var(--gilt);box-shadow:0 8px 20px rgb(0 0 0/.35)}}
-@media (prefers-reduced-motion:reduce){.gfy-i:hover{transform:none}}
+@media (prefers-reduced-motion:reduce){@media (hover:hover) and (pointer:fine){.gfy-i:hover{transform:none}}}
 /* Raids: taller progress pictures, and a raid night opens on a banner like every other page. */
 @media (min-width:761px){.rp-t{min-height:12rem}.rp-t b{font-size:1.625rem}}
 .rn-page{margin-top:-2rem}main .rn-page>section.card.rn-card{overflow:visible;border:0!important;padding:0!important}
@@ -3155,6 +3159,30 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 @media (max-width:640px){.ph-figs{justify-content:space-between}.ph-figs>span{padding:0 .75rem}.ph-figs b{font-size:1.5rem;line-height:1.875rem}}
 /* Names in the feed: a taller tap area without moving the text. */
 .feed-l a{padding-block:.3125rem}.foot-links{align-items:center}
+
+/* Raids: the next raid's picture (see raidOpening). */
+.page-head.rx{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:1rem 2rem;align-items:end;min-height:min(33rem,72vh);margin-top:-2rem;padding:1.75rem 0 2.25rem;border:0;border-image:none;background:none;overflow:visible}
+.page-head.rx::before{display:none}
+.rx-pic{position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -2rem;overflow:hidden;background:var(--art) 60% 40%/cover;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.rx-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%;opacity:0;transition:opacity .8s ease}.rx-v.on{opacity:1}
+.rx-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(12 8 14/.84),rgb(12 8 14/.5) 38%,transparent 66%),linear-gradient(transparent 55%,rgb(12 8 14/.6))}
+.page-head.rx,.page-head.rx a:not(.btn){color:#f6efe8}
+.rx h1{grid-column:1/-1;align-self:start;display:flex;align-items:center;gap:.625rem;margin:0;font-size:1.375rem;line-height:2rem;color:#f6efe8;border:0}.rx h1::after{display:none}.rx h1 img{border-radius:50%}
+.rx-next{display:flex;flex-direction:column;gap:.5rem;min-width:0;max-width:36rem}.rx-next p{margin:0}
+.rx-when{color:#f0cf95;font-weight:600}
+.rx h2{margin:0;font:400 clamp(2.25rem,5vw,3.75rem)/1.05 var(--display);font-variant-caps:normal;letter-spacing:0;color:#fff;text-shadow:0 2px 24px rgb(0 0 0/.55);border:0;text-wrap:balance}.rx h2::after{display:none}.rx h2 a{text-decoration:none}
+.rx-d{font-size:1rem;line-height:1.5rem;color:#e6dbd3}.rx-d i{font-style:normal}@media (max-width:480px){.rx-d i{display:none}.rx-d span{display:block}}.rx-roles{margin-top:.25rem!important}
+.rx-acts{display:flex;flex-wrap:wrap;gap:.625rem;margin-top:.75rem}.rx-acts .btn:not(.primary){background:rgb(15 10 12/.62);border-color:rgb(255 255 255/.28);color:#fff}
+.rx .ph-figs{color:#f6efe8}.rx .ph-figs::before{background:radial-gradient(closest-side,rgb(12 8 14/.6),transparent)}.rx .ph-figs b{color:#f0cf95}.rx .ph-figs>span{color:#e6dbd3;border-color:rgb(255 255 255/.22)}
+:root[data-theme="light"] .rx-pic{bottom:-3.25rem;-webkit-mask-image:linear-gradient(#000 calc(100% - 4rem),transparent);mask-image:linear-gradient(#000 calc(100% - 4rem),transparent)}
+:root[data-theme="light"] .page-head.rx{margin-bottom:2rem}:root[data-theme="light"] .rx-pic::after{background:linear-gradient(90deg,rgb(12 8 14/.84),rgb(12 8 14/.5) 38%,transparent 66%),linear-gradient(transparent 45%,rgb(12 8 14/.78))}
+@media (max-width:900px){.page-head.rx{grid-template-columns:minmax(0,1fr);gap:1.25rem}.rx .ph-figs{padding-top:.25rem}}
+@media (max-width:760px){.page-head.rx{min-height:min(34rem,78svh);padding:1rem 0 1.25rem}:root[data-theme="light"] .rx-pic::after{background:linear-gradient(rgb(12 8 14/.45),transparent 26%,rgb(12 8 14/.3) 45%,rgb(12 8 14/.9))}.rx-pic{background-image:var(--art-sm,var(--art));background-position:56% 40%}.rx-v{object-position:56% 40%}
+  .rx-pic::after{background:linear-gradient(rgb(12 8 14/.45),transparent 26%,rgb(12 8 14/.3) 45%,rgb(12 8 14/.88))}.rx-acts .btn{flex:1 1 auto;min-height:2.75rem}}
+/* Small labels in plain words, not spaced capitals: easier to read, and the headings stand out more. Game-styled pieces
+   (the news bar, spellbook, character cards) keep theirs. */
+:is(.gt-eb,.label,.rb-h,.pf-kind,.dg-ach-eb,.eyebrow,.rr-eyebrow,.rrc-d,.wk-eb,.cal-w,.stats h3,.hub-eb,.lb-you-k,.gc-hd>span,.nx-tab-d,.pt-grp,.pt-spoon,.ap-k,.chr-when span,.roster-t thead th){text-transform:none!important;letter-spacing:0!important}
+:is(.gt-eb,.eyebrow,.rr-eyebrow,.rrc-d,.wk-eb,.stats h3,.chr-when span,.roster-t thead th){font-size:var(--fs-body-sm)!important}
 </style>
 </head>
 <body>
@@ -3809,7 +3837,7 @@ const SRCH_HINT="Try a guildie, a class, a recipe or a boss.";
 function openSearch(){
   const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;loadRecipes();
   let idx=searchIndex(),hits=[],cur=0;
-  const inp=h("input",{type:"search",id:"srch-in",class:"srch-in",placeholder:matchMedia("(max-width:640px)").matches?"Names, recipes, drops…":"Guildies, dungeons, recipes, drops…",autocomplete:"off",spellcheck:"false",
+  const inp=h("input",{type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",id:"srch-in",class:"srch-in",placeholder:matchMedia("(max-width:640px)").matches?"Names, recipes, drops…":"Guildies, dungeons, recipes, drops…",autocomplete:"off",spellcheck:"false",
     role:"combobox","aria-expanded":"false","aria-controls":"srch-list","aria-autocomplete":"list","aria-label":"Search the site"});
   const list=h("ul",{id:"srch-list",class:"srch-list",role:"listbox","aria-label":"Results"}),hint=h("p",{class:"small ter srch-hint"},SRCH_HINT);
   const pick=x=>{try{localStorage.setItem("lg-srch",JSON.stringify([srchKey(x),...srchPast().filter(k=>k!==srchKey(x))].slice(0,5)))}catch(e){}dlg.close();x.go()};
@@ -3882,7 +3910,7 @@ function rosterFilters(){
   const icon=(svg,cls)=>{const e=h("span",{"aria-hidden":"true",class:cls||""});e.innerHTML=svg;return e};
   const glass=icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5" stroke-linecap="round"/></svg>');
   const search=h("div",{class:"r-search"},glass,
-    h("input",{id:"r-q",type:"search",placeholder:"Search the roster","aria-label":"Search the roster by name, class, race, spec or profession",value:u.rq||"",autocomplete:"off",
+    h("input",{id:"r-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Search the roster","aria-label":"Search the roster by name, class, race, spec or profession",value:u.rq||"",autocomplete:"off",
       oninput:e=>{S.ui.rq=e.target.value;S.ui.rOpen=null;schedule()}}));
   const VIEWS=[["list","List"],["class","By class"],["cards","Cards"]];
   const view=seg("View",VIEWS,u.rView||"list",k=>set({rView:k}));
@@ -4159,7 +4187,7 @@ function runDialog(m,d,fresh){
   const dlg=$("#dlg"),f=$("#dlgForm"),cw=m.clearedWith||{},picked=new Set(cw[d]||[]),range=(DUNGEONS.find(x=>x[0]===d)||[])[1]||"";
   const [lo,hi]=String(range).split(/[–-]/).map(Number),fits=x=>lo&&(x.level||1)>=lo-3&&(x.level||1)<=(hi||lo)+5;
   const fixed=crewAt(m,d).filter(c=>c.how!=="tagged"),mine=!!(m.cleared||{})[d];
-  const q=h("input",{type:"search",placeholder:"Search the guild\u2026",autocomplete:"off","aria-label":"Search the guild"}),list=h("div",{class:"row run-pick"});
+  const q=h("input",{type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Search the guild\u2026",autocomplete:"off","aria-label":"Search the guild"}),list=h("div",{class:"row run-pick"});
   const draw=()=>{const t=q.value.trim().toLowerCase(),today=Date.now()-864e5*2;
     const pool=S.members.filter(x=>x.id!==m.id&&!owns(x)&&!fixed.some(c=>c.m.id===x.id)&&(!t||nameOf(x).toLowerCase().includes(t)))
       .sort((a,b)=>picked.has(b.id)-picked.has(a.id)||fits(b)-fits(a)||(Date.parse(seenOf(b))>today)-(Date.parse(seenOf(a))>today)||nameOf(a).localeCompare(nameOf(b)));
@@ -5543,7 +5571,7 @@ function viewHistory(){
   const mark=x=>{if(marked||x.t>lastHere)return null;marked=true;return h("div",{class:"hist-mark"},"You were last here")};
   return[actHead(),
     h("div",{class:"hist-tools"},
-      h("label",{class:"hist-q"},h("span",{class:"visually-hidden"},"Find a character"),h("input",{id:"hist-q",type:"search",placeholder:"Find a character",value:S.ui.histQ||"",oninput:e=>setUi({histQ:e.target.value})})),
+      h("label",{class:"hist-q"},h("span",{class:"visually-hidden"},"Find a character"),h("input",{id:"hist-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Find a character",value:S.ui.histQ||"",oninput:e=>setUi({histQ:e.target.value})})),
       h("label",{class:"hist-k"},h("span",{class:"ter"},"Show"),h("select",{id:"hist-kind",onchange:e=>setUi({histKind:e.target.value})},HIST_KINDS.map(([v,l])=>h("option",{value:v,selected:kind===v},l))))),
     // One fold per day: today is open (or the latest day, if nothing has happened today), the rest are rolled up.
     // Days opened or closed by hand stay that way while the page updates. The toggle compares with what's saved now,
@@ -5899,7 +5927,7 @@ function recipeFinder(){
   const u=S.ui,words=String(u.pq||"").trim().toLowerCase().split(/\s+/).filter(Boolean),prof=u.pProf||"All";
   const profs=S.recipes?Object.keys(S.recipes):[],people=crafters();
   const search=h("div",{class:"r-search",style:"flex:1 1 16.25rem"},(()=>{const e=h("span",{"aria-hidden":"true"});e.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5" stroke-linecap="round"/></svg>';return e})(),
-    h("input",{id:"p-q",type:"search",placeholder:"Search for a craft\u2026","aria-label":"Search recipes by name",value:u.pq||"",autocomplete:"off",
+    h("input",{id:"p-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Search for a craft\u2026","aria-label":"Search recipes by name",value:u.pq||"",autocomplete:"off",
       oninput:e=>{S.ui.pq=e.target.value;S.ui.pMore=false;schedule()}}));
   const pick=h("label",{class:"r-sort"},h("span",{class:"ter"},"Profession"),h("select",{id:"p-prof",onchange:e=>setUi({pProf:e.target.value,pMore:false})},
     [h("option",{value:"All",selected:prof==="All"},"Any"),...profs.map(x=>h("option",{value:x,selected:prof===x},x))]));
@@ -6656,7 +6684,7 @@ function viewRaids(){
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
-  return[pageHead("onyxia","Raids","Raids posted with Raid Helper in Discord, and who's coming.",null,raidNumbers()),
+  return[raidOpening()||pageHead("onyxia","Raids","Raids posted with Raid Helper in Discord, and who's coming.",null,raidNumbers()),
     raidsCard(),
     raidTabs(tab),
     tab==="ready"?h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
@@ -6834,7 +6862,7 @@ function rhLinkCard(e){if(!isOfficer())return null;const us=(e.signups||[]).filt
       const byCls={};for(const c of hit)(byCls[c.cls||"Unknown"]=byCls[c.cls||"Unknown"]||[]).push(c);
       const pick=v=>{setRhLink(u,v);setUi({rhPick:null,rhQ:""})};
       return[row,h("div",{class:"rh-pick"},
-        h("input",{id:"rh-q",type:"search",placeholder:"Search name or class",value:S.ui.rhQ||"",autocomplete:"off",oninput:e=>{S.ui.rhQ=e.target.value;schedule()},onkeydown:e=>{if(e.key==="Escape")setUi({rhPick:null})}}),
+        h("input",{id:"rh-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Search name or class",value:S.ui.rhQ||"",autocomplete:"off",oninput:e=>{S.ui.rhQ=e.target.value;schedule()},onkeydown:e=>{if(e.key==="Escape")setUi({rhPick:null})}}),
         h("div",{class:"rh-pick-list"},
           q?null:h("div",{class:"rh-pick-x"},h("button",{type:"button",onclick:()=>pick("")},"Not linked (guess from name)"),h("button",{type:"button",onclick:()=>pick("none")},"Not on the roster")),
           Object.keys(byCls).sort().map(k=>h("div",{class:"rh-pick-g"},h("div",{class:"rh-pick-h",style:CLASSES[k]?"color:"+CLASSES[k]:null},classIcon(k),k+" ",h("span",{class:"small ter"},byCls[k].length)),
@@ -7139,7 +7167,7 @@ function wclRival(m){const x=wclOf(m),me=wclAvg(x);if(me==null)return null;const
   return best}
 function wclRivalLine(m){const r=wclRival(m);if(!r)return null;const mine=isMine(m),gap=r.me-r.v;
   const what=r.same?"closest "+(r.m.cls||"").toLowerCase():r.heal?"closest healer":"closest damage dealer";
-  return h("p",{class:"wl-rival small",title:"Rival: the "+what+" by average parse"},h("span",{class:"wl-rival-k"},"⚔ Rival"),charLink(r.m),
+  return h("p",{class:"wl-rival small",title:"Rival: the "+what+" by average parse"},h("span",{class:"wl-rival-k"},"Rival"),charLink(r.m),
     h("span",{class:"ter"},"averages "+r.v+", "+(mine?"you":String(nameOf(m)).split(" ")[0])+(mine?" average ":" averages ")+r.me),
     h("b",{class:gap<0?"wl-behind":gap>0?"wl-ahead":null},gap>0?gap+" ahead":gap<0?(-gap)+" behind":"dead level"))}
 // Your last raid night, on the Roster for your own character (Clark, 21 Dec 2026): your parse on each boss, deaths,
@@ -7171,7 +7199,7 @@ function myRaidNight(){const ds=myRaidNightData();if(!ds)return null;const two=d
   const part=d=>{const link=d.href?h("a",{href:d.href},"The whole raid ›"):null,who=two&&d.m.id!==m.id?" on "+nameOf(d.m):"";
     return[two?h("div",{class:"spread mrn-raid"},h("h3",{},d.raid+who),link?h("span",{class:"small"},link):null):null,
       h("div",{class:"mrn-nums"},myRaidNightTiles(d).map(([v,l,c])=>h("div",{},h("b",{class:c==="pb"?"mrn-pb":null,style:c&&c!=="pb"?"color:"+c:null},v),h("span",{},l)))),
-      d.mvp?h("p",{class:"small mrn-mvp",style:"margin:0"},"👑 Raid MVP: best average parse of the "+(two?"raid":"night")):null,
+      d.mvp?h("p",{class:"small mrn-mvp",style:"margin:0"},"Raid MVP: best average parse of the "+(two?"raid":"night")):null,
       h("ul",{class:"mrn-list"},d.bosses.map(e=>{const n=d.nb.find(x=>x.b===e.b);return h("li",{},h("span",{},e.b),wclPbChip(n),e.p!=null?parseTag(e.p):[h("span",{class:"ter"},ordinal(e.r)+" of "+e.of),h("b",{class:"mrn-v"},fmtN(e.v)+" "+d.k)])})),
       d.avg==null?h("p",{class:"small ter",style:"margin:0"},"Warcraft Logs gave no parses for this log, so these are your numbers from it."):null]};
   return h("section",{class:"card mrn","aria-labelledby":"mrn-h"},
@@ -7439,6 +7467,30 @@ function pastRaids(){const out=[],days=new Set();
     const logs=wclReports().filter(y=>perthDay(y.start)===day&&zoneKey(y.zone)===zoneKey(k[0])),ids=logIds(logs);
     out.push({t:Math.min(...logs.map(y=>y.start)),day,name:k[0],key,art:dgArt(k[0],true),ids:[...ids],n:ids.size,href:"#raids/day/"+key,logs})}
   return out.sort((a,b)=>b.t-a.t)}
+// The top of Raids: the next raid's own picture, edge to edge, with its name in the calm side of it. Raids in LIVING have a
+// moving copy (drifting mist, flickering lanterns), made from the same loading screen. It loads only once the page is
+// ready, never with reduced motion or data saver on, and pauses off screen. Without a raid coming up, the usual banner shows.
+const LIVING={"Barrow Deeps":"barrow"};
+let liveV=null;
+function livingArt(k){const sm=matchMedia("(max-width:760px)").matches,src=`art/living/${k}${sm?"-sm":""}.mp4`;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||(navigator.connection||{}).saveData)return null;
+  if(!liveV||liveV.dataset.src!==src){const v=liveV=h("video",{class:"rx-v","aria-hidden":"true",tabindex:"-1"});v.dataset.src=src;v.muted=v.loop=v.playsInline=true;v.disablePictureInPicture=true;
+    v.addEventListener("playing",()=>v.classList.add("on"),{once:true});
+    const go=()=>setTimeout(()=>{v.src=src;v.play().catch(()=>{})},600);document.readyState==="complete"?go():addEventListener("load",go,{once:true});
+    new IntersectionObserver(es=>{if(!v.src)return;es[es.length-1].isIntersecting?v.play().catch(()=>{}):v.pause()}).observe(v)}
+  else requestAnimationFrame(()=>{if(liveV.src&&liveV.isConnected)liveV.play().catch(()=>{})});
+  return liveV}
+function raidOpening(){
+  const e=((S.raidHelper||{}).events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).sort((a,b)=>a.start-b.start)[0];if(!e)return null;
+  const t=e.start*1000,R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),k=R&&LIVING[R[0]],art=k?`art/living/${k}.webp`:rhArt(e);if(!art)return null;
+  const d=Math.round((t-Date.now())/864e5),until=startsIn(t)||"In "+d+" days";
+  return h("div",{class:"page-head rx",style:`--art:url(${art})`+(k?`;--art-sm:url(art/living/${k}-sm.webp)`:"")},h("div",{class:"rx-pic","aria-hidden":"true"},k?livingArt(k):null),
+    h("h1",{},h("img",{src:"logo.svg",alt:"",width:"32",height:"32"}),"Raids"),
+    h("section",{class:"rx-next","aria-labelledby":"rx-h"},h("p",{class:"rx-when"},until),h("h2",{id:"rx-h"},h("a",{href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true}},e.title)),
+      h("p",{class:"rx-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)+(inPerth()?"":" your time"),h("i",{}," · "),h("span",{style:"white-space:nowrap"},g.going.length+(R&&R[1]?" of "+R[1]:"")+" signed up")),
+      R?h("p",{class:"cal-roles rx-roles"},ROLES.filter(r=>R[2][r]).map(r=>{const n=g.going.filter(x=>x.role===r).length;return h("span",{class:"cal-role"+(n<R[2][r]?" short":" ok"),title:n+" of "+R[2][r]+" "+(r==="DPS"?"DPS":r.toLowerCase()+"s")},ic(r),h("b",{},n+"/"+R[2][r]))})):null,
+      h("div",{class:"rx-acts"},u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener"},"Sign up in Discord ↗"):null,h("a",{class:"btn",href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true}},"Who's coming"))),
+    raidNumbers())}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
   const ppl=new Set(past.flatMap(r=>r.ids)),kills=wclReports().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
   const bs=RAIDS.map(([n])=>wclBosses(n)),down=bs.reduce((n,b)=>n+b.down,0),total=bs.reduce((n,b)=>n+b.total,0);
@@ -8891,7 +8943,7 @@ function myCharsCard(m){if(m.isAlt||!owns(m))return null;
 function makeMain(m){for(const x of S.members)if(owns(x)&&x.main&&x.id!==m.id)write(updateDoc(charRef(x),{main:deleteField()}));
   write(updateDoc(charRef(m),{main:true}),nameOf(m)+" is your main now")}
 function openAddMine(main){
-  const dlg=$("#dlg"),f=$("#dlgForm"),q=h("input",{type:"search",placeholder:"Search the guild",autocomplete:"off",style:"max-width:20rem"});
+  const dlg=$("#dlg"),f=$("#dlgForm"),q=h("input",{type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Search the guild",autocomplete:"off",style:"max-width:20rem"});
   const list=h("div",{class:"am-list"});
   const draw=()=>{const t=q.value.trim().toLowerCase(),pool=S.members.filter(x=>!owns(x)&&(!t||nameOf(x).toLowerCase().includes(t))).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
     const free=pool.filter(x=>!Array.isArray(x.owners)),taken=pool.filter(x=>Array.isArray(x.owners)).slice(0,t?20:0);
@@ -8932,7 +8984,7 @@ function openLink(pre,auto){
   const free=S.members.filter(m=>!Array.isArray(m.owners)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
   // New guildies come here first, so it opens on the names: type a few letters, tap yours, done. The code for a second
   // phone or computer is folded underneath (open if a code came with the link, or if everyone's claimed).
-  const names=h("div",{class:"row"}),q=h("input",{id:"l-q",type:"search",placeholder:"Type your character's name","aria-label":"Find your character",autocomplete:"off"});
+  const names=h("div",{class:"row"}),q=h("input",{id:"l-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Type your character's name","aria-label":"Find your character",autocomplete:"off"});
   const draw=()=>{const s=q.value.trim().toLowerCase(),l=free.filter(m=>!s||nameOf(m).toLowerCase().includes(s));
     names.replaceChildren(...(l.length?l.map(m=>h("button",{class:"btn sm",type:"button",onclick:()=>{claim(m);dlg.close();location.hash="#char/members/"+m.id}},classIcon(m.cls),nameOf(m)))
       :[h("p",{class:"small ter",style:"margin:0"},"Nobody unclaimed by that name. New guildies show up within the hour. If yours is already claimed, ask "+officerNames()+" to free it up.")]))};
