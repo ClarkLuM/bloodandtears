@@ -480,7 +480,8 @@ These are the parts the site is built from today. New work should reuse them bef
 - **Every page (24 Dec 2026):** `pageHead()` draws the banner, with an optional way back above the title and gold figures on the right (`.ph-figs`, used on Raids). One gold frame a page: Good for You Now (Dungeons), the Raid Calendar, the Podium (Records), Who Can Make It (Professions); other sections open on a short gold line. A raid night's page opens on its raid's picture, edge to edge.
 - **Dungeon rows:** the loading screen shows almost at full strength on the right, dark behind the name. Ones you still need get a gold edge and a dark "You need this" pill.
 - **Professions list:** the top three crafters' faces beside the skill. **Guild History:** days hang off one gold line with a diamond each (computers).
-- **First screen:** the header, banner and empty rows are in the page itself (`#app.skel`), so they show before the guild loads. No full-screen loader.
+- **Loading screen:** the crest spins on a full screen (`#boot`) when there's no saved copy of the page: a first visit, or right after an update. It never adds a wait: the moment the page is ready it shows behind the crest, which finishes its turn and flies up into the header (`bootDone()`). The header, banner and empty rows (`#app.skel`) sit underneath in case it goes first.
+- **Speed:** each page's banner picture and the Firebase files start downloading while the page itself is still arriving. Anything that runs on scroll does so once a frame at most.
 - **Gold frames:** one per view in the Roster's side column (Next Raid; the Guild Feed on one-column screens). The other panels get a plain line.
 - **Buttons:** hover and press answer in gold (border, faint fill, soft glow); the crimson button gets a gold ring.
 - **Level-up:** a row whose level rose since the last visit counts up and fills its bar once per device (`lvUps`), about 1.1 s, still under reduced motion.

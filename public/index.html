@@ -1725,7 +1725,15 @@ dialog.srch-dlg form{padding:1rem;gap:.5rem}
 .srch-main b.cc{color:var(--cc)}:root[data-theme="light"] .srch-main b.cc{color:color-mix(in oklab,var(--cc) 40%,#2a1d1a)}.srch-main b.q2{color:var(--q2,var(--wow-q2))}.srch-main b.q3{color:var(--q3,var(--wow-q3-bright))}.srch-main b.q4{color:var(--q4,var(--c-srch-1))}
 /* The first screen while the guild loads (the markup is at the top of the page): the crest in the header turns, and
    empty rows hold the roster's place. */
-.skel .brand-logo{animation:gb-spin 1.6s cubic-bezier(.55,.05,.35,1) infinite}
+/* The loading screen: the crest spins while the guild loads. The moment the page is ready it shows behind the crest,
+   which finishes its turn and flies up to land as the header logo, so it never keeps anyone waiting. */
+#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;text-align:center;color:var(--sec);background:var(--base)}
+#boot img{width:7.5rem;height:7.5rem;filter:drop-shadow(0 6px 14px rgb(0 0 0/.45));animation:gb-spin 1.6s cubic-bezier(.55,.05,.35,1) infinite}
+#boot b{display:block;font:400 1.75rem/2.25rem var(--display,serif);color:var(--text)}#boot p{margin:0;padding:0 1.5rem}
+#boot.go{pointer-events:none;background:none}#boot.go img{animation:none}#boot.go p{opacity:0;transition:opacity var(--dur-2) ease}
+#boot::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(28rem 22rem at 50% 46%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 72%),var(--base);transition:opacity .32s ease}#boot.go::before,#boot.gone{opacity:0}#boot.gone{transition:opacity .3s ease;pointer-events:none}
+.crest-landing header .brand-logo{opacity:0}
+@media (prefers-reduced-motion:reduce){#boot img{animation:none}}
 @keyframes gb-spin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(200deg) scale(1.06)}100%{transform:rotate(360deg) scale(1)}}
 .sk-say{margin:0;color:var(--sec)}
 .sk-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;max-width:52rem}
@@ -1733,7 +1741,7 @@ dialog.srch-dlg form{padding:1rem;gap:.5rem}
 .sk-rows li:nth-child(2n){animation-delay:.2s}@keyframes skPulse{50%{opacity:.6}}
 .skel.other .sk-rows{display:none}
 @media (max-width:760px){.sk-rows li{height:4.25rem}}
-@media (prefers-reduced-motion:reduce){.skel .brand-logo,.sk-rows li{animation:none}}
+@media (prefers-reduced-motion:reduce){.sk-rows li{animation:none}}
 /* Pictures fade in the first time they load, and a box keeps their space so nothing jumps. */
 img.fade{opacity:0;transition:opacity var(--dur-4) ease}img.fade.in{opacity:1}
 /* The saved copy of a page, shown while the guild loads (see "Saved pages" below): pictures show at once, and nothing is clickable until the live page takes over. */
@@ -2819,7 +2827,8 @@ html.vt-theme::view-transition-old(root){z-index:0}html.vt-theme::view-transitio
 main .card.card.folded{padding:0!important;border:0!important;background:none;box-shadow:none;margin:-.5rem 0 0}main .card.folded>*{display:none!important}main .card.folded>.ch-fold{display:flex!important;border:1px solid var(--sep);border-radius:var(--r-xl);background:var(--raised)}
 main .card.folded::before,main section.card.folded::after{content:none!important}
 /* Fingers: names, items and small links take a tap a little above and below the word too. */
-@media (pointer:coarse){main :is(.linkish,.item-link,.title-tag,.ft-tag,.rank-l,a.small,.foot-link){position:relative}
+@media (pointer:coarse){.news :is(.linkish,.item-link),main :is(.linkish,.item-link,.title-tag,.ft-tag,.rank-l,a.small,.foot-link,.rn-logs a,.mrn a){position:relative}
+  .news :is(.linkish,.item-link)::before,main :is(.rn-logs a,.mrn a)::before{content:"";position:absolute;inset:-.75rem -.375rem}
   main :is(.linkish:not(.r-name),.item-link,.title-tag:not(.shine),.ft-tag,.rank-l,a.small)::before{content:"";position:absolute;inset:-.625rem -.25rem}}
 :is(.du-t,.cm-tog,.dg-name,.item-link):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .claim-code{border-top:1px solid var(--sep);padding-top:.75rem}.claim-code summary{cursor:pointer;min-height:2.75rem;display:flex;align-items:center;font-weight:600}.claim-code[open]{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem}
@@ -3109,6 +3118,12 @@ main.ch-page .profile{row-gap:1.75rem}main.ch-page .profile .col{gap:1.75rem}
    other sections open on a short gold line. */
 main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy,.cal-card,.rf,.ap,.ask,.rn-card,.dg-list,.pt)::after{content:none!important}
 main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy,.cal-card,.rf,.ap,.ask,.rn-card,.dg-list,.pt)::before{top:-1px!important;left:0!important;width:min(16rem,60%)!important;height:2px!important;transform:none!important;-webkit-mask:none!important;mask:none!important;background:linear-gradient(90deg,var(--gilt),transparent)!important}
+/* Scribe: the steps on the left, what they fill in on the right, each a way into that page. */
+.sj-cols{display:grid;gap:1.5rem 2.5rem;align-items:start}@media (min-width:1000px){.sj-cols{grid-template-columns:minmax(0,1fr) 22rem}}
+.sj-get{display:flex;flex-direction:column;gap:.75rem}.sj-get h2{margin:0;font-variant-caps:small-caps;letter-spacing:.02em}.sj-get ul{list-style:none;margin:0;padding:0;display:grid;gap:.625rem}
+.sj-get a{display:flex;flex-direction:column;justify-content:center;gap:.125rem;min-height:5rem;padding:.75rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);color:#f4ece6;text-decoration:none;background:linear-gradient(90deg,rgb(15 9 8/.94) 35%,rgb(15 9 8/.45)),var(--art) right center/cover;transition:border-color var(--dur-2),transform var(--dur-2)}
+.sj-get a b{font:400 1.1875rem/1.5rem var(--display,serif)}.sj-get a span{font-size:var(--fs-body-sm);color:#d8cac2}
+@media (hover:hover) and (pointer:fine){.sj-get a:hover{border-color:var(--gilt);transform:translateY(-2px)}}
 /* Dungeons: the loading screens show, and the ones you still need stand out in gold. */
 .dg-item.has-art:not(.open) .dg-art::before{opacity:.95}
 .dg-item.has-art:not(.open) .dg-art::after{background:linear-gradient(90deg,var(--raised) 14%,color-mix(in srgb,var(--raised) 78%,transparent) 44%,color-mix(in srgb,var(--raised) 18%,transparent) 74%,color-mix(in srgb,var(--raised) 58%,transparent))}
@@ -3142,26 +3157,37 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 <body>
 <!-- The first screen, painted from the page itself while the guild loads: the header, the banner and empty rows. A saved
      copy of the page (below) or the live page takes its place. Nothing here can be clicked. -->
+<div id="boot" role="status"><img src="logo.svg" alt="" width="120" height="120"><p><b>Blood and Tears</b><span class="sk-say">Gathering the guild…</span></p></div>
 <div id="app" class="shell skel" inert><header class="top"><div class="wrap"><a class="brand gl-ring" href="#roster"><i class="brand-mk"><img class="brand-logo" src="logo.svg" alt="" width="40" height="40"></i><b>Blood and Tears</b><span>Horde · WoW Forever</span></a><nav class="main" aria-label="Main"><a href="#roster">Roster</a><a href="#lfg">Dungeons</a><a href="#raids">Raids</a><a href="#records">Records</a></nav><nav class="bottom" aria-label="Main"><a href="#roster"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M2.5 17c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="14.5" cy="6.5" r="2.25"/><path d="M14 11.2c2 .1 3.5 1.6 4 4.3"/></svg><span class="nb-l">Roster</span><span class="nb-s" aria-hidden="true">Roster</span></a><a href="#lfg"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V8a6 6 0 0 1 12 0v10"/><path d="M2.5 18h15"/><path d="M8 18v-5h4v5"/></svg><span class="nb-l">Dungeons</span><span class="nb-s" aria-hidden="true">Dungeons</span></a><a href="#raids"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5 13 13"/><path d="M16.5 3.5 7 13"/><path d="M11 15l4-4M9 15l-4-4"/><path d="M14.5 14.5l2 2M5.5 14.5l-2 2"/></svg><span class="nb-l">Raids</span><span class="nb-s" aria-hidden="true">Raids</span></a><a href="#records"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8v4a4 4 0 0 1-8 0z"/><path d="M6 4.5H3.5a2.5 2.5 0 0 0 2.6 3M14 4.5h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M10 11v3.5M6.5 17.5h7l-.6-3h-5.8z"/></svg><span class="nb-l">Records</span><span class="nb-s" aria-hidden="true">Records</span></a></nav></div></header>
-<main class="wrap"><div class="page-head gh"><div class="gh-id"><img class="gh-crest" src="logo.svg" alt="" width="72" height="72"><div class="gh-txt"><h1>Blood and Tears</h1><p class="sk-say" role="status">Gathering the guild…</p></div></div></div><ul class="sk-rows" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul></main></div>
+<main class="wrap"><div class="page-head gh"><div class="gh-id"><img class="gh-crest" src="logo.svg" alt="" width="72" height="72"><div class="gh-txt"><h1>Blood and Tears</h1><p class="sk-say">Gathering the guild…</p></div></div></div><ul class="sk-rows" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul></main></div>
 <script>
 // Saved pages: the last copy of this page (kept on this device by render()) shows straight away while the guild loads,
-// instead of the loading crest. It can't be clicked until the live page replaces it, a second or two later.
+// instead of the loading screen. It can't be clicked until the live page replaces it, a second or two later.
 try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.parse(localStorage.getItem("bt-pages")||"{}")[k];
   // Only a copy saved by this same version of the site: after an update, an old copy could flash the old layout.
-  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b==="__BUILD__"){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel")}}catch(e){}
+  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b==="__BUILD__"){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel");document.getElementById("boot").remove()}}catch(e){}
 // No saved copy, and it isn't the Roster: the first screen says which page is on its way.
 (()=>{const a=document.getElementById("app");if(!a.classList.contains("skel"))return;const k=(location.hash.slice(1)||"roster").split("/")[0],
   t={roster:"Blood and Tears",cards:"Blood and Tears",lfg:"Dungeons",raids:"Raids",records:"Records",professions:"Professions",history:"Guild History",activity:"Guild History",char:"",scribe:""}[k];
   if(t!=="Blood and Tears"&&t!=null){a.classList.add("other");a.querySelector("h1").textContent=t||"Blood and Tears"}
+  // Its picture starts loading now, not once the guild data is in. The same ones as pageHead() uses.
+  const art={lfg:"blackfathom",raids:"onyxia",records:"spire",professions:"dalaran",history:"lordaeron",activity:"lordaeron",scribe:"excavation"}[k];
+  if(art&&!location.hash.includes("/"))a.querySelector(".page-head").style.setProperty("--art","url(art/dungeons/"+art+".webp)");
+  if(k==="char"){const l=document.createElement("link");l.rel="preconnect";l.href="https://render.worldofwarcraft.com";document.head.append(l)}
   const on=a.querySelectorAll('nav a[href="#'+(k==="professions"?"records":t==null||k==="cards"?"roster":k)+'"]');for(const x of on)x.setAttribute("aria-current","page")})();
-setTimeout(()=>{const p=document.querySelector(".skel .sk-say");if(p)p.textContent="Still loading. This can take a little while on a slow connection."},10000);
+setTimeout(()=>{for(const p of document.querySelectorAll(".sk-say"))p.textContent="Still loading. This can take a little while on a slow connection."},10000);
 // No signal, or the scripts are blocked: the page itself never starts. Say so with a button instead of spinning forever.
-function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;const d=document.createElement("div");
+function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;const b=document.getElementById("boot");if(b)b.remove();const d=document.createElement("div");
   d.className="boot-help bar";d.setAttribute("role","alert");d.innerHTML='<p style="margin:0">Can\'t reach the site right now. Check your internet, then try again.</p><button type="button" class="btn primary">Try again</button>';
   d.querySelector("button").onclick=()=>location.reload();document.body.append(d)}
 setTimeout(bootHelp,15000);addEventListener("DOMContentLoaded",()=>{if(!navigator.onLine)setTimeout(bootHelp,3000)});
 </script>
+<!-- Fetched while the rest of this page is still arriving, instead of after it. Same addresses as the imports below. -->
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js">
 <dialog id="dlg"><div class="dlg-top"><button type="button" class="dlg-x" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><form id="dlgForm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -3893,7 +3919,9 @@ function lvUps(){
   if(!rows.length||!window.IntersectionObserver||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   let seen={};try{seen=JSON.parse(localStorage.getItem("bt-lvup")||"{}")}catch(e){}
   const draw=(tr,p)=>{const lv=+tr.dataset.lv,from=lv-tr.dataset.gain,x=from+(lv-from)*(1-Math.pow(1-p,3)),b=tr.querySelector(".r-lv b"),s=tr.querySelector(".r-lv s");
-    b.textContent=p<1?Math.floor(x+.02):lv;s.style.width=x/60*100+"%"};
+    const n=String(p<1?Math.floor(x+.02):lv);if(b.textContent!==n)b.textContent=n;
+    // The bar grows with a transform, which the phone can draw without laying the page out again.
+    s.style.transformOrigin="0 50%";s.style.transform=p<1?`scaleX(${x/lv})`:""};
   const run=(tr,t0)=>{tr.classList.add("lvnow");tr.style.setProperty("--lvd",Math.round(t0-performance.now())+"ms");
     const step=now=>{if(!tr.isConnected)return;const p=Math.max(0,Math.min(1,(now-t0)/LV_MS));draw(tr,p);if(p<1)requestAnimationFrame(step)};step(performance.now())};
   let n=0;lvIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const tr=e.target,t0=performance.now()+150+140*n++;lvIO.unobserve(tr);lvRun.set(tr.dataset.id,t0);
@@ -3901,8 +3929,9 @@ function lvUps(){
   for(const tr of rows){const t0=lvRun.get(tr.dataset.id);
     if(t0!=null){if(performance.now()-t0<LV_MS+900)run(tr,t0)}
     else if(seen[tr.dataset.id]!==+tr.dataset.lv){draw(tr,0);lvIO.observe(tr)}}}
-const toolsStuck=()=>{for(const t of document.querySelectorAll(".r-tools-wrap,.ch-jump"))t.classList.toggle("stuck",t.getBoundingClientRect().top<=0)};
-addEventListener("scroll",toolsStuck,{passive:true,capture:true});
+// At most once a frame, and only for the page's own scrolling, so it doesn't slow phones down.
+const toolsStuck=()=>{for(const t of document.querySelectorAll(".r-tools-wrap,.ch-jump")){const on=t.getBoundingClientRect().top<=0;if(on!==t.classList.contains("stuck"))t.classList.toggle("stuck",on)}};
+let stuckT=0;addEventListener("scroll",()=>{stuckT=stuckT||requestAnimationFrame(()=>{stuckT=0;toolsStuck()})},{passive:true});
 const pinBtn=m=>h("button",{type:"button",class:"r-pin"+(isPinned(m)?" on":""),"aria-pressed":String(isPinned(m)),"aria-label":(isPinned(m)?"Unpin ":"Pin ")+nameOf(m),title:isPinned(m)?"Pinned to the top (this device)":"Pin to the top",
   onclick:e=>{e.stopPropagation();togglePin(m)}},(()=>{const i=h("span",{"aria-hidden":"true"});i.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';return i})());
 // On in the last hour (from the guild scribe or the armory).
@@ -4014,10 +4043,10 @@ function viewRoster(){
       h("td",{"data-label":"Professions",class:pr.length?"":"none"},pr.length?h("span",{class:"r-profs"},pr.map(([p,v])=>h("span",{class:"r-prof",title:p},profIc(p)?[profIc(p),h("span",{class:"visually-hidden"},p+" ")]:(PROF_SHORT[p]||p),h("b",{},String(+v||0))))):h("span",{class:"ter"},"—")),
       // Not on the armory yet is left blank here; the reason is in the details and on their page.
       h("td",{"data-label":"Last seen"},h("span",{class:"r-seen"},gain?h("span",{class:"r-up ph","aria-hidden":"true"},"+"+gain):null,// Seen in game but not on the armory yet (under level 10) still shows when.
-        st.k==="fresh"||st.k==="quiet"||((st.k==="wait"||st.k==="none")&&seenOf(m))?h("span",{class:"sync "+(st.k==="fresh"?"fresh":"quiet"),title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))),
+        (st.k==="fresh"||st.k==="quiet"||seenOf(m))?h("span",{class:"sync "+(st.k==="fresh"||st.k==="stale"?st.k:"quiet"),title:st.d},h("i",{"aria-hidden":"true"}),h("span",{class:"seen-l"},"In game "),h("span",{class:"seen-lg"},ago(seenOf(m))),h("span",{class:"seen-sm"},agoShort(seenOf(m))),
           // Beside a parse ring there's less room: "13h ago" on one line.
           h("span",{class:"seen-md"},(x=>/\d[mhd]$/.test(x)?x+" ago":x)(agoShort(seenOf(m)))))
-        :st.k==="wait"||st.k==="none"?h("span",{class:"ter seen-none",title:st.t},h("span",{class:"seen-lg"},"Not seen yet"),h("span",{class:"seen-sm"},"—")):syncChip(m),
+        :h("span",{class:"ter seen-none",title:st.t},h("span",{class:"seen-lg"},"Not seen yet"),h("span",{class:"seen-sm"},"—")),
         // Their streak and status ("On a tear") are in the opened row, so this column says one thing.
         ring("lg"))),
       h("td",{},h("button",{class:"r-x",type:"button","aria-expanded":String(open),"aria-label":(open?"Hide details for ":"More about ")+nameOf(m),onclick:toggle})));
@@ -6109,7 +6138,7 @@ function podiumCard(){
 // (Sun 13 Dec 2026) on. Older events in the server (and any left from Clark's test server) don't count.
 const RH_SINCE=Date.parse("2026-12-13T00:00:00+08:00")/1000;
 const rhPast=()=>{const p=S.raidHelperPast||{},cur=(S.raidHelper||{}).server||p.server;if(!p.server||p.server!==cur)return[];
-  return(p.events||[]).filter(e=>e&&e.start>=RH_SINCE&&e.start*1000<Date.now()-36e5&&!rhDungeon(e)&&!rhSkipped(e)&&!rdHidden(e.id)&&rhCame(e).going.length)};
+  return(p.events||[]).filter(e=>e&&e.start>=RH_SINCE&&e.start*1000<Date.now()-36e5&&!rhDungeon(e)&&!rhSkipped(e)&&!rdHidden(e.id)&&rhCame(e,true).going.length)};
 // Officers can take a raid night off the raid lists ("Not a raid"), saved in guild/rhArt.skip (no rules change).
 const rdHidden=k=>!!(((S.rhArt||{}).skip||{})[k]);
 const rdHide=(k,on,label)=>write(setDoc(doc(db,"guild","rhArt"),{skip:{[k]:on?true:deleteField()}},{merge:true}),on?label+" taken off the raid lists":label+" is back on the raid lists");
@@ -6135,6 +6164,9 @@ function viewRecords(){
       if(race)requestAnimationFrame(()=>{if(matchMedia("(max-width:960px)").matches||!left.isConnected||race.parentNode!==left)return;
         const before=Math.abs(left.offsetHeight-right.offsetHeight),rc=right.querySelector(":scope>.rrc-card"),at=rc?rc.nextSibling:right.firstChild;
         right.insertBefore(race,at);if(Math.abs(left.offsetHeight-right.offsetHeight)>=before)left.append(race)});
+      // Whatever's left over: the shorter column stays in view while the longer one scrolls, so there's no empty stretch.
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!left.isConnected||matchMedia("(max-width:960px)").matches)return;
+        const c=left.offsetHeight<right.offsetHeight?left:right;c.style.cssText="position:sticky;align-self:start;top:"+Math.min(16,innerHeight-c.offsetHeight-24)+"px"}));
       return h("div",{class:"rec-top rec-a"},left,right)})(),
     h("p",{class:"small ter"},"Current guild members only. Numbers are from each character's last sync.")]}
 // When the guild plays: how many guildies are online by day of the week and hour (Perth), from the guild scribe's
@@ -6805,13 +6837,16 @@ function rhAnswers(e){const g={going:[],maybe:[],no:[],bench:[]};
 // Who really came to a raid that's over: the guild scribe's raid note for that day and raid, when it has one (13 Dec 2026,
 // Clark: sign-ups showed a no-show as there and missed people who came without signing up). Role and "late" come from
 // their sign-up if they made one, else their roster role. No scribe note: the sign-ups, as before.
-function rhCame(e){const g=rhAnswers(e);if(!e||e.start*1000>Date.now())return g;
+function rhCame(e,noLogs){const g=rhAnswers(e);if(!e||e.start*1000>Date.now())return g;
   const R=rhRaid(e),day=perthDay(e.start*1000),note=scribeRaids().find(r=>r.day===day&&(!R||zoneKey(r.zone)===zoneKey(R[0])));
   if(!note||!(note.ids||[]).length)return g;
+  // The scribe's note can miss people who are in the logs, so both count. (noLogs: rhPast asks
+  // without them, since matching names in a log needs rhPast itself.)
+  const inLog=noLogs?[]:logIds(wclFor(e.start*1000,R&&R[0])),ids=[...new Set([...note.ids,...inLog])];
   const signed=[...g.going,...g.maybe,...g.bench,...g.no];
-  const going=note.ids.map(id=>{const m=memberById(id);if(!m)return null;const x=signed.find(y=>y.m&&y.m.id===id);
+  const going=ids.map(id=>{const m=memberById(id);if(!m)return null;const x=signed.find(y=>y.m&&y.m.id===id);
     return{v:"going",m,role:x?x.role:ROLES.includes(m.role)?m.role:"DPS",at:x?x.at:"z",late:x&&x.late||undefined}}).filter(Boolean);
-  return{...g,going,maybe:[],no:[],bench:[],scribe:true}}
+  return{...g,going,maybe:[],no:[],bench:[],scribe:inLog.length?"both":true}}
 const rhUrlOf=e=>{const d=S.raidHelper||{};return d.server&&e.channel&&e.id?"https://discord.com/channels/"+d.server+"/"+e.channel+"/"+e.id:null};
 // "short 1 healer, no Warlock yet": classes the guild has that nobody's bringing.
 function classGap(g){const have=new Set(g.going.map(x=>x.m.cls).filter(Boolean));if(!g.going.length)return"";
@@ -7269,7 +7304,8 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
   for(const x of g.going){const r=ROLES.includes(x.role)?x.role:"DPS";if(want[r]&&have[r]>=want[r]){over.push(x);continue}have[r]++;inn.push({...x,role:r,r:{id:x.m.id||x.m.char},reach:r==="DPS"&&!x.m.discord?reachOf(x.m):null})}
   const tl={name:R[0],size,want:Object.fromEntries(ROLES.map(r=>[r,want[r]||0])),have,inn},short=ROLES.filter(r=>tl.want[r]>have[r]).map(r=>[r,tl.want[r]-have[r]]);
   // Once the night's over there's nobody left to find: no "still need", no missing classes, no empty slots, no "1 of 2".
-  const done=t<Date.now()-3*36e5;if(done)tl.want=have;
+  // The same goes as soon as there are logs, or the scribe has seen who turned up.
+  const over3=t<Date.now()-3*36e5,done=over3||t<Date.now()&&!!(logs||g.scribe);if(done)tl.want=have;
   const nb=R[0]?wclBosses(R[0]):{total:0},nightDown=done&&logs?new Set(wclFor(t,R[0]).flatMap(r=>(r.fights||[]).filter(f=>f.kill).map(f=>f.boss))).size:0;
   const row=x=>{const m=x.m;return h("li",{class:"rsu-row"+(!m.discord&&isMine(m)?" me":""),style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},!m.discord&&charPic(m,"avatar")?crewFace(m):classIcon(m.cls),
     h("span",{class:"rsu-n"},ansName(m),h("span",{class:"small ter"},m.discord?"Answered in Discord"+(m.cls?" · "+m.cls:""):[specOf(m),done&&specOf(m)?null:m.cls,+m.level>=60||done?null:"level "+(m.level||"?")].filter(Boolean).join(" · "))),
@@ -7279,7 +7315,7 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
       l.length?h("ul",{class:"rsu-list"},l.map(row)):h("p",{class:"small ter",style:"margin:0"},"Nobody yet"))});
   const extra=(lbl,sub,l)=>l.length?h("div",{class:"rsu-g"},h("h3",{},lbl,h("span",{class:"small ter"}," "+sub)),h("ul",{class:"rsu-list"},l.map(row))):null;
   return h("div",{class:"rn-page"+(done?" rn-done":"")},h("section",{class:"card rn-card"},h("div",{class:"rn-hero",style:art?`--art:url(${art})`:null},h("div",{class:"rn-hero-in"},back,
-      (x=>x?h("span",{class:"rr-eyebrow"},x):null)([R[0]&&R[0]!==title?R[0]:"",sub,done?"":untilText(t)].filter(Boolean).join(" · ")),h("h1",{},title),
+      (x=>x?h("span",{class:"rr-eyebrow"},x):null)([R[0]&&R[0]!==title?R[0]:"",sub,over3?"":untilText(t)].filter(Boolean).join(" · ")),h("h1",{},title),
       h("p",{class:"rn-when"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)),inPerth()?null:h("span",{class:"small",style:"color:var(--sec)"}," your time ("+ownClockIn(t,"Australia/Perth")+" Perth)")),
       note&&!done?h("p",{class:"rn-note"},note):null,
       // Before the night, Who's Coming right below has the numbers.
@@ -7849,12 +7885,16 @@ function viewScribe(){const m=me(),can=isOfficer()||isScribe(),asked=m&&(S.scrib
   else third=[h("p",{},"Want your own notes to go straight to the site? Ask once, and when an officer says yes you can set it up here."),
     h("div",{},h("button",{type:"button",class:"btn",disabled:busy,onclick:()=>askScribe(m)},busy?"Asking…":"Ask to upload as "+nameOf(m)))];
   return[pageHead("excavation","Join with the Scribe","The Scribe is our guild's own addon. It notes who's on, dungeon runs, drops and recipes, and the site fills itself in from that."),
-    h("section",{class:"card sj","aria-label":"How to join"},h("ol",{class:"sj-list"},
+    h("div",{class:"sj-cols"},h("section",{class:"card sj","aria-label":"How to join"},h("ol",{class:"sj-list"},
       step(1,"Get the addon",h("p",{},"In the CurseForge app, search for ",h("b",{},"Blood and Tears Scribe")," and press Install."),
         h("div",{},h("a",{class:"btn primary",href:SCRIBE_CF,target:"_blank",rel:"noopener"},"Get it on CurseForge"))),
       step(2,"Play as normal",h("p",{},"Log in on your Blood and Tears character and open each of your profession windows once, so guildies can find you as a crafter."),
         h("p",{},"That's all you need to do. When another guildie with the Scribe is online, the two share notes in game, and they reach the site from there.")),
       step(3,can?"Upload your notes":"Upload your own notes (optional)",...third))),
+      h("aside",{class:"sj-get","aria-labelledby":"sj-g"},h("h2",{id:"sj-g"},"What It Fills In"),h("ul",{},
+        [["#roster","ragefire","Who's on","The green dots and last seen times on the Roster."],["#lfg","blackfathom","Dungeon runs","Stamps in everyone's Dungeon Passport."],
+         ["#history","lordaeron","Drops and dings","The Guild Feed, the news bar and Guild History."],["#professions","dalaran","Recipes","Who Can Make It, so guildies know who to ask."]]
+          .map(([u,p,t,d])=>h("li",{},h("a",{href:u,style:`--art:url(art/dungeons/sm/${p}.webp)`},h("b",{},t),h("span",{},d))))))),
     h("p",{class:"small ter",style:"margin:0"},"It only notes what anyone in the guild can already see, plus your own professions, recipes and time played. You can switch sharing off in the addon. ",
       h("button",{type:"button",class:"foot-link",style:"padding:0;min-height:0",onclick:openPrivacy},"What the site keeps"))]}
 /* ---------- About the guild ---------- */
@@ -9023,6 +9063,16 @@ function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
   const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now(),b:BUILD};
   const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);for(const x of keys.slice(5))delete all[x];
   localStorage.setItem("bt-pages",JSON.stringify(all))}catch(e){try{localStorage.removeItem("bt-pages")}catch(_){}}},1500)}
+// The page is ready (or it can't load): the loading screen clears at once and the crest flies up to the header.
+function bootDone(){const b=document.getElementById("boot");if(!b||b.classList.contains("go")||b.classList.contains("gone"))return;
+  const mark=b.querySelector("img"),dst=document.querySelector("header .brand-logo"),root=document.documentElement,end=()=>{root.classList.remove("crest-landing");b.remove()};
+  if(!dst||!mark.animate||document.hidden||S.error||S.authError||matchMedia("(prefers-reduced-motion:reduce)").matches){b.classList.add("gone");setTimeout(end,320);return}
+  // Where the spin is right now, so it finishes the turn instead of snapping.
+  const m=new DOMMatrix(getComputedStyle(mark).transform),deg=(Math.atan2(m.b,m.a)*180/Math.PI+360)%360;
+  b.classList.add("go");root.classList.add("crest-landing");
+  const a=mark.getBoundingClientRect(),z=dst.getBoundingClientRect(),dx=z.left+z.width/2-(a.left+a.width/2),dy=z.top+z.height/2-(a.top+a.height/2);
+  mark.animate([{transform:`rotate(${deg}deg)`},{transform:`translate(${dx}px,${dy}px) rotate(360deg) scale(${z.width/mark.offsetWidth})`}],{duration:620,easing:"cubic-bezier(.65,0,.2,1)",fill:"forwards"}).finished.then(end,end);
+  setTimeout(end,1500)}
 function render(){
   const app=$("#app");
   // The first screen or a saved page is showing: leave it up until the guild has loaded, then the live page takes over.
@@ -9036,6 +9086,7 @@ function render(){
   for(const el of app.querySelectorAll("input[id],textarea[id]"))if(el.type!=="checkbox")typed[el.id]=el.value;
   // Boxes that scroll on their own (long recipe lists) keep their place through a redraw, e.g. opening a recipe.
   const scrolls={};for(const el of app.querySelectorAll("[data-ks]"))scrolls[el.dataset.ks]=el.scrollTop;
+  if(!configured||S.authError)bootDone();
   if(!configured){app.replaceChildren(h("main",{class:"wrap"},h("div",{class:"note warn"},"This copy isn't connected to Firebase yet. Paste your project's config into firebase-config.js.")));return}
   if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn spread",role:"alert"},h("span",{},S.authError),h("button",{class:"btn sm",type:"button",onclick:()=>location.reload()},"Try again"))));return}
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
@@ -9064,6 +9115,7 @@ function render(){
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
   fitNews();hoistNotes(app);
+  bootDone();
   savePage();
   S.anim=null;
   checkDing();checkMilestones();markVisit();recordTitles();fbCheck()}
