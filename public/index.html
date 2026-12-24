@@ -604,15 +604,8 @@ main.ch-page .card{position:relative}
 .rc-panel-msg{margin:0}
 .rc-knows{font-size:var(--fs-caption);font-weight:600;color:var(--trim)}
 
-/* Podium in light mode: the name strip stays dark (so its text stays light); step text and pills use deeper colours */
+/* The Podium's name strip stays dark, so its text stays light. */
 .ap-n{color:var(--c-ap-6)}
-:root[data-theme="light"] .ap-plate{background:linear-gradient(color-mix(in srgb,var(--p1) 22%,var(--raised)),var(--raised) 92%)}
-:root[data-theme="light"] .ap-p.top .ap-plate{background:linear-gradient(rgb(212 162 76 / .3),var(--raised) 92%)}
-:root[data-theme="light"] .ap-t{color:color-mix(in srgb,var(--p1) 60%,var(--c-ap-3))}
-:root[data-theme="light"] .ap-k{color:color-mix(in srgb,var(--p1) 40%,var(--c-ap-4))}
-:root[data-theme="light"] .ap-p.top .ap-t,:root[data-theme="light"] .ap-p.top .ap-k{color:var(--c-ap-5)}
-:root[data-theme="light"] .ap-v{background:rgb(255 255 255 / .7);color:var(--c-ap-3)}
-:root[data-theme="light"] .ap-pl{color:rgb(58 22 8 / .07)}@media (max-width:760px){:root[data-theme="light"] .ap-pl{color:rgb(58 22 8 / .18)}}
 
 /* Card binder */
 .binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16.25rem),1fr));gap:1.25rem;justify-items:center}
@@ -1204,7 +1197,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 /* Character page: face beside the name, headline numbers in a strip, professions in two columns */
 .ch-hero{display:flex;align-items:center;gap:1rem;min-width:0}
 
-.ch-hero h1{margin:0}
+.ch-hero h1{margin:0;min-width:0}.ch-h1{display:flex;align-items:center;flex-wrap:wrap;min-width:0}
 .prof-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;align-items:start}
 .prof-cols>div:only-child{grid-column:1/-1}
 @media (max-width:860px){.prof-cols{grid-template-columns:minmax(0,1fr)}}
@@ -1472,6 +1465,8 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 @media (hover:hover) and (pointer:fine){.btn.rsu-go:hover{filter:brightness(1.08)}}
 /* "This is me" on unclaimed character pages: big and gold, so it's the first thing you see. */
 .claim-me{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}.btn.claim-go{min-height:3rem;padding:0 1.75rem;font-size:var(--fs-lead);font-weight:700}
+/* The line sits on their picture, so it carries its own backing. */
+.claim-me>.small{width:max-content;max-width:min(17rem,100%);margin-inline:auto;padding:.375rem .75rem;border-radius:var(--r-md);background:color-mix(in srgb,var(--base) 82%,transparent);color:var(--text);text-wrap:balance}
 @media (max-width:640px){.claim-me{flex-direction:column;align-items:stretch;text-align:center;width:100%}.btn.claim-go{width:100%}}
 .rsu-g h3 .ic{color:var(--rc)}
 .rsu-row .rsu-n>a{color:color-mix(in srgb,var(--cc,var(--text)) 62%,var(--text))}
@@ -1735,7 +1730,8 @@ dialog.srch-dlg form{padding:1rem;gap:.5rem}
 #boot.go{pointer-events:none;background:none}#boot.go img{animation:none}#boot.go p{opacity:0;transition:opacity var(--dur-2) ease}
 #boot::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(28rem 22rem at 50% 46%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 72%),var(--base);transition:opacity .32s ease}#boot.go::before,#boot.gone{opacity:0}#boot.gone{transition:opacity .3s ease;pointer-events:none}
 .crest-landing header .brand-logo{opacity:0}
-@media (prefers-reduced-motion:reduce){#boot img{animation:none}}
+/* With motion turned down there is no crest screen: the page's own outline shows straight away. */
+@media (prefers-reduced-motion:reduce){#boot{display:none}}
 @keyframes gb-spin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(200deg) scale(1.06)}100%{transform:rotate(360deg) scale(1)}}
 .sk-say{margin:0;color:var(--sec)}
 .sk-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;max-width:52rem}
@@ -2414,6 +2410,8 @@ a.back-link{align-self:flex-start;margin:0}
 @media (hover:hover) and (pointer:fine){a.rp-t:hover,.rrc:hover{border-color:transparent;box-shadow:0 8px 20px rgb(0 0 0/.45),inset 0 0 0 1px rgb(0 0 0/.55),0 0 0 1px var(--gold,#c9a45c)}}
 main .card.ap,:root[data-theme="light"] main .card.ap{border:0;border-radius:var(--r-xl);box-shadow:0 10px 26px rgb(0 0 0/.4);padding:1.75rem;--text:#f3e7d8;--sec:#cdbba9;--ter:#b09c91;color:var(--text);
   background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
+/* The case is dark in light mode too, so everything in it keeps its dark colours. */
+:root[data-theme="light"] main .card.ap{color-scheme:dark;--base:#140909;--sunken:#180b0c;--raised:#2a1316;--overlay:#2a1316;--subtle:#2c1719;--sep:rgb(255 226 190/.16);--b-sub:rgb(255 226 190/.2);--gold:#e6c35c;--gold-hi:#f0d68a;--gilt:#d4a65c;--accent-text:#f0c27a}
 main .card.ap::before,main .card.ap::after{content:none!important}
 /* The velvet inside it. */
 .ap>*{position:relative}.ap>.ap-felt{position:absolute;inset:.625rem;border-radius:var(--r-md);background:radial-gradient(90% 60% at 50% 0,rgb(255 214 150/.12),transparent 70%),radial-gradient(120% 100% at 50% 40%,#3a1218,#1d080c);box-shadow:inset 0 2px 10px rgb(0 0 0/.65),inset 0 0 0 1px rgb(0 0 0/.5)}
@@ -2959,7 +2957,7 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 :root[data-theme="light"] .ft-tag:not(.big){color:#7a4a1c;border-color:#c79a4a}
 :root[data-theme="light"] .rp-tag.gold{background:#f0cf8b;color:#2a1d1a}
 :root[data-theme="light"] .rh-tag{background:#e3e5ff;color:#2f3799;border-color:#7c86ff}
-:root[data-theme="light"] .rrc{background:var(--raised)}:root[data-theme="light"] .rrc-p{color:var(--text)}
+:root[data-theme="light"] .rrc{background:linear-gradient(var(--raised),var(--raised)) padding-box,var(--bz-fr)}:root[data-theme="light"] .rrc-p{color:var(--text)}
 .wl-behind{color:#e98a8a}.wl-ahead{color:#8fc98a}
 /* The gold clasp marks a section with a heading. The numbers strip right under a page banner, and the lone link at the
    foot of Records, go without. */
@@ -3241,6 +3239,8 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 /* Names in the feed: a taller tap area without moving the text. */
 .feed-l a{padding-block:.3125rem}.foot-links{align-items:center}
 /* ---------- Cleaner pages (24 Dec 2026, Clark: clean up first) ---------- */
+@media (pointer:coarse){.ch-more{min-height:2.25rem;margin-block:-.25rem}a.gs-name{border-block:.25rem solid transparent;margin-block:-.25rem}}
+@media (hover:hover) and (pointer:fine){button.wl-pull:hover{border-color:var(--text);filter:brightness(1.2)}:is(.sync-link,.foot-link):hover{color:var(--text)}button.linkish:hover{text-decoration:underline;text-underline-offset:3px}.qt-q:hover{border-color:var(--sec);background:var(--raised)}}
 .ch-more{border:0;background:none;padding:.25rem .375rem;font:600 var(--fs-caption) var(--body);color:var(--sec);cursor:pointer;border-radius:var(--r-md)}
 @media (hover:hover) and (pointer:fine){.ch-more:hover{color:var(--text);text-decoration:underline}}
 .ask-why{display:none}
@@ -3709,6 +3709,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-24","Seals, pages and quicker taps","Clear a dungeon and its wax seal stamps down in your passport. Passport and spellbook pages turn like a book, trophies catch the light, Records and Raids wear leather and bronze, and pages open much quicker on phones.","#records"],
   ["2026-12-24","Raids that move","The Raids page now opens on the next raid's own picture, with who's signed up and the way to join in. Barrow Deeps has drifting mist and lanterns, Onyxia breathes, and leaves fall over Hyjal.","#raids"],
   ["2026-12-24","Less on every page","Character pages show the best bits first: stats, recipes and the levelling graph open when you want them, and trophies have their own case. Roster rows on computers are down to name, level and last seen; professions are in the opened row.","#roster"],
   ["2026-12-24","Stamps, spellbook and trophies, redrawn","Every dungeon in the Dungeon Passport is now a real stamp with its own picture, sealed in wax with the day you cleared it. Trophies are medals (point at one, or tap it, to see why it was earned), and the Spellbook has a tab with an icon for each school.","#roster"],
@@ -3876,7 +3877,7 @@ function header(page){
   const dc=S.guild.discord&&DISCORD_RE.test(S.guild.discord)?S.guild.discord:"";
   return h("header",{class:"top"},h("div",{class:"wrap"},
     h("a",{class:"skip",href:"#",onclick:e=>{e.preventDefault();const m=document.querySelector("main");if(m){m.setAttribute("tabindex","-1");m.focus()}}},"Skip to content"),
-    h("a",{class:"brand gl-ring",href:"#roster","aria-label":"Blood and Tears, back to the Roster"},h("i",{class:"brand-mk"},h("img",{class:"brand-logo",src:"logo.svg",alt:"",width:"40",height:"40"})),h("b",{},"Blood and Tears"),h("span",{},"Horde · WoW Forever")),
+    h("a",{class:"brand gl-ring",href:"#roster","aria-label":"Blood and Tears Horde · WoW Forever, back to the Roster"},h("i",{class:"brand-mk"},h("img",{class:"brand-logo",src:"logo.svg",alt:"",width:"40",height:"40"})),h("b",{},"Blood and Tears")," ",h("span",{},"Horde · WoW Forever")),
     // The marker under the current page is its own element, so a page change can slide it to the new tab.
     h("nav",{class:"main","aria-label":"Main"},NAV.map(([k,l])=>h("a",{href:"#"+k,"aria-current":navOn(page)===k?"page":null,"aria-label":navLabel(k,l),...dotted(k)},l,navOn(page)===k?h("i",{class:"nav-pill","aria-hidden":"true"}):null))),
     // On phones the menu is a bar along the bottom (lost by accident on 19 Dec with the side-menu test, back 21 Dec).
@@ -4529,9 +4530,9 @@ function passBook(m,by,stamps){
   const label=one?"Page "+(at+1)+" of "+pages.length:"Pages "+(at+1)+"\u2013"+(at+2)+" of "+pages.length;
   return h("div",{class:"pp-wrap"},
     h("div",{class:"pp-book"+(one?" one":"")+turn,...swipeProps(()=>go(-1),()=>go(1),{canPrev:at>0,canNext:at+step<pages.length})},shown.map((l,i)=>page(l,at+i))),
-    h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Previous page",onclick:()=>go(-1)},"\u2039 Back"),
+    h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Back a page",onclick:()=>go(-1)},"\u2039 Back"),
       h("span",{class:"small ter",role:"status"},label),
-      h("button",{type:"button",class:"btn sm ghost",disabled:at+step>=pages.length||null,"aria-label":"Next page",onclick:()=>go(1)},"Turn \u203a")))}
+      h("button",{type:"button",class:"btn sm ghost",disabled:at+step>=pages.length||null,"aria-label":"Turn the page",onclick:()=>go(1)},"Turn \u203a")))}
 const ppHash=n=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))>>>0;return x};
 // Which part of the loading screen the stamp shows (across, in %). Wings that share a picture each get their own part of it.
 const PS_POS={"Scarlet Monastery: Graveyard":22,"Scarlet Monastery: Library":78,"Scarlet Monastery: Armory":22,"Scarlet Monastery: Cathedral":64,"Dire Maul: East":15,"Dire Maul: West":50,"Dire Maul: North":85,
@@ -6332,6 +6333,9 @@ const PODIUM=["hk","gear","speed","dungeons","epics"];
 const PODIUM_QUIP={hk:"Leaves a trail of grey names behind.",gear:"Dressed to kill. Literally.",speed:"Levels like it's a second job.",dungeons:"Has seen the inside of everything.",epics:"Purple is a lifestyle."};
 function podiumCard(){
   const held=PODIUM.map(k=>titleList().find(x=>x.k===k)).filter(x=>x&&x.holder);
+  // A tie leaves a step empty: the next held title fills it, someone new first, so there are always three when there can be.
+  if(held.length<3){const on=new Set(held.map(x=>x.holder[0].id)),more=titleList().filter(x=>x.holder&&!held.includes(x));
+    for(const x of[...more.filter(x=>!on.has(x.holder[0].id)),...more]){if(held.length>=3)break;if(!held.includes(x))held.push(x)}}
   if(held.length<2)return hallOfTitles();
   const hot=hallOfTitles(true);
   // Laid out like a real podium: 1 in the middle, 2 on its left, 3 on its right, then 4 and 5 on the outside.
@@ -8293,7 +8297,7 @@ function viewChar(coll,id){
               :av?fadeImg({class:"ch-card-face",src:av,alt:"",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(h("span",{class:"ch-card-ini"},classFace(m,ini)))}):h("span",{class:"ch-card-ini"},classFace(m,ini))),
             h("span",{class:"ch-card-lv"},String(m.level||1)));
           addTilt(c);return c})(),
-        h("div",{style:"display:flex;flex-direction:column;gap:.25rem;min-width:0"},h("h1",{},h("span",{class:"ch-nm"},nameOf(m)),streakOf(m)?flameEl(streakOf(m),"big"):null),
+        h("div",{style:"display:flex;flex-direction:column;gap:.25rem;min-width:0"},h("div",{class:"ch-h1"},h("h1",{},h("span",{class:"ch-nm"},nameOf(m))),streakOf(m)?flameEl(streakOf(m),"big"):null),
           h("p",{class:"sub ch-sub"},m.cls?classIcon(m.cls):null,[classLine(m),roleText(m)].filter(Boolean).join(" · ")),
           (+m.level||1)>=60?null:h("span",{class:"ch-lvbar",style:`--cc:${cc}`,"aria-hidden":"true"},h("i",{style:`width:${Math.min(100,Math.round((+m.level||1)/60*100))}%`})),
           // Titles and firsts share one line of badges. Picking a title or a banner is in Edit character.
@@ -8629,7 +8633,7 @@ function talTools(t,low){
     return d};
   const grid=(sel,onPick)=>{
     const cells=t.talents.map(x=>{const st=stateOf(x),r=rankOf(x),ic=TAL_ICON(x[4]);
-      return h("button",{type:"button",class:"tt-cell "+st+(sel===x[0]?" sel":""),style:`grid-row:${x[1]+1};grid-column:${x[2]+1}`,"aria-label":x[0]+", "+tipRank(x),"aria-pressed":sel===x[0]?"true":"false",
+      return h("button",{type:"button",class:"tt-cell "+st+(sel===x[0]?" sel":""),style:`grid-row:${x[1]+1};grid-column:${x[2]+1}`,"aria-label":x[0]+" "+rankOf(x)+"/"+x[3]+", "+tipRank(x),"aria-pressed":sel===x[0]?"true":"false",
         "data-tip-name":x[0],"data-tip-rank":tipRank(x),"data-tip-desc":tipDesc(x),"data-tip-icon":ic,onclick:()=>onPick(x)},
         ic?h("img",{src:ic,alt:"",loading:"lazy"}):h("span",{class:"tt-noic"}),h("span",{class:"tt-rank"},r+"/"+x[3]))});
     // Arrows from a talent to the one it opens up: down, across, or across then down.
@@ -8738,9 +8742,9 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
       return h("button",{type:"button",class:"sb-tab","aria-pressed":String(nm===cur[0]),"aria-label":nm+(gl?", "+gl.length+" abilities":""),title:gl?nm+": "+gl.length+" abilities":tr.upLv.length?"Trainer: more at level "+tr.upLv[0]:"Trainer",
         onclick:()=>{const d=tabs.findIndex(g=>g[0]===nm)-tabs.indexOf(cur);if(d)turnLeaf(".sb-book",d,()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true))}},ic?h("img",{src:ic,alt:""}):h("i"),h("span",{},SB_SHORT[nm]||nm))})):null,
     h("div",{class:"pp-book sb-book"+(one?" one":"")+(pages.length>step?" multi":"")+st,...swipeProps(()=>go(-1),()=>go(1),{canPrev:at>0,canNext:at+step<pages.length})},pages.slice(at,at+step).map((pl,i)=>page(pl,at+i))),
-    pages.length>step?h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Previous page",onclick:()=>go(-1)},"\u2039 Back"),
+    pages.length>step?h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Back a page",onclick:()=>go(-1)},"\u2039 Back"),
       h("span",{class:"small ter",role:"status"},one?"Page "+(at+1)+" of "+pages.length:"Pages "+(at+1)+"\u2013"+(at+2)+" of "+pages.length),
-      h("button",{type:"button",class:"btn sm ghost",disabled:at+step>=pages.length||null,"aria-label":"Next page",onclick:()=>go(1)},"Turn \u203a")):null,
+      h("button",{type:"button",class:"btn sm ghost",disabled:at+step>=pages.length||null,"aria-label":"Turn the page",onclick:()=>go(1)},"Turn \u203a")):null,
     detail(l))}
 function talentsCard(m){
   const got=(m.armory&&Array.isArray(m.armory.talents)?m.armory.talents:[]).filter(t=>t&&+t.points>0);
@@ -9400,6 +9404,9 @@ function render(){
   // The tab says which page it is, for screen readers and anyone with a few tabs open.
   const tc=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,tn={lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",scribe:"Join with the Scribe"}[r.page]||(tc?nameOf(tc):"");
   document.title=(tn?tn+" · ":"")+"Blood and Tears";
+  // A raid night is named after its raid.
+  const nt=r.page==="raids"&&[body].flat(3).map(x=>x&&x.querySelector&&(x.matches(".rn-page")?x:x.querySelector(".rn-page"))).find(Boolean),nh=nt&&nt.querySelector("h1");
+  if(nh)document.title=nh.textContent+" · Raids · Blood and Tears";
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.
   const net=!navigator.onLine?(S.pending?"You're offline. Your changes are saved on this device and will sync when you reconnect.":"You're offline. Showing the last copy saved on this device."):S.slowSync?"Still syncing your changes…":"";
   app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="activity"?"roster":r.page),
