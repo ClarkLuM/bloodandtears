@@ -26,6 +26,9 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<!-- Signing in and the guild data come from these two: connected while the scripts load, so the first request doesn't wait. -->
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <!-- Fonts are served from the site itself (OFL, from Fontsource): no extra connections before the first paint. -->
 <link rel="preload" href="/fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -353,6 +356,7 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
 .profile{display:grid;grid-template-columns:minmax(0,1fr) 22.5rem;gap:1rem 2rem;align-items:start}
 .profile>section,.profile .col>*{min-width:0}
 @media (max-width:1000px){.profile{grid-template-columns:minmax(0,1fr) 20rem}}
+.profile .col-wide{grid-column:1/-1}
 .profile .col{display:flex;flex-direction:column;gap:1rem;min-width:0}
 @media (max-width:900px){.profile{grid-template-columns:minmax(0,1fr)}.profile .col{display:contents}.profile .col>*{order:var(--o,50)}}
 .journey{display:flex;flex-direction:column}
@@ -1473,7 +1477,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 /* "This is me" on unclaimed character pages: big and gold, so it's the first thing you see. */
 .claim-me{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1rem}.btn.claim-go{min-height:3rem;padding:0 1.75rem;font-size:var(--fs-lead);font-weight:700}
 /* The line sits on their picture, so it carries its own backing. */
-.claim-me>.small{width:max-content;max-width:min(17rem,100%);margin-inline:auto;padding:.375rem .75rem;border-radius:var(--r-md);background:color-mix(in srgb,var(--base) 82%,transparent);color:var(--text);text-wrap:balance}
+.claim-me>.small{width:max-content;max-width:17rem;margin-inline:auto;padding:.375rem .75rem;border-radius:var(--r-md);background:color-mix(in srgb,var(--base) 82%,transparent);color:var(--text);text-wrap:balance}
 @media (max-width:640px){.claim-me{flex-direction:column;align-items:stretch;text-align:center;width:100%}.btn.claim-go{width:100%}}
 .rsu-g h3 .ic{color:var(--rc)}
 .rsu-row .rsu-n>a{color:color-mix(in srgb,var(--cc,var(--text)) 62%,var(--text))}
@@ -8335,8 +8339,10 @@ function viewChar(coll,id){
     foldCard(C.tal,"tal",trees.some(Boolean)?trees.join(" / "):"");foldCard(C.profs,"profs",profs.map(([p,v])=>p+" "+v).join(" · "));
     foldCard(C.story,"story",jdays.length?"Levels, raids and loot":"");foldCard(C.ach,"ach",[tro?tro+(tro===1?" trophy":" trophies"):"",m.isAlt?"":passportOf(m).length+" of "+DUNGEONS.length+" dungeons"].filter(Boolean).join(" · "));
     foldCard(C.spells,"spells","Level "+(m.level||1)+" abilities")}
-  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.raid,2),o(C.profs,4),o(C.ach,6),o(C.spells,11)),
-    h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.story,5),o(C.troph,6))];
+  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.raid,2),o(C.profs,4),o(C.ach,6)),
+    h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.story,5),o(C.troph,6)),
+    // The spellbook lies open across the page under both columns: in either one it was so tall it left the other empty.
+    C.spells?h("div",{class:"col col-wide"},o(C.spells,11)):null];
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
   if(C.troph)C.troph.id="sec-troph";
   const jumps=[["gear","Gear"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["ach","Achievements"],["spells","Spellbook"]]
@@ -8354,10 +8360,10 @@ function viewChar(coll,id){
       if(!cur&&scrollY<200)nav.scrollTo({left:0})},{rootMargin:"-25% 0px -65% 0px"});
     for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
   const goTo=(k,smooth)=>{const el=document.getElementById("sec-"+k);if(el&&el.openFold)el.openFold();if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
-  // Computers: once the page is drawn, the Spellbook and then Professions move to the narrow column, each only if that
+  // Computers: once the page is drawn, Professions and then Raid logs move to the narrow column, each only if that
   // brings the two columns closer to the same height (moved back if not).
   requestAnimationFrame(()=>{if(matchMedia("(max-width:900px)").matches)return;const[mc,sc]=cells;if(!mc.isConnected)return;
-    for(const k of["spells","profs"]){const el=C[k];if(!el||el.parentNode!==mc)continue;const before=Math.abs(mc.offsetHeight-sc.offsetHeight),at=el.nextSibling;
+    for(const k of["profs","raid"]){const el=C[k];if(!el||el.parentNode!==mc)continue;const before=Math.abs(mc.offsetHeight-sc.offsetHeight),at=el.nextSibling;
       sc.append(el);if(Math.abs(mc.offsetHeight-sc.offsetHeight)>=before)mc.insertBefore(el,at)}});
   if(jumps.length>2){const nav=h("nav",{class:"ch-jump","aria-label":"Jump to"},jumps.map(([k,l])=>h("button",{type:"button","data-k":k,onclick:()=>goTo(k,true)},l)));
     out.push(nav);requestAnimationFrame(()=>{spy(nav);toolsStuck()})}
@@ -9365,8 +9371,12 @@ function render(){
   const app=$("#app");
   // The first screen or a saved page is showing: leave it up until the guild has loaded, then the live page takes over.
   // The first screen also gives way to an error, since it has nothing on it to read.
-  if(app.classList.contains("shell")){if(configured&&!S.authError&&!(S.user&&S.loaded)&&!(S.error&&app.classList.contains("skel")))return;
-    app.classList.remove("shell","skel","other");app.inert=false}
+  if(app.classList.contains("shell")){if(configured&&!S.authError&&!(S.user&&(S.loaded||S.slim))&&!(S.error&&app.classList.contains("skel")))return;
+    app.classList.remove("shell","skel","other")}
+  // The quick first copy (firstLook) can be read and scrolled, but not tapped, until the full guild is in.
+  app.inert=!!S.slim&&!S.loaded;
+  // It's drawn once: redrawing it for every bit that lands would only slow the full guild down.
+  if(app.inert){if(S.slimAt===location.hash)return;S.slimAt=location.hash}
   const keep=document.activeElement&&document.activeElement.id,typed={};
   // Links and buttons without an id keep the keyboard's place too: the same kind of thing with the same words, in the same order.
   const fa=!keep&&document.activeElement,fSig=el=>el.getAttribute("aria-label")||el.getAttribute("href")||el.textContent.trim();
@@ -9409,8 +9419,10 @@ function render(){
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
   else if(fAt>=0&&fHash===location.hash){const l=fSame(fa),el=l[Math.min(fAt,l.length-1)];if(el)el.focus({preventScroll:true})}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
-  fitNews();hoistNotes(app);watchSeals();litTrophies();
+  fitNews();hoistNotes(app);
   bootDone();
+  if(S.slim&&!S.loaded)return;
+  watchSeals();litTrophies();
   savePage();
   S.anim=null;
   checkDing();checkMilestones();markVisit();recordTitles();fbCheck()}
@@ -9439,10 +9451,24 @@ function setPending(p){S.pending=p;if(!p){clearTimeout(syncTimer);syncTimer=0;if
   if(!syncTimer)syncTimer=setTimeout(()=>{syncTimer=0;if(S.pending&&navigator.onLine){S.slowSync=true;schedule()}},2000)}
 const beenBefore=()=>{try{return localStorage.getItem("lg-been")==="1"}catch(e){return true}};
 const route0=()=>location.hash.replace(/^#(roster)?/,"");
+// A first visit has nothing saved, and the full guild (gear, talents, every journey) is a few megabytes. So one small request
+// fetches just what the Roster's rows show, and the page is up while the rest downloads. Nothing is worked out or saved from this copy: the full one replaces it.
+const LOOK_FIELDS=["char","first","last","cls","race","gender","role","role2","spec","level","main","profs","owners","createdAt","updatedAt","fromGuild","visitedAt","played","joined","titlePick","banner","link","altOf","quiet",
+  ...["avatar","render","bg","fallbackBg","fallbackFg","gender","level","hk","hkWeek","ilvl","guild","at","updated","rank","spec"].map(k=>"armory."+k)];
+const restVal=v=>"mapValue"in v?restDoc(v.mapValue):"arrayValue"in v?(v.arrayValue.values||[]).map(restVal):"integerValue"in v?+v.integerValue:"doubleValue"in v?+v.doubleValue
+  :"timestampValue"in v?(ms=>({seconds:Math.floor(ms/1000),nanoseconds:0,toMillis:()=>ms,toDate:()=>new Date(ms)}))(Date.parse(v.timestampValue)):"nullValue"in v?null:Object.values(v)[0];
+const restDoc=d=>Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,restVal(v)]));
+async function firstLook(){try{const base="https://firestore.googleapis.com/v1/projects/"+firebaseConfig.projectId+"/databases/(default)/documents",headers={Authorization:"Bearer "+await S.user.getIdToken()};
+    const get=async(p,o)=>{const x=await fetch(base+p,{headers,...o});if(!x.ok)throw new Error(String(x.status));return x.json()};
+    const[rows,guild]=await Promise.all([get(":runQuery",{method:"POST",body:JSON.stringify({structuredQuery:{from:[{collectionId:"members"}],select:{fields:LOOK_FIELDS.map(fieldPath=>({fieldPath}))}}})}),
+      get("/guild/roster")]);
+    if(S.loaded||S.slim)return;const list=rows.filter(x=>x.document).map(x=>({id:x.document.name.split("/").pop(),...restDoc(x.document)}));if(!list.length)return;
+    for(const m of list)if(m.profs)for(const p in CLASS_SKILLS)delete m.profs[p];
+    S.members=list;if(!S.guildRoster)S.guildRoster=restDoc(guild);S.slim=true;schedule()}catch(e){}}
 function subscribe(){
   S.unsub.forEach(u=>u());S.unsub=[];S.loaded=false;S.error="";
   const fail=e=>{S.error=e&&e.code==="permission-denied"?"You don't have access to the roster.":"The roster stopped updating. Reload the page to reconnect.";schedule()};
-  const live=(name,fn)=>S.unsub.push(onSnapshot(collection(db,name),{includeMetadataChanges:true},snap=>{fn(snap.docs.map(d=>{const x={id:d.id,...d.data()};if(x.profs&&Object.keys(x.profs).some(p=>CLASS_SKILLS[p])){x.profs={...x.profs};for(const p in CLASS_SKILLS)delete x.profs[p]}return x}));if(name==="members"){setPending(snap.metadata.hasPendingWrites);S.loaded=true;loadLoot();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;requestAnimationFrame(()=>setTimeout(f))}}schedule()},name==="members"?fail:()=>{}));
+  const live=(name,fn)=>S.unsub.push(onSnapshot(collection(db,name),{includeMetadataChanges:true},snap=>{fn(snap.docs.map(d=>{const x={id:d.id,...d.data()};if(x.profs&&Object.keys(x.profs).some(p=>CLASS_SKILLS[p])){x.profs={...x.profs};for(const p in CLASS_SKILLS)delete x.profs[p]}return x}));if(name==="members"){setPending(snap.metadata.hasPendingWrites);S.loaded=true;S.slim=false;loadLoot();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;requestAnimationFrame(()=>setTimeout(f))}}schedule()},name==="members"?fail:()=>{}));
   // Real names stay off the site: clear the Google name the first version saved, wherever you're allowed to.
   const stripped=new Set();
   const strip=list=>{for(const m of list){if(!canEdit(m)||stripped.has(m.id)||!("player" in m))continue;
@@ -9484,6 +9510,7 @@ function subscribe(){
   S.unsub.push(onSnapshot(doc(db,"guild","records"),snap=>{S.recDays=snap.exists()?(snap.data().days||{}):{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","firsts"),snap=>{const d=snap.exists()?snap.data():{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true;schedule()},()=>{S.firstsReady=true;schedule()}));
   };
+  if(first)firstLook();
   if(first){S.afterRoster=more;setTimeout(more,6000)}else more();
 }
 addEventListener("online",render);addEventListener("offline",render);
@@ -9580,6 +9607,8 @@ else render();
 // The site used to register an empty service worker (sw.js). It did nothing, so it's gone; this lets go of old copies.
 if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 </script>
-<script>addEventListener("load",()=>{const s=document.createElement("script");s.src="ui-extras.js";document.body.append(s)})</script>
+<script>addEventListener("load",()=>{const go=()=>{const s=document.createElement("script");s.src="ui-extras.js";document.body.append(s)};
+  // On a first visit the guild comes down before the extras, so they don't share a slow connection.
+  const wait=()=>{document.getElementById("app").classList.contains("shell")&&performance.now()<12000?setTimeout(wait,200):go()};wait()})</script>
 </body>
 </html>
