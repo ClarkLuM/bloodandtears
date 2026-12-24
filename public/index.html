@@ -2399,8 +2399,26 @@ a.back-link{align-self:flex-start;margin:0}
 :root[data-theme="light"] body::before{background:radial-gradient(120% 80% at 50% -10%,rgb(255 246 222/.75),transparent 60%),radial-gradient(140% 120% at 50% 45%,transparent 45%,rgb(110 70 30/.24) 100%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--c-body-1)}
 /* Bronze corners on both books' covers. */
+.ap{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem}
 .pp-book,.tro-case{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem;
   background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
+/* The same make on Records and Raids: the Podium stands in a velvet-lined case, the raid calendar is bound like the books,
+   and pictures (the guild photo, Raid Progress, raid nights) sit in thin leather frames with small bronze corners. */
+.cal,.og-pic,.rp-t,.rrc{--bs:#7d5a2c 0 .2rem,#c79a55 .2rem .28rem,#8f6733 .28rem .82rem,#d9b06a .82rem .9rem,transparent .94rem;
+  --bz-fr:linear-gradient(135deg,var(--bs)) 0 0/50% 50% no-repeat border-box,linear-gradient(225deg,var(--bs)) 100% 0/50% 50% no-repeat border-box,linear-gradient(45deg,var(--bs)) 0 100%/50% 50% no-repeat border-box,linear-gradient(315deg,var(--bs)) 100% 100%/50% 50% no-repeat border-box,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1)) border-box;
+  border:.3125rem solid transparent;border-radius:var(--r-lg);box-shadow:0 6px 16px rgb(0 0 0/.35),inset 0 0 0 1px rgb(0 0 0/.55),0 0 0 1px rgb(212 166 92/.22)}
+.cal{border-width:.5rem;border-radius:var(--r-xl);background:linear-gradient(var(--b-sub),var(--b-sub)) padding-box,var(--bz-fr)}
+.og-pic{background:linear-gradient(var(--subtle),var(--subtle)) padding-box,var(--bz-fr)}
+.rp-t{background:linear-gradient(0deg,rgb(10 6 6/.92),rgb(10 6 6/.35) 70%) padding-box,var(--art,linear-gradient(135deg,#3a1418,#1a0b0d)) center/cover padding-box,var(--bz-fr)}
+.rrc{background:linear-gradient(var(--sunken),var(--sunken)) padding-box,var(--bz-fr)}
+@media (hover:hover) and (pointer:fine){a.rp-t:hover,.rrc:hover{border-color:transparent;box-shadow:0 8px 20px rgb(0 0 0/.45),inset 0 0 0 1px rgb(0 0 0/.55),0 0 0 1px var(--gold,#c9a45c)}}
+main .card.ap,:root[data-theme="light"] main .card.ap{border:0;border-radius:var(--r-xl);box-shadow:0 10px 26px rgb(0 0 0/.4);padding:1.75rem;--text:#f3e7d8;--sec:#cdbba9;--ter:#b09c91;color:var(--text);
+  background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
+main .card.ap::before,main .card.ap::after{content:none!important}
+/* The velvet inside it. */
+.ap>*{position:relative}.ap>.ap-felt{position:absolute;inset:.625rem;border-radius:var(--r-md);background:radial-gradient(90% 60% at 50% 0,rgb(255 214 150/.12),transparent 70%),radial-gradient(120% 100% at 50% 40%,#3a1218,#1d080c);box-shadow:inset 0 2px 10px rgb(0 0 0/.65),inset 0 0 0 1px rgb(0 0 0/.5)}
+.ap .ap-stage{margin:0 -1.125rem -1.125rem;padding-inline:1.125rem}
+@media (max-width:760px){main .card.ap{padding:1.375rem}.ap .ap-stage{margin:0 -.75rem -.75rem;padding-inline:.25rem}.cal{border-width:.375rem}}
 /* The spellbook */
 .sb-bookwrap{display:flex;flex-direction:column;gap:.625rem}
 .sb-bookwrap{gap:0}.sb-bookwrap>.pp-nav,.sb-bookwrap>.sb-detail{margin-top:.625rem}
@@ -3586,7 +3604,10 @@ const ICON_KEY="bt-icons",ICON_TTL=30*864e5,iconMem=new Map(),iconWait=new Set()
 try{const c=JSON.parse(localStorage.getItem(ICON_KEY)||"{}");if(c&&Date.now()-(+c.at||0)<ICON_TTL)for(const[k,v]of Object.entries(c.m||{}))iconMem.set(k,v)}catch(e){}
 let iconSaveT=0;const iconSave=()=>{clearTimeout(iconSaveT);iconSaveT=setTimeout(()=>{try{const o={};for(const[k,v]of iconMem)if(v&&!/^https?:/.test(v))o[k]=v;localStorage.setItem(ICON_KEY,JSON.stringify({at:Date.now(),m:o}))}catch(e){}},2000)};
 // Icons from the armory, by item ID, for anything someone in the guild is wearing.
-function wornIcon(id){for(const m of[...S.members,...S.alts]){for(const g of Object.values(m.gear||{}))if(g&&String(g.id)===String(id)&&(g.iconUrl||g.icon))return g.iconUrl||WH_ICON(g.icon,"small")}return""}
+let _wi=null,_wiM=null,_wiA=null;// every worn item's icon by ID, made again when the characters change
+function wornIcon(id){if(!_wi||_wiM!==S.members||_wiA!==S.alts){_wi=new Map();_wiM=S.members;_wiA=S.alts;
+    for(const m of[...S.members,...S.alts])for(const g of Object.values(m.gear||{}))if(g&&(g.iconUrl||g.icon)&&!_wi.has(String(g.id)))_wi.set(String(g.id),g.iconUrl||WH_ICON(g.icon,"small"))}
+  return _wi.get(String(id))||""}
 const iconSrc=id=>{const v=iconMem.get(String(id));return v?(/^https?:/.test(v)?v:WH_ICON(v,"small")):""};
 // Item level and a rough stat total, read from the same tooltip data, so "best loot" can rank items of the same
 // quality. Kept on this device for 30 days (key bt-items).
@@ -5201,7 +5222,11 @@ function passportOf(m){
 // The game names some dungeons differently ("Scarlet Monastery" for every wing), so a kill or an item settles which.
 const dgNorm=x=>String(x||"").toLowerCase().replace(/^the /,"").trim();
 let bossDgMap=null,bossDgN=-1;
-function dgName(zone,boss,item){const z=dgNorm(zone),d=DUNGEONS.find(x=>dgNorm(x[0])===z);if(d)return d[0];
+// Asked hundreds of times a page with the same few names, so answers are kept until the loot list changes.
+const dgMem=new Map();let dgMemFor=null;
+function dgName(zone,boss,item){if(dgMemFor!==DUNGEON_LOOT){dgMem.clear();dgMemFor=DUNGEON_LOOT}
+  const k=zone+"|"+(boss||"")+"|"+(item||"");let v=dgMem.get(k);if(v===undefined)dgMem.set(k,v=dgFind(zone,boss,item));return v}
+function dgFind(zone,boss,item){const z=dgNorm(zone),d=DUNGEONS.find(x=>dgNorm(x[0])===z);if(d)return d[0];
   const n=Object.keys(DUNGEON_LOOT).length;if(n!==bossDgN){bossDgMap=new Map();for(const v of Object.values(DUNGEON_LOOT))bossDgMap.set(String(v[1]).toLowerCase(),v[0]);bossDgN=n}
   if(boss&&bossDgMap.has(String(boss).toLowerCase()))return bossDgMap.get(String(boss).toLowerCase());
   const v=item&&DUNGEON_LOOT[String(item).toLowerCase()];return v?v[0]:null}
@@ -5523,12 +5548,14 @@ function journeyText(j,m){const t=String(j.t||""),eq=/^(Equipped|Got) (.+)$/.exe
 // Built from what's already saved: journeys, new characters, the Hall of Firsts and guild milestones. Nothing extra is stored.
 // Lines use game slang ("dinged", "looted"); the saved journey text stays plain because other parts read it.
 const feedWho=m=>nameTag(m,isMine(m)?h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)+" (you)"):null);
-function feedItems(){
+// With from (a time), it leaves out anything older as early as it can: making every line of the guild's history just to
+// show the last few took most of the time a phone spent opening a page.
+function feedItems(from=0){const old=at=>from&&!(Date.parse(at||"")>=from);
   // Each line has a kind, so Guild History can filter: level, loot, title, guild (joins and leaves), prof, pvp, dungeon, other.
   const out=[],push=(at,parts,k="other",m=null,bit)=>{const t=Date.parse(at||"");if(t)out.push({t,parts,k,who:m?nameOf(m).toLowerCase():"",m,bit})};
   const who=feedWho;
   // From the guild's Warcraft Logs: first kills of each raid boss, and parses of 95 or more.
-  for(const e of wclEvents()){const at=new Date(e.t).toISOString();
+  for(const e of wclEvents()){if(from&&e.t<from)continue;const at=new Date(e.t).toISOString();
     if(e.k==="first")push(at,["Blood and Tears killed ",h("b",{},e.boss)," for the first time"],"dungeon");
     else if(e.k==="mvp")push(at,[who(e.m)," was raid MVP in ",h("b",{},(knownRaid(e.r.zone)||[e.r.zone])[0])," with a ",parseTag(e.p,"Average parse over "+e.n+" boss kills")," average parse"],"dungeon",e.m);
     else push(at,[who(e.m)," pulled a ",parseTag(e.p)," parse on ",h("b",{},e.boss)],"dungeon",e.m)}
@@ -5536,23 +5563,23 @@ function feedItems(){
   const sc=S.scribe||{},kb=new Map();
   for(const k of Array.isArray(sc.kills)?sc.kills:[]){const day=String(k.at).slice(0,10),key=day+"|"+k.zone+"|"+[...(k.ids||[])].sort().join(",");
     const g=kb.get(key)||kb.set(key,{at:k.at,zone:k.zone,ids:k.ids||[],bosses:[]}).get(key);g.bosses.push(k.boss);if(k.at>g.at)g.at=k.at}
-  for(const g of kb.values()){const ms=g.ids.map(memberById).filter(Boolean);if(!ms.length)continue;
+  for(const g of kb.values()){if(old(g.at))continue;const ms=g.ids.map(memberById).filter(Boolean);if(!ms.length)continue;
     const shown=ms.slice(0,3),more=ms.length-shown.length,names=shown.flatMap((x,i)=>[i?(i===shown.length-1&&!more?" and ":", "):"",who(x)]);
     const bl=g.bosses.length>3?[...g.bosses.slice(0,2),(g.bosses.length-2)+" more"]:g.bosses;
     push(g.at,[...names,more?" and "+more+" more":""," killed ",...bl.flatMap((b,i)=>[i?(i===bl.length-1?" and ":", "):"",h("b",{},b)])," in "+(dgName(g.zone,g.bosses[0])||g.zone)],"dungeon",ms[0])}
   // Loot the scribe saw drop in dungeons and raids, unless the armory already put the same item in their history.
-  for(const l of Array.isArray(sc.loot)?sc.loot:[]){const m=memberById(l.id);if(!m||!l.item)continue;
+  for(const l of Array.isArray(sc.loot)?sc.loot:[]){if(old(l.at))continue;const m=memberById(l.id);if(!m||!l.item)continue;
     const nm=String(l.item.name||""),dup=(Array.isArray(m.journey)?m.journey:[]).some(j=>{const x=/^(?:Equipped|Got) (.+)$/.exec(String(j.t||""));return x&&x[1].toLowerCase()===nm.toLowerCase()});
     if(dup)continue;const r=itemRef(nm,{id:l.item.id,q:l.item.q});push(l.at,[who(m)," looted ",r],"loot",m,r)}
   // Joins and leaves the guild scribe noticed in game.
-  for(const e of (S.scribe&&S.scribe.events)||[]){const m=e.id&&memberById(e.id);
+  for(const e of (S.scribe&&S.scribe.events)||[]){if(old(e.at))continue;const m=e.id&&memberById(e.id);
     push(e.at,[m?who(m):h("b",{},e.name||"Someone"),e.what==="joined"?" joined the guild in game":e.what==="removed"?" was removed from the guild":" left the guild"],"guild",m||{char:e.name||""})}
   // Titles changing hands, from the server's record.
   const tName=k=>k==="hk"?"Most Wanted":k==="gear"?"Best Dressed":TITLES[String(k).slice(2)]||null;
-  for(const x of (S.titlesDoc&&S.titlesDoc.log)||[]){const t=tName(x.k);if(!t||!x.to)continue;const m=memberById(x.to.id);
+  for(const x of (S.titlesDoc&&S.titlesDoc.log)||[]){if(old(x.at))continue;const t=tName(x.k);if(!t||!x.to)continue;const m=memberById(x.to.id);
     push(x.at,[m?who(m):h("b",{},x.to.name||"Someone"),x.from&&x.from.name?" took ":" claimed ",h("b",{class:"feed-title"},t),x.from&&x.from.name?" from "+x.from.name:""],"title",m||{char:x.to.name||""})}
   for(const m of [...S.members,...S.alts]){
-    for(const j of Array.isArray(m.journey)?m.journey:[]){const t=String(j.t||"");
+    for(const j of Array.isArray(m.journey)?m.journey:[]){if(old(j.at))continue;const t=String(j.t||"");
       // Items link to Wowhead in their quality colour. Older lines without the item saved are matched to current gear by name.
       const eq=/^Equipped (.+)$/.exec(t);
       if(eq){const nm=eq[1],it=j.item&&j.item.id?{...j.item,name:nm}:Object.values(m.gear||{}).find(g=>g&&g.name===nm);
@@ -5567,7 +5594,7 @@ function feedItems(){
       else if(/^Reached \d+ honourable kills$/.test(t))push(j.at,[who(m)," hit ",h("b",{},(+t.split(" ")[1]).toLocaleString("en-AU")+" honourable kills")],"pvp",m);
       else if(/^Reached \d+ .+$/.test(t)){const x=/^Reached (\d+) (.+)$/.exec(t);push(j.at,[who(m)," reached ",h("b",{},x[1])," in "+x[2]],"prof",m)}
       else if(t)push(j.at,[who(m),": "+t],"other",m)}
-    if(m.createdAt)push(m.createdAt,[who(m)," joined the roster"],"guild",m)
+    if(m.createdAt&&!old(m.createdAt))push(m.createdAt,[who(m)," joined the roster"],"guild",m)
   }
   // Guild firsts get their own line (not the "by" ones: those happened before the site saw them).
   for(const[k]of FIRSTS){const f=(S.firsts||{})[k],m=f&&!f.by&&memberById(f.id);if(!m)continue;
@@ -5575,7 +5602,7 @@ function feedItems(){
       :k==="pvp"?" got the guild's first PvP rank":k==="hk100"?" was first to 100 honourable kills":" was first to 300 in "+(f.note||"a profession")],"title",m);
     if(out.length&&out[out.length-1].t===Date.parse(f.at||""))out[out.length-1].big=k.startsWith("lv")?"peak":k==="blue"||k==="epic"?"chest":k==="pvp"||k==="hk100"?"swords":"hammer"}
   // Anniversaries: a month, three months, six months and a year (and on) in the guild.
-  for(const m of S.members){if(memberState(m)==="former")continue;for(const a of annivsOf(m))push(new Date(a.at).toISOString(),[who(m)," has been in Blood and Tears ",h("b",{},a.l)],"guild",m)}
+  for(const m of S.members){if(memberState(m)==="former")continue;for(const a of annivsOf(m))if(!from||a.at>=from)push(new Date(a.at).toISOString(),[who(m)," has been in Blood and Tears ",h("b",{},a.l)],"guild",m)}
   for(const[what,n,at]of birthdays())push(new Date(at).toISOString(),[h("b",{},what==="guild"?"Blood and Tears":"The guild site"),what==="guild"?" turned "+yearsWord(n)+" old":" turned "+yearsWord(n)+" old"],"guild");
   // "A year ago today": guild firsts come back on their anniversary.
   for(const[k]of FIRSTS){const f=(S.firsts||{})[k],m=f&&!f.by&&memberById(f.id);if(!m)continue;const t=Date.parse(f.at||"");if(!t)continue;
@@ -5583,7 +5610,7 @@ function feedItems(){
       push(new Date(at).toISOString(),[(n===1?"A year":yearsWord(n))+" ago today, ",who(m),k.startsWith("lv")?" was first in the guild to level "+k.slice(2):k==="blue"||k==="epic"?" found the guild's first "+(k==="epic"?"epic":"blue"):k==="pvp"?" got the guild's first PvP rank":k==="hk100"?" was first to 100 honourable kills":" was first to 300 in "+(f.note||"a profession")],"title",m)}}
   // Guild milestones (not ones already passed when they were first counted; the first epic and 60 have their firsts line).
   for(const[k,v]of Object.entries(S.milestones||{})){const x=msInfo(k,v);if(x&&!x.by&&x.feed){push(x.at,[h("b",{},"Blood and Tears"),x.feed],"title");if(out.length)out[out.length-1].big="trophy"}}
-  return out.filter(x=>x.t<=Date.now()+6e4).sort((a,b)=>b.t-a.t)}
+  return out.filter(x=>x.t<=Date.now()+6e4&&x.t>=from).sort((a,b)=>b.t-a.t)}
 /* ---------- Guild news ticker and the big firsts ---------- */
 // Headlines along the top of every page: only the big moments of the last few days (epics, guild firsts, 50s and 60s,
 // titles changing hands, guild milestones), newest first. It scrolls slowly, stops while pointed at or focused, and
@@ -5602,7 +5629,7 @@ function newsItems(){
     if(e.k==="first")add(e.t,"Boss down","n-big",["Blood and Tears killed ",h("b",{},e.boss)," for the first time"],"wclf|"+e.boss);
     else if(e.k==="mvp")add(e.t,"Raid MVP","n-epic",[feedWho(e.m)," was raid MVP with a ",parseTag(e.p,"Average parse over "+e.n+" boss kills")," average parse"],"wclm|"+e.t);
     else add(e.t,"Parse","n-epic",[feedWho(e.m)," pulled a ",parseTag(e.p)," on ",h("b",{},e.boss)],"wclp|"+e.m.id+"|"+e.boss)}
-  for(const x of feedItems()){if(now-x.t>NEWS_DAYS*864e5)continue;
+  for(const x of feedItems(now-NEWS_DAYS*864e5)){
     const q=x.k==="loot"&&x.bit&&x.bit.getAttribute?+((/--q(\d)/.exec(x.bit.getAttribute("style")||"")||[])[1]||0):0;
     if(x.k==="loot"&&q>=4)add(x.t,q>=5?"Legendary":"Epic loot","n-epic",x.parts,"loot|"+(x.m&&x.m.id)+"|"+String(x.bit.textContent||"").replace(/^\[|\]$/g,"").toLowerCase());
     else if(x.k==="level"&&(x.bit===60||x.bit===50))add(x.t,"Level "+x.bit,x.bit===60?"n-big":"n-ding",x.parts,"lv|"+(x.m&&x.m.id)+"|"+x.bit);
@@ -5692,9 +5719,12 @@ function groupFeed(items,byDay){const out=[],at=new Map();
 function guildFeed(){
   // The first few lines leave out ordinary loot (green and below), so a good moment isn't pushed off by a pair of boots.
   // Show more and Full history have everything. Epics, firsts, titles and 60s wear a gold edge.
-  const all=groupFeed(feedItems()),more=!!S.ui.feedAll,q=b=>b&&b.className?+((/\bq(\d)/.exec(b.className)||[])[1]||0):0,best=x=>x.k==="loot"?Math.max(0,...(x.bits||[x.bit]).map(q)):0;
+  const more=!!S.ui.feedAll,q=b=>b&&b.className?+((/\bq(\d)/.exec(b.className)||[])[1]||0):0,best=x=>x.k==="loot"?Math.max(0,...(x.bits||[x.bit]).map(q)):0;
   const top=x=>x.big||x.k==="title"||best(x)>=4||(x.k==="level"&&(x.bits||[x.bit]).some(v=>+v>=60));
-  const items=more?all.slice(0,40):all.filter(x=>x.k!=="loot"||best(x)>=3).slice(0,4),races=raceItems();
+  // The last ten days nearly always hold four good lines; if not, look through everything.
+  const pick=from=>groupFeed(feedItems(from)).filter(x=>x.k!=="loot"||best(x)>=3);
+  let items;if(more)items=groupFeed(feedItems()).slice(0,40);else{items=pick(Date.now()-10*864e5);if(items.length<6)items=pick(0);items=items.slice(0,4)}
+  const races=raceItems();
   const line=(parts,when,cls)=>h("div",{class:"feed-l"+(cls||"")},h("span",{},parts),h("span",{class:"small ter"+(cls===" now"?" feed-now":"")},when));
   return h("section",{class:"card","aria-labelledby":"feed-h",style:"gap:0"},h("h2",{id:"feed-h",style:"margin-bottom:.375rem"},"Guild Feed"),
     races.map(x=>line(x.parts,"now"," now")),
@@ -6312,6 +6342,7 @@ function podiumCard(){
   // Rises on the renders in the first moment after you arrive (the page redraws as data lands), not on later redraws.
   if(podiumCard.t==null)podiumCard.t=performance.now();const rise=performance.now()-podiumCard.t<700;
   return h("section",{class:"card ap ap-n"+row.length+(rise?" rise":""),"aria-labelledby":"ap-h"},
+    h("i",{class:"ap-felt","aria-hidden":"true"}),
     h("div",{class:"ap-head"},h("div",{},h("h2",{id:"ap-h"},"The Podium"),h("p",{class:"small ter",style:"margin:.125rem 0 0"},"The guild's title holders. Speed Demon resets every week.")),
       h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(!!S.ui.apAll),"aria-controls":"ap-all",onclick:()=>{if(!S.ui.apAll)openAnim("apAll");setUi({apAll:!S.ui.apAll},true)}},S.ui.apAll?"Hide the other titles":"Every title ("+hot.held+" of "+hot.total+" held)")),
     h("div",{class:"ap-stage"},h("div",{class:"ap-light","aria-hidden":"true"}),
@@ -6651,9 +6682,10 @@ function titleList(){if(_tl&&_tlFor===S.members&&Date.now()-_tlAt<1000)return _t
     const holder=rows.length>=2&&!tied?rows[0]:null,next=holder?rows.find(r=>r[2]>1):null;
     return{k,t,how,fmt,group,rows,holder,tied:tied?rows.filter(r=>r[2]===1):null,next}});
   _tlAt=Date.now();return _tl}
-function titleMap(){const mp=new Map();
-  for(const x of titleList())if(x.holder)(mp.get(x.holder[0].id)||mp.set(x.holder[0].id,[]).get(x.holder[0].id)).push({k:x.k,t:x.t,board:x.how.replace(/^Most |^Highest |^Longest /,""),v:x.holder[1]});
-  return mp}
+let _tm=null,_tmL=null;
+function titleMap(){const tl=titleList();if(_tm&&_tmL===tl)return _tm;const mp=new Map();
+  for(const x of tl)if(x.holder)(mp.get(x.holder[0].id)||mp.set(x.holder[0].id,[]).get(x.holder[0].id)).push({k:x.k,t:x.t,board:x.how.replace(/^Most |^Highest |^Longest /,""),v:x.holder[1]});
+  _tm=mp;_tmL=tl;return mp}
 const titlesOf=m=>{const l=titleMap().get(m.id)||[],i=m.titlePick?l.findIndex(x=>x.k===m.titlePick):-1;return i>0?[l[i],...l.slice(0,i),...l.slice(i+1)]:l};
 // Titles you've ever held stay yours to show. They come from the character's own record (titlesEver, written by the site
 // while an owner or an officer has it open) plus the server's title log (Most Wanted, Best Dressed and the professions).
@@ -9346,6 +9378,9 @@ function render(){
   if(app.classList.contains("shell")){if(configured&&!S.authError&&!(S.user&&S.loaded)&&!(S.error&&app.classList.contains("skel")))return;
     app.classList.remove("shell","skel","other");app.inert=false}
   const keep=document.activeElement&&document.activeElement.id,typed={};
+  // Links and buttons without an id keep the keyboard's place too: the same kind of thing with the same words, in the same order.
+  const fa=!keep&&document.activeElement,fSig=el=>el.getAttribute("aria-label")||el.getAttribute("href")||el.textContent.trim();
+  const fSame=el=>[...app.querySelectorAll(el.tagName)].filter(x=>fSig(x)===fSig(el)),fAt=fa&&app.contains(fa)&&/^(A|BUTTON|SUMMARY)$/.test(fa.tagName)?fSame(fa).indexOf(fa):-1,fHash=S.fHash;S.fHash=location.hash;
   // An open More menu stays open through a redraw (the page redraws whenever new data arrives).
   const moreOpen=[...app.querySelectorAll("details.more")].findIndex(d=>d.open);
   // Typed text survives a redraw; checkboxes and menus always show what's saved (a quick chip can change a menu).
@@ -9379,6 +9414,7 @@ function render(){
   for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||el.closest("dialog"))continue;el.value=v}
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
+  else if(fAt>=0&&fHash===location.hash){const l=fSame(fa),el=l[Math.min(fAt,l.length-1)];if(el)el.focus({preventScroll:true})}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
   fitNews();hoistNotes(app);watchSeals();litTrophies();
   bootDone();
@@ -9534,6 +9570,11 @@ if("scrollRestoration" in history)history.scrollRestoration="manual";
     const j=i+(dx<0?1:-1);if(j<0||j>=NAV.length)return;
     document.documentElement.dataset.swipe=dx<0?"next":"prev";setTimeout(()=>{delete document.documentElement.dataset.swipe},400);
     location.hash="#"+NAV[j][0]},{passive:true})})();
+// The bottom bar answers straight away: the tab you tapped lights up before its page is drawn, and tapping the one you're
+// on goes back to the top, like an app.
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("nav.bottom a");if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(a.getAttribute("aria-current")==="page"){if((location.hash||"#roster")===a.getAttribute("href")){e.preventDefault();scrollTo({top:0,behavior:reducedMotion()?"auto":"smooth"})}return}
+  for(const x of a.parentNode.children)x.removeAttribute("aria-current");a.setAttribute("aria-current","page")});
 // A read-only peek at names, classes and levels for a little something in tok.js.
 window.btPeople=()=>({chars:S.members.filter(m=>memberState(m)==="current").map(m=>{const e=rosterEntry(m);return{name:nameOf(m),cls:m.cls||"",race:m.race||"",gender:genderOf(m),pic:charPic(m,"avatar"),href:"#char/members/"+encodeURIComponent(m.id),level:+m.level||0,gm:!!(e&&e.rank===0)}}),me:(m=>m?{name:nameOf(m)}:null)(me())});
 // No sign-in screen: each browser quietly gets its own anonymous ID, and characters remember which IDs can edit them.
