@@ -604,8 +604,15 @@ main.ch-page .card{position:relative}
 .rc-panel-msg{margin:0}
 .rc-knows{font-size:var(--fs-caption);font-weight:600;color:var(--trim)}
 
-/* The Podium's name strip stays dark, so its text stays light. */
+/* Podium in light mode: the name strip stays dark (so its text stays light); step text and pills use deeper colours */
 .ap-n{color:var(--c-ap-6)}
+:root[data-theme="light"] .ap-plate{background:linear-gradient(color-mix(in srgb,var(--p1) 22%,var(--raised)),var(--raised) 92%)}
+:root[data-theme="light"] .ap-p.top .ap-plate{background:linear-gradient(rgb(212 162 76 / .3),var(--raised) 92%)}
+:root[data-theme="light"] .ap-t{color:color-mix(in srgb,var(--p1) 60%,var(--c-ap-3))}
+:root[data-theme="light"] .ap-k{color:color-mix(in srgb,var(--p1) 40%,var(--c-ap-4))}
+:root[data-theme="light"] .ap-p.top .ap-t,:root[data-theme="light"] .ap-p.top .ap-k{color:var(--c-ap-5)}
+:root[data-theme="light"] .ap-v{background:rgb(255 255 255 / .7);color:var(--c-ap-3)}
+:root[data-theme="light"] .ap-pl{color:rgb(58 22 8 / .07)}@media (max-width:760px){:root[data-theme="light"] .ap-pl{color:rgb(58 22 8 / .18)}}
 
 /* Card binder */
 .binder{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,16.25rem),1fr));gap:1.25rem;justify-items:center}
@@ -2395,28 +2402,8 @@ a.back-link{align-self:flex-start;margin:0}
 :root[data-theme="light"] body::before{background:radial-gradient(120% 80% at 50% -10%,rgb(255 246 222/.75),transparent 60%),radial-gradient(140% 120% at 50% 45%,transparent 45%,rgb(110 70 30/.24) 100%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--c-body-1)}
 /* Bronze corners on both books' covers. */
-.ap{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem}
 .pp-book,.tro-case{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem;
   background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
-/* The same make on Records and Raids: the Podium stands in a velvet-lined case, the raid calendar is bound like the books,
-   and pictures (the guild photo, Raid Progress, raid nights) sit in thin leather frames with small bronze corners. */
-.cal,.og-pic,.rp-t,.rrc{--bs:#7d5a2c 0 .2rem,#c79a55 .2rem .28rem,#8f6733 .28rem .82rem,#d9b06a .82rem .9rem,transparent .94rem;
-  --bz-fr:linear-gradient(135deg,var(--bs)) 0 0/50% 50% no-repeat border-box,linear-gradient(225deg,var(--bs)) 100% 0/50% 50% no-repeat border-box,linear-gradient(45deg,var(--bs)) 0 100%/50% 50% no-repeat border-box,linear-gradient(315deg,var(--bs)) 100% 100%/50% 50% no-repeat border-box,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1)) border-box;
-  border:.3125rem solid transparent;border-radius:var(--r-lg);box-shadow:0 6px 16px rgb(0 0 0/.35),inset 0 0 0 1px rgb(0 0 0/.55),0 0 0 1px rgb(212 166 92/.22)}
-.cal{border-width:.5rem;border-radius:var(--r-xl);background:linear-gradient(var(--b-sub),var(--b-sub)) padding-box,var(--bz-fr)}
-.og-pic{background:linear-gradient(var(--subtle),var(--subtle)) padding-box,var(--bz-fr)}
-.rp-t{background:linear-gradient(0deg,rgb(10 6 6/.92),rgb(10 6 6/.35) 70%) padding-box,var(--art,linear-gradient(135deg,#3a1418,#1a0b0d)) center/cover padding-box,var(--bz-fr)}
-.rrc{background:linear-gradient(var(--sunken),var(--sunken)) padding-box,var(--bz-fr)}
-@media (hover:hover) and (pointer:fine){a.rp-t:hover,.rrc:hover{border-color:transparent;box-shadow:0 8px 20px rgb(0 0 0/.45),inset 0 0 0 1px rgb(0 0 0/.55),0 0 0 1px var(--gold,#c9a45c)}}
-main .card.ap,:root[data-theme="light"] main .card.ap{border:0;border-radius:var(--r-xl);box-shadow:0 10px 26px rgb(0 0 0/.4);padding:1.75rem;--text:#f3e7d8;--sec:#cdbba9;--ter:#b09c91;color:var(--text);
-  background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
-/* The case is dark in light mode too, so everything in it keeps its dark colours. */
-:root[data-theme="light"] main .card.ap{color-scheme:dark;--base:#140909;--sunken:#180b0c;--raised:#2a1316;--overlay:#2a1316;--subtle:#2c1719;--sep:rgb(255 226 190/.16);--b-sub:rgb(255 226 190/.2);--gold:#e6c35c;--gold-hi:#f0d68a;--gilt:#d4a65c;--accent-text:#f0c27a}
-main .card.ap::before,main .card.ap::after{content:none!important}
-/* The velvet inside it. */
-.ap>*{position:relative}.ap>.ap-felt{position:absolute;inset:.625rem;border-radius:var(--r-md);background:radial-gradient(90% 60% at 50% 0,rgb(255 214 150/.12),transparent 70%),radial-gradient(120% 100% at 50% 40%,#3a1218,#1d080c);box-shadow:inset 0 2px 10px rgb(0 0 0/.65),inset 0 0 0 1px rgb(0 0 0/.5)}
-.ap .ap-stage{margin:0 -1.125rem -1.125rem;padding-inline:1.125rem}
-@media (max-width:760px){main .card.ap{padding:1.375rem}.ap .ap-stage{margin:0 -.75rem -.75rem;padding-inline:.25rem}.cal{border-width:.375rem}}
 /* The spellbook */
 .sb-bookwrap{display:flex;flex-direction:column;gap:.625rem}
 .sb-bookwrap{gap:0}.sb-bookwrap>.pp-nav,.sb-bookwrap>.sb-detail{margin-top:.625rem}
@@ -2957,7 +2944,7 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 :root[data-theme="light"] .ft-tag:not(.big){color:#7a4a1c;border-color:#c79a4a}
 :root[data-theme="light"] .rp-tag.gold{background:#f0cf8b;color:#2a1d1a}
 :root[data-theme="light"] .rh-tag{background:#e3e5ff;color:#2f3799;border-color:#7c86ff}
-:root[data-theme="light"] .rrc{background:linear-gradient(var(--raised),var(--raised)) padding-box,var(--bz-fr)}:root[data-theme="light"] .rrc-p{color:var(--text)}
+:root[data-theme="light"] .rrc{background:var(--raised)}:root[data-theme="light"] .rrc-p{color:var(--text)}
 .wl-behind{color:#e98a8a}.wl-ahead{color:#8fc98a}
 /* The gold clasp marks a section with a heading. The numbers strip right under a page banner, and the lone link at the
    foot of Records, go without. */
@@ -3709,7 +3696,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-24","Seals, pages and quicker taps","Clear a dungeon and its wax seal stamps down in your passport. Passport and spellbook pages turn like a book, trophies catch the light, Records and Raids wear leather and bronze, and pages open much quicker on phones.","#records"],
+  ["2026-12-24","Seals, pages and quicker taps","Clear a dungeon and its wax seal stamps down in your passport. Passport and spellbook pages turn like a book, trophies catch the light, and pages open much quicker on phones.","#records"],
   ["2026-12-24","Raids that move","The Raids page now opens on the next raid's own picture, with who's signed up and the way to join in. Barrow Deeps has drifting mist and lanterns, Onyxia breathes, and leaves fall over Hyjal.","#raids"],
   ["2026-12-24","Less on every page","Character pages show the best bits first: stats, recipes and the levelling graph open when you want them, and trophies have their own case. Roster rows on computers are down to name, level and last seen; professions are in the opened row.","#roster"],
   ["2026-12-24","Stamps, spellbook and trophies, redrawn","Every dungeon in the Dungeon Passport is now a real stamp with its own picture, sealed in wax with the day you cleared it. Trophies are medals (point at one, or tap it, to see why it was earned), and the Spellbook has a tab with an icon for each school.","#roster"],
@@ -6346,7 +6333,6 @@ function podiumCard(){
   // Rises on the renders in the first moment after you arrive (the page redraws as data lands), not on later redraws.
   if(podiumCard.t==null)podiumCard.t=performance.now();const rise=performance.now()-podiumCard.t<700;
   return h("section",{class:"card ap ap-n"+row.length+(rise?" rise":""),"aria-labelledby":"ap-h"},
-    h("i",{class:"ap-felt","aria-hidden":"true"}),
     h("div",{class:"ap-head"},h("div",{},h("h2",{id:"ap-h"},"The Podium"),h("p",{class:"small ter",style:"margin:.125rem 0 0"},"The guild's title holders. Speed Demon resets every week.")),
       h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(!!S.ui.apAll),"aria-controls":"ap-all",onclick:()=>{if(!S.ui.apAll)openAnim("apAll");setUi({apAll:!S.ui.apAll},true)}},S.ui.apAll?"Hide the other titles":"Every title ("+hot.held+" of "+hot.total+" held)")),
     h("div",{class:"ap-stage"},h("div",{class:"ap-light","aria-hidden":"true"}),
