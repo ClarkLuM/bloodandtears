@@ -638,9 +638,7 @@ main.ch-page .card{position:relative}
 /* Dungeon passport section */
 .pass-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,7rem),1fr));gap:.75rem .5rem}
 .pass-st{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25rem;min-width:0;font:inherit;color:inherit;background:none;border:0;padding:.25rem;border-radius:var(--r-xl)}
-button.pass-st{cursor:pointer}@media (hover:hover) and (pointer:fine){button.pass-st:hover .pass-seal{border-color:var(--lvl)}}
-.pass-seal{width:3.375rem;height:3.375rem;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-weight:600;font-size:var(--fs-caption);line-height:1;border:2px dashed var(--b-def);color:var(--ter);background:var(--sunken)}
-.pass-st.on .pass-seal{border:2px solid var(--frame-gold);color:var(--c-pass-3);background:radial-gradient(circle at 40% 35%,var(--c-pass-2),var(--c-pass-1) 70%);box-shadow:0 0 0 3px rgb(230 188 119 / .12);transform:rotate(-8deg)}
+button.pass-st{cursor:pointer}
 .pass-st b{font-weight:600;font-size:var(--fs-caption);line-height:1rem}
 .crew-f{display:inline-grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;overflow:hidden;flex:none;background:color-mix(in srgb,var(--cc) 30%,var(--c-crew-1));color:#fff;font:600 .5rem/1 var(--body);box-shadow:0 0 0 1.5px var(--cc),0 0 0 3px var(--base)}
 .crew-f img{width:100%;height:100%;object-fit:cover}
@@ -654,7 +652,7 @@ button.pass-st{cursor:pointer}@media (hover:hover) and (pointer:fine){button.pas
 .buddy b{font-family:var(--body);font-weight:600;color:var(--gilt)}
 .buddy-tag{font-size:var(--fs-eyebrow);line-height:1rem;padding:0 .375rem;border-radius:var(--r-pill);color:var(--gilt);border:1px solid color-mix(in srgb,var(--gilt) 50%,transparent)}.pass-st:not(.on) b{color:var(--sec);font-weight:400}
 .pass-st small{font-size:var(--fs-eyebrow);line-height:.875rem;color:var(--ter)}
-@media (max-width:600px){.pass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem .25rem}.pass-seal{width:2.75rem;height:2.75rem;font-size:var(--fs-eyebrow)}}.pass-st.on small{color:var(--lvl)}
+@media (max-width:600px){.pass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem .25rem}}.pass-st.on small{color:var(--lvl)}
 .lg-none{margin:0;font-size:var(--fs-eyebrow);line-height:.9375rem;color:var(--frame-text-4)}
 .lg-back .lg-ft{margin-top:auto}.lg-back .lg-hd{align-items:center;padding:.625rem .875rem .375rem}.lg-back .lg-ft,.lg-back .lg-bsec{padding-inline:.875rem}
 /* Ding: your own card turns to face you and the new level is pressed on as a seal. Stays until closed. */
@@ -2218,24 +2216,30 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .pp-page:nth-child(even){border-radius:0 var(--r-md) var(--r-md) 0;box-shadow:inset 16px 0 20px -14px rgb(60 30 10/.45)}
 .pp-page:last-child:nth-child(odd){border-radius:var(--r-md)}
 .pp-n{position:absolute;left:0;right:0;bottom:.5rem;text-align:center;font:400 var(--fs-caption) var(--display);color:var(--c-pp-10)}
-.pp-book .pass-grid{grid-template-columns:repeat(auto-fill,minmax(6rem,1fr));gap:1rem .375rem}
+.pp-book .pass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.125rem .75rem}
 .pp-book .pass-st b{color:var(--c-pp-3);font-weight:600}.pp-book .pass-st:not(.on) b{color:var(--c-pp-6);font-weight:500}
 .pp-book .pass-st small,.pp-book .pass-st.on small{color:var(--c-pp-7)}.pp-book .pass-st small a{color:var(--c-pp-9)}
-.pp-book .pass-seal{width:4.5rem;height:4.5rem;border:1.5px dashed rgb(110 80 50/.5);background:none;color:var(--c-pp-11);font-weight:400;font-size:var(--fs-body-sm);box-shadow:none}
-.pp-book .pass-st.on .pass-seal{border:0;background:none;box-shadow:none}
-.pp-book .pass-st.on .pp-ink{transform:rotate(var(--rot))}
-.pp-ink{color:var(--ink)!important;opacity:.85;mix-blend-mode:multiply;transform:rotate(var(--rot));
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.6' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)'/%3E%3C/svg%3E") center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.6' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23n)'/%3E%3C/svg%3E") center/100% 100%}
-.pp-ink svg{width:100%;height:100%;display:block;overflow:visible}
-.pp-ink.thunk{animation:pp-thunk var(--dur-5) cubic-bezier(.2,1.3,.4,1) both}
-@keyframes pp-thunk{0%{opacity:0;transform:rotate(var(--rot)) scale(1.7)}60%{opacity:.9}100%{opacity:.85;transform:rotate(var(--rot)) scale(1)}}
-@media (prefers-reduced-motion:reduce){.pp-ink.thunk{animation:none}}
-@media (hover:hover) and (pointer:fine){.pp-book button.pass-st:hover .pass-seal:not(.pp-ink){border-color:var(--c-pp-8);color:var(--c-pp-5)}.pp-book button.pass-st:hover .pp-ink{opacity:1}}
+/* Dungeon stamps: a perforated postage stamp with the dungeon's own loading screen, sealed in wax with the day it was
+   cleared. One still to get is its empty place in the album: the same outline with the picture barely there. */
+.pstamp{--ps:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 116'%3E%3Cpath d='M0 0h2h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h2v2v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v2h-2h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-2v-2v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4z' fill='%23000'/%3E%3C/svg%3E");position:relative;display:block;width:100%;max-width:6.25rem;aspect-ratio:100/116;margin-bottom:.125rem;transform:rotate(var(--rot,0deg));filter:drop-shadow(0 1px 1px rgb(60 30 10/.45)) drop-shadow(0 4px 6px rgb(60 30 10/.22))}
+.ps-face{position:absolute;inset:0;display:flex;flex-direction:column;padding:7% 7% 0;background:linear-gradient(160deg,#fffaf0,#efe3ca);-webkit-mask:var(--ps) center/100% 100%;mask:var(--ps) center/100% 100%}
+.ps-pic{flex:1;min-height:0;background:var(--art) var(--pos,50%) 50%/cover;box-shadow:inset 0 0 0 1px rgb(58 34 16/.55)}
+.ps-ab{flex:none;height:19%;display:flex;align-items:center;padding-left:.125rem;font:400 var(--fs-caption)/1 Marcellus,Georgia,serif;letter-spacing:.06em;color:var(--c-pp-4)}
+.ps-wax{position:absolute;right:-7%;bottom:-3%;width:46%;aspect-ratio:1;display:grid;place-items:center;transform:rotate(calc(var(--rot,0deg)*-2 - 6deg));filter:drop-shadow(0 1.5px 1.5px rgb(50 8 8/.5))}
+.ps-wax svg{width:100%;height:100%;display:block;overflow:visible}
+.pass-st:not(.on) .pstamp{filter:none;transform:none}
+.pass-st:not(.on) .ps-face{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 116'%3E%3Cpath d='M0 0h2h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h2v2v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v2h-2h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-2v-2v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4z' fill='none' stroke='%236e5032' stroke-opacity='.55' stroke-width='1'/%3E%3C/svg%3E") center/100% 100% no-repeat;-webkit-mask:none;mask:none}
+.pass-st:not(.on) .ps-pic{opacity:.2;filter:sepia(1) contrast(.85) brightness(1.25);box-shadow:none}
+.pass-st:not(.on) .ps-ab{color:var(--c-pp-7)}
+.pstamp.thunk{animation:pp-thunk var(--dur-5) cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pp-thunk{0%{opacity:0;transform:rotate(var(--rot)) scale(1.5)}60%{opacity:1}100%{transform:rotate(var(--rot)) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pstamp.thunk{animation:none}}
+@media (hover:hover) and (pointer:fine){.pp-book button.pass-st:not(.on):hover .ps-pic{opacity:.5}.pp-book button.pass-st.on .pstamp{transition:transform var(--dur-3) var(--ease-out)}.pp-book button.pass-st.on:hover .pstamp{transform:rotate(0deg) translateY(-2px)}}
 .pp-book .pass-crew .crew-f{box-shadow:0 0 0 1.5px var(--cc),0 0 0 3px var(--c-pp-13)}.pp-book .pass-crew i{color:var(--c-pp-7)}
 .pp-book .pass-st:focus-visible{outline:2px solid var(--c-pp-8);outline-offset:2px}
 @container (max-width:34rem){.pp-book .pass-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:720px){.pp-book{grid-template-columns:1fr;gap:.5rem}.pp-page,.pp-page:nth-child(odd),.pp-page:nth-child(even){border-radius:var(--r-md);box-shadow:none}
-  .pp-book .pass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.875rem .25rem}.pp-book .pass-seal{width:4rem;height:4rem}}
+  .pp-book .pass-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.875rem .25rem}.pstamp{max-width:5.75rem}}
 /* Page moves (view transitions): a quick crossfade, and the tapped name gliding into place */
 ::view-transition-old(root){animation-duration:var(--dur-2)}
 ::view-transition-new(root){animation-duration:var(--dur-4);animation-delay:40ms}
@@ -2375,18 +2379,35 @@ a.back-link{align-self:flex-start;margin:0}
 :root[data-theme="light"] .dg-item.has-art:not(.open) .dg-art::before{opacity:.38}
 :root[data-theme="light"] body::before{background:radial-gradient(120% 80% at 50% -10%,rgb(255 246 222/.75),transparent 60%),radial-gradient(140% 120% at 50% 45%,transparent 45%,rgb(110 70 30/.24) 100%),
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .28 0 0 0 0 .12 0 0 0 .14 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"),var(--c-body-1)}
+/* Bronze corners on both books' covers. */
+.pp-book{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem;
+  background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
 /* The spellbook */
 .sb-bookwrap{display:flex;flex-direction:column;gap:.625rem}
-.sb-tabs{width:fit-content;max-width:100%;overflow-x:auto}
-@media (max-width:480px){.sb-tabs{flex-wrap:nowrap}.sb-tabs button{padding-inline:.5rem;white-space:nowrap}.sb-tabs button>span{display:none}}
+.sb-bookwrap{gap:0}.sb-bookwrap>.pp-nav,.sb-bookwrap>.sb-detail{margin-top:.625rem}
+/* School tabs: page markers sticking out of the top of the book, each with its school's icon. */
+.sb-tabs{display:flex;gap:.25rem;padding:0 .75rem;margin-bottom:-.375rem}
+.sb-tab{flex:1 1 0;min-width:0;max-width:7rem;display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.5rem .125rem .75rem;border:0;border-radius:var(--r-lg) var(--r-lg) 0 0;cursor:pointer;
+  font:600 var(--fs-caption)/1.1 var(--body);color:#cdb793;background:linear-gradient(#4a1720,#2c0a11);box-shadow:inset 0 1px 0 rgb(212 166 92/.4);transform:translateY(.375rem);transition:transform var(--dur-3) var(--ease-out),color var(--dur-3)}
+.sb-tab img,.sb-tab i{width:1.75rem;height:1.75rem;border-radius:var(--r-sm);box-shadow:0 0 0 1px #1a0a08,0 0 0 2px #a97e43;filter:saturate(.55) brightness(.75)}
+.sb-tab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-tab[aria-pressed="true"]{transform:none;color:var(--c-pp-3);background:linear-gradient(#f6ecd6,#e9dcc0)}.sb-tab[aria-pressed="true"] img{filter:none}
+.sb-tab:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
+@media (hover:hover) and (pointer:fine){.sb-tab:not([aria-pressed="true"]):hover{transform:translateY(.125rem);color:#f0dcb8}.sb-tab:hover img{filter:none}}
+@media (prefers-reduced-motion:reduce){.sb-tab{transition:none}}
+.sb-book{position:relative;z-index:1}
 .sb-page{padding:.875rem .875rem 1.75rem;container-type:inline-size}
 @container (max-width:24rem){.sb-grid{grid-template-columns:minmax(0,1fr)!important}}.sb-book.multi .sb-page{min-height:18rem}
-.sb-pg-h{font:400 var(--fs-caption) "Marcellus SC",var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--c-sb-5);text-align:center;margin:0 0 .75rem}
-.sb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.125rem .75rem}
-.sb-e{display:flex;align-items:center;gap:.5rem;min-width:0;padding:.1875rem .25rem;border:0;border-radius:var(--r-md);background:none;font:inherit;text-align:left;color:var(--c-sb-2);cursor:pointer}
-.sb-e-ic{flex:none;width:2rem;height:2rem;border-radius:var(--r-sm);overflow:hidden;background:var(--c-sb-1);box-shadow:0 0 0 1px var(--c-sb-5),0 0 0 2.5px var(--c-sb-9),0 2px 4px rgb(60 30 10/.35)}
-.sb-e-ic img{width:100%;height:100%;display:block}
-.sb-e-t{display:flex;flex-direction:column;min-width:0}.sb-e-t b{font-weight:600;font-size:var(--fs-body-sm);line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-pg-h{display:flex;align-items:center;justify-content:center;gap:.625rem;font:400 var(--fs-h3)/1.2 var(--display);color:var(--c-pp-4);text-align:center;margin:0 0 .875rem}
+.sb-pg-h::before,.sb-pg-h::after{content:"";flex:1;height:7px;background:radial-gradient(circle at calc(100% - 3.5px) 50%,#a8803f 2.5px,transparent 3px),linear-gradient(90deg,transparent,rgb(138 101 52/.7)) 0 50%/calc(100% - 10px) 1px no-repeat}
+/* Side by side, the right page starts level with the left one's first ability. */
+.sb-book:not(.one) .sb-page:has(.sb-pg-h)+.sb-page:not(.sb-tr) .sb-grid{margin-top:calc(var(--fs-h3)*1.2 + .875rem)}.col-side .sb-book:not(.one) .sb-page:has(.sb-pg-h)+.sb-page:not(.sb-tr) .sb-grid{margin-top:0}
+.sb-pg-h::after{transform:scaleX(-1)}
+.sb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.25rem .75rem}
+.sb-e{display:flex;align-items:center;gap:.75rem;min-width:0;padding:.25rem .375rem;border:0;border-radius:var(--r-md);background:none;font:inherit;text-align:left;color:var(--c-sb-2);cursor:pointer}
+.sb-e-ic{flex:none;width:2.5rem;height:2.5rem;border-radius:var(--r-sm);overflow:hidden;background:var(--c-sb-1);box-shadow:0 0 0 1px #2c1a0c,0 0 0 3px #b58a4a,0 0 0 4px #6e4c22,0 3px 6px rgb(60 30 10/.45)}
+.sb-e-ic img{width:108%;height:108%;margin:-4%;display:block}
+.sb-e-t{display:flex;flex-direction:column;min-width:0}.sb-e-t b{font:400 1rem/1.25 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb-e-t span{font-size:var(--fs-caption);color:var(--c-sb-6);line-height:1.25}.sb-e-t span.sb-new{color:var(--c-sb-4);font-weight:600}
 .sb-tr .sb-lvs.rb-scroll{max-height:24rem;gap:.625rem;scrollbar-color:var(--c-sb-8) transparent}.sb-tr .sb-lv{display:flex;flex-direction:column;gap:.25rem}
 .sb-tr .sb-lvn{font:600 var(--fs-caption) var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--c-sb-5);border-bottom:1px solid rgb(107 74 42/.25);padding-bottom:.125rem}
@@ -2396,7 +2417,7 @@ a.back-link{align-self:flex-start;margin:0}
 @media (hover:hover) and (pointer:fine){.sb-e:hover{background:rgb(138 101 52/.1)}}
 .sb-book.turn-next .pp-page:last-child{transform-origin:0 50%;animation:pp-turn-n .45s var(--ease-drawer) both}
 .sb-book.turn-prev .pp-page:first-child{transform-origin:100% 50%;animation:pp-turn-p .45s var(--ease-drawer) both}
-@media (max-width:720px){.sb-page{min-height:0}.sb-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.375rem .5rem}.sb-e-ic{width:2rem;height:2rem}}
+@media (max-width:720px){.sb-page{min-height:0}.sb-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem}.sb-e-ic{width:2.25rem;height:2.25rem}}
 @media (max-width:380px){.sb-grid{grid-template-columns:minmax(0,1fr)}}
 /* Swipes */
 [data-swipe]{touch-action:pan-y}
@@ -2442,12 +2463,24 @@ a.back-link{align-self:flex-start;margin:0}
 /* Every badge in This Week is the same width, so the sentences beside them start in one straight line; the gold medal sits bare, without a pill around it. */
 .wk-list .wk-b{min-width:3.5rem;justify-content:center;align-items:center}.wk-list .wk-b.crown{border:0;background:none;padding:0}
 .wk-q{font-size:var(--fs-body-sm);color:var(--ter)}
-.tro{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(6.25rem,1fr));gap:.75rem .5rem}
-.tro-i{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25rem;color:var(--text);text-decoration:none;padding:.25rem;border-radius:var(--r-md)}
-.tro-seal{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;font:700 var(--fs-caption) var(--body);color:var(--tc);
-  background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--tc) 30%,transparent),color-mix(in srgb,var(--tc) 8%,var(--sunken)) 70%);border:2px solid color-mix(in srgb,var(--tc) 70%,transparent);box-shadow:inset 0 0 0 3px var(--raised),inset 0 0 0 4px color-mix(in srgb,var(--tc) 35%,transparent)}
-.tro-l{font-size:var(--fs-caption);line-height:1.25;color:var(--sec)}.tro-d{font-size:var(--fs-caption);color:var(--ter)}
-:root[data-theme="light"] .tro-seal{color:color-mix(in srgb,var(--tc) 40%,#2a1c10)}
+/* Trophies stand on a wooden shelf; the plank runs the full width even when the last row isn't full. */
+.tro{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(6.25rem,1fr));gap:1rem 0;overflow:hidden}
+.tro>li{position:relative;--ph:5.5rem}
+.tro>li::before,.tro>li:last-child::after{content:"";position:absolute;left:0;right:-1px;top:calc(var(--ph) - .1875rem);height:.625rem;background:linear-gradient(#a5713f 0 1px,#7c4f28 1px 35%,#5a3518 36%,#3f230f);box-shadow:0 5px 8px -2px rgb(0 0 0/.55)}
+.tro>li:last-child::after{left:100%;right:auto;width:100rem}
+.tro-i{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.125rem;color:var(--text);text-decoration:none;padding:0 .25rem .25rem;border-radius:var(--r-md)}
+.tro-art{position:relative;display:block;height:var(--ph);aspect-ratio:96/104;margin-bottom:.75rem;filter:drop-shadow(0 2px 3px rgb(0 0 0/.5))}
+.tro-art svg{width:100%;height:100%;display:block;overflow:visible}
+.tro-art img{position:absolute;left:21.9%;top:19.2%;width:56.2%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 6px #000}
+.tro-art::after{content:"";position:absolute;left:21.9%;top:19.2%;width:56.2%;aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,rgb(255 255 255/.32),transparent 42%);box-shadow:inset 0 2px 5px rgb(0 0 0/.75)}
+.t-rim{fill:var(--tc);stroke:color-mix(in srgb,var(--tc) 40%,#140a06);stroke-width:1.5}
+.t-in{fill:#1a100c;stroke:color-mix(in srgb,var(--tc) 45%,#140a06);stroke-width:3.5}
+.t-stem{fill:color-mix(in srgb,var(--tc) 45%,#1c100a)}.t-base{fill:color-mix(in srgb,var(--tc) 28%,#1c100a);stroke:color-mix(in srgb,var(--tc) 60%,#1c100a);stroke-width:1}.t-lip,.t-top{fill:var(--tc)}
+.t-top{stroke:color-mix(in srgb,var(--tc) 40%,#140a06);stroke-width:1.25;stroke-linejoin:round}.t-leaf{fill:color-mix(in srgb,var(--tc) 72%,#3a2408)}
+.tro-art text{font:700 11.5px Figtree,sans-serif;text-anchor:middle;fill:color-mix(in srgb,var(--tc) 55%,#fff)}
+.tro-art.was img{filter:grayscale(1) brightness(.75)}
+.tro-l{font-size:var(--fs-caption);line-height:1.25;color:var(--text)}.tro-d{font-size:var(--fs-caption);color:var(--ter)}
+.tro-was .tro>li{--ph:4rem}.tro-was .tro-l{color:var(--sec)}
 @media (hover:hover) and (pointer:fine){a.tro-i:hover .tro-l{color:var(--text)}}
 .lv-dg{fill:var(--gilt);stroke:var(--base);stroke-width:1.25;paint-order:stroke}
 
@@ -2742,7 +2775,11 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 
 /* Spellbook in the narrow column (computers): its two pages stack, so names aren't cut off. */
 .col-side .sb .pp-book{grid-template-columns:minmax(0,1fr)}
-.col-side .sb .pp-page+.pp-page{border-top:1px solid rgb(110 80 50/.25)}
+.col-side .sb .pp-page{box-shadow:none}
+/* Stacked, the two halves read as one tall page. */
+.col-side .sb-book:not(.one) .sb-page{min-height:0}
+.col-side .sb-book:not(.one) .sb-page:first-child:not(:last-child){border-radius:var(--r-md) var(--r-md) 0 0;padding-bottom:0;background:linear-gradient(#efe3c8,#eadcbd)}.col-side .sb-book:not(.one) .pp-n{display:none}
+.col-side .sb-book:not(.one) .sb-page+.sb-page{border-radius:0 0 var(--r-md) var(--r-md);padding-top:.25rem;background:linear-gradient(#eadcbd,var(--c-pp-12))}
 /* Journey: a fixed-height box with its own scroll bar. */
 .j-scroll{max-height:20rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--gilt) 45%,transparent) transparent;padding-right:.375rem;
   border:1px solid var(--sep);border-radius:var(--r-lg);padding:.25rem .625rem;margin-top:.25rem;background:var(--sunken)}
@@ -2840,7 +2877,7 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 .ch-acts{align-items:center}.ch-acts .btn:not(.primary){background:color-mix(in srgb,var(--raised) 85%,transparent);border-color:var(--sep)}
 @container gear (max-width:560px){.ch-page:has(.ch-bleed.me) .doll-mid{display:none}}
 .wlc-all{display:flex;flex-direction:column;gap:1.25rem;padding-top:.75rem}.wlc-fold .wlc-all .wlc-sec>h3{display:block}.wlc-fold .wlc-all .wlc-sec>.wlc-r{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.tro.now .tro-seal{width:3.5rem;height:3.5rem}.tro.now .tro-l{color:var(--text)}.tro-was .tro{padding-top:.75rem}
+.tro-was .tro{padding-top:.75rem}
 /* The site couldn't load: what to do about it. */
 .boot-help{display:flex;flex-direction:column;align-items:center;gap:.75rem;max-width:20rem;padding:0 1rem;text-align:center;color:var(--text)}
 .boot-help.bar{position:fixed;z-index:101;left:1rem;right:1rem;bottom:5.5rem;max-width:none;padding:.875rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);background:var(--raised);box-shadow:0 8px 24px rgb(0 0 0/.45)}
@@ -3098,7 +3135,6 @@ main.ch-page .profile{row-gap:1.75rem}main.ch-page .profile .col{gap:1.75rem}
 .doll::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,rgb(12 8 7/.82) 22%,rgb(12 8 7/.12) 44% 56%,rgb(12 8 7/.82) 78%),linear-gradient(transparent 78%,rgb(12 8 7/.75))}
 .gs-row>:not(.gslot) .ter,.gs-row .gs-slot{color:var(--frame-text-2)}
 @container gear (max-width:560px){.doll::before{background:rgb(12 8 7/.72)}}
-.tro.now .tro-seal{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 75%,transparent),inset 0 0 0 4px var(--sunken),inset 0 0 0 5px color-mix(in srgb,var(--tc) 45%,transparent),0 0 16px -4px var(--tc)}
 @media (max-width:640px){.ch-bleed{height:32rem}.ch-bleed>b{background-size:auto 33rem;background-position:50% -3rem}
   .ch-bleed::after{background:linear-gradient(180deg,transparent 30%,color-mix(in srgb,var(--base) 82%,transparent) 66%),radial-gradient(60% 50% at 50% 35%,color-mix(in srgb,var(--cc) 24%,transparent),transparent 70%)}
   .ch-page:has(.ch-bleed) .ch-hero{padding-top:9.5rem}
@@ -3572,6 +3608,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-24","Stamps, spellbook and trophies, redrawn","Every dungeon in the Dungeon Passport is now a real stamp with its own picture, sealed in wax with the day you cleared it. Trophies stand on a shelf, and the Spellbook has a tab with an icon for each school.","#roster"],
   ["2026-12-24","A fresh look","Wide banners across the top of each page, bigger portraits on the Roster, character pages that open on the character and their numbers, brighter art on Dungeons and Raids, crafters' faces on Professions, headings for who was on today when you sort the Roster by Recently on, and gold where it counts. When a guildie has dinged since your last visit, their level counts up as you scroll to them.","#roster"],
   ["2026-12-23","Join with the Scribe","The guild's own addon is on CurseForge. Install it, play as normal, and your recipes, dungeon runs and drops find their way to the site.","#scribe"],
   ["2026-12-23","Better cards and search","Dinging now shows how far you are from your next card frame and which dungeons just came into range. In the Cards view, tap a card to open it full size. Search finds people by class, forgives small typos and remembers what you opened last.","#roster/cards"],
@@ -4222,7 +4259,7 @@ function passportCard(m){
       // A dungeon stamped from loot looks like any other stamp; the line under it says which item did it.
       const loot=x&&x.via==="loot",cls="pass-st"+(x?" on":""),tip=loot?n+": stamped automatically, from "+x.item+" ("+x.boss+")":n;
       const crew=x?crewAt(m,n):[];
-      const kids=[x?inkStamp(n,x.at):h("span",{class:"pass-seal","aria-hidden":"true"},dungAbbr(n)),h("b",{},n),
+      const kids=[dungeonStamp(n,x),h("b",{},n),
         loot?h("small",{},"Looted: ",itemRef(x.item,x.itemRef)):x?null:h("small",{},"Levels "+r),
         crew.length?h("span",{class:"pass-crew","aria-label":"With "+crew.map(c=>nameOf(c.m)).join(", ")},crew.slice(0,3).map(c=>crewFace(c.m)),crew.length>3?h("i",{},"+"+(crew.length-3)):null):null];
       return can&&!loot?h("button",{type:"button",class:cls,"aria-pressed":String(!!x),title:x?n+": who was there?":"Stamp "+n,onclick:()=>{
@@ -4287,7 +4324,7 @@ function viewStyle(){
     sec("Icons","20 by 20, 1.6 line. Never emoji.",h("div",{class:"st-ic"},Object.keys(IC).map(k=>h("div",{},ic(k),h("span",{class:"ter small"},k))))),
     sec("Empty spots","One drawing per kind of nothing, in the icon style.",h("div",{class:"st-ea"},Object.keys(EA).map(k=>emptyArt(k,k)))),
     sec("Passport stamp",null,h("div",{class:"pp-book",style:"display:inline-grid;grid-template-columns:1fr"},h("div",{class:"pp-page"},h("div",{class:"pass-grid",style:"grid-template-columns:repeat(3,6rem)"},
-      ["Ragefire Chasm","Wailing Caverns","Scholomance"].map((n,i)=>h("div",{class:"pass-st"+(i<2?" on":"")},i<2?inkStamp(n,new Date(Date.now()-i*864e5*3).toISOString()):h("span",{class:"pass-seal","aria-hidden":"true"},dungAbbr(n)),h("b",{},n)))))))]}
+      ["Ragefire Chasm","Wailing Caverns","Scholomance"].map((n,i)=>h("div",{class:"pass-st"+(i<2?" on":"")},dungeonStamp(n,i<2?{at:new Date(Date.now()-i*864e5*3).toISOString()}:null),h("b",{},n)))))))]}
 
 // The passport as a map: every stamp numbered in the order it was cleared, on our drawn map of Azeroth, joined by a
 // dotted route. Wings of one place share a stamp ("9–11"). Crossing the sea bows out further, like a voyage.
@@ -4327,9 +4364,9 @@ function journeyMap(m,pass){
   return h("div",{class:"jm-wrap"},done.length?map:h("p",{class:"empty"},"Stamps show up here, numbered in the order they were cleared."),
     done.length?h("ol",{class:"jm-list small"},done.map(x=>h("li",{},h("b",{},x.i),h("span",{},x.name),h("span",{class:"ter"},dayMonth(x.at))))):null)}
 const jmDrawn=new Map();
-// The passport as a little book: cream pages in a leather cover, 12 stamps to a page, two pages side by side when
-// there's room. Each clear is an ink stamp, tilted and inked by the dungeon's name so it always looks the same.
-const PASS_PER_PAGE=12;
+// The passport as a little book: cream pages in a leather cover, 9 stamps to a page, two pages side by side when
+// there's room. Each clear is a postage stamp of the dungeon, tilted by its name so it always sits the same way.
+const PASS_PER_PAGE=9;
 let justStamped=null;
 // Like a real book it shows one spread at a time (one page on a phone) and you turn the pages. It opens where you're
 // up to: the page with the first dungeon right for your level that isn't stamped yet. The book always has an even
@@ -4355,17 +4392,18 @@ function passBook(m,by,stamps){
     h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Previous page",onclick:()=>go(-1)},"\u2039 Back"),
       h("span",{class:"small ter",role:"status"},label),
       h("button",{type:"button",class:"btn sm ghost",disabled:at+step>=pages.length||null,"aria-label":"Next page",onclick:()=>go(1)},"Turn \u203a")))}
-const PP_INK=["#8e1b22","#1d3a6e","#2d5a2a","#4a2370"];
 const ppHash=n=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))>>>0;return x};
-function inkStamp(n,at){
-  const k=ppHash(n),rot=(k%19)-9,ink=PP_INK[(k>>>3)%PP_INK.length],d=Date.parse(at||"");
-  const date=d?new Date(d+8*36e5).toLocaleDateString("en-AU",{day:"numeric",month:"short",timeZone:"UTC"}).toUpperCase():"CLEARED";
-  const el=h("span",{class:"pass-seal pp-ink"+(justStamped&&justStamped[0]===n&&Date.now()-justStamped[1]<2500?" thunk":""),"aria-hidden":"true",style:`--ink:${ink};--rot:${rot}deg`});
-  el.innerHTML=`<svg viewBox="0 0 100 100" fill="none" stroke="currentColor"><circle cx="50" cy="50" r="46" stroke-width="3"/><circle cx="50" cy="50" r="40" stroke-width="1.2"/>`+
-    `<path d="M14 50h7M79 50h7" stroke-width="1.5"/><text x="50" y="${dungAbbr(n).length>3?54:56}" text-anchor="middle" fill="currentColor" stroke="none" font-family="Marcellus,Georgia,serif" font-size="${dungAbbr(n).length>3?19:23}">${dungAbbr(n)}</text>`+
-    `<text x="50" y="72" text-anchor="middle" fill="currentColor" stroke="none" font-family="Figtree,sans-serif" font-weight="700" font-size="9" letter-spacing="1.5">${date}</text>`+
-    `<text x="50" y="31" text-anchor="middle" fill="currentColor" stroke="none" font-size="9">\u2605</text></svg>`;
-  return el}
+// Which part of the loading screen the stamp shows (across, in %). Wings that share a picture each get their own part of it.
+const PS_POS={"Scarlet Monastery: Graveyard":22,"Scarlet Monastery: Library":78,"Scarlet Monastery: Armory":22,"Scarlet Monastery: Cathedral":64,"Dire Maul: East":15,"Dire Maul: West":50,"Dire Maul: North":85,
+  "Stratholme: Living":25,"Stratholme: Undead":75,"Lower Blackrock Spire":25,"Upper Blackrock Spire":70};
+const WAX=(()=>{let d="";for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,r=45+2.2*Math.sin(a*5+1)+1.6*Math.sin(a*8);d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)}return d+"z"})();
+function dungeonStamp(n,x){
+  const d=x&&Date.parse(x.at||""),dt=d?new Date(d+8*36e5):null,big=dt?String(dt.getUTCDate()):"\u2713",mon=dt?dt.toLocaleDateString("en-AU",{month:"short",timeZone:"UTC"}).slice(0,3).toUpperCase():"";
+  const wax=x?h("span",{class:"ps-wax"}):null;
+  if(wax)wax.innerHTML=`<svg viewBox="0 0 100 100"><path d="${WAX}" fill="#9c1526"/><path d="${WAX}" fill="none" stroke="#c9414c" stroke-width="2.5" stroke-opacity=".7" transform="translate(-1 -1.5)"/><circle cx="50" cy="50" r="34" fill="#861020" stroke="#5e0a16" stroke-width="2"/>`+
+    `<g fill="#ffe9d0" text-anchor="middle"><text x="50" y="${mon?52:63}" font-family="Marcellus,Georgia,serif" font-size="${mon?30:38}">${big}</text><text x="50" y="69" font-family="Figtree,sans-serif" font-weight="700" font-size="15" letter-spacing=".5">${mon}</text></g></svg>`;
+  return h("span",{class:"pstamp"+(x&&justStamped&&justStamped[0]===n&&Date.now()-justStamped[1]<2500?" thunk":""),"aria-hidden":"true",style:`--rot:${ppHash(n)%7-3}deg;--art:url("${dgArt(n,1)}");--pos:${PS_POS[n]??50}%`},
+    h("span",{class:"ps-face"},h("span",{class:"ps-pic"}),h("span",{class:"ps-ab"},dungAbbr(n))),wax)}
 
 /* ---------- More menu ---------- */
 // The less common actions sit behind one button. Headings with nothing under them are dropped.
@@ -8147,24 +8185,36 @@ function charWeek(m){const ws=weekStartMs(),lv=levelPoints(m).filter(p=>p.t>=ws)
     bits.length?bits.map(([v,l])=>h("span",{class:"wk-b"},h("b",{},v),l)):h("span",{class:"wk-q"},"Nothing yet since Monday."))}
 // The trophy shelf: everything they've earned in one row of seals: titles (now and before), Hall of Firsts entries,
 // level 60, dungeon milestones, 300 in a profession, an epic, and their time in the guild.
-function trophiesOf(m){const out=[],add=(g,l,c,at,href)=>out.push({g,l,c,at:at||"",href});
+const FIRST_ICON={blue:"inv_misc_gem_sapphire_02",epic:"inv_misc_gem_diamond_02",pvp:"achievement_pvp_h_01",hk100:"inv_misc_bone_skull_01",prof300:"trade_engineering"};
+const TITLE_ICON={hk:"inv_misc_bone_humanskull_01",dungeons:"inv_misc_key_10",gear:"inv_chest_plate16",epics:"inv_misc_gem_diamond_02",speed:"ability_rogue_sprint",oldest:"inv_misc_pocketwatch_01",dps:"ability_dualwield",hps:"spell_holy_heal02",deaths:"ability_creature_cursed_02"};
+const titleIcon=k=>k.startsWith("cls:")?"classicon_"+k.slice(4).toLowerCase():TITLE_ICON[k]||PROF_ICONS[k]||"inv_misc_coin_01";
+// One trophy: a medal with a game icon for what it was won for, standing on a base engraved with the short of it (No.1, 60,
+// 300). Titles wear a crown and firsts a star, both in a laurel. The metal is tinted by --tc.
+const LAUREL=[0,1,2,3,4].map(i=>{const a=(208-i*22)*Math.PI/180,x=48+43*Math.cos(a),y=45-43*Math.sin(a);return`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.1" ry="7" transform="rotate(${(i*22-46).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}).join("");
+function trophyArt(x){const el=h("span",{class:"tro-art"+(x.g==="Ex"?" was":""),"aria-hidden":"true",style:`--tc:${x.c}`}),ex=x.g==="Ex";
+  el.innerHTML=`<svg viewBox="0 0 96 104">`+(x.top&&!ex?`<g class="t-leaf">${LAUREL}<g transform="matrix(-1 0 0 1 96 0)">${LAUREL}</g></g>`:"")+
+    `<path class="t-stem" d="M40 74h16l3 12H37z"/><path class="t-base" d="M27 84h42l4 18H23z"/><path class="t-lip" d="M27 84h42l.6 2.6H26.4z"/>`+
+    `<circle class="t-rim" cx="48" cy="45" r="33"/><circle class="t-in" cx="48" cy="45" r="27"/>`+
+    (x.top&&!ex?(x.top==="crown"?`<path class="t-top" d="M35 14 32 1l9 6 7-7 7 7 9-6-3 13z"/>`:`<path class="t-top" d="m48-1 3.7 7.6 8.3 1.2-6 5.9 1.4 8.3-7.4-3.9-7.4 3.9 1.4-8.3-6-5.9 8.3-1.2z"/>`):"")+
+    (ex?"":`<text x="48" y="97.5">${x.g}</text>`)+`</svg>`;
+  el.append(h("img",{src:WH_ICON(x.ic||"inv_misc_coin_01"),alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>{e.currentTarget.style.visibility="hidden"}}));return el}
+function trophiesOf(m){const out=[],add=(g,l,c,at,href,ic,top)=>out.push({g,l,c,at:at||"",href,ic,top});
   const now=new Set(titlesOf(m).map(x=>x.k));
-  for(const t of titlesEverOf(m))add(now.has(t.k)?"No.1":"Ex",now.has(t.k)?t.t:"Former "+t.t,now.has(t.k)?"#f0c58c":"#a6948e",t.since,"#records");
-  for(const[k,l]of FIRSTS){const f=(S.firsts||{})[k];if(f&&f.id===m.id&&!f.by)add("1st","First to "+l.replace(/^Level/,"level"),"#e6bc77",f.at,"#records")}
-  if(+m.level>=60){const p=levelPoints(m).find(x=>x.lv===60);add("60","Level 60","#e0a862",p?new Date(p.t).toISOString():"")}
+  for(const t of titlesEverOf(m))add(now.has(t.k)?"No.1":"Ex",now.has(t.k)?t.t:t.t,now.has(t.k)?"#f0c58c":"#a6948e",t.since,"#records",titleIcon(t.k),"crown");
+  for(const[k,l]of FIRSTS){const f=(S.firsts||{})[k];if(f&&f.id===m.id&&!f.by)add("1st","First to "+l.replace(/^Level/,"level"),"#e6bc77",f.at,"#records",FIRST_ICON[k]||"achievement_level_"+k.slice(2),"star")}
+  if(+m.level>=60){const p=levelPoints(m).find(x=>x.lv===60);add("60","Level 60","#e0a862",p?new Date(p.t).toISOString():"","","classicon_"+String(m.cls||"").toLowerCase(),"star")}
   const pass=passportOf(m).filter(p=>Date.parse(p.at||"")).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)),all=passportOf(m).length;
-  for(const n of[10,20])if(all>=n)add(String(n),n+" dungeons stamped","#7fb6e6",pass[n-1]&&pass[n-1].at);
-  if(all>=DUNGEONS.length)add("All","Every dungeon stamped","#7fb6e6",pass[pass.length-1]&&pass[pass.length-1].at);
-  for(const[p,v]of Object.entries(m.profs||{}))if(!CLASS_SKILLS[p]&&+v>=300)add("300","300 "+p,"#ff8000");
-  if(Object.values(m.gear||{}).some(g=>g&&g.id&&+g.q>=4))add("Epic","Wearing an epic","#b968f5");
+  for(const n of[10,20])if(all>=n)add(String(n),n+" dungeons stamped","#7fb6e6",pass[n-1]&&pass[n-1].at,"",n===10?"inv_misc_key_14":"inv_misc_map_01");
+  if(all>=DUNGEONS.length)add("All","Every dungeon stamped","#7fb6e6",pass[pass.length-1]&&pass[pass.length-1].at,"","inv_misc_head_dragon_01","crown");
+  for(const[p,v]of Object.entries(m.profs||{}))if(!CLASS_SKILLS[p]&&+v>=300)add("300","300 "+p,"#ff8000","","",PROF_ICONS[p]);
+  const ep=Object.values(m.gear||{}).find(g=>g&&g.id&&+g.q>=4);if(ep)add("Epic","Wearing an epic","#b968f5","","",ep.icon||"inv_misc_gem_diamond_02");
   const j=Date.parse(m.joined||""),mo=j?Math.floor((Date.now()-j)/(30.44*864e5)):0;
-  for(const[n,l]of[[12,"A year"],[6,"Six months"],[3,"Three months"],[1,"A month"]])if(mo>=n){add(n===12?"1y":n+"m",l+" in the guild","#c98b8b",new Date(j+n*30.44*864e5).toISOString());break}
+  for(const[n,l]of[[12,"A year"],[6,"Six months"],[3,"Three months"],[1,"A month"]])if(mo>=n){add(n===12?"1y":n+"m",l+" in the guild","#c98b8b",new Date(j+n*30.44*864e5).toISOString(),"","inv_misc_pocketwatch_01");break}
   return out}
 function trophyCard(m){if(m.isAlt)return null;const l=trophiesOf(m);if(!l.length)return null;
   // What they hold and have earned comes first. Titles they've lost sit in one line underneath.
   const now=l.filter(x=>x.g!=="Ex"),was=l.filter(x=>x.g==="Ex");
-  const list=(a,c)=>h("ul",{class:"tro"+c},a.map(x=>h("li",{},h(x.href?"a":"span",{class:"tro-i",href:x.href||null,style:`--tc:${x.c}`},
-      h("span",{class:"tro-seal","aria-hidden":"true"},x.g),h("span",{class:"tro-l"},x.l),x.at?h("span",{class:"tro-d"},dayMonth(x.at)):null))));
+  const list=(a,c)=>h("ul",{class:"tro"+c},a.map(x=>h("li",{},h(x.href?"a":"span",{class:"tro-i",href:x.href||null},trophyArt(x),h("span",{class:"tro-l"},x.l),x.at?h("span",{class:"tro-d"},dayMonth(x.at)):null))));
   return h("section",{class:"card tro-card","aria-labelledby":"tro-h"},h("div",{class:"spread"},h("h2",{id:"tro-h"},"Trophy Shelf"),h("span",{class:"small ter"},l.length+(l.length===1?" trophy":" trophies"))),
     now.length?list(now," now"):null,
     was.length?h("details",{class:"wlc-fold tro-was",open:!!S.ui.troWas||null,ontoggle:e=>{S.ui.troWas=e.target.open}},h("summary",{},h("span",{class:"wlc-fold-n"},"Titles held before"),h("span",{class:"small ter"},String(was.length))),list(was,"")):null)}
@@ -8416,6 +8466,14 @@ function spellbookCard(m){
     h("p",{class:"small ter fn",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer, so check the Trainer tab if one might have been skipped."))}
 // The spellbook itself, like the one in game: a tab per school down the side, cream pages of icons with their names
 // and ranks, twelve to a page, turned like the passport. Tap one to read it.
+const SB_BIG=n=>TAL_ICON(n).replace("/medium/","/large/");
+const SB_SHORT={"Beast Mastery":"Beasts","Beast Training":"Training","Marksmanship":"Marks","Elemental Combat":"Elemental","Feral Combat":"Feral","Shadow Magic":"Shadow"};
+// The icon on each school's tab, the ones the game uses for its talent trees.
+const SB_ICON={"Warrior Arms":"ability_warrior_savageblow","Warrior Fury":"ability_warrior_innerrage","Warrior Protection":"inv_shield_06","Paladin Holy":"spell_holy_holybolt","Paladin Protection":"spell_holy_devotionaura","Paladin Retribution":"spell_holy_auraoflight",
+  "Hunter Beast Mastery":"ability_hunter_beasttaming","Hunter Marksmanship":"ability_marksmanship","Hunter Survival":"ability_hunter_swiftstrike","Hunter Beast Training":"ability_hunter_beastcall","Rogue Assassination":"ability_rogue_eviscerate","Rogue Combat":"ability_backstab","Rogue Subtlety":"ability_stealth",
+  "Priest Discipline":"spell_holy_wordfortitude","Priest Holy":"spell_holy_holybolt","Priest Shadow Magic":"spell_shadow_shadowwordpain","Shaman Elemental Combat":"spell_nature_lightning","Shaman Enhancement":"spell_nature_lightningshield","Shaman Restoration":"spell_nature_magicimmunity",
+  "Mage Arcane":"spell_holy_magicalsentry","Mage Fire":"spell_fire_firebolt02","Mage Frost":"spell_frost_frostbolt02","Warlock Affliction":"spell_shadow_deathcoil","Warlock Demonology":"spell_shadow_metamorphosis","Warlock Destruction":"spell_shadow_rainoffire",
+  "Druid Balance":"spell_nature_starfall","Druid Feral Combat":"ability_racial_bearform","Druid Restoration":"spell_nature_healingtouch"};
 function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   if(!groups.length)return null;
   // The trainer is the last tab: one page for what's coming up, one for what's already unlocked (newest first).
@@ -8430,11 +8488,11 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   const pk=m.id+"|"+cur[0];let at=Math.max(0,Math.min(pages.length-1,+((S.ui.sbPg||{})[pk])||0));at-=at%step;
   const st=S.ui.sbTurn&&S.ui.sbTurn.k===pk&&Date.now()-S.ui.sbTurn.t<600?" turn-"+S.ui.sbTurn.dir:"";
   const go=dir=>{const p=at+dir*step;if(p<0||p>=pages.length)return;S.ui.sbPg={...(S.ui.sbPg||{}),[pk]:p};S.ui.sbTurn={k:pk,dir:dir>0?"next":"prev",t:Date.now()};render()};
-  const entry=sp=>{const ic=TAL_ICON(sp[3]),have=info.has(sp[0]),nx=info.next(sp[0]);
-    const sub=!have?"Learn at level "+sp[1]:(rk(sp)||"Level "+sp[1])+(nx?" \u00b7 next at "+nx:"");
+  const entry=sp=>{const ic=SB_BIG(sp[3]),have=info.has(sp[0]),nx=info.next(sp[0]);
+    const sub=!have?"Learn at level "+sp[1]:(rk(sp).replace(/ \(max\)| of \d+/,"")||"Level "+sp[1])+(nx?" \u00b7 next at "+nx:"");
     return h("button",{type:"button",class:"sb-e"+(have?"":" later")+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),cur[0],sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
       h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},sub)))};
-  const trEntry=(sp,isNew)=>{const ic=TAL_ICON(sp[3]);
+  const trEntry=(sp,isNew)=>{const ic=SB_BIG(sp[3]);
     return h("button",{type:"button",class:"sb-e"+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),d.schools[sp[2]]||"",sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
       h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{class:isNew?"sb-new":""},isNew?"New":rk(sp)||(d.schools[sp[2]]||""))))};
   const trPage=(kind,i)=>{const n=h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014");
@@ -8447,8 +8505,9 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   const page=(pl,i)=>isTr?trPage(pl,i):pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
     :h("div",{class:"pp-page sb-page"},h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
   return h("div",{class:"sb-bookwrap"},
-    tabs.length>1?h("div",{class:"seg sb-tabs",role:"group","aria-label":"Schools and trainer"},tabs.map(([nm,gl])=>h("button",{type:"button","aria-pressed":String(nm===cur[0]),onclick:()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true)},nm,
-      gl?h("span",{}," "+gl.length):tr.upLv.length?h("span",{class:"sb-tlv"}," lvl "+tr.upLv[0]):null))):null,
+    tabs.length>1?h("div",{class:"sb-tabs",role:"group","aria-label":"Schools and trainer"},tabs.map(([nm,gl])=>{const ic=SB_BIG(nm===TR?"inv_misc_book_09":SB_ICON[m.cls+" "+nm]||(gl&&gl[0]||[])[3]);
+      return h("button",{type:"button",class:"sb-tab","aria-pressed":String(nm===cur[0]),"aria-label":nm+(gl?", "+gl.length+" abilities":""),title:gl?nm+": "+gl.length+" abilities":tr.upLv.length?"Trainer: more at level "+tr.upLv[0]:"Trainer",
+        onclick:()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true)},ic?h("img",{src:ic,alt:""}):h("i"),h("span",{},SB_SHORT[nm]||nm))})):null,
     h("div",{class:"pp-book sb-book"+(one?" one":"")+(pages.length>step?" multi":"")+st,...swipeProps(()=>go(-1),()=>go(1),{canPrev:at>0,canNext:at+step<pages.length})},pages.slice(at,at+step).map((pl,i)=>page(pl,at+i))),
     pages.length>step?h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Previous page",onclick:()=>go(-1)},"\u2039 Back"),
       h("span",{class:"small ter",role:"status"},one?"Page "+(at+1)+" of "+pages.length:"Pages "+(at+1)+"\u2013"+(at+2)+" of "+pages.length),
