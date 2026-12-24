@@ -3118,7 +3118,7 @@
   "motion": {
     "duration": {
       "$type": "duration",
-      "$description": "Duration ladder (DC-L04-20); Energy multiplies medium and longer by 0.94 (0.8-1.2, A4). Exits about 20% shorter (STD-easing-duration-11).",
+      "$description": "Duration ladder (DC-L04-20); Energy multiplies medium and longer by 1.00 (0.8-1.2, A4). Exits about 20% shorter (STD-easing-duration-11).",
       "instant": {
         "$value": {
           "value": 0,
@@ -3181,7 +3181,7 @@
       },
       "extra": {
         "$value": {
-          "value": 660,
+          "value": 700,
           "unit": "ms"
         },
         "$description": "Illustrative and marketing motion only: UI animations stay under 300ms (house standard STD-easing-duration-06)."

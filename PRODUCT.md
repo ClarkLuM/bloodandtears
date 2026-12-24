@@ -19,9 +19,9 @@ a roster, dungeons, professions and trading-card site for Blood and Tears, a Hor
 
 ## Phase
 
-**Close to launch** (read from the repo: code and deploy settings (firebase.json), but no released version yet). *(assumed, not confirmed yet)*
+**Live, with real users** (The site is live at bloodandtears.web.app with guildies using it).
 
-What comes first in this phase: an audit of what exists, then copy and voice, then preflight before release.
+What comes first in this phase: an audit of what exists, then governance (who may change the system and how).
 
 ## Audience
 
@@ -45,11 +45,17 @@ Not researched yet. The user research step (references/research.md) fills this i
 
 ## Memorable Thing
 
-Not recorded yet (Q-brand-02).
+The guild itself: real characters in their class colours, on a dark crimson and gingerbread-gold tabard
 
 ## Principles
 
-Not recorded yet (Q-brand-07).
+1. Finding someone comes first: names, levels and roles stay quick to scan, and nothing decorates over them.
+2. Calm where people look things up, bold where the game would celebrate.
+3. It should feel like a Horde guild hall, never like a generic dashboard.
+4. Phones count as much as desktops.
+5. Nothing needs looking after: a feature fills itself in or it does not ship.
+
+Tie-break: the higher-ranked principle wins.
 
 ## Constraints
 

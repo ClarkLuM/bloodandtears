@@ -1134,3 +1134,38 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 ## D-0181 · overrides.dark:color.text.on-brand = {"colorSpace": "srgb", "components": [1.0, 0.9529, 0.9529], "hex": "#fff3f3"}
 - set_by: chosen · locked: no · date: 2026-11-16 · supersedes: none · source_ref: none
 - reason: light text on the crimson brand fill, like the site's buttons
+
+## D-0182 · answers.Q-motion-01 = "two-mode"
+- set_by: delegated · locked: no · date: 2026-12-24 · supersedes: none · source_ref: none
+- reason: Clark, 24 Dec 2026: asked to fix DESIGN.md so design skills stop playing safe; drafted by Claude: plain motion for lookups, a bold moment for celebrations and cards
+- also set: dials.energy = 50 (from Q-motion-01)
+- also set: raw.flags.motionOff = false (from Q-motion-01)
+
+## D-0183 · dials.expression = 30
+- set_by: delegated · locked: no · date: 2026-12-24 · supersedes: none · source_ref: none
+- reason: Clark, 24 Dec 2026: asked to fix DESIGN.md so design skills stop playing safe; drafted by Claude: some expression, no token changes
+
+## D-0184 · answers.Q-scope-07 = "live"
+- set_by: chosen · locked: no · date: 2026-12-24 · supersedes: D-0006 · source_ref: none
+- reason: The site is live at bloodandtears.web.app with guildies using it
+- previous value: "near-launch"
+
+## D-0185 · context.memorable = "The guild itself: real characters in their class colours, on a dark crimson and gingerbread-gold tabard"
+- set_by: assumed · locked: no · date: 2026-12-24 · supersedes: none · source_ref: none
+- reason: Clark, 24 Dec 2026: asked to fix DESIGN.md so design skills stop playing safe; drafted by Claude: read from the live site, for Clark to confirm
+- previous value: ""
+
+## D-0186 · principles = ["Finding someone comes first: names, levels and roles stay quick to scan, and nothing decorates over them.", "Calm where people look things up, bold where the game would celebrate.", "It should feel like a Horde guild hall, never like a generic dashboard.", "Phones count as much as desktops.", "Nothing needs looking after: a feature fills itself in or it does not ship."]
+- set_by: delegated · locked: no · date: 2026-12-24 · supersedes: none · source_ref: none
+- reason: Clark, 24 Dec 2026: asked to fix DESIGN.md so design skills stop playing safe; drafted by Claude: drafted from choices already recorded
+- previous value: []
+
+## D-0187 · raw.displayFace = "Marcellus"
+- set_by: chosen · locked: no · date: 2026-12-24 · supersedes: D-0041 · source_ref: none
+- reason: Matches the live site: ds-tokens.css already uses Marcellus; the system still said Alegreya Sans SC, so a rebuild would have changed every heading
+- previous value: "Alegreya Sans SC"
+
+## D-0188 · taste.feelWords = ["calm for looking things up", "bold for celebrations"]
+- set_by: delegated · locked: no · date: 2026-12-24 · supersedes: D-0023 · source_ref: none
+- reason: Clark, 24 Dec 2026: fix DESIGN.md so it stops reading as calm everywhere
+- previous value: ["calm", "minimal"]

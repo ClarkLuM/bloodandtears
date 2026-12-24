@@ -21,7 +21,7 @@
       }
     ],
     "entryPath": "",
-    "memorable": "",
+    "memorable": "The guild itself: real characters in their class colours, on a dark crimson and gingerbread-gold tabard",
     "scope": {
       "in": [],
       "out": []
@@ -58,7 +58,12 @@
     ]
   },
   "dials": {
-    "expression": null,
+    "expression": {
+      "value": 30,
+      "set_by": "delegated",
+      "detached": true,
+      "decision": "D-0183"
+    },
     "brandPresence": null,
     "density": {
       "value": 50,
@@ -66,7 +71,12 @@
       "detached": true,
       "decision": "D-0028"
     },
-    "energy": null,
+    "energy": {
+      "value": 50,
+      "set_by": "delegated",
+      "detached": true,
+      "decision": "D-0182"
+    },
     "roundness": null,
     "depth": null,
     "colorfulness": {
@@ -91,7 +101,7 @@
     "neutralBase": "#161010",
     "contrastTarget": "AA",
     "textFace": "Figtree",
-    "displayFace": "Alegreya Sans SC",
+    "displayFace": "Marcellus",
     "baseSize": null,
     "spaceUnit": 4,
     "platforms": [
@@ -1170,10 +1180,9 @@
       "locked": false
     },
     "Q-scope-07": {
-      "value": "near-launch",
-      "set_by": "assumed",
-      "decision": "D-0006",
-      "via": "repo",
+      "value": "live",
+      "set_by": "chosen",
+      "decision": "D-0184",
       "locked": false
     },
     "Q-aud-01": {
@@ -1232,9 +1241,21 @@
       "set_by": "chosen",
       "decision": "D-0039",
       "locked": false
+    },
+    "Q-motion-01": {
+      "value": "two-mode",
+      "set_by": "delegated",
+      "decision": "D-0182",
+      "locked": false
     }
   },
-  "principles": [],
+  "principles": [
+    "Finding someone comes first: names, levels and roles stay quick to scan, and nothing decorates over them.",
+    "Calm where people look things up, bold where the game would celebrate.",
+    "It should feel like a Horde guild hall, never like a generic dashboard.",
+    "Phones count as much as desktops.",
+    "Nothing needs looking after: a feature fills itself in or it does not ship."
+  ],
   "components": {
     "base": null,
     "inventory": [
@@ -1379,15 +1400,15 @@
       "heavy full-on spreadsheet look"
     ],
     "feelWords": [
-      "calm",
-      "minimal"
+      "calm for looking things up",
+      "bold for celebrations"
     ],
     "brief": "dark, like night mode, with a touch of Horde; we are Loot Goblins after all"
   },
   "research": {},
   "hashes": {
-    "DESIGN.md": "13bc072292919f4d",
-    "PRODUCT.md": "63b5836c6b379c84"
+    "DESIGN.md": "df641c1b730f20be",
+    "PRODUCT.md": "9891191f9189467a"
   },
   "exports": {
     "prefix": "ds",

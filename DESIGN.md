@@ -24,18 +24,18 @@ spacing:
 - **For:** people who use it often, as an everyday app
 - **Screens:** guild app (screens where people get work done)
 - **Runs on:** web
-- **Feel:** calm, minimal (deferential, minimal)
+- **Feel:** calm for looking things up, bold for celebrations (deferential, minimal; picked for you)
 - **Brand color:** Your brand color (#A50D2C) is on the buttons exactly, with white text that reads clearly on it. In dark mode, buttons use a lighter shade of it (#E84E5A), so their dark text reads clearly.
-- **Decided:** 13 answers you gave, 2 picked for you; everything else uses sourced defaults
+- **Decided:** 14 answers you gave, 2 picked for you; everything else uses sourced defaults
 - **Standards:** 289 house standards followed (locked, house standards v3), 8 of your own; see the Standards section
 - **Next:** zoom into Colors, Layout, Elevation & Depth, or stop here: each level works
-- **Licence risks:** Alegreya Sans SC: confirm the web licence (record it with engine.py set raw.fontLicence).
+- **Licence risks:** Marcellus: confirm the web licence (record it with engine.py set raw.fontLicence).
 
 > Generated from `opendesigner/state.json` and `opendesigner/decisions.md`. Made with OpenDesigner 0.1.0. `opendesigner/tokens/` is the source of truth. Change the system with `engine.py set ...` and `engine.py build`, not by editing this file (notes inside `<!-- od:keep -->` blocks survive). Each section opens with one plain sentence; open **More** for the designer and engineer detail.
 
 ## Overview
 
-> Zoom: broad (1 of 3), 5 decisions in this area. To zoom in, answer Q-scope-02, Q-scope-05, Q-brand-02.
+> Zoom: broad (1 of 3), 6 decisions in this area. To zoom in, answer Q-scope-02, Q-scope-05, Q-brand-02.
 <!-- od:zoom area=overview level=1 -->
 
 **Blood and Tears feels deferential and minimal. Screens are comfortable, in a flat style.**
@@ -46,25 +46,29 @@ Designers: visual style: flat, tonal, glass · Code: `preset in state.json`
 **Your answers here** (each one either sets tokens or is a rule for this section):
 - Which overall look fits: flat, tonal, glass, neo-brutalist, soft, or bold and busy? **Flat 2.0** (chosen; tokens; Q-dir-01)
 - What are these screens mostly for: selling, getting work done, reading, or enjoying an experience? **guild app (Operate)** (chosen; tokens; Q-scope-06)
-- Where is the project now: an idea, being built, close to launch, or live with real users? **Close to launch** (assumed; owner input; Q-scope-07)
+- Where is the project now: an idea, being built, close to launch, or live with real users? **Live, with real users** (chosen; owner input; Q-scope-07)
 
 **Intent.** a roster, dungeons, professions and trading-card site for Blood and Tears, a Horde guild on WoW Forever
 
 - Audience: people who use it often, as an everyday app
-- The memorable thing: not recorded yet (Q-brand-02)
+- The memorable thing: The guild itself: real characters in their class colours, on a dark crimson and gingerbread-gold tabard
 - Surfaces: guild app (Operate: density comfortable; no hero; cards only to group related data)
 - Platforms: web; inputs: pointer, touch
-- Direction: preset flat2; feel deferential, minimal (your words: calm, minimal)
+- Direction: preset flat2; feel deferential, minimal (words picked for you: calm for looking things up, bold for celebrations)
 
 **Principles (ranked).**
-No principles recorded yet (Q-brand-07). Until they are, the dials act as the tie-breakers below.
+1. Finding someone comes first: names, levels and roles stay quick to scan, and nothing decorates over them.
+2. Calm where people look things up, bold where the game would celebrate.
+3. It should feel like a Horde guild hall, never like a generic dashboard.
+4. Phones count as much as desktops.
+5. Nothing needs looking after: a feature fills itself in or it does not ship.
 
 **Dial positions.** Three posture dials set the overall stance. Five character dials fine-tune it.
 
-- **Expression 15/100** (productive to expressive: productive): type ratio 1.2, hero moments: none, expressive motion: none, brand color role: reserved-accent, containment: whitespace.
+- **Expression 30/100** (productive to expressive: productive): type ratio 1.2, hero moments: none, expressive motion: none, brand color role: reserved-accent, containment: whitespace.
 - **Brand presence 20/100** (native to brand-led: native): typeface suggestion: system-font-per-platform, brand color placement: accent-only+content-layer, native component share about 92%, voice guidance: none.
 - **Density 50/100** (spacious to compact: balanced): body 14px on the web, default control 40px, density mode comfortable, icons 20px; hit areas never shrink.
-- **Energy 35/100** (calm to energetic: leaning calm): standard easing [0.77, 0, 0.175, 1], duration multiplier 0.94, spring damping 1.0, heading weight 650, navigation: neutral.
+- **Energy 50/100** (calm to energetic: balanced): standard easing [0.77, 0, 0.175, 1], duration multiplier 1.0, spring damping 1.0, heading weight 650, navigation: neutral.
 - **Roundness 45/100** (sharp to soft: balanced): control radius 6, icon corners default, caps round.
 - **Depth 30/100** (flat to deep: flat): depth model: ring+faint-shadow.
 - **Colorfulness 45/100** (monochrome to vivid: balanced): scheme tonalSpot, accent chroma 78.1 (HCT), 1 accent(s), surfaces: neutral+one-accent.
@@ -80,7 +84,7 @@ No principles recorded yet (Q-brand-07). Until they are, the dials act as the ti
 | Elevation & Depth | sketch | Q-depth-01 |
 | Shapes | sketch | Q-shape-01 |
 | Components | sketch | Q-comp-01, Q-comp-02, Q-state-01 |
-| Motion | sketch | Q-motion-01 |
+| Motion | broad | Q-motion-07, Q-motion-08 |
 | Modes and Themes | defined | Q-theme-02, Q-theme-04 |
 | Iconography and Imagery | sketch | Q-icon-01, Q-icon-02, Q-icon-06 |
 | Content and Voice | defined | Q-voice-05, Q-voice-06 |
@@ -89,7 +93,7 @@ No principles recorded yet (Q-brand-07). Until they are, the dials act as the ti
 
 The tokens in `opendesigner/tokens/` (DTCG 2025.10 with `opendesigner.resolver.json`) are the source of truth. This file is a generated view.
 
-Decisions: D-0006 (answers.Q-scope-07), D-0022 (macros), D-0025 (answers.Q-scope-06), D-0028 (answers.Q-aud-01), D-0034 (answers.Q-dir-01).
+Decisions: D-0022 (macros), D-0025 (answers.Q-scope-06), D-0028 (answers.Q-aud-01), D-0034 (answers.Q-dir-01), D-0183 (dials.expression), D-0184 (answers.Q-scope-07).
 
 </details>
 
@@ -101,8 +105,32 @@ Designers: style brief, mood in words · Code: `taste.brief, taste.never`
 | In your words | "dark, like night mode, with a touch of Horde; we are Loot Goblins after all" | your words |
 | Color | One accent color: your brand color `#a50d2c` (exactly) marks buttons, links and focus. Everything else stays neutral. Keep the accent to small areas, about 15% of a screen at most (a rule of thumb, DC-L15-03). | brand color; colorfulness 45/100 |
 | Shape | Buttons and fields have 6px corners; cards have 8px corners. Cards get a faint outline and a very soft shadow. | roundness 45/100, depth 30/100 |
-| Motion | Leaning calm. Most movements take 200ms. They turn into fades when a person asks for less motion. | energy 35/100 |
+| Motion | Balanced. Most movements take 200ms. They turn into fades when a person asks for less motion. | energy 50/100 |
 | Never | Nothing yet. Say what it should never look like, or rate real screens in the taste poll. | not asked yet |
+
+<!-- od:keep -->
+### Where to be calm, where to be bold (read this first)
+
+"Calm, minimal" is about the parts people use to look something up. It is not the mood of the whole site. If a tool or skill reads one line of this file, it should be this table.
+
+| Level | Where | What that means |
+|---|---|---|
+| **Calm** | Roster rows and toolbar, tables, filters, forms, settings | Quick to scan. Colour carries meaning only (class, role, quality). Motion under 200 ms: press, open, hover. No decoration on top of names or numbers. |
+| **Characterful** | Page headings, section frames, empty states, loading screens, Next Raid, Guild Feed, character page header | Ornate gold frames, Marcellus headings, game art, embers and the crimson glow. This is the guild hall. Give each screen one strong element, not five. |
+| **Bold** | Trading cards, the Podium and titles, dings, firsts, guild milestones, record changes | Go for it: foil, light, depth, a staged reveal up to about 900 ms. It must be rare, skippable, and a plain fade under reduced motion. |
+
+**Always**
+- Dark is the main theme, and light still has to work.
+- Phone first check: 390 px wide, no sideways scrolling, 44 px main tap targets.
+- Text contrast 4.5:1, including class colours, parse colours and gold.
+- Use what is already here (frames, medals, quality colours, class stripes) before inventing a new device.
+
+**Never**
+- A heavy, full-on spreadsheet look, or a generic SaaS dashboard (white cards, blue buttons, stat tiles for their own sake).
+- AI-sounding copy: exclamation marks, hype words, emoji in labels, over-explaining.
+- Ideas already tried and turned down: a roster "wall" view, a day and night sky, an in-game "character screen" layout for character pages, card games, a Wrapped-style monthly recap, dungeon group sign-ups.
+- Features someone has to keep up to date by hand.
+<!-- /od:keep -->
 
 ## Colors
 
@@ -252,7 +280,7 @@ Designers: type scale: base size and ratio · Code: `font.size.14`
 **Intent.** Body text is 14px; sizes follow `round(14 x 1.2^n)` for n from -2 to 5, reaching about 2.5x body (product surfaces only). Sizes: 12, 14, 17, 20, 24, 29, 35px.
 
 - Text face: Figtree, system-ui, -apple-system, Segoe UI, Roboto, Helvetica Neue, Arial, sans-serif. Licence status (hook H-type): **pending**.
-- Licence by platform: text: Figtree (open licence or system font: web, apps and self-hosting); display: Alegreya Sans SC: licensed for nothing recorded; not recorded for web, apps, self-hosting.
+- Licence by platform: text: Figtree (open licence or system font: web, apps and self-hosting); display: Marcellus: licensed for nothing recorded; not recorded for web, apps, self-hosting.
 - On iOS the Swift file uses Dynamic Type text styles (body 17 pt), so text follows the person's text size setting; Compose uses sp, which follows the Android font scale.
 - Weights: body 400, label 400, heading 600 (two or three distinct weights per view).
 - Emphasized variants: off (they turn on at Expression 67 and up, DC-L02-11).
@@ -286,7 +314,7 @@ Designers: type scale: base size and ratio · Code: `font.size.14`
 
 **Tailwind classes:** `text-body-md`, `text-label-lg`, `text-title-md`, `text-headline-md`.
 
-Decisions: D-0039 (answers.Q-type-01), D-0040 (raw.textFace), D-0041 (raw.displayFace).
+Decisions: D-0039 (answers.Q-type-01), D-0040 (raw.textFace), D-0187 (raw.displayFace).
 
 </details>
 
@@ -424,18 +452,15 @@ Decisions: none recorded yet; values are defaults from references/levers.json.
 
 These are the parts the site is built from today. New work should reuse them before inventing new ones.
 
-- **Look: Obsidian.** Near-black greys in dark mode (`--base #171515`, `--raised #201d1d`), neutral off-white in light, with Blood and Tears red (`#b8282a`) as the only strong colour. Gold (`--lvl`) is kept for game moments: levels, the Hall of Firsts, guild milestones and Ding. Item colours follow WoW quality (green, blue, purple, orange).
-- **Menu:** Roster, Dungeons, Cards, Professions. On phones it's a four-tab bar along the bottom; History and Duels are pages under Roster and Cards.
-- **Roster rows:** a table on wide screens; on phones each person is two or three lines (name and tags with role · level; class, race and spec with last seen; professions and best loot when there are any).
-- **Page order on phones (roster):** Since You Were Here (when there's news), claim card (until claimed), slim Next Raid bar, search and role buttons, roster, Your Raid Night, Guild Feed, Character of the Day, Officer tools (officers). Keep it this short: new cards go on other pages.
+- **Look: the tabard.** Dark by default: red-brown near-blacks (`--sunken #0f0a09`, `--base #161010`), never neutral grey. Crimson `#a50d2c` for filled buttons and the current menu item, gingerbread gold `#e0a862` for links, titles and accent text, bright green `#2f9a46` only as the trim line under the header. Light mode is cream parchment. Class colours identify people; item colours follow WoW quality. All colours come from `ds-tokens.css`.
+- **Menu:** Roster, Dungeons, Raids, Records. On phones it is a four-tab bar along the bottom. Professions opens from a row at the top of Records and lights that tab. Cards is a view on the Roster. Activity and Guild History are pages without a tab.
+- **Page order on phones (roster):** claim card (until claimed or put off), search with filter, sort and view buttons, role chips, the list, Next Raid bar, Guild Feed, Character of the Day, On Discord. Keep it this short: new cards go on other pages.
 - **Trading card:** 260 × 380, tier frame (Plain, Bronze 20, Silver 40, Gold foil 60), arched picture, three stat bars, flavour line, mini strip. Foil tiers shine on hover (fine pointers only, none with reduced motion). Cards flip (click, tap, Enter, Space) to a back with two tabs: Stats (stats, talents, professions with bars, Hall of Firsts) and Passport (35 dungeon stamps). Stamps (1st, 60, 300, Epic, PvP) sit on the picture. The card has its own small type sizes (8 to 11 px labels) because it's a designed object that also exports as a picture.
 - **Class icons:** 18 px Wowhead class icons with a 1 px ring in the class colour; a colour dot if the icon fails.
 - **More menu:** one ghost "More" button holding the less common actions, grouped under small headings; one filled button stays outside it.
 - **Celebration (Ding), card reveal (picked 7 Nov from a review of today, card reveal, unit frame and a split):** a dialog over a dark scrim. The character's own card starts face down and turns over, a red wax seal with the level is pressed onto its right edge, then the title and what's new. One filled button (Copy for Discord) and Close; Escape and the scrim close it; no timer, since it has an action (STD-components-toasts-drawers-15). Reduced motion: no flip, a 200 ms fade.
 - **Guild milestone toast (unit frame):** bottom-right (above the menu on phones), the in-game player frame: a gold-ringed portrait with the blood drop, a badge with the number, a full XP bar, the milestone in gold display type. Closes after 4 s, paused on hover, focus, drag and hidden tabs, swipes away. Celebrations queue one at a time.
 - **Character page order:** two independent columns, not rows, so a short card never leaves a hole beside a tall one. Wide column: Gear (pane and stats side by side when the card is 640px or wider), Dungeon Passport, Professions. Side column (360px, 320px under 1000px): Card, Talents, Journey. The passport folds to cleared dungeons plus those within the character's level (from 3 below a dungeon's range to its top), topped up to three upcoming, with Show all. Under 900px the columns dissolve and `--o` restores the phone order. On phones the Overview, Gear and Professions tabs show one kind at a time.
-- **Duel matchup notes:** the reason for a matchup point or spec bonus sits under the fighter's name in small gold text, so the bonus is never hidden in the number.
-- **Roster toolbar:** one row: search, Filters (funnel icon plus a gold count badge), Sort (default Highest level, like the in-game roster), View (List, By class, Cards). Filters open as a sunken panel underneath; when it's shut, active filters show as removable chips.
 - **Passport stamp states:** stamped (filled red seal, tilted) or not yet (dashed ring, level range). A stamp from loot is a full stamp too (the owner asked for that over a separate 'unconfirmed' look, 11 Nov 2026); its caption says 'Looted: <item>' instead of 'Cleared', so where it came from is still visible.
 - **Recipe finder (Professions):** search plus a Profession select on one row (same toolbar as the roster). Each recipe row: name, a source pill (Known green, Trainer gold, Recipe needed neutral), profession and skill right-aligned, then who qualifies under a plain label. Inferred never looks confirmed: the labels say "can learn" and "skilled enough", never "knows", except for recipes the profession teaches automatically. 20 rows, then Show all.
 - **Dungeon detail (Dungeons):** under Who's in Range, separated by hairlines: Who's Been (chips), then What Drops as a fold with bosses in a responsive grid (min 220px columns) and a gold note on items someone has.
@@ -450,7 +475,13 @@ These are the parts the site is built from today. New work should reuse them bef
 - **Can make (character page):** inside the Professions card, under a hairline: a small "Can make" label, then one fold per crafting profession (count in the summary), listing known and trainer recipes with the same Known/Trainer pills as the finder, skill right-aligned.
 - **Fold memory:** every fold compares a toggle with what's saved now, not what was saved when it was drawn.
 - **Journey folds:** same pattern as Guild History. Each day is a fold; today is open, or the latest day if nothing happened today. Only hand toggles that differ from the default are remembered.
-- **Roster:** search with a magnifier, a View switch (A to Z, By class, Cards), then labelled selects for the filters and sort; on phones the filters fold behind one Filters button with a count. A status line says how many are showing, with Clear filters. Rows are compact with a chevron at the end; the whole row opens in place on a subtle fill with three columns (professions, build, armory) and actions. By class adds a sunken heading row per class.
+- **Character page top (24 Dec 2026):** the armory render and class hall run behind the name, the figures (`.ch-figs`, gold display numbers) and the shortcuts, then fade into the page. No boxes there. The shortcuts are underlined tabs in the class colour, with a backing only while stuck. Only Gear has the gold frame; the other sections open on a class-colour line.
+- **Page banners (24 Dec 2026):** edge to edge, game art on the right three-quarters, fading into the page at the bottom and to the page colour behind the title. No box or gold rule. The Roster uses Ragefire Chasm and shows the guild's numbers as gold figures.
+- **First screen:** the header, banner and empty rows are in the page itself (`#app.skel`), so they show before the guild loads. No full-screen loader.
+- **Gold frames:** one per view in the Roster's side column (Next Raid; the Guild Feed on one-column screens). The other panels get a plain line.
+- **Buttons:** hover and press answer in gold (border, faint fill, soft glow); the crimson button gets a gold ring.
+- **Level-up:** a row whose level rose since the last visit counts up and fills its bar once per device (`lvUps`), about 1.1 s, still under reduced motion.
+- **Roster:** each character is a card-like row: the portrait fills the left end and runs into a wash of their class colour, name in class colour, one line under it (top title, spec and class, role), level with a thin bar, professions, last seen, and a parse ring for raiders. One tag at most beside a name (You, Guild Master crown, Officer). The whole row opens in place. One toolbar: search, Filters, Sort, View (List, By class, Cards), with role chips under it; it sticks on desktop. Anyone not seen for two weeks folds into one line at the bottom.
 - **Armory state:** a small dot plus words, never colour alone: green Up to date, grey Data from …, gold Checked … (behind), hollow Waiting for the armory or Not on the armory yet.
 - **Tags:** small rounded labels for You, Guild Master, Officer and Not in the guild. There's no Alt tag: every character is shown the same way.
 - **Edit character:** first and last name, role, Can also play and when they joined (optional); race, class and level only until the armory finds the character. Gear and professions are read-only and come from the armory.
@@ -458,13 +489,10 @@ These are the parts the site is built from today. New work should reuse them bef
 - **Since You Were Last Here:** a card at the top of the roster with the accent border and a faint red wash, display-font counts with plain labels, See what happened and Hide. History marks the same point with a thin red rule labelled You were last here.
 - **Neck and neck:** lines at the top of the Guild Feed while two players share a level they both just reached, with "now" in gold where the time goes.
 - **Role buttons (roster):** All, Tanks (`#3d6fd6`), Healers (`#2e9e3f`) and DPS (`#c23b54`) as chips over the list, each with a dot in its colour and a count. They replaced the Guild Makeup card on 23 Dec 2026.
-- **Exported pictures** (card, weekly recap, link preview): same Obsidian palette, drawn on a canvas; Discord-friendly sizes (card 520 × 760, recap 1080 wide, preview 1200 × 630).
-- **Records:** boards are plain cards with an ordered list; medals are 1.5 rem circles (gold `#e2b552`, silver `#c3c9d0`, bronze `#c4834f`, dark number text) and places 4+ use a sunken circle, so the place is always readable as a number. Your row gets a 12% accent wash; last place sits under a small tertiary "··· Wooden spoon" divider instead of a tag, so rows stay one line. Main boards are a 2 × 2 grid (one column under 760px) showing the top 3 with a ghost See all button. Professions are one table card (grid rows, Profession / 1st / 2nd / 3rd / Last, 1px separators); under 760px each row stacks its podium vertically with a "Wooden spoon" label on the last line. The profession name is the expand button; the rest of the row also opens it on click. Rank lines on character pages are 13 px secondary text with a small medal for the top 3.
-- **Dungeon list:** one card, grid rows (name + levels | in range | been, numbers right-aligned in tabular figures, zeros in tertiary), 1px separators, a chevron that turns when open, and the open dungeon's detail on a faint sunken wash under its row. Under 600px the counts drop to a second line ("4 in range · 8 been").
+- **Exported pictures** (card, weekly recap, link preview): same dark tabard palette, drawn on a canvas; Discord-friendly sizes (card 520 × 760, recap 1080 wide, preview 1200 × 630).
 - **Who Has What:** 3 / 2 / 1 column grid at 960 / 600px; each card has an uppercase 11 px tertiary kicker (Gathering or Crafting), rows of name + skill with the bar below, top 5 then a ghost "N more" button.
 - **This Week:** a card at the top of Records; each line starts with a fixed 3 rem badge (gold medal for a new number one, green "▲N" for a climb, a grey "+N" pill for a gain) then one sentence with names in bold.
 - **Titles:** gold pill tags (12% gold wash, 35% gold border, a small crown cut with clip-path), three max then "+N more"; they link to Records.
-- **Rival (removed):** a card with the score as a centred pill ("You lead 4–2", green when you lead, red when behind), the two names left and right, then rows of value · label · value with the winner in bold primary ink.
 - **Sync status:** one wrapping row of small tertiary text separated by "·" (stacked on phones), plus the sync chip, armory link and Sync now button.
 - **Tabard colours (Nov 2026):** matched to the final in-game tabard and logo. Crimson `#a50d2c` (light `#9a0a26`) for filled buttons and the current menu item; gingerbread `#e0a862` (light `#7a4a1c`) for links, the site title and other accent text; bright green trim `#2f9a46` (light `#23803a`) as a 3px line under the header and on the recap picture. Neutrals lean red-brown (`#0f0a09` to `#4a3a39` dark; a cream `#fbf7f2` base in light). Always-dark panels use the same red-brown greys. The icon is traced from the in-game guild logo (outline smoothed and made symmetric, face redrawn as clean lines): a chunky, frowning gingerbread man (`#d69d56`, crimson face, bow tie and three buttons) on a crimson disc with a bronze rim. The round logo (`public/logo.svg`, no square behind it) sits left of the site title in the header (40px; 36px on phones, 30px under 360px). Both are drawn by `tools/icon/make_icon.py`; angry eyes are crimson half-moons cut at a slant under thick slanted brows.
 - **Raid Readiness:** a summary strip (four numbers), an "Almost there" chip row, then one sunken tile per raid with a status tag (green "N groups ready", else "Need …") and three role bars that turn trim-green when full.
@@ -472,8 +500,6 @@ These are the parts the site is built from today. New work should reuse them bef
 - **Winter Veil strip:** crimson gradient with a dashed gingerbread bottom edge, centred text, 14 small CSS snowflakes (hidden under reduced motion), a 44px × button.
 - **Card of the Week:** card left, info right (kicker, name, why, title tags, a four-number strip between hairlines, profession bars in two columns); stacks under 760px. Title ribbon on cards: uppercase gingerbread text on a crimson gradient with a gingerbread border.
 - **Records layout (14 Nov):** This Week, then a two-column row (one column under 960px): **Leaderboards** (one card, a full-width switch for Kills / Level / Dungeons / Gear, a sunken title line, top five and the wooden spoon) and the **Hall of Titles** as tiles (`.hot-tile`: frame swatch, gold title, holder and reign on one ellipsised line; three across, two on phones; an open tile spans the row and shows how it's won, the frame, the reign and who's next). Professions held only show until "Show every title". The profession table lives on Professions; Records links to it.
-- **Hall of Titles (before 14 Nov):** grouped lists under 11px uppercase kickers; each row is title (gold, with the crown mark, and what it's for underneath) · holder (class dot, name, number) · next in line (tertiary); your own title row gets the 12% accent wash. Two columns under 700px with "next" on its own line.
-- **App icon:** a red blood drop on near-black (`public/icon.svg`, plus 192 and 512 px PNGs for phones).
 <!-- /od:keep -->
 
 ## Do's and Don'ts
@@ -549,15 +575,18 @@ Every rule, with its values, reasons and sources: `opendesigner/standards.md` (i
 
 ## Motion
 
-> Zoom: sketch (0 of 3), 0 decisions in this area. To zoom in, answer Q-motion-01.
-<!-- od:zoom area=motion level=0 -->
+> Zoom: broad (1 of 3), 1 decision in this area. To zoom in, answer Q-motion-07, Q-motion-08.
+<!-- od:zoom area=motion level=1 -->
 
 **Most movements take 200ms.** They turn into fades when a person asks for less motion.
 Designers: motion system: duration, easing, springs · Code: `motion.duration.*, motion.easing.*`
 
 <details><summary>More</summary>
 
-**Intent.** Energy 35/100: the duration multiplier x0.94 scales the extra step (standards fix medium, long). Standard easing `cubic-bezier(0.77, 0, 0.175, 1)`, enter `cubic-bezier(0.23, 1, 0.32, 1)`, exit `cubic-bezier(0.23, 1, 0.32, 1)`. Spatial spring: damping 1.0, stiffness 246.7 (Apple duration 0.4s, bounce 0.0; web `linear()` sample over 590ms).
+**Your answers here** (each one either sets tokens or is a rule for this section):
+- Should motion be quick and barely seen, calm with a few bold moments, or physical and bouncy? **Plain for most actions, bold for 1-3 key moments per flow (Carbon expressive; Material standard vs expressive schemes)** (delegated; tokens; Q-motion-01)
+
+**Intent.** Energy 50/100: the duration multiplier x1.00 scales the extra step (standards fix medium, long). Standard easing `cubic-bezier(0.77, 0, 0.175, 1)`, enter `cubic-bezier(0.23, 1, 0.32, 1)`, exit `cubic-bezier(0.23, 1, 0.32, 1)`. Spatial spring: damping 1.0, stiffness 246.7 (Apple duration 0.4s, bounce 0.0; web `linear()` sample over 590ms).
 
 | Token | Value | Note |
 |---|---|---|
@@ -566,7 +595,7 @@ Designers: motion system: duration, easing, springs · Code: `motion.duration.*,
 | `motion.duration.short` | 150ms | set by house standard STD-easing-duration-07 |
 | `motion.duration.medium` | 200ms | set by house standard STD-easing-duration-07 |
 | `motion.duration.long` | 250ms | set by house standard STD-easing-duration-07 |
-| `motion.duration.extra` | 660ms | illustrative and marketing motion only, never UI (STD-easing-duration-06) |
+| `motion.duration.extra` | 700ms | illustrative and marketing motion only, never UI (STD-easing-duration-06) |
 | `motion.duration.medium-exit` | 160ms | derived: about 0.8 x medium |
 | `motion.duration.long-exit` | 200ms | derived: about 0.8 x long |
 | `motion.duration.drawer` | 500ms | set by house standard STD-enter-exit-origin-41 |
@@ -582,7 +611,7 @@ Designers: motion system: duration, easing, springs · Code: `motion.duration.*,
 - Springs are stored as damping and stiffness in `$extensions.opendesigner.spring` because DTCG 2025.10 has no spring type.
 - Haptics: medium intensity where the platform has them; sound: hook H-sound is pending.
 
-Decisions: D-0007 (34 values, standards).
+Decisions: D-0007 (34 values, standards), D-0182 (answers.Q-motion-01).
 
 </details>
 
@@ -723,7 +752,7 @@ Designers: target platforms · Code: `raw.platforms; size.target.min`
 
 - Navigation, back, sheets and pickers stay native on every platform (DC-L10-02).
 - Swift and Compose files in `opendesigner/build/` use the same names as the CSS variables (Figma code syntax matches them).
-- Fonts by platform: text: Figtree (open licence or system font: web, apps and self-hosting); display: Alegreya Sans SC: licensed for nothing recorded; not recorded for web, apps, self-hosting.
+- Fonts by platform: text: Figtree (open licence or system font: web, apps and self-hosting); display: Marcellus: licensed for nothing recorded; not recorded for web, apps, self-hosting.
 
 Decisions: D-0003 (answers.Q-plat-01).
 
@@ -731,7 +760,7 @@ Decisions: D-0003 (answers.Q-plat-01).
 
 ## Decisions
 
-**181 decisions so far.** Each one says who set it and why.
+**188 decisions so far.** Each one says who set it and why.
 Designers: decision history with reasons · Code: `opendesigner/decisions.md`
 
 <details><summary>More</summary>
@@ -741,13 +770,11 @@ Your own decisions first (the newest value per path), then your changes to stand
 | Id | Path | Value | Set by | Reason |
 |---|---|---|---|---|
 | D-0003 | `answers.Q-plat-01` | ["web"] | assumed | read from the files (HTML pages); say if that's wrong |
-| D-0006 | `answers.Q-scope-07` | "near-launch" | assumed | read from the repo: code and deploy settings (firebase.json), but no released version yet; say if that's wrong |
 | D-0014 | `context.market.competitors` | ["WowAudit", "Raid-Helper", "Warcraft Logs"] | delegated | the WoW tools to beat |
 | D-0016 | `answers.Q-theme-01` | "light-dark-toggle" | chosen | they want it dark themed like night mode, and asked earlier for a switch; dark is what it opens in |
 | D-0017 | `raw.defaultTheme` | "dark" | chosen | they want it dark themed, like night mode |
 | D-0019 | `context.purpose` | "help a mixed guild of new and experienced players see who is ready for raids and who can craft what" | assumed | from their words |
 | D-0022 | `macros` | ["deferential", "minimal"] | chosen | sketch: Level 0 answer (their words: calm, minimal) |
-| D-0023 | `taste.feelWords` | ["calm", "minimal"] | chosen | sketch: the person's own feel words |
 | D-0024 | `taste.brief` | "dark, like night mode, with a touch of Horde; we are Loot Goblins after all" | chosen | sketch: the person's picture of the look |
 | D-0025 | `answers.Q-scope-06` | ["guild app:operate"] | chosen | sketch: Level 0 answer |
 | D-0027 | `answers.Q-voice-01` | "custom" | chosen | bare and functional: just labels, no personality; basic is good. Traits: plain, short, functional; no jokes, no hype |
@@ -761,7 +788,6 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0037 | `answers.Q-color-03` | "tonal" | chosen | the coloured look of Warm tonal |
 | D-0039 | `answers.Q-type-01` | "open-custom" | chosen | Figtree for everything, plus Alegreya Sans SC for page titles only |
 | D-0040 | `raw.textFace` | "Figtree" | chosen | calm, readable, numbers line up |
-| D-0041 | `raw.displayFace` | "Alegreya Sans SC" | chosen | one small WoW touch on page titles, the font they installed |
 | D-0065 | `name` | "Blood and Tears" | chosen | guild renamed from Loot Goblins |
 | D-0078 | `context.later` | ["Raid sign-ups and calendar, once people near 60 (raids open 9 December)", "Discord posts and slash commands (built, switched off until there are permissions)", "Glow-up pictures of a character at each 10 levels (needs saved armory pictures)", "Winter Veil look in December", "Feed reactions (maybe)", "Dungeon passport (being mocked up)"] | chosen | updated with the person, 7 Nov |
 | D-0079 | `context.market.analogous` | "Strava clubs and Raider.IO guild pages (a group of members, a weekly leaderboard and an activity feed), plus trading-card games for the cards" | chosen | references used in the second design pass |
@@ -780,8 +806,11 @@ Your own decisions first (the newest value per path), then your changes to stand
 | D-0103 | `light:color.bg.neutral.subtle` | {"colorSpace": "srgb", "components": [0.9412, 0.9098, 0.8784], "hex": "#f0e8e0"} | chosen | the site's own --subtle: the system now holds the site's exact colours so it can drive the pages |
 | D-0104 | `dark:color.border.separator` | {"colorSpace": "srgb", "components": [0.1922, 0.149, 0.1451], "hex": "#312625"} | chosen | the site's own --sep: the system now holds the site's exact colours so it can drive the pages |
 | D-0105 | `light:color.border.separator` | {"colorSpace": "srgb", "components": [0.9098, 0.8706, 0.8314], "hex": "#e8ded4"} | chosen | the site's own --sep: the system now holds the site's exact colours so it can drive the pages |
+| D-0106 | `dark:color.border.subtle` | {"colorSpace": "srgb", "components": [0.2353, 0.1843, 0.1804], "hex": "#3c2f2e"} | chosen | the site's own --b-sub: the system now holds the site's exact colours so it can drive the pages |
+| D-0107 | `light:color.border.subtle` | {"colorSpace": "srgb", "components": [0.8667, 0.8196, 0.7765], "hex": "#ddd1c6"} | chosen | the site's own --b-sub: the system now holds the site's exact colours so it can drive the pages |
+| D-0108 | `dark:color.border.default` | {"colorSpace": "srgb", "components": [0.2902, 0.2275, 0.2235], "hex": "#4a3a39"} | chosen | the site's own --b-def: the system now holds the site's exact colours so it can drive the pages |
 
-119 more in the full log.
+123 more in the full log.
 
 </details>
 
@@ -868,11 +897,11 @@ What changed on the site and the choices behind it, kept by hand.
 
 **These parts are still defaults, guesses, or waiting for a person.**
 
-- Still defaults (zoom 0, sketch): Colors, Layout, Elevation & Depth, Shapes, Components, Motion, Iconography and Imagery, Accessibility, Platforms and Devices
+- Still defaults (zoom 0, sketch): Colors, Layout, Elevation & Depth, Shapes, Components, Iconography and Imagery, Accessibility, Platforms and Devices
 - Assets not final: Logo, wordmark, symbol, lockups (H-logo): pending; App icon (H-appicon): pending; Favicon set (H-favicon): pending; Custom icons, pictograms, spot icons (H-icons): pending; Illustration, characters, empty-state art (H-illus): pending; Photography and art direction (H-photo): pending; Brand typeface files (H-type): pending; Fixed brand colors (H-color): pending; Motion signature and rich media (H-motion): pending; Graphic devices, patterns, textures, brand gradients, signature shape (H-motif): pending; UI sounds and sonic logo (H-sound): pending; Custom haptic patterns (H-haptic): pending; Voice and tone guide (H-voice): placeholder; Brand guidelines PDF (H-brandbook): pending
-- Answers taken on assumption or delegated: answers.Q-plat-01 (assumed), answers.Q-scope-07 (assumed), context.market.competitors (delegated), context.purpose (assumed)
+- Answers taken on assumption or delegated: answers.Q-plat-01 (assumed), context.market.competitors (delegated), context.purpose (assumed), taste.feelWords (delegated), answers.Q-motion-01 (delegated), dials.expression (delegated), context.memorable (assumed), principles (delegated)
 - Waivers: none.
-- Licence risks: Alegreya Sans SC: confirm the web licence (record it with engine.py set raw.fontLicence).
+- Licence risks: Marcellus: confirm the web licence (record it with engine.py set raw.fontLicence).
 - Validation: 0 errors, 4 warnings.
 
 ## For Agents

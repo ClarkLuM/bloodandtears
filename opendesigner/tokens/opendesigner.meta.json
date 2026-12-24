@@ -3,20 +3,20 @@
   "name": "Blood and Tears",
   "prefix": "ds",
   "dials": {
-    "expression": 15,
+    "expression": 30,
     "brandPresence": 20,
     "density": 50,
-    "energy": 35,
+    "energy": 50,
     "roundness": 45,
     "colorfulness": 45,
     "depth": 30,
     "warmth": 50
   },
   "dialSources": {
-    "expression": "preset:flat2+macros",
+    "expression": "set",
     "brandPresence": "default+macros",
     "density": "set",
-    "energy": "preset:flat2",
+    "energy": "set",
     "roundness": "preset:flat2",
     "colorfulness": "set",
     "depth": "preset:flat2",
@@ -132,7 +132,7 @@
       "inferred": true
     },
     "colorfulness.couplingOffset": {
-      "value": -4.5,
+      "value": 0.0,
       "dial": "energy",
       "evidence": [
         "S-L06-083",
@@ -1473,7 +1473,7 @@
       "override": true
     },
     "motion.durationMultiplier": {
-      "value": 0.94,
+      "value": 1.0,
       "dial": "energy",
       "evidence": [
         "S-L09-656",
@@ -2816,7 +2816,7 @@
         "open": true
       },
       "display": {
-        "face": "Alegreya Sans SC",
+        "face": "Marcellus",
         "web": null,
         "app": null,
         "selfHost": null,
@@ -2994,13 +2994,13 @@
       "instant": 0,
       "micro": 100,
       "short": 150,
-      "medium": 240,
-      "long": 380,
-      "extra": 660,
+      "medium": 250,
+      "long": 400,
+      "extra": 700,
       "medium-exit": 160,
       "long-exit": 200
     },
-    "multiplier": 0.94,
+    "multiplier": 1.0,
     "standard": [
       0.77,
       0,
@@ -4663,6 +4663,6 @@
   ],
   "textScaling": "full",
   "notes": [],
-  "stateHash": "817a5c9298f75358",
+  "stateHash": "ecc7780a208d0851",
   "profile": null
 }
