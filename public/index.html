@@ -2235,9 +2235,16 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .pass-st:not(.on) .ps-face{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 116'%3E%3Cpath d='M0 0h2h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h1.4a2.6 2.6 0 0 0 5.2 0h1.4h2v2v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v1.4a2.6 2.6 0 0 0 0 5.2v1.4v2h-2h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-1.4a2.6 2.6 0 0 0 -5.2 0h-1.4h-2v-2v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4v-1.4a2.6 2.6 0 0 0 0 -5.2v-1.4z' fill='none' stroke='%236e5032' stroke-opacity='.55' stroke-width='1'/%3E%3C/svg%3E") center/100% 100% no-repeat;-webkit-mask:none;mask:none}
 .pass-st:not(.on) .ps-pic{opacity:.2;filter:sepia(1) contrast(.85) brightness(1.25);box-shadow:none}
 .pass-st:not(.on) .ps-ab{color:var(--c-pp-7)}
-.pstamp.thunk{animation:pp-thunk var(--dur-5) cubic-bezier(.2,1.3,.4,1) both}
+/* A new clear: the stamp is stuck down, then the wax seal is pressed onto it. --el is how long ago it started, so a redraw
+   part-way (new data arriving) carries on instead of playing it again. A clear this device hasn't seen yet only gets the seal. */
+.pstamp.thunk{animation:pp-thunk .28s var(--ease-out) calc(var(--el,0s)*-1) both}
+.pstamp.thunk .ps-wax,.pstamp.seal .ps-wax{animation:pp-seal .42s calc(var(--sd,.2s) - var(--el,0s)) both}
+.pstamp.thunk .ps-wax svg,.pstamp.seal .ps-wax svg{animation:pp-wax .42s calc(var(--sd,.2s) - var(--el,0s)) both}
+.pstamp.wait .ps-wax{opacity:0}
+@keyframes pp-seal{0%{opacity:0;translate:0 -.75rem;animation-timing-function:cubic-bezier(.5,0,.75,0)}45%{opacity:1;translate:0 0}100%{translate:0 0}}
+@keyframes pp-wax{0%{transform:scale(1.6);animation-timing-function:cubic-bezier(.5,0,.75,0)}45%{transform:scale(.9);animation-timing-function:var(--ease-out)}100%{transform:none}}
 @keyframes pp-thunk{0%{opacity:0;transform:rotate(var(--rot)) scale(1.5)}60%{opacity:1}100%{transform:rotate(var(--rot)) scale(1)}}
-@media (prefers-reduced-motion:reduce){.pstamp.thunk{animation:none}}
+@media (prefers-reduced-motion:reduce){.pstamp.thunk,.pstamp:is(.thunk,.seal) .ps-wax,.pstamp:is(.thunk,.seal) .ps-wax svg{animation:none}}
 @media (hover:hover) and (pointer:fine){.pp-book button.pass-st:not(.on):hover .ps-pic{opacity:.5}.pp-book button.pass-st.on .pstamp{transition:transform var(--dur-3) var(--ease-out)}.pp-book button.pass-st.on:hover .pstamp{transform:rotate(0deg) translateY(-2px)}}
 .pp-book .pass-crew .crew-f{box-shadow:0 0 0 1.5px var(--cc),0 0 0 3px var(--c-pp-13)}.pp-book .pass-crew i{color:var(--c-pp-7)}
 .pp-book .pass-st:focus-visible{outline:2px solid var(--c-pp-8);outline-offset:2px}
@@ -2337,6 +2344,14 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 @keyframes pp-turn-n{from{transform:rotateY(-70deg);filter:brightness(.7)}to{transform:none;filter:none}}
 @keyframes pp-turn-p{from{transform:rotateY(70deg);filter:brightness(.7)}to{transform:none;filter:none}}
 @keyframes pp-fade{from{opacity:.4}to{opacity:1}}
+/* The page itself, lifting off one side and landing on the other (turnLeaf). It only exists while it's turning. */
+.pp-leaf{position:absolute;z-index:3;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+.pp-sheet{position:absolute;inset:0}.pp-sheet>.pp-page{animation:none!important}
+.pp-leaf>.pp-page{position:absolute;inset:0;margin:0!important;animation:none!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pp-leaf>.pp-page+.pp-page{transform:rotateY(180deg)}
+.pp-leaf>.pp-page::before,.pp-sheet::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;background:linear-gradient(90deg,rgb(40 18 6/.5),rgb(40 18 6/.12));opacity:0;animation:pp-shade var(--leaf,.5s) ease-in-out}
+@keyframes pp-shade{50%{opacity:1}}.pp-leaf.down>*::before{animation-name:pp-shade-d;animation-timing-function:var(--ease-out)}@keyframes pp-shade-d{from{opacity:1}}
+.pp-book.leafing{position:relative}.pp-book.leafing>.pp-page{animation:none!important}
 @media (prefers-reduced-motion:reduce){.pp-book .pp-page{animation:none!important}}
 /* Passport map */
 .jm-wrap{display:flex;flex-direction:column;gap:.75rem}
@@ -2482,6 +2497,14 @@ a.back-link{align-self:flex-start;margin:0}
 .tro-art svg{width:100%;height:100%;display:block;overflow:visible}
 .tro-art img{position:absolute;left:21.9%;top:19.2%;width:56.2%;aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 6px #000}
 .tro-art::after{content:"";position:absolute;left:21.9%;top:19.2%;width:56.2%;aspect-ratio:1;border-radius:50%;background:linear-gradient(150deg,rgb(255 255 255/.32),transparent 42%);box-shadow:inset 0 2px 5px rgb(0 0 0/.75)}
+/* The medals catch the light once as the case comes into view, one after another, and again when pointed at. */
+.tro-art::before{content:"";position:absolute;z-index:1;left:13.5%;top:11.5%;width:73%;aspect-ratio:1;border-radius:50%;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 42%,rgb(255 246 222/.75) 50%,transparent 58%) 100% 0/300% 100% no-repeat}
+.tro-case.lit .now .tro-art::before{animation:tro-glint .9s var(--ease-in-out,ease-in-out) var(--gd,0s) both}
+@keyframes tro-glint{0%{opacity:1;background-position:100% 0}99%{opacity:1}100%{opacity:0;background-position:0 0}}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.tro-case .now .tro-i:hover .tro-art::before{animation:tro-glint2 .7s var(--ease-out) both}}
+@keyframes tro-glint2{0%{opacity:1;background-position:100% 0}99%{opacity:1}100%{opacity:0;background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.tro-art::before{display:none}}
 .t-rim{fill:var(--tc);stroke:color-mix(in srgb,var(--tc) 40%,#140a06);stroke-width:1.5}
 .t-in{fill:#1a100c;stroke:color-mix(in srgb,var(--tc) 45%,#140a06);stroke-width:3.5}
 .t-stem{fill:color-mix(in srgb,var(--tc) 45%,#1c100a)}.t-base{fill:color-mix(in srgb,var(--tc) 28%,#1c100a);stroke:color-mix(in srgb,var(--tc) 60%,#1c100a);stroke-width:1}.t-lip,.t-top{fill:var(--tc)}
@@ -4316,13 +4339,15 @@ function passportCard(m){
       // A dungeon stamped from loot looks like any other stamp; the line under it says which item did it.
       const loot=x&&x.via==="loot",cls="pass-st"+(x?" on":""),tip=loot?n+": stamped automatically, from "+x.item+" ("+x.boss+")":n;
       const crew=x?crewAt(m,n):[];
-      const kids=[dungeonStamp(n,x),h("b",{},n),
+      const kids=[dungeonStamp(n,x,m),h("b",{},n),
         loot?h("small",{},"Looted: ",itemRef(x.item,x.itemRef)):x?null:h("small",{},"Levels "+r),
         crew.length?h("span",{class:"pass-crew","aria-label":"With "+crew.map(c=>nameOf(c.m)).join(", ")},crew.slice(0,3).map(c=>crewFace(c.m)),crew.length>3?h("i",{},"+"+(crew.length-3)):null):null];
       return can&&!loot?h("button",{type:"button",class:cls,"aria-pressed":String(!!x),title:x?n+": who was there?":"Stamp "+n,onclick:()=>{
           if(x)return runDialog(m,n,false);
-          justStamped=[n,Date.now()];const c={...(m.cleared||{}),[n]:nowIso()};write(updateDoc(charRef(m),{cleared:c,updatedAt:nowIso()}));m.cleared=c;runDialog(m,n,true)}},...kids)
-        :h("div",{class:cls,title:tip},...kids)})))}
+          justStamped=[n,Date.now()];const c={...(m.cleared||{}),[n]:nowIso()};write(updateDoc(charRef(m),{cleared:c,updatedAt:nowIso()}));m.cleared=c;
+          // Let the seal land before the pop-up asks who was there.
+          if(reducedMotion())runDialog(m,n,true);else setTimeout(()=>{if(location.hash.includes(m.id)&&!$("#dlg").open)runDialog(m,n,true)},900)}},...kids)
+        :h("div",{class:cls,title:tip},...kids)})),markSeals(m,pass))}
 /* ---------- Swipes ---------- */
 // Horizontal swipe on touch and pen (a mouse keeps clicking and selecting as usual). The element follows the finger,
 // damped, and past the first or last page it rubber-bands. Let go fast or far enough and it turns; otherwise it
@@ -4425,6 +4450,43 @@ const jmDrawn=new Map();
 // there's room. Each clear is a postage stamp of the dungeon, tilted by its name so it always sits the same way.
 const PASS_PER_PAGE=9;
 let justStamped=null;
+// Turning a page of the passport or the spellbook. The book is redrawn with its new pages, and a loose page is laid over
+// it: the old page on the front, the new one on its back. It swings across the spine and is thrown away when it lands.
+// On a phone, where there's one page, the old one lifts off (or the previous one comes back down). Books whose pages are
+// stacked, phones with reduced motion, and older browsers keep the short fade.
+const leafCopy=p=>{const c=p.cloneNode(true),s=getComputedStyle(p),g=p.querySelector(".sb-grid");c.style.borderRadius=s.borderRadius;c.style.boxShadow=s.boxShadow;c.style.background=s.background;
+  if(g)c.querySelector(".sb-grid").style.marginTop=getComputedStyle(g).marginTop;return c};
+function turnLeaf(sel,d,draw,done){
+  const old=document.querySelector(sel),was=old&&!reducedMotion()&&old.animate?[...old.children].filter(p=>p.classList.contains("pp-page")).map(leafCopy):null;
+  // Books whose two pages are stacked (the narrow column on computers) turn both as one sheet.
+  const stacked=l=>l.length===2&&Math.abs(l[0].offsetTop-l[1].offsetTop)>4,sheet=l=>h("div",{class:"pp-sheet"},l.map(plain));
+  const plain=p=>{for(const x of [p,...p.querySelectorAll("[id],[data-ks]")]){x.removeAttribute("id");x.removeAttribute("data-ks")}for(const x of p.querySelectorAll(".pstamp"))x.classList.remove("wait","seal","thunk");p.inert=true;return p};
+  const pgs=b=>[...b.querySelectorAll(":scope>.pp-page")],high=l=>l[l.length-1].offsetTop+l[l.length-1].offsetHeight-l[0].offsetTop;
+  const wasSt=was&&stacked(pgs(old)),wasH=wasSt?high(pgs(old)):0;
+  draw();if(!was)return;
+  // A character page moves the Spellbook between its columns just before it's painted, so wait for that.
+  requestAnimationFrame(()=>{const bk=document.querySelector(sel);if(!bk)return;
+  const now=pgs(bk),st=wasSt&&stacked(now),one=st||now.length===1&&was.length===1;
+  if(!one&&(now.length!==2||was.length!==2||wasSt||stacked(now)))return;
+  const MS=one?380:520,next=d>0;
+  // Where the turning page starts: the right-hand side going on, the left-hand side going back.
+  const at=now[one?0:next?1:0],leaf=h("div",{class:"pp-leaf"+(one&&!next?" down":""),"aria-hidden":"true",style:`left:${at.offsetLeft}px;top:${at.offsetTop}px;width:${at.offsetWidth}px;height:${st?next?wasH:high(now):at.offsetHeight}px;--leaf:${MS}ms;transform-origin:${one||next?"0":"100%"} 50%`});
+  bk.classList.add("leafing");
+  if(st)leaf.append(sheet(next?was:now.map(leafCopy)));
+  else if(one)leaf.append(plain(next?was[0]:leafCopy(now[0])));
+  else{leaf.append(plain(was[next?1:0]),plain(leafCopy(now[next?0:1])));
+    // The page it will land on keeps showing the old one until then.
+    const under=plain(was[next?0:1]),u=now[next?0:1];under.classList.add("pp-under");under.style.cssText=`position:absolute;z-index:2;margin:0;left:${u.offsetLeft}px;top:${u.offsetTop}px;width:${u.offsetWidth}px;height:${u.offsetHeight}px`;bk.append(under)}
+  bk.append(leaf);
+  const frames=one?(next?["0deg","-95deg"]:["-95deg","0deg"]):["0deg",next?"-180deg":"180deg"];
+  const a=leaf.animate(frames.map(r=>({transform:`rotateY(${r})`})),{duration:MS,easing:one&&!next?"cubic-bezier(.23,1,.32,1)":"cubic-bezier(.65,0,.3,1)",fill:"both"});
+  const end=()=>{leaf.remove();for(const x of bk.querySelectorAll(".pp-under"))x.remove();bk.classList.remove("leafing")};a.finished.then(end,end);if(done)done()})}
+// Trophies: which cases have already caught the light this visit.
+const troLit=new Map();
+function litTrophies(){const c=document.querySelector(".tro-case[data-m]");if(!c||reducedMotion()||!window.IntersectionObserver)return;const id=c.dataset.m,t=troLit.get(id);
+  [...c.querySelectorAll(".now .tro-art")].forEach((a,i)=>a.style.setProperty("--gd",(.15+i*.09-(t?(Date.now()-t)/1000:0)).toFixed(2)+"s"));
+  if(t){if(Date.now()-t<2500)c.classList.add("lit");return}
+  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();if(!c.isConnected)return;troLit.set(id,Date.now());c.classList.add("lit")},{threshold:.5});io.observe(c)}
 // Like a real book it shows one spread at a time (one page on a phone) and you turn the pages. It opens where you're
 // up to: the page with the first dungeon right for your level that isn't stamped yet. The book always has an even
 // number of pages; a spare last page gets the guild crest and a tally, like the back page of a passport.
@@ -4439,7 +4501,7 @@ function passBook(m,by,stamps){
   let at=st?st.p:Math.floor(Math.max(0,want>=0?want:last)/PASS_PER_PAGE);
   at=Math.max(0,Math.min(pages.length-1,at));at-=at%step;
   const turn=st&&st.dir&&Date.now()-st.t<600?" turn-"+st.dir:"";
-  const go=(d)=>{const p=at+d*step;if(p<0||p>=pages.length)return;S.ui.passPg={id:m.id,p,dir:d>0?"next":"prev",t:Date.now()};render()};
+  const go=(d)=>{const p=at+d*step;if(p<0||p>=pages.length)return;S.ui.passPg={id:m.id,p,dir:d>0?"next":"prev",t:Date.now()};turnLeaf(".pp-wrap>.pp-book",d,render,()=>{S.ui.passPg.dir=null})};
   const page=(l,i)=>l?h("div",{class:"pp-page"},h("div",{class:"pass-grid"},l),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
     :h("div",{class:"pp-page pp-back"},h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},by.size+" of "+DUNGEONS.length+" stamped"),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
   const shown=pages.slice(at,at+step);
@@ -4454,12 +4516,39 @@ const ppHash=n=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))>>>0;return x}
 const PS_POS={"Scarlet Monastery: Graveyard":22,"Scarlet Monastery: Library":78,"Scarlet Monastery: Armory":22,"Scarlet Monastery: Cathedral":64,"Dire Maul: East":15,"Dire Maul: West":50,"Dire Maul: North":85,
   "Stratholme: Living":25,"Stratholme: Undead":75,"Lower Blackrock Spire":25,"Upper Blackrock Spire":70};
 const WAX=(()=>{let d="";for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,r=45+2.2*Math.sin(a*5+1)+1.6*Math.sin(a*8);d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)}return d+"z"})();
-function dungeonStamp(n,x){
+// Clears this device hasn't seen on someone's passport yet (the scribe or an officer added them): their seals are pressed
+// on when the passport scrolls into view. The first look at a passport only does it for the last two days' clears.
+const SEAL_KEY="bt-seals";let sealSeen=null;const sealRun=new Map();
+const saveSeals=()=>{try{localStorage.setItem(SEAL_KEY,JSON.stringify(sealSeen))}catch(e){}};
+function sealState(m,n,x){
+  if(!m||reducedMotion()||!window.IntersectionObserver)return null;
+  if(!sealSeen){try{sealSeen=JSON.parse(localStorage.getItem(SEAL_KEY)||"{}")}catch(e){sealSeen={}}}
+  const k=m.id+"|"+n,run=sealRun.get(k);if(run)return run;
+  const i=DUNGEONS.findIndex(d=>d[0]===n),had=sealSeen[m.id];if(had&&had.includes(i))return null;
+  if(!had&&!(Date.parse(x.at||"")>Date.now()-2*864e5))return null;
+  const r={t:0};sealRun.set(k,r);return r}
+// Runs after each redraw: remembers what's stamped, and presses the new seals once the page of the book is on screen.
+let sealObs=null;
+function watchSeals(){
+  if(sealObs){sealObs.disconnect();sealObs=null}
+  const wait=[...document.querySelectorAll(".pstamp.wait")];if(!wait.length)return;
+  sealObs=new IntersectionObserver((es,o)=>{let k=0;for(const e of es)if(e.isIntersecting){const el=e.target,run=sealRun.get(el.dataset.seal);o.unobserve(el);if(!run)continue;
+    const[id,n]=el.dataset.seal.split("|"),i=DUNGEONS.findIndex(d=>d[0]===n);
+    run.t=Date.now();run.d=.25+.14*k++;el.style.setProperty("--sd",run.d+"s");el.classList.remove("wait");el.classList.add("seal");
+    const l=sealSeen[id]||(sealSeen[id]=[]);if(!l.includes(i))l.push(i);saveSeals()}},{threshold:.6});
+  for(const el of wait)sealObs.observe(el)}
+// Everything already on the passport counts as seen, apart from seals still waiting to be pressed.
+function markSeals(m,pass){if(reducedMotion())return;if(!sealSeen){try{sealSeen=JSON.parse(localStorage.getItem(SEAL_KEY)||"{}")}catch(e){sealSeen={}}}
+  const l=pass.filter(x=>{const r=sealRun.get(m.id+"|"+x.name);return!r||r.t}).map(x=>DUNGEONS.findIndex(d=>d[0]===x.name)).filter(i=>i>=0);
+  if(JSON.stringify(sealSeen[m.id])!==JSON.stringify(l)){sealSeen[m.id]=l;saveSeals()}}
+function dungeonStamp(n,x,m){
   const d=x&&Date.parse(x.at||""),dt=d?new Date(d+8*36e5):null,big=dt?String(dt.getUTCDate()):"\u2713",mon=dt?dt.toLocaleDateString("en-AU",{month:"short",timeZone:"UTC"}).slice(0,3).toUpperCase():"";
   const wax=x?h("span",{class:"ps-wax"}):null;
   if(wax)wax.innerHTML=`<svg viewBox="0 0 100 100"><path d="${WAX}" fill="#9c1526"/><path d="${WAX}" fill="none" stroke="#c9414c" stroke-width="2.5" stroke-opacity=".7" transform="translate(-1 -1.5)"/><circle cx="50" cy="50" r="34" fill="#861020" stroke="#5e0a16" stroke-width="2"/>`+
     `<g fill="#ffe9d0" text-anchor="middle"><text x="50" y="${mon?52:63}" font-family="Marcellus,Georgia,serif" font-size="${mon?30:38}">${big}</text><text x="50" y="69" font-family="Figtree,sans-serif" font-weight="700" font-size="15" letter-spacing=".5">${mon}</text></g></svg>`;
-  return h("span",{class:"pstamp"+(x&&justStamped&&justStamped[0]===n&&Date.now()-justStamped[1]<2500?" thunk":""),"aria-hidden":"true",style:`--rot:${ppHash(n)%7-3}deg;--art:url("${dgArt(n,1)}");--pos:${PS_POS[n]??50}%`},
+  const now=Date.now(),just=x&&justStamped&&justStamped[0]===n&&now-justStamped[1]<2500,run=x&&!just?sealState(m,n,x):null;
+  const cls=just?" thunk":!run?"":!run.t?" wait":now-run.t<1500?" seal":"",el=just?now-justStamped[1]:run&&run.t?now-run.t:0;
+  return h("span",{class:"pstamp"+cls,"data-seal":run&&!run.t?m.id+"|"+n:null,"aria-hidden":"true",style:`${el?`--el:${el/1000}s;`:""}${run&&run.t?`--sd:${run.d}s;`:""}--rot:${ppHash(n)%7-3}deg;--art:url("${dgArt(n,1)}");--pos:${PS_POS[n]??50}%`},
     h("span",{class:"ps-face"},h("span",{class:"ps-pic"}),h("span",{class:"ps-ab"},dungAbbr(n))),wax)}
 
 /* ---------- More menu ---------- */
@@ -8324,7 +8413,7 @@ function trophyCard(m){if(m.isAlt)return null;const l=trophiesOf(m);if(!l.length
   const btn=h("button",{type:"button",class:"tro-more","aria-controls":"tro-rest",onclick:()=>{set(more.hidden);if(more.hidden)btn.closest(".tro-card").scrollIntoView({block:"nearest"})}});
   const set=on=>{S.ui.troWas=on;more.hidden=!on;btn.setAttribute("aria-expanded",String(on));btn.textContent=on?"Show less":"Show all"};set(!!S.ui.troWas);
   return h("section",{class:"card tro-card","aria-labelledby":"tro-h"},h("div",{class:"spread"},h("h2",{id:"tro-h"},"Trophies"),h("span",{class:"small ter"},String(now.length))),
-    h("div",{class:"tro-case"},h("div",{class:"tro-felt"},top.length?list(top," now"):null,
+    h("div",{class:"tro-case","data-m":m.id},h("div",{class:"tro-felt"},top.length?list(top," now"):null,
       left?[more,btn]:null)))}
 
 /* ---------- Records: arrows since Monday, who's closest, and title history ---------- */
@@ -8595,7 +8684,7 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   else{for(let i=0;i<l.length;i+=PER)pages.push(l.slice(i,i+PER));if(!one&&pages.length%2)pages.push(null)}
   const pk=m.id+"|"+cur[0];let at=Math.max(0,Math.min(pages.length-1,+((S.ui.sbPg||{})[pk])||0));at-=at%step;
   const st=S.ui.sbTurn&&S.ui.sbTurn.k===pk&&Date.now()-S.ui.sbTurn.t<600?" turn-"+S.ui.sbTurn.dir:"";
-  const go=dir=>{const p=at+dir*step;if(p<0||p>=pages.length)return;S.ui.sbPg={...(S.ui.sbPg||{}),[pk]:p};S.ui.sbTurn={k:pk,dir:dir>0?"next":"prev",t:Date.now()};render()};
+  const go=dir=>{const p=at+dir*step;if(p<0||p>=pages.length)return;S.ui.sbPg={...(S.ui.sbPg||{}),[pk]:p};S.ui.sbTurn={k:pk,dir:dir>0?"next":"prev",t:Date.now()};turnLeaf(".sb-book",dir,render,()=>{S.ui.sbTurn=null})};
   const entry=sp=>{const ic=SB_BIG(sp[3]),have=info.has(sp[0]),nx=info.next(sp[0]);
     const sub=!have?"Learn at level "+sp[1]:(rk(sp).replace(/ \(max\)| of \d+/,"")||"Level "+sp[1])+(nx?" \u00b7 next at "+nx:"");
     return h("button",{type:"button",class:"sb-e"+(have?"":" later")+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),cur[0],sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
@@ -8615,7 +8704,7 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   return h("div",{class:"sb-bookwrap"},
     tabs.length>1?h("div",{class:"sb-tabs",role:"group","aria-label":"Schools and trainer"},tabs.map(([nm,gl])=>{const ic=SB_BIG(nm===TR?"inv_misc_book_09":SB_ICON[m.cls+" "+nm]||(gl&&gl[0]||[])[3]);
       return h("button",{type:"button",class:"sb-tab","aria-pressed":String(nm===cur[0]),"aria-label":nm+(gl?", "+gl.length+" abilities":""),title:gl?nm+": "+gl.length+" abilities":tr.upLv.length?"Trainer: more at level "+tr.upLv[0]:"Trainer",
-        onclick:()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true)},ic?h("img",{src:ic,alt:""}):h("i"),h("span",{},SB_SHORT[nm]||nm))})):null,
+        onclick:()=>{const d=tabs.findIndex(g=>g[0]===nm)-tabs.indexOf(cur);if(d)turnLeaf(".sb-book",d,()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true))}},ic?h("img",{src:ic,alt:""}):h("i"),h("span",{},SB_SHORT[nm]||nm))})):null,
     h("div",{class:"pp-book sb-book"+(one?" one":"")+(pages.length>step?" multi":"")+st,...swipeProps(()=>go(-1),()=>go(1),{canPrev:at>0,canNext:at+step<pages.length})},pages.slice(at,at+step).map((pl,i)=>page(pl,at+i))),
     pages.length>step?h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Previous page",onclick:()=>go(-1)},"\u2039 Back"),
       h("span",{class:"small ter",role:"status"},one?"Page "+(at+1)+" of "+pages.length:"Pages "+(at+1)+"\u2013"+(at+2)+" of "+pages.length),
@@ -9291,7 +9380,7 @@ function render(){
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
-  fitNews();hoistNotes(app);
+  fitNews();hoistNotes(app);watchSeals();litTrophies();
   bootDone();
   savePage();
   S.anim=null;
