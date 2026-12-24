@@ -3163,22 +3163,22 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 /* Raids: the next raid's picture (see raidOpening). */
 .page-head.rx{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:1rem 2rem;align-items:end;min-height:min(33rem,72vh);margin-top:-2rem;padding:1.75rem 0 2.25rem;border:0;border-image:none;background:none;overflow:visible}
 .page-head.rx::before{display:none}
-.rx-pic{position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -2rem;overflow:hidden;background:var(--art) 60% 40%/cover;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
-.rx-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 40%;opacity:0;transition:opacity .8s ease}.rx-v.on{opacity:1}
-.rx-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(12 8 14/.84),rgb(12 8 14/.5) 38%,transparent 66%),linear-gradient(transparent 55%,rgb(12 8 14/.6))}
+.rx-pic{position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -2rem;overflow:hidden;background:var(--art) var(--pos,60% 40%)/cover;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.rx-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,60% 40%);opacity:0;transition:opacity .8s ease}.rx-v.on{opacity:1}
+.rx-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(12 8 14/.86),rgb(12 8 14/.62) 36%,transparent 68%),linear-gradient(transparent 50%,rgb(12 8 14/.72))}
 .page-head.rx,.page-head.rx a:not(.btn){color:#f6efe8}
 .rx h1{grid-column:1/-1;align-self:start;display:flex;align-items:center;gap:.625rem;margin:0;font-size:1.375rem;line-height:2rem;color:#f6efe8;border:0}.rx h1::after{display:none}.rx h1 img{border-radius:50%}
 .rx-next{display:flex;flex-direction:column;gap:.5rem;min-width:0;max-width:36rem}.rx-next p{margin:0}
-.rx-when{color:#f0cf95;font-weight:600}
+.rx-next p,.rx h1,.rx .ph-figs{text-shadow:0 1px 10px rgb(8 5 10/.7)}.rx-when{align-self:flex-start;padding:.1875rem .75rem;border-radius:var(--r-pill);background:rgb(12 8 14/.72);color:#f0cf95;font-weight:600}
 .rx h2{margin:0;font:400 clamp(2.25rem,5vw,3.75rem)/1.05 var(--display);font-variant-caps:normal;letter-spacing:0;color:#fff;text-shadow:0 2px 24px rgb(0 0 0/.55);border:0;text-wrap:balance}.rx h2::after{display:none}.rx h2 a{text-decoration:none}
 .rx-d{font-size:1rem;line-height:1.5rem;color:#e6dbd3}.rx-d i{font-style:normal}@media (max-width:480px){.rx-d i{display:none}.rx-d span{display:block}}.rx-roles{margin-top:.25rem!important}
 .rx-acts{display:flex;flex-wrap:wrap;gap:.625rem;margin-top:.75rem}.rx-acts .btn:not(.primary){background:rgb(15 10 12/.62);border-color:rgb(255 255 255/.28);color:#fff}
 .rx .ph-figs{color:#f6efe8}.rx .ph-figs::before{background:radial-gradient(closest-side,rgb(12 8 14/.6),transparent)}.rx .ph-figs b{color:#f0cf95}.rx .ph-figs>span{color:#e6dbd3;border-color:rgb(255 255 255/.22)}
 :root[data-theme="light"] .rx-pic{bottom:-3.25rem;-webkit-mask-image:linear-gradient(#000 calc(100% - 4rem),transparent);mask-image:linear-gradient(#000 calc(100% - 4rem),transparent)}
-:root[data-theme="light"] .page-head.rx{margin-bottom:2rem}:root[data-theme="light"] .rx-pic::after{background:linear-gradient(90deg,rgb(12 8 14/.84),rgb(12 8 14/.5) 38%,transparent 66%),linear-gradient(transparent 45%,rgb(12 8 14/.78))}
+:root[data-theme="light"] .page-head.rx{margin-bottom:2rem}:root[data-theme="light"] .rx-pic::after{background:linear-gradient(90deg,rgb(12 8 14/.86),rgb(12 8 14/.62) 36%,transparent 68%),linear-gradient(transparent 42%,rgb(12 8 14/.82))}
 @media (max-width:900px){.page-head.rx{grid-template-columns:minmax(0,1fr);gap:1.25rem}.rx .ph-figs{padding-top:.25rem}}
-@media (max-width:760px){.page-head.rx{min-height:min(34rem,78svh);padding:1rem 0 1.25rem}:root[data-theme="light"] .rx-pic::after{background:linear-gradient(rgb(12 8 14/.45),transparent 26%,rgb(12 8 14/.3) 45%,rgb(12 8 14/.9))}.rx-pic{background-image:var(--art-sm,var(--art));background-position:56% 40%}.rx-v{object-position:56% 40%}
-  .rx-pic::after{background:linear-gradient(rgb(12 8 14/.45),transparent 26%,rgb(12 8 14/.3) 45%,rgb(12 8 14/.88))}.rx-acts .btn{flex:1 1 auto;min-height:2.75rem}}
+@media (max-width:760px){.page-head.rx{min-height:min(34rem,78svh);padding:1rem 0 1.25rem}:root[data-theme="light"] .rx-pic::after{background:linear-gradient(rgb(12 8 14/.62),rgb(12 8 14/.12) 24%,rgb(12 8 14/.62) 48%,rgb(12 8 14/.86) 74%,rgb(12 8 14/.9))}.rx-pic{background-image:var(--art-sm,var(--art));background-position:var(--pos-sm,56% 40%)}.rx-v{object-position:var(--pos-sm,56% 40%)}
+  .rx-pic::after{background:linear-gradient(rgb(12 8 14/.62),rgb(12 8 14/.12) 24%,rgb(12 8 14/.62) 48%,rgb(12 8 14/.86) 74%,rgb(12 8 14/.88))}.rx-acts .btn{flex:1 1 auto;min-height:2.75rem}}
 /* Small labels in plain words, not spaced capitals: easier to read, and the headings stand out more. Game-styled pieces
    (the news bar, spellbook, character cards) keep theirs. */
 :is(.gt-eb,.label,.rb-h,.pf-kind,.dg-ach-eb,.eyebrow,.rr-eyebrow,.rrc-d,.wk-eb,.cal-w,.stats h3,.hub-eb,.lb-you-k,.gc-hd>span,.nx-tab-d,.pt-grp,.pt-spoon,.ap-k,.chr-when span,.roster-t thead th){text-transform:none!important;letter-spacing:0!important}
@@ -3600,6 +3600,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-24","Raids that move","The Raids page now opens on the next raid's own picture, with who's signed up and the way to join in. Barrow Deeps has drifting mist and lanterns, Onyxia breathes, and leaves fall over Hyjal.","#raids"],
   ["2026-12-24","A fresh look","Wide banners across the top of each page, bigger portraits on the Roster, character pages that open on the character and their numbers, brighter art on Dungeons and Raids, crafters' faces on Professions, headings for who was on today when you sort the Roster by Recently on, and gold where it counts. When a guildie has dinged since your last visit, their level counts up as you scroll to them.","#roster"],
   ["2026-12-23","Join with the Scribe","The guild's own addon is on CurseForge. Install it, play as normal, and your recipes, dungeon runs and drops find their way to the site.","#scribe"],
   ["2026-12-23","Better cards and search","Dinging now shows how far you are from your next card frame and which dungeons just came into range. In the Cards view, tap a card to open it full size. Search finds people by class, forgives small typos and remembers what you opened last.","#roster/cards"],
@@ -7468,9 +7469,10 @@ function pastRaids(){const out=[],days=new Set();
     out.push({t:Math.min(...logs.map(y=>y.start)),day,name:k[0],key,art:dgArt(k[0],true),ids:[...ids],n:ids.size,href:"#raids/day/"+key,logs})}
   return out.sort((a,b)=>b.t-a.t)}
 // The top of Raids: the next raid's own picture, edge to edge, with its name in the calm side of it. Raids in LIVING have a
-// moving copy (drifting mist, flickering lanterns), made from the same loading screen. It loads only once the page is
+// moving copy (mist and lanterns, Onyxia breathing, leaves over Hyjal), made from the same loading screen. It loads only once the page is
 // ready, never with reduced motion or data saver on, and pauses off screen. Without a raid coming up, the usual banner shows.
-const LIVING={"Barrow Deeps":"barrow"};
+// Each: its files in art/living, and which part of the picture to keep in view on a computer and on a phone.
+const LIVING={"Barrow Deeps":["barrow","60% 40%","56% 40%"],"Onyxia's Lair":["onyxia","60% 0%","62% 0%"],"Hyjal Summit":["hyjal","62% 25%","64% 25%"]};
 let liveV=null;
 function livingArt(k){const sm=matchMedia("(max-width:760px)").matches,src=`art/living/${k}${sm?"-sm":""}.mp4`;
   if(matchMedia("(prefers-reduced-motion:reduce)").matches||(navigator.connection||{}).saveData)return null;
@@ -7482,9 +7484,9 @@ function livingArt(k){const sm=matchMedia("(max-width:760px)").matches,src=`art/
   return liveV}
 function raidOpening(){
   const e=((S.raidHelper||{}).events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).sort((a,b)=>a.start-b.start)[0];if(!e)return null;
-  const t=e.start*1000,R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),k=R&&LIVING[R[0]],art=k?`art/living/${k}.webp`:rhArt(e);if(!art)return null;
+  const t=e.start*1000,R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),L=R&&LIVING[R[0]],k=L&&L[0],art=k?`art/living/${k}.webp`:rhArt(e);if(!art)return null;
   const d=Math.round((t-Date.now())/864e5),until=startsIn(t)||"In "+d+" days";
-  return h("div",{class:"page-head rx",style:`--art:url(${art})`+(k?`;--art-sm:url(art/living/${k}-sm.webp)`:"")},h("div",{class:"rx-pic","aria-hidden":"true"},k?livingArt(k):null),
+  return h("div",{class:"page-head rx",style:`--art:url(${art})`+(k?`;--art-sm:url(art/living/${k}-sm.webp);--pos:${L[1]};--pos-sm:${L[2]}`:"")},h("div",{class:"rx-pic","aria-hidden":"true"},k?livingArt(k):null),
     h("h1",{},h("img",{src:"logo.svg",alt:"",width:"32",height:"32"}),"Raids"),
     h("section",{class:"rx-next","aria-labelledby":"rx-h"},h("p",{class:"rx-when"},until),h("h2",{id:"rx-h"},h("a",{href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true}},e.title)),
       h("p",{class:"rx-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)+(inPerth()?"":" your time"),h("i",{}," · "),h("span",{style:"white-space:nowrap"},g.going.length+(R&&R[1]?" of "+R[1]:"")+" signed up")),
