@@ -2263,7 +2263,7 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .chr-big .ea-pic{width:3.25rem;height:3.25rem;color:var(--gilt)}.chr-big .ea-pic svg{width:100%;height:100%;display:block}
 .chr-big h3{font-size:var(--fs-h4);line-height:1.625rem;color:var(--text);text-wrap:pretty}
 .chr-big h3 b{font-weight:400}
-.chr-more{padding:1rem 0;border-top:1px solid var(--sep);display:flex;justify-content:center}
+.chr-more{padding:1rem 0;border-top:1px solid var(--sep);display:flex;justify-content:center;gap:.5rem}
 .chron .hist-mark{margin:.25rem 0}
 @media (max-width:720px){.chr-day{grid-template-columns:minmax(0,1fr);gap:.5rem}.chr-when{position:static;display:flex;align-items:baseline;gap:.625rem}.chr-when b{font-size:var(--fs-h4)}
   .chr-big{grid-template-columns:2.5rem minmax(0,1fr);gap:.75rem;padding:.75rem}.chr-big .ea-pic{width:2.5rem;height:2.5rem}.chr-big h3{font-size:var(--fs-lead);line-height:1.4}}
@@ -2472,11 +2472,11 @@ a.back-link{align-self:flex-start;margin:0}
 .tro-felt{border-radius:var(--r-md);padding:1rem .5rem .75rem;--text:#f3e7d8;--sec:#cdbba9;--ter:#a8948a;color:var(--text);background:radial-gradient(90% 60% at 50% 0,rgb(255 214 150/.12),transparent 70%),radial-gradient(120% 100% at 50% 40%,#3a1218,#1d080c);box-shadow:inset 0 2px 10px rgb(0 0 0/.65),inset 0 0 0 1px rgb(0 0 0/.5)}
 .tro{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem .25rem}
 .tro>li{--ph:5rem}
-.tro-rest>summary{list-style:none;cursor:pointer;margin:.75rem auto 0;width:fit-content;padding:.375rem .75rem;border-radius:var(--r-md);font:600 var(--fs-small) var(--body);color:#e3c38c}.tro-rest>summary::-webkit-details-marker{display:none}
-.tro-rest>summary:focus-visible{outline:2px solid var(--focus)}.tr-less,.tro-rest[open] .tr-more{display:none}.tro-rest[open] .tr-less{display:inline}
+.tro-more{display:block;border:0;background:none;cursor:pointer;margin:.75rem auto 0;min-height:2.5rem;padding:.375rem .875rem;border-radius:var(--r-md);font:600 var(--fs-small) var(--body);color:#e3c38c}
+.tro-more:focus-visible{outline:2px solid var(--focus)}.tro-rest[hidden]{display:none}button.tro-i{border:0;background:none;font:inherit;cursor:pointer;width:100%}
 .tro-rest>.tro{padding-top:.75rem}
 .tro-was-h{margin:1.25rem .25rem 0;padding-top:.875rem;border-top:1px solid rgb(212 166 92/.2);text-align:center;font-size:var(--fs-caption);color:var(--ter)}
-@media (hover:hover) and (pointer:fine){.tro-rest>summary:hover{background:rgb(255 255 255/.06)}}
+@media (hover:hover) and (pointer:fine){.tro-more:hover{background:rgb(255 255 255/.06)}}
 .tro-i{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.125rem;color:var(--text);text-decoration:none;padding:0 .25rem .25rem;border-radius:var(--r-md)}
 .tro-art{position:relative;display:block;height:var(--ph);aspect-ratio:96/104;margin-bottom:.375rem;filter:drop-shadow(0 4px 5px rgb(0 0 0/.55))}
 .tro-art svg{width:100%;height:100%;display:block;overflow:visible}
@@ -3413,6 +3413,13 @@ function sheetDrag(close){let y0=0,t0=0,id=null,el=null,dy=0;
       if(!d){body.append(h("p",{class:"small",style:"margin:0"},"Couldn\u2019t load this one. Open it on Wowhead instead."));return}
       const t=h("div",{class:"whtip tsh-tip"});const tb=h("div",{});tb.innerHTML=cleanTip(d.tooltip);
       t.append(h("div",{class:"hd"},d.icon?h("img",{src:WH_ICON(d.icon),alt:""}):null,tb));body.append(t)})},true);
+  // Trophies: why they have it, in the same sheet.
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("button.tro-i");if(!b)return;close();const d=b.dataset,ic=tipIcon(d.tipIcon||"");
+    const s1=h("div",{class:"tsh",role:"dialog","aria-modal":"true","aria-label":d.tipName},h("div",{class:"tsh-scrim",onclick:close}),
+      h("div",{class:"tsh-panel",...sheetDrag(close)},h("span",{class:"tsh-grab","aria-hidden":"true"}),
+        h("div",{class:"whtip tsh-tip"},h("div",{class:"hd"},ic?h("img",{src:ic,alt:"",referrerpolicy:"no-referrer"}):null,h("div",{},h("b",{class:"wt-name"},d.tipName),h("div",{class:"wt-desc"},d.tipDesc)))),
+        h("div",{class:"tsh-acts"},d.tipHref?h("a",{class:"btn",href:d.tipHref,onclick:close},"See it on Records"):null,h("button",{class:"btn primary",type:"button",onclick:()=>{close();b.focus({preventScroll:true})}},"Close"))));
+    sheet=s1;document.body.append(s1);s1.querySelector(".tsh-acts .primary").focus({preventScroll:true})});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});addEventListener("hashchange",close)})();
 
 /* ---------- state ---------- */
@@ -3660,7 +3667,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 const WHATS_NEW=[
   ["2026-12-24","Raids that move","The Raids page now opens on the next raid's own picture, with who's signed up and the way to join in. Barrow Deeps has drifting mist and lanterns, Onyxia breathes, and leaves fall over Hyjal.","#raids"],
   ["2026-12-24","Less on every page","Character pages show the best bits first: stats, recipes and the levelling graph open when you want them, and trophies have their own case. Roster rows on computers are down to name, level and last seen; professions are in the opened row.","#roster"],
-  ["2026-12-24","Stamps, spellbook and trophies, redrawn","Every dungeon in the Dungeon Passport is now a real stamp with its own picture, sealed in wax with the day you cleared it. Trophies stand on a shelf, and the Spellbook has a tab with an icon for each school.","#roster"],
+  ["2026-12-24","Stamps, spellbook and trophies, redrawn","Every dungeon in the Dungeon Passport is now a real stamp with its own picture, sealed in wax with the day you cleared it. Trophies are medals (point at one, or tap it, to see why it was earned), and the Spellbook has a tab with an icon for each school.","#roster"],
   ["2026-12-24","A fresh look","Wide banners across the top of each page, bigger portraits on the Roster, character pages that open on the character and their numbers, brighter art on Dungeons and Raids, crafters' faces on Professions, headings for who was on today when you sort the Roster by Recently on, and gold where it counts. When a guildie has dinged since your last visit, their level counts up as you scroll to them.","#roster"],
   ["2026-12-23","Join with the Scribe","The guild's own addon is on CurseForge. Install it, play as normal, and your recipes, dungeon runs and drops find their way to the site.","#scribe"],
   ["2026-12-23","Better cards and search","Dinging now shows how far you are from your next card frame and which dungeons just came into range. In the Cards view, tap a card to open it full size. Search finds people by class, forgives small typos and remembers what you opened last.","#roster/cards"],
@@ -5644,7 +5651,7 @@ function viewHistory(){
         return h("section",{class:"chr-day","aria-label":w+", "+dm},h("div",{class:"chr-when","aria-hidden":"true"},h("b",{},w),h("span",{},dm)),
           h("div",{class:"chr-ents"},list.map(x=>[mark(x),isBig(x)?h("div",{class:"chr-big"},eaPic(x.big||"peak"),h("div",{style:"min-width:0"},h("h3",{},x.parts),h("span",{class:"small ter"},time(x.t))))
             :h("div",{class:"hist-row chr-row"},h("span",{style:"min-width:0"},x.parts),h("span",{class:"small ter",style:"white-space:nowrap"},time(x.t)))])))}),
-        days.length>n?h("div",{class:"chr-more"},h("button",{type:"button",class:"btn ghost",onclick:()=>setUi({histDays:n+7})},"Show earlier days")):null)})()
+        days.length>n||n>3?h("div",{class:"chr-more"},days.length>n?h("button",{type:"button",class:"btn ghost",onclick:()=>setUi({histDays:n+7})},"Show earlier days"):null,n>3?h("button",{type:"button",class:"btn ghost",onclick:()=>setUi({histDays:3})},"Show less"):null):null)})()
       :all.length?h("p",{class:"empty"},"Nothing matches. Try another character or show everything."):emptyArt("scroll","Nothing yet. Level up and it starts here.")]}
 
 /* ---------- Weekly recap ---------- */
@@ -6035,7 +6042,7 @@ function recipeFinder(){
   return wrap([picks,kinds,h("p",{class:"small ter",role:"status",style:"margin:0"},count),
     // A long list scrolls in its own box instead of stretching the page (Clark, 19 Dec 2026).
     list.length?h("ul",{class:"rc-list"+(shown.length>5?" pf-scroll":""),...(shown.length>5?{tabindex:"0","aria-label":"Recipes, scrolls",onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}}:{})},shown.map(row)):words.length?h("p",{class:"empty"},"No recipe matches that."):emptyArt("flask","Nothing in reach here yet."),
-    list.length>n?h("div",{},h("button",{class:"btn sm ghost",type:"button",onclick:()=>setUi({pMore:true})},"Show all "+list.length)):null,note])}
+    list.length>20?h("div",{},h("button",{class:"btn sm ghost",type:"button",onclick:()=>setUi({pMore:!u.pMore})},u.pMore?"Show less":"Show all "+list.length)):null,note])}
 // Quick picks under the craft search: [label, search words] or [label, "", profession].
 const RF_PICKS=[["Bags","bag"],["Bandages","bandage"],["Potions","potion"],["Flasks","flask"],["Enchants","enchant"],["Food","","Cooking"]];
 // A whisper to paste in game asking the best-placed guildie to make it.
@@ -8282,29 +8289,43 @@ function trophyArt(x){const el=h("span",{class:"tro-art"+(x.g==="Ex"?" was":""),
     (x.top&&!ex?(x.top==="crown"?`<path class="t-top" d="M35 14 32 1l9 6 7-7 7 7 9-6-3 13z"/>`:`<path class="t-top" d="m48-1 3.7 7.6 8.3 1.2-6 5.9 1.4 8.3-7.4-3.9-7.4 3.9 1.4-8.3-6-5.9 8.3-1.2z"/>`):"")+
     (ex?"":`<text x="48" y="97.5">${x.g}</text>`)+`</svg>`;
   el.append(h("img",{src:WH_ICON(x.ic||"inv_misc_coin_01"),alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>{e.currentTarget.style.visibility="hidden"}}));return el}
-function trophiesOf(m){const out=[],add=(g,l,c,at,href,ic,top)=>out.push({g,l,c,at:at||"",href,ic,top});
-  const now=new Set(titlesOf(m).map(x=>x.k));
-  for(const t of titlesEverOf(m))add(now.has(t.k)?"No.1":"Ex",now.has(t.k)?t.t:t.t,now.has(t.k)?"#f0c58c":"#a6948e",t.since,"#records",titleIcon(t.k),"crown");
-  for(const[k,l]of FIRSTS){const f=(S.firsts||{})[k];if(f&&f.id===m.id&&!f.by)add("1st","First to "+l.replace(/^Level/,"level"),"#e6bc77",f.at,"#records",FIRST_ICON[k]||"achievement_level_"+k.slice(2),"star")}
-  if(+m.level>=60){const p=levelPoints(m).find(x=>x.lv===60);add("60","Level 60","#e0a862",p?new Date(p.t).toISOString():"","","classicon_"+String(m.cls||"").toLowerCase(),"star")}
+const FIRST_WHY={blue:"The first in the guild to get a blue item.",epic:"The first in the guild to get an epic item.",pvp:"The first in the guild to earn a PvP rank.",hk100:"The first in the guild to reach 100 honourable kills.",prof300:"The first in the guild to reach 300 in a profession."};
+function trophiesOf(m){const out=[],add=(g,l,c,at,href,ic,top,why)=>out.push({g,l,c,at:at||"",href,ic,top,why});
+  const now=new Set(titlesOf(m).map(x=>x.k)),board=new Map(titleList().map(x=>[x.k,x]));
+  // Why a title is theirs (what it's for and their number), or who has it now.
+  const titleWhy=k=>{const x=board.get(k);if(!x)return"";const o=x.holder,what=k==="gear"?"Best geared":x.how;
+    if(now.has(k)&&o)return"Number 1 in the guild. "+what+": "+x.fmt(o[1])+".";
+    const mine=x.tied&&x.tied.some(r=>r[0].id===m.id);
+    return what+" in the past. "+(o?"Held now by "+nameOf(o[0])+", with "+x.fmt(o[1])+".":mine?"Now tied for first, so nobody holds it until someone pulls ahead.":x.tied?"Others are tied for first now, so nobody holds it.":"Nobody holds it now.")};
+  for(const t of titlesEverOf(m))add(now.has(t.k)?"No.1":"Ex",now.has(t.k)?t.t:t.t,now.has(t.k)?"#f0c58c":"#a6948e",t.since,"#records",titleIcon(t.k),"crown",titleWhy(t.k));
+  for(const[k,l]of FIRSTS){const f=(S.firsts||{})[k];if(f&&f.id===m.id&&!f.by)add("1st","First to "+l.replace(/^Level/,"level"),"#e6bc77",f.at,"#records",FIRST_ICON[k]||"achievement_level_"+k.slice(2),"star",FIRST_WHY[k]||"The first in the guild to reach level "+k.slice(2)+".")}
+  if(+m.level>=60){const p=levelPoints(m).find(x=>x.lv===60);add("60","Level 60","#e0a862",p?new Date(p.t).toISOString():"","","classicon_"+String(m.cls||"").toLowerCase(),"star","Reached level 60, the highest level.")}
   const pass=passportOf(m).filter(p=>Date.parse(p.at||"")).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)),all=passportOf(m).length;
-  for(const n of[10,20])if(all>=n)add(String(n),n+" dungeons stamped","#7fb6e6",pass[n-1]&&pass[n-1].at,"",n===10?"inv_misc_key_14":"inv_misc_map_01");
-  if(all>=DUNGEONS.length)add("All","Every dungeon stamped","#7fb6e6",pass[pass.length-1]&&pass[pass.length-1].at,"","inv_misc_head_dragon_01","crown");
-  for(const[p,v]of Object.entries(m.profs||{}))if(!CLASS_SKILLS[p]&&+v>=300)add("300","300 "+p,"#ff8000","","",PROF_ICONS[p]);
-  const ep=Object.values(m.gear||{}).find(g=>g&&g.id&&+g.q>=4);if(ep)add("Epic","Wearing an epic","#b968f5","","",ep.icon||"inv_misc_gem_diamond_02");
+  for(const n of[10,20])if(all>=n)add(String(n),n+" dungeons stamped","#7fb6e6",pass[n-1]&&pass[n-1].at,"",n===10?"inv_misc_key_14":"inv_misc_map_01","","Cleared "+n+" different dungeons. "+all+" of "+DUNGEONS.length+" stamped so far.");
+  if(all>=DUNGEONS.length)add("All","Every dungeon stamped","#7fb6e6",pass[pass.length-1]&&pass[pass.length-1].at,"","inv_misc_head_dragon_01","crown","Cleared all "+DUNGEONS.length+" dungeons in the passport.");
+  for(const[p,v]of Object.entries(m.profs||{}))if(!CLASS_SKILLS[p]&&+v>=300)add("300","300 "+p,"#ff8000","","",PROF_ICONS[p],"","Reached 300 in "+p+", the highest skill.");
+  const ep=Object.values(m.gear||{}).find(g=>g&&g.id&&+g.q>=4);if(ep)add("Epic","Wearing an epic","#b968f5","","",ep.icon||"inv_misc_gem_diamond_02","","Has an epic on"+(ep.name?": "+ep.name:"")+".");
   const j=Date.parse(m.joined||""),mo=j?Math.floor((Date.now()-j)/(30.44*864e5)):0;
-  for(const[n,l]of[[12,"A year"],[6,"Six months"],[3,"Three months"],[1,"A month"]])if(mo>=n){add(n===12?"1y":n+"m",l+" in the guild","#c98b8b",new Date(j+n*30.44*864e5).toISOString(),"","inv_misc_pocketwatch_01");break}
+  for(const[n,l]of[[12,"A year"],[6,"Six months"],[3,"Three months"],[1,"A month"]])if(mo>=n){add(n===12?"1y":n+"m",l+" in the guild","#c98b8b",new Date(j+n*30.44*864e5).toISOString(),"","inv_misc_pocketwatch_01","","In the guild since "+new Date(j).toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"})+".");break}
   return out}
 function trophyCard(m){if(m.isAlt)return null;const l=trophiesOf(m);if(!l.length)return null;
   // What they hold and have earned comes first. Titles they've lost sit in one line underneath.
   const now=l.filter(x=>x.g!=="Ex"),was=l.filter(x=>x.g==="Ex");
-  const list=(a,c)=>h("ul",{class:"tro"+c},a.map(x=>h("li",{},h(x.href?"a":"span",{class:"tro-i",href:x.href||null},trophyArt(x),h("span",{class:"tro-l"},x.l),x.at?h("span",{class:"tro-d"},dayMonth(x.at)):null))));
+  // Why they have it shows on hover, and in a sheet from the bottom when tapped (see the two tooltip blocks near the top).
+  const touch=!matchMedia("(hover: hover)").matches;
+  const one=x=>{const kids=[trophyArt(x),h("span",{class:"tro-l"},x.l),x.at?h("span",{class:"tro-d"},dayMonth(x.at)):null,h("span",{class:"visually-hidden"},". "+x.why)];
+    const tip={class:"tro-i","data-tip-name":x.l,"data-tip-desc":x.why,"data-tip-icon":WH_ICON(x.ic||"inv_misc_coin_01")};
+    return touch?h("button",{type:"button",...tip,"data-tip-href":x.href||null},kids):h(x.href?"a":"span",{...tip,href:x.href||null},kids)};
+  const list=(a,c)=>h("ul",{class:"tro"+c},a.map(x=>h("li",{},one(x))));
   // The first six are on show; the rest, and titles they've lost, open under them.
   const top=now.slice(0,6),rest=now.slice(6),left=rest.length+was.length;
+  // One button under the case opens and closes them, so Show less is always at the end of what it hides.
+  const more=h("div",{class:"tro-rest",id:"tro-rest"},rest.length?list(rest," now"):null,was.length?[h("p",{class:"tro-was-h"},"Titles held before"),h("div",{class:"tro-was"},list(was,""))]:null);
+  const btn=h("button",{type:"button",class:"tro-more","aria-controls":"tro-rest",onclick:()=>{set(more.hidden);if(more.hidden)btn.closest(".tro-card").scrollIntoView({block:"nearest"})}});
+  const set=on=>{S.ui.troWas=on;more.hidden=!on;btn.setAttribute("aria-expanded",String(on));btn.textContent=on?"Show less":"Show all"};set(!!S.ui.troWas);
   return h("section",{class:"card tro-card","aria-labelledby":"tro-h"},h("div",{class:"spread"},h("h2",{id:"tro-h"},"Trophies"),h("span",{class:"small ter"},String(now.length))),
     h("div",{class:"tro-case"},h("div",{class:"tro-felt"},top.length?list(top," now"):null,
-      left?h("details",{class:"tro-rest",open:!!S.ui.troWas||null,ontoggle:e=>{S.ui.troWas=e.target.open}},h("summary",{},h("span",{class:"tr-more"},"Show all"),h("span",{class:"tr-less"},"Show fewer")),
-        rest.length?list(rest," now"):null,was.length?h("p",{class:"tro-was-h"},"Titles held before"):null,was.length?h("div",{class:"tro-was"},list(was,"")):null):null)))}
+      left?[more,btn]:null)))}
 
 /* ---------- Records: arrows since Monday, who's closest, and title history ---------- */
 // Where each board stood on Monday, worked out from what's saved: kills from the weekly count, levels from each
