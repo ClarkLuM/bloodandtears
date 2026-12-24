@@ -1874,6 +1874,9 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
 .roster-t tr.r-row.mine:not(.lvup){border-color:color-mix(in srgb,var(--accent-text) 45%,transparent)}
 /* By class: each group headed with its colour */
 .roster-t tr.r-group.r-cls>td{display:block;margin-top:.25rem;padding:.625rem 1rem;border-radius:var(--r-xl);background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 18%,transparent),transparent 70%);box-shadow:inset 3px 0 0 var(--cc);text-transform:none;letter-spacing:0;font-size:var(--fs-body);color:var(--text)}
+.roster-t tr.r-group.r-when{margin-top:1rem}.roster-t tr.r-group.r-when:first-child{margin-top:0}
+.roster-t tr.r-group.r-when>td{padding:.25rem;font:400 1.125rem/1.5rem var(--display,serif);letter-spacing:0;text-transform:none;color:var(--text)}
+.r-when-n{font:400 var(--fs-body-sm)/1 var(--body);color:var(--ter)}
 .r-cls .r-group-in svg,.r-cls .r-group-in img{width:1.25rem;height:1.25rem}
 .r-cls-n{font:400 var(--fs-lead)/1.5rem var(--display);color:color-mix(in srgb,var(--cc) 80%,#fff)}
 :root[data-theme="light"] .r-cls-n{color:color-mix(in srgb,var(--cc) 40%,var(--c-r-1))}
@@ -3569,7 +3572,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-24","A fresh look","Wide banners across the top of each page, bigger portraits on the Roster, character pages that open on the character and their numbers, brighter art on Dungeons and Raids, crafters' faces on Professions, and gold where it counts. When a guildie has dinged since your last visit, their level counts up as you scroll to them.","#roster"],
+  ["2026-12-24","A fresh look","Wide banners across the top of each page, bigger portraits on the Roster, character pages that open on the character and their numbers, brighter art on Dungeons and Raids, crafters' faces on Professions, headings for who was on today when you sort the Roster by Recently on, and gold where it counts. When a guildie has dinged since your last visit, their level counts up as you scroll to them.","#roster"],
   ["2026-12-23","Join with the Scribe","The guild's own addon is on CurseForge. Install it, play as normal, and your recipes, dungeon runs and drops find their way to the site.","#scribe"],
   ["2026-12-23","Better cards and search","Dinging now shows how far you are from your next card frame and which dungeons just came into range. In the Cards view, tap a card to open it full size. Search finds people by class, forgives small typos and remembers what you opened last.","#roster/cards"],
   ["2026-12-23","Easier on your phone","Pop-ups have a close button that stays put, and Save is always in reach. On the raid calendar you can tap the whole day, past nights show who really came, and raid pages say if you're going. The site also opens faster on mobile data. Character cards, and the gear and professions pictures, have a new look too.","#raids"],
@@ -3858,6 +3861,10 @@ function rosterList(){
     class:(a,b)=>String(a.cls||"~").localeCompare(String(b.cls||"~")),seen:(a,b)=>(Date.parse(seenOf(b))||0)-(Date.parse(seenOf(a))||0),recent:(a,b)=>lastDing(b)-lastDing(a)}[u.rSort||"level-desc"]||(()=>0);
   // Your own characters sit at the top, whatever the sort.
   return{list:S.members.filter(keep).sort((a,b)=>(isMine(b)-isMine(a))||(isPinned(b)-isPinned(a))||by(a,b)||nameOf(a).localeCompare(nameOf(b)))}}
+// Which "Recently on" heading someone sits under, by the viewer's own calendar.
+function seenGroup(m){const t=Date.parse(seenOf(m)||"");if(!t)return"Not seen yet";if(Date.now()-t<36e5)return"On in the last hour";
+  const d0=new Date();d0.setHours(0,0,0,0);const y0=new Date(d0);y0.setDate(y0.getDate()-1);
+  return t>=+d0?"On today":t>=+y0?"Yesterday":Date.now()-t<7*864e5?"In the last week":"Before that"}
 // When they last went up a level (from their journey), for the Recently levelled sort.
 const lastDing=m=>Math.max(0,...(Array.isArray(m.journey)?m.journey:[]).filter(j=>/^Reached level \d+/.test(String(j.t||""))).map(j=>Date.parse(j.at||"")||0));
 function rosterFilters(){
@@ -4061,7 +4068,11 @@ function viewRoster(){
         const quiet=filtered?[]:inG.filter(m=>!isMine(m)&&!isPinned(m)&&!(Date.now()-Date.parse(seenOf(m)||"")<QUIET_MS)),fold=quiet.length>3&&quiet.length<inG.length,near=fold?inG.filter(m=>!quiet.includes(m)):inG;
         const quietRow=fold?h("tr",{class:"r-group r-quiet"},h("td",{colspan:"5"},h("button",{type:"button","aria-expanded":String(!!u.rQuiet),onclick:()=>setUi({rQuiet:!u.rQuiet})},
           "Not seen for 2 weeks",h("span",{},String(quiet.length)),h("i",{"aria-hidden":"true"})))):null;
-        body=[...near.flatMap(row),...(fold?[quietRow,...(u.rQuiet?quiet.flatMap(row):[])]:[]),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"5"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
+        // Sorted by Recently on, small headings say when. Your own characters and pinned friends stay on top without one.
+        const top=m=>isMine(m)||isPinned(m),heads=ms=>{if(u.rSort!=="seen")return ms.flatMap(row);
+          const n=new Map();for(const m of ms)if(!top(m))n.set(seenGroup(m),(n.get(seenGroup(m))||0)+1);let last="";
+          return ms.flatMap(m=>{const g=top(m)?"":seenGroup(m),hd=g&&g!==last?[h("tr",{class:"r-group r-when"},h("td",{colspan:"5"},h("span",{class:"r-group-in"},g,h("span",{class:"r-when-n"},String(n.get(g))))))]:[];last=g||last;return[...hd,...row(m)]})};
+        body=[...heads(near),...(fold?[quietRow,...(u.rQuiet?quiet.flatMap(row):[])]:[]),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"5"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
   const empty=h("div",{class:"card"},h("h3",{},total?"Nobody matches":"No one's on the roster yet"),
     total?h("p",{class:"sub"},"Try fewer filters, or a different search."):emptyArt("banner",h("p",{class:"sub"},"The guild list from the armory fills this in within the hour.")),total?h("div",{},h("button",{class:"btn sm",type:"button",onclick:clear},"Clear filters")):null);
   const results=!list.length?empty:view==="cards"?[cardOfWeek(),h("div",{class:"binder"},list.map(binderIt))]
