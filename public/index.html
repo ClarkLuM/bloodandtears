@@ -62,26 +62,17 @@
 
 /* Simpler Professions page (19 Dec 2026): finder and Who Has What side by side, quick picks, one line per profession. */
 .pf-two{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;align-items:start}
-@media (min-width:900px){.pl-list{columns:2;column-gap:2.5rem}.pl-row{break-inside:avoid}.pl-row:nth-child(7){border-top:0}}
 .rf-picks{display:flex;flex-wrap:wrap;gap:.375rem}
 .rf-pick{padding:.3125rem .75rem;border-radius:var(--r-pill);border:1px solid color-mix(in srgb,var(--gilt) 45%,var(--sep));background:none;color:var(--accent-text);font:600 var(--fs-small) var(--body);cursor:pointer}
 .rf-pick[aria-pressed="true"]{background:color-mix(in srgb,var(--gilt) 18%,transparent);color:var(--text)}
 @media (hover:hover) and (pointer:fine){.rf-pick:hover{border-color:var(--gilt)}}
 .rc-wh{margin-left:auto}
-.pl{gap:.5rem}.pl-list{list-style:none;margin:0;padding:0}
-.pl-row{border-top:1px solid var(--sep)}.pl-row:first-child{border-top:0}
-.pl-sum{display:grid;grid-template-columns:1.25rem auto minmax(0,1fr) auto 2.25rem;align-items:center;gap:.625rem;width:100%;min-height:2.75rem;padding:.25rem 0;background:none;border:0;color:var(--text);font:inherit;text-align:left;cursor:pointer}
-.pl-sum:disabled{cursor:default}.pl-ic{display:block;width:1.25rem;height:1.25rem}.pl-ic .prof-ic{width:1.25rem;height:1.25rem;border-radius:var(--r-sm)}
-.pl-sum b{font-weight:600}.pl-who{color:var(--ter);font-size:var(--fs-small);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl-v{font-weight:600;font-variant-numeric:tabular-nums}.pl-v.max{color:var(--gold-hi)}
-.pl-row.open .pl-chev::before{transform:rotate(-135deg);margin-top:.25rem}
-@media (hover:hover) and (pointer:fine){.pl-sum:not(:disabled):hover{background:var(--subtle)}}
-.pl-ppl{padding:.25rem 0 .875rem 1.875rem}
+.pl{gap:.75rem}
 
 /* Long lists on Professions scroll in their own box; open dungeons fold Who's Been and Out-levelled away (19 Dec 2026). */
 .pf-scroll{max-height:30rem;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--b-def) transparent;padding-right:.375rem;
   -webkit-mask:linear-gradient(#000 calc(100% - 2.5rem),transparent);mask:linear-gradient(#000 calc(100% - 2.5rem),transparent)}
-.pl-ppl.pf-scroll{max-height:14rem}.pf-scroll.at-end{-webkit-mask:none;mask:none}.pf-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.pf-scroll.at-end{-webkit-mask:none;mask:none}.pf-scroll:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .dg-drop>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:.5rem;min-height:2.25rem}
 .dg-drop>summary::-webkit-details-marker{display:none}
 .dg-drop>summary::before{content:"";width:.4375rem;height:.4375rem;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform var(--dur-2) ease;color:var(--ter)}
@@ -246,8 +237,8 @@ h1,h2,h3{text-wrap:balance}
 html{-webkit-tap-highlight-color:transparent}
 /* Holding a button down doesn't select its words, and the big tappable cards answer the press too. */
 button,summary,nav.bottom a{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-:is(.rs-bar,.rs-hero,a.rp-t,a.rrc,a.cal-row,a.cl-row,a.rec-craft,a.ap-p,.pl-sum,.dg-name,.tro-i,.sj-get a,.rs-last):active{scale:.985}
-@media (prefers-reduced-motion:reduce){:is(.rs-bar,.rs-hero,a.rp-t,a.rrc,a.cal-row,a.cl-row,a.rec-craft,a.ap-p,.pl-sum,.dg-name,.tro-i,.sj-get a,.rs-last):active{scale:none}}
+:is(.rs-bar,.rs-hero,a.rp-t,a.rrc,a.cal-row,a.cl-row,a.rec-craft,a.ap-p,.pfc-b,.dg-name,.tro-i,.sj-get a,.rs-last):active{scale:.985}
+@media (prefers-reduced-motion:reduce){:is(.rs-bar,.rs-hero,a.rp-t,a.rrc,a.cal-row,a.cl-row,a.rec-craft,a.ap-p,.pfc-b,.dg-name,.tro-i,.sj-get a,.rs-last):active{scale:none}}
 a,button,summary,label,select,[role="button"]{touch-action:manipulation}
 .btn,.seg button,.r-x,.chip,.q-chip,.hot-btn,.tt-tab,.zm-day,.dg-tabs a,nav.bottom a,details.more summary{transition:transform var(--dur-2) cubic-bezier(.23,1,.32,1),background-color var(--dur-2),border-color var(--dur-2),color var(--dur-2)}
 .btn:active:not([disabled]),.seg button:active,.r-x:active,.chip:active,.q-chip:active,.hot-btn:active,.tt-tab:active,.zm-day:active,.dg-tabs a:active,nav.bottom a:active,details.more summary:active{transform:scale(.97)}
@@ -359,9 +350,6 @@ td .l2{display:block;font-size:var(--fs-caption);line-height:1rem;color:var(--te
 .profile .col-wide{grid-column:1/-1}
 .profile .col{display:flex;flex-direction:column;gap:1rem;min-width:0}
 @media (max-width:900px){.profile{grid-template-columns:minmax(0,1fr)}.profile .col{display:contents}.profile .col>*{order:var(--o,50)}}
-.journey{display:flex;flex-direction:column}
-.journey div{display:flex;justify-content:space-between;gap:.75rem;padding:.5rem 0;border-top:1px solid var(--sep)}
-.journey div:first-child{border-top:0}
 
 /* Dialog */
 dialog{border:1px solid var(--b-sub);border-radius:var(--r-xl);background:var(--overlay);color:var(--text);padding:0;width:min(40rem,calc(100vw - 2rem));max-height:calc(100vh - 3rem);max-height:calc(100dvh - 3rem);box-shadow:0 1px 2px rgb(0 0 0 / .27),0 4px 12px rgb(0 0 0 / .23)}
@@ -2925,8 +2913,7 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 /* Professions: the profession filter gets its own line under the search, and the arrows stay inside the page. */
   .rf .r-top{flex-wrap:wrap}.rf .r-top .r-search{flex:1 1 100%!important}
   .rf .r-sort{display:flex;flex:1 1 100%;width:auto;height:auto;border:0;background:none;place-items:initial;align-items:center;gap:.75rem}
-  .rf .r-sort select{position:static;opacity:1;flex:1;width:auto!important;height:2.75rem;font-size:1rem}
-  .pl-sum{grid-template-columns:1.25rem auto minmax(0,1fr) auto 2.75rem}}
+  .rf .r-sort select{position:static;opacity:1;flex:1;width:auto!important;height:2.75rem;font-size:1rem}}
 /* Title tiles show the whole title and holder at every width. */
 .hot-txt b,.hot-txt>span{white-space:normal;overflow:visible;text-overflow:clip}
 @media (min-width:1101px){.hot-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -3001,7 +2988,7 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 :root[data-theme="light"] .dg-grid .dg-item:not(.open) .dg-name{text-shadow:0 1px 3px rgb(255 255 255/.8)}
 .dg-been{margin-left:auto;font-size:var(--fs-caption);font-weight:600;color:#a9d6a0}:root[data-theme="light"] .dg-been{color:#23603a}
 .dg-item .dg-you{margin-left:auto}
-.dg-x,.pl-chev{border-color:transparent}
+.dg-x{border-color:transparent}
 /* An open dungeon: its loading screen is the heading (no second name above it), with the arrow on the picture. */
 @media (min-width:900px){.dg-grid{grid-auto-flow:dense}}
 .dg-item.has-art.open .dg-sum{position:absolute;z-index:2;top:1.25rem;right:1.75rem;left:auto;width:auto;min-height:0;padding:0 0 0 .75rem!important;display:flex;align-items:center;gap:.25rem;border-radius:var(--r-pill);background:rgb(12 6 6/.78)!important}
@@ -3216,11 +3203,6 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 .rn-hero{isolation:isolate;overflow:visible;border:0;background:none;padding:1.25rem 0 1.5rem}
 .rn-hero::after{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -1.5rem;pointer-events:none;background:linear-gradient(90deg,var(--base) 12%,color-mix(in srgb,var(--base) 55%,transparent) 48%,color-mix(in srgb,var(--base) 12%,transparent) 78%,color-mix(in srgb,var(--base) 45%,transparent)),var(--art,none) center 35%/cover;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
 /* Professions: who can craft it, by face. */
-.pl-sum{grid-template-columns:1.75rem auto minmax(0,1fr) auto 2.25rem;min-height:3.25rem;gap:.75rem;border-radius:var(--r-md)}
-.pl-ic,.pl-ic .prof-ic{width:1.75rem;height:1.75rem}
-.pl-who{display:flex;align-items:center;justify-content:flex-end;gap:.625rem;padding-left:3px}.pl-n{overflow:hidden;text-overflow:ellipsis;order:-1}
-.pl-fs{display:flex;flex:none;padding:3px}.pl-fs .crew-f{width:1.5rem;height:1.5rem;font-size:.5625rem}.pl-fs .crew-f+.crew-f{margin-left:-.375rem}
-@media (max-width:480px){.pl-n{display:none}}
 /* Guild History: the days hang off one gold thread. */
 @media (min-width:721px){.chr-day{position:relative;border-top:0}.chr-ents{position:relative;padding-left:2rem}
   .chr-day::before{content:"";position:absolute;left:11.25rem;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--gilt) 32%,transparent)}
@@ -3311,6 +3293,54 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 @media (prefers-reduced-motion:no-preference){.r-more.opening .rd-scene img{animation:rd-in var(--dur-5) var(--ease-out)}}
 @keyframes rd-in{from{opacity:0;translate:1rem 0}}
 
+/* Professions as picture cards (25 Dec 2026): the crafter in a scene, the name and best skill under it. */
+.pfc-grid{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:dense;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}
+@media (min-width:760px){.pfc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}}@media (min-width:1100px){.pfc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pfc{min-width:0;overflow:hidden;background:var(--raised);border:1px solid color-mix(in srgb,var(--sep) 80%,transparent);border-radius:var(--r-xl);box-shadow:0 1px 2px rgb(0 0 0/.28)}.pfc.open{grid-column:1/-1}
+.pfc-b{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:100%;height:100%;cursor:pointer}.pfc-b:disabled{cursor:default}.pfc.open .pfc-b{height:auto}
+.pfc-b:focus-visible{outline:2px solid var(--focus);outline-offset:-3px;border-radius:var(--r-xl)}
+.pfc-art{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:radial-gradient(50% 80% at 72% 60%,color-mix(in srgb,var(--cc) 30%,transparent),transparent),var(--art) 50% 40%/cover,var(--frame-bg)}
+.pfc-art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,color-mix(in srgb,var(--raised) 75%,transparent))}
+.pfc-art img{position:absolute;right:-8%;top:0;width:80%;height:100%;object-fit:cover;object-position:50% 34%;transform:scale(1.3);transform-origin:50% 34%;filter:drop-shadow(0 4px 10px rgb(0 0 0/.6))}
+.pfc-t{position:relative;display:grid;gap:.125rem;padding:.5rem .875rem .875rem}
+.pfc-ic{position:absolute;left:.75rem;top:-2.125rem;width:2.5rem;height:2.5rem}.pfc-ic .prof-ic{display:block;width:2.5rem;height:2.5rem;border-radius:var(--r-md);box-shadow:0 0 0 1px #1a0f0d,0 0 0 2px var(--gilt),0 4px 10px rgb(0 0 0/.5)}
+.pfc-t b{font:400 var(--fs-h5,1.0625rem)/1.3 var(--display);overflow-wrap:anywhere}.pfc-w{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;font-size:var(--fs-small);color:var(--sec);min-width:0}
+.pfc-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfc-v{font-weight:600;color:var(--text);font-variant-numeric:tabular-nums}.pfc-v.max{color:var(--gold-hi)}
+.pfc-you{position:absolute;top:.5rem;left:.5rem;padding:.125rem .5rem;border-radius:var(--r-pill);background:rgb(12 8 7/.82);color:var(--frame-gold);font-size:var(--fs-micro);font-weight:600}
+.pfc.open .pfc-art{aspect-ratio:auto;height:11rem}.pfc.open .pfc-art img{width:24rem;right:4%}.pfc.open .pfc-t b{font-size:var(--fs-h3)}.pfc.open .pfc-w{justify-content:flex-start;gap:.75rem}
+.pfc-ppl{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem 2rem;padding:.25rem .875rem 1rem}@media (min-width:640px){.pfc-ppl{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1000px){.pfc-ppl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pfc-ppl.pf-scroll{max-height:20rem}.pfc-ppl .pt-p.spoon{opacity:1}:root[data-theme="light"] .pfc-ppl .pt-t a{color:color-mix(in srgb,var(--cc) 30%,var(--c-pt-1))}
+@media (max-width:640px){.pfc:not(.open) .pfc-m{display:none}.pfc-t{padding:.5rem .75rem .75rem}.pfc-ic{left:.625rem}.pfc.open .pfc-art{height:8.5rem}.pfc.open .pfc-art img{width:70%;right:0}}
+@media (hover:hover) and (pointer:fine){.pfc:not(.open):has(.pfc-b:not(:disabled):hover){border-color:var(--gilt)}}
+/* Levelling: the climb in a dark frame, in the class colour, up to their face. */
+.lv-chart{container-type:inline-size;--ln:color-mix(in srgb,var(--cc) 78%,#fff);padding:.5rem;border:1px solid var(--frame-line);border-radius:var(--r-lg);background:radial-gradient(70% 90% at 100% 0,color-mix(in srgb,var(--cc) 16%,transparent),transparent),var(--frame-sunken)}
+.lv-chart .lv-g{stroke:var(--frame-line);opacity:.7}.lv-chart .lv-ax{fill:var(--frame-text-3)}.lv-chart .lv-bl{fill:var(--frame-gold);font-weight:700}
+.lv-chart .lv-l1{stroke:var(--ln)}.lv-chart .lv-l2{stroke:var(--frame-text-3)}.lv-chart .lv-mk{fill:var(--frame-sunken);stroke:var(--ln)}.lv-chart .lv-now{fill:var(--frame-sunken);stroke:var(--ln)}
+.lv-chart .lv-dg{fill:var(--frame-gold);stroke:var(--frame-sunken)}.lv-chart .lv-best{fill:color-mix(in srgb,var(--frame-gold) 11%,transparent)}
+@container (max-width:27rem){.lv-chart .lv-ax{font-size:16px}}
+.lv-f0{stop-color:var(--cc);stop-opacity:.38}.lv-f1{stop-color:var(--cc);stop-opacity:.02}
+.lv-stats b{font:400 var(--fs-h3)/1.2 var(--display)}
+/* Journey: a marker for each step, on a line that runs down the day. */
+.journey{list-style:none;margin:0;padding:0 0 .25rem}.jr{position:relative;display:flex;align-items:center;gap:.75rem;min-height:3rem;padding:.25rem 0}
+.jr::before{content:"";position:absolute;left:calc(1rem - .5px);top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--gilt) 38%,transparent)}.jr:first-child::before{top:50%}.jr:last-child::before{bottom:50%}.jr:only-child::before{display:none}
+.jr-m{position:relative;flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--raised) 50%/cover;box-shadow:0 0 0 1px color-mix(in srgb,var(--gilt) 60%,transparent)}
+.jr-m.lv{font:400 var(--fs-body-sm)/1 var(--display);color:var(--accent-text)}
+.jr-t{flex:1;min-width:0;display:grid;gap:.0625rem;font-size:var(--fs-body-sm);line-height:1.35}.jr-t>b{font-weight:600}.jr-t.it{padding-left:2.75rem}.jr-s{color:var(--ter);font-size:var(--fs-caption)}
+.jr-t .item-link{position:static;text-shadow:none;overflow-wrap:anywhere}.jr-t .item-ic{position:absolute;left:0;top:50%;translate:0 -50%;width:2rem;height:2rem;margin:0;border-radius:var(--r-md)}
+.jr>.btn{border-color:transparent;background:none;color:var(--ter)}
+/* Pop-ups with a picture at the top. */
+#dlgForm>.dlg-hero{position:relative;margin:-1.5rem -1.5rem 0;padding:4.25rem 4rem 1rem 1.5rem;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--overlay) 62%,transparent) 48%,var(--overlay) 97%),var(--art) 50% 35%/cover}
+.dlg-hero h2{margin:0;font-size:1.75rem!important;line-height:2.125rem!important;outline:none}.dlg-hero p{margin:.125rem 0 0;font-size:var(--fs-body-sm);color:var(--text)}
+#dlgForm:has(>.dlg-hero){gap:1rem}
+#dlgForm>.wn>.wn-list:first-child{padding-right:0}.wn-list li{grid-template-columns:4.5rem minmax(0,1fr);gap:.875rem;padding:.875rem 0}.wn-list li:first-child{padding-top:0}.wn-pic{height:3.25rem;border-radius:var(--r-md);background-size:cover;background-position:50% 40%;box-shadow:0 0 0 1px var(--sep)}
+.wn-ft{display:flex;gap:.75rem;align-items:baseline;margin-top:.25rem}.wn-list time{padding:0}
+.cl-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:.5rem}
+.cl-n{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:.75rem;min-height:3.5rem;padding:.5rem .75rem;border:1px solid var(--sep);border-radius:var(--r-lg);background:var(--raised);cursor:pointer;min-width:0}
+.cl-n .crew-f{flex:none;width:2.25rem;height:2.25rem}.cl-n span:last-child{display:grid;min-width:0}.cl-n b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-n small{font-size:var(--fs-caption);color:var(--ter)}
+.cl-n:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media (hover:hover) and (pointer:fine){.cl-n:hover{border-color:var(--cc)}}.cl-n:active{scale:.985}
+/* An address that leads nowhere. */
+.lost{display:grid;justify-items:center;align-content:center;gap:.75rem;min-height:min(30rem,64vh);margin-top:1.5rem;padding:3rem 1.5rem;border-radius:var(--r-xl);border:1px solid var(--frame-line);text-align:center;color:var(--frame-text);background:radial-gradient(70% 80% at 50% 50%,rgb(15 10 9/.86),rgb(15 10 9/.45)),var(--art) 50%/cover,var(--frame-bg)}
+.lost h1{margin:0;font-size:var(--fs-h1);color:var(--frame-text);background:none;padding:0;text-wrap:balance}.lost p{margin:0 0 .75rem;max-width:26rem;color:var(--frame-text)}
 /* Ease of use and feel (25 Dec 2026). Everything that can be pressed gives a little, and folds light up under the mouse. */
 .whtip{animation:tip-in 125ms var(--ease-out)}.whtip.now,.tsh-tip{animation:none}@keyframes tip-in{from{opacity:0}}
 :is(details>summary,.sb-tab,.sb-e,.tt-cell,.gslot,a.cal-ev,.qt-q,.og-pic,.rf-pick,.feed-go,.cm-tog):active{scale:.98}
@@ -3348,6 +3378,22 @@ function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;
   d.className="boot-help bar";d.setAttribute("role","alert");d.innerHTML='<p style="margin:0">Can\'t reach the site right now. Check your internet, then try again.</p><button type="button" class="btn primary">Try again</button>';
   d.querySelector("button").onclick=()=>location.reload();document.body.append(d)}
 setTimeout(bootHelp,15000);addEventListener("DOMContentLoaded",()=>{if(!navigator.onLine)setTimeout(bootHelp,3000)});
+</script>
+<script>
+// What a first visit asks for (see firstLook): just what the Roster's rows show with the guild's own list, and then everyone in full.
+function btAsk(project,token){const FIELDS=["char","first","last","cls","race","gender","role","role2","spec","level","main","profs","owners","createdAt","updatedAt","fromGuild","visitedAt","played","joined","titlePick","banner","link","altOf","quiet",
+  ...["avatar","render","bg","fallbackBg","fallbackFg","gender","level","hk","hkWeek","ilvl","guild","at","updated","rank","spec"].map(k=>"armory."+k)];
+  const get=async(p,o)=>{const x=await fetch("https://firestore.googleapis.com/v1/projects/"+project+"/databases/(default)/documents"+p,{headers:{Authorization:"Bearer "+token},...o});if(!x.ok)throw new Error(String(x.status));return x.json()};
+  const look=Promise.all([get(":runQuery",{method:"POST",body:JSON.stringify({structuredQuery:{from:[{collectionId:"members"}],select:{fields:FIELDS.map(fieldPath=>({fieldPath}))}}})}),get("/guild/roster")]),full=get("/members?pageSize=300");look.catch(()=>{});full.catch(()=>{});return{look,full}}
+</script>
+<!-- A first visit to the Roster signs in and asks for that copy while the rest of this page is still arriving, so it's there
+     by the time the page can show it. Anyone who's been before, or is opening another page, skips this. -->
+<script type="module" async>
+try{if(localStorage.getItem("lg-been")!=="1"&&/^(#(roster)?)?$/.test(location.hash)){
+  const F="https://www.gstatic.com/firebasejs/10.12.2/firebase-",[a,b,c]=await Promise.all([import(F+"app.js"),import(F+"auth.js"),import("./firebase-config.js")]);
+  if(!c.APP_CHECK_SITE_KEY){const auth=b.getAuth(a.initializeApp(c.firebaseConfig));
+    window.btSign=auth.authStateReady().then(()=>auth.currentUser?{user:auth.currentUser}:b.signInAnonymously(auth));
+    window.btLook=window.btSign.then(async x=>btAsk(c.firebaseConfig.projectId,await x.user.getIdToken()));window.btLook.catch(()=>{})}}}catch(e){}
 </script>
 <!-- Fetched while the rest of this page is still arriving, instead of after it. Same addresses as the imports below. -->
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
@@ -3748,6 +3794,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-25","Professions in pictures","Every profession is now a picture card with its best crafter on the front. Tap one to see everyone who has it. On character pages, the levelling graph and journey have a new look too.","#professions"],
   ["2026-12-25","A new look for opened rows","Tap someone on the Roster and they now stand in their own scene, with their numbers, best gear, professions and talents beside them. Tap a heading to go straight to that part of their page.","#roster"],
   ["2026-12-24","Dungeons in pictures","Every dungeon is now a picture card showing who still needs its stamp, with a tag on the ones that suit you. On the Roster, tap the next raid to see who's coming, or any Guild Feed line to open that person.","#lfg"],
   ["2026-12-24","Seals, pages and quicker taps","Clear a dungeon and its wax seal stamps down in your passport. Passport and spellbook pages turn like a book, trophies catch the light, and pages open much quicker on phones.","#records"],
@@ -3812,16 +3859,19 @@ const WN_LATEST=WHATS_NEW.reduce((a,x)=>x[0]>a?x[0]:a,"");
 const FIRST_VISIT=(()=>{try{return localStorage.getItem("wnSeen")==null&&localStorage.getItem("lg-wn-pg")==null}catch(e){return false}})();
 const wnSeen=()=>{try{let v=localStorage.getItem("wnSeen");if(v==null&&!FIRST_VISIT)return"";if(v==null){v=WN_LATEST;localStorage.setItem("wnSeen",v)}return v}catch(e){return""}};
 const wnFresh=()=>WHATS_NEW.filter(x=>x[0]>wnSeen());
+// The top of a pop-up with a picture: the scene behind its title.
+const dlgHero=(art,title,sub)=>h("div",{class:"dlg-hero",style:`--art:url("art/dungeons/${art}.webp")`},h("h2",{tabindex:"-1"},title),sub?h("p",{},sub):null);
+const WN_ART={roster:"ragefire",char:"barrow",lfg:"blackfathom",raids:"onyxia",records:"spire",professions:"maraudon",history:"lordaeron",scribe:"excavation"};
 function openWhatsNew(){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const seen=wnSeen(),fresh=wnFresh().length;
   const fmt=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
   const done=()=>dlg.close();dlg.addEventListener("close",()=>{try{localStorage.setItem("wnSeen",WN_LATEST)}catch(e){}render()},{once:true});
-  // The last month, newest eight first; the rest wait behind a button.
-  const list=WHATS_NEW.filter(([d])=>Date.now()-Date.parse(d+"T00:00:00+08:00")<30*864e5),item=([d,t,p,href])=>h("li",{},h("time",{datetime:d},fmt(d)),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
-      href?h("a",{href,onclick:()=>done()},"Take a look →"):null)),ul=h("ul",{class:"wn-list"},list.slice(0,8).map(item));
-  f.replaceChildren(h("div",{class:"wn"},h("div",{class:"spread"},h("h2",{style:"margin:0"},"What's New"),h("span",{class:"small ter"},fresh?fresh+(fresh===1?" since you last looked":" since you last looked"):"You're up to date")),
-    ul,list.length>8?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:e=>{ul.append(...list.slice(8).map(item));e.currentTarget.remove()}},"See all "+list.length):null
+  // The last month, newest five first; the rest wait behind a button.
+  const list=WHATS_NEW.filter(([d])=>Date.now()-Date.parse(d+"T00:00:00+08:00")<30*864e5),item=([d,t,p,href])=>h("li",{},h("span",{class:"wn-pic","aria-hidden":"true",style:`background-image:url("art/dungeons/sm/${WN_ART[String(href||"").slice(1).split("/")[0]]||"ragefire"}.webp")`}),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
+      h("div",{class:"wn-ft"},h("time",{datetime:d},fmt(d)),href?h("a",{href,onclick:()=>done(),"aria-label":"Take a look: "+t},"Take a look →"):null))),ul=h("ul",{class:"wn-list"},list.slice(0,5).map(item));
+  const hero=dlgHero("ragefire","What's New",fresh?fresh+" since you last looked":"You're up to date");
+  f.replaceChildren(hero,h("div",{class:"wn"},ul,list.length>5?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:e=>{ul.append(...list.slice(5).map(item));e.currentTarget.remove()}},"See all "+list.length):null
     ),h("div",{class:"dlg-actions"},h("span"),h("button",{type:"button",class:"btn primary",onclick:done},"Got it")));
-  f.onsubmit=e=>e.preventDefault();dlg.showModal()}
+  f.onsubmit=e=>e.preventDefault();dlg.showModal();hero.firstChild.focus()}
 
 /* ---------- Feedback ---------- */
 // "Is the site useful to you?": a small gold-framed card that slides up on a device's second day on the site, 30 seconds in.
@@ -3851,8 +3901,7 @@ function openFeedback(fromCard){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)
   const ta=h("textarea",{id:"fb-text",rows:"5",maxlength:"1000",required:true,placeholder:"What's missing, wrong, confusing or annoying? Or what do you like?"});
   const who=h("select",{id:"fb-who"},h("option",{value:""},"Don't say who"),mine.map(m=>h("option",{value:nameOf(m)},nameOf(m))));if(mine[0])who.value=nameOf(mine[0]);
   const send=h("button",{type:"submit",class:"btn primary"},"Send");
-  f.replaceChildren(h("h2",{style:"margin:0"},"Send Feedback"),
-    h("p",{class:"small ter",style:"margin:0"},"Goes straight to the site's officers. Only they can read it."),
+  f.replaceChildren(dlgHero("excavation","Send Feedback","Goes straight to the site's officers. Only they can read it."),
     h("label",{class:"f"},"Your feedback",ta),
     h("label",{class:"f"},"Sign it as",who),
     h("div",{class:"row",style:"justify-content:flex-end;gap:.5rem"},h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Cancel"),send));
@@ -5593,6 +5642,7 @@ function cardSection(m){
 
 // Journey lines on a character page: "Equipped X" links the item to Wowhead in its quality colour (with the tooltip).
 // Older lines without the item saved are matched to current gear by name.
+const crestPic=()=>h("img",{src:"logo.svg",alt:"",width:"20",height:"20"});
 function journeyText(j,m){const t=String(j.t||""),eq=/^(Equipped|Got) (.+)$/.exec(t);if(!eq)return t;
   const nm=eq[2],it=j.item&&j.item.id?{...j.item,name:nm}:Object.values(m.gear||{}).find(g=>g&&g.name===nm);
   return[eq[1]+" ",itemRef(nm,it)]}
@@ -6759,6 +6809,9 @@ function titleChooser(m){if(!canEdit(m))return null;const held=titlesOf(m),past=
 const titleTags=m=>{const l=titlesOf(m);if(!l.length)return null;const tag=x=>{const rg=reignOf(x.k,m.id);return h("a",{class:"title-tag"+(titleNew(m,x.k)?" shine":""),href:"#records",title:"Top of the guild in "+x.board.toLowerCase()+(rg?" · "+rg.text.toLowerCase():"")},h("span",{class:"title-ic","aria-hidden":"true"}),x.t,rg&&rg.weeks>=1?h("small",{class:"title-wk"},rg.weeks+(rg.weeks===1?" wk":" wks")):null)};
   return h("div",{class:"titles"},l.slice(0,3).map(tag),l.length>3?h("a",{class:"title-tag more",href:"#records",title:l.slice(3).map(x=>x.t).join(", ")},"+"+(l.length-3)+" more"):null)};
 
+// The scene behind each profession's card: ferns for herbs, a forge for blacksmithing, the sea floor for fishing.
+const PF_ART={Herbalism:"wailing",Mining:"shapers",Skinning:"blackmaw",Alchemy:"maraudon",Blacksmithing:"brd",Enchanting:"barrow",
+  Engineering:"gnomeregan",Leatherworking:"excavation",Tailoring:"scarlet",Cooking:"thanes","First Aid":"hyjal",Fishing:"drowned"};
 function viewProfessions(){
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)!=="former");
   const by={};for(const m of chars)for(const[p,sk]of Object.entries(m.profs||{}))if(+sk>0)(by[p]=by[p]||[]).push({m,sk:+sk||0});
@@ -6769,17 +6822,24 @@ function viewProfessions(){
     h("span",{class:"pt-t"},x.pl<=3&&!spoon?medal(x.pl):null,classIcon(x.m.cls),charLink(x.m),isMine(x.m)?h("span",{class:"pt-you"},"(you)"):null,h("span",{class:"pt-v"+(x.sk>=300?" max":"")},String(x.sk))),
     h("span",{class:"track","aria-hidden":"true"},h("i",{class:x.sk>=300?"max":"",style:`width:${(x.sk/300*100).toFixed(1)}%`})),
     spoon?h("span",{class:"pt-spoon"},"Wooden spoon"):null);
-  // Simpler page (19 Dec 2026): one line per profession (icon, best crafter, their skill); click it to see everyone.
-  const row=p=>{const l=by[p]||[],open=openP===p,top=l[0];
-    const toggle=()=>{if(!open)openAnim("p:"+p);setUi({pfOpen:open?null:p})};
-    return h("li",{class:"pl-row"+(open?" open":"")},
-      h("button",{type:"button",class:"pl-sum","aria-expanded":String(open),onclick:toggle,disabled:!l.length||null},h("span",{class:"pl-ic"},profIc(p)),h("b",{},p),
-        h("span",{class:"pl-who"},top?h("span",{class:"pl-fs","aria-hidden":"true"},l.slice(0,3).map(x=>crewFace(x.m))):null,h("span",{class:"pl-n"},top?nameOf(top.m).split(/\s+/)[0]+(l.length>1?" +"+(l.length-1)+" more":""):"nobody yet")),h("span",{class:"pl-v"+(top&&top.sk>=300?" max":"")},top?String(top.sk):"\u2013"),
-        l.length?h("span",{class:"cm-tog pl-chev","aria-hidden":"true"}):h("span",{})),
-      open?h("ol",{class:"pt-ppl pl-ppl"+(l.length>5?" pf-scroll":"")+anim("p:"+p)},l.map((x,i)=>chip(x,p,l.length>3&&i===l.length-1))):null)};
+  // A picture card per profession (25 Dec 2026), like the Dungeons page: whoever's best at it, standing in a place that
+  // suits it. Opened, the card runs the width of the page and lists everyone. When several share the top skill, the picture
+  // goes to someone who isn't on another card yet, so one person isn't on half the page.
+  const shown=new Set(),faceOf=l=>{const tied=l.filter(x=>x.sk===l[0].sk),x=tied.find(y=>!shown.has(y.m.id))||tied[0];shown.add(x.m.id);return x.m};
+  const card=p=>{const l=by[p]||[],open=openP===p,top=l[0]&&faceOf(l),mine=l.find(x=>isMine(x.m)),pic=top&&(renderPic(top)||genericFg(top));
+    // The card you tapped stays where it is on screen: opening one can close another above it.
+    const toggle=()=>{const at=()=>{const el=document.querySelector(`[data-pf="${p}"]`);return el&&el.getBoundingClientRect().top},was=at();
+      if(!open)openAnim("p:"+p);setUi({pfOpen:open?null:p});const now=at();if(was!=null&&now!=null&&Math.abs(now-was)>1)scrollBy({top:now-was,behavior:"instant"})};
+    return h("li",{class:"pfc"+(open?" open":"")+(l.length?"":" none"),"data-pf":p,style:`--art:url("art/dungeons/${open?"":"sm/"}${PF_ART[p]||"dalaran"}.webp");--cc:${top&&CLASSES[top.cls]||"#bfaea9"}`},
+      h("button",{type:"button",class:"pfc-b","aria-expanded":String(open),onclick:toggle,disabled:!l.length||null},
+        h("span",{class:"pfc-art","aria-hidden":"true"},pic?fadeImg({src:pic,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(top))}):null),
+        h("span",{class:"pfc-t"},h("span",{class:"pfc-ic","aria-hidden":"true"},profIc(p)),h("b",{},p),
+          h("span",{class:"pfc-w"},top?[h("span",{class:"pfc-n"},nameOf(top).split(/\s+/)[0]+(l.length>1?" +"+(l.length-1):""),l.length>1?h("span",{class:"pfc-m"}," more"):null),h("span",{class:"pfc-v"+(l[0].sk>=300?" max":"")},String(l[0].sk))]:"Nobody yet")),
+        mine?h("span",{class:"pfc-you"},"You "+mine.sk):null),
+      open?h("ol",{class:"pt-ppl pfc-ppl"+(l.length>12?" pf-scroll":"")+anim("p:"+p)},l.map((x,i)=>chip(x,p,l.length>3&&i===l.length-1))):null)};
   const missing=PRIMARY.filter(p=>!by[p]);
   const whoHas=h("section",{class:"card pl","aria-labelledby":"pt-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"pt-h"},"Who Has What"),h("span",{class:"small ter"},matchMedia("(hover:hover) and (pointer:fine)").matches?"click for everyone":"tap for everyone")),
-    h("ul",{class:"pl-list"},[...GATHERING,...PRIMARY.filter(p=>!GATHERING.includes(p)),...SECONDARY].map(row)),
+    h("ul",{class:"pfc-grid"},[...GATHERING,...PRIMARY.filter(p=>!GATHERING.includes(p)),...SECONDARY].map(card)),
     whereFrom((missing.length?"Nobody has "+missing.join(", ")+" yet. ":"")+"Skills come from the armory. Medals go to the top three; the wooden spoon to the lowest, once there are four."));
   // The finder first, then Who Has What (two columns of professions on computers).
   return[pageHead("dalaran","Professions","Who to whisper for crafts and mats.",h("a",{class:"ph-back",href:"#records"},"‹ Records")),
@@ -7543,7 +7603,7 @@ function wclImproved(){const wk=Date.now()-7*864e5,avg=l=>l.reduce((a,e)=>a+e.p,
     me?youLine(all,v=>(v>0?"▲ "+v:v<0?"▼ "+(-v):"no change")+" this week"):null)}
 function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
-  if(!e)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.raidHelper?"This Raid Helper event isn't on the list any more.":"Loading…"))];
+  if(!e)return[S.raidHelper?lostPage("onyxia","This raid isn't on the list","It may have been cancelled or taken down in Discord.","#raids","See all raids"):h("p",{class:"note",role:"status"},"Loading…")];
   const R=rhRaid(e),g=rhCame(e),u=rhUrlOf(e),t=e.start*1000;
   // Your own answer, when one of your characters has signed up, so you don't have to look for your name.
   const find=l=>(l.find(x=>x.m&&x.m.id&&isMine(x.m))||{}).m,inG=find(g.going),inM=!inG&&find(g.maybe),inB=!inG&&!inM&&find(g.bench),meIn=inG||inM||inB,yours=inG?"You're going":inM?"You're a maybe":inB?"You're on the bench":"";
@@ -7557,7 +7617,7 @@ function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#
 // as a Raid Helper raid, with who came from the scribe (or the guildies in the log) and the logs under the header.
 function viewDayRaid(key){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const r=pastRaids().find(x=>x.key===key);
-  if(!r)return[h("div",{class:"page-head"},back,h("h1",{},"Raid")),h("section",{class:"card"},h("p",{class:"small ter",style:"margin:0"},S.scribe||S.wcl?"This raid night isn't on the list any more.":"Loading…"))];
+  if(!r)return[S.scribe||S.wcl?lostPage("onyxia","This raid isn't on the list","That raid night is no longer saved here.","#raids","See all raids"):h("p",{class:"note",role:"status"},"Loading…")];
   const R=knownRaid(r.name),t=r.logs.length?Math.min(...r.logs.map(x=>x.start)):r.t,going=r.ids.map(memberById).filter(Boolean).map(m=>({m,role:ROLES.includes(m.role)?m.role:"DPS"}));
   const logs=r.logs.length?wclRaidCard(t,true,r.name):null;
   return[raidPage({R,t,g:{going,maybe:[],bench:[],no:[],scribe:String(key).startsWith("w-")?"log":r.logs.length?"both":true},back,logs,art:dgArt(r.name),title:r.name,sub:""})].filter(Boolean)}
@@ -8245,7 +8305,7 @@ function levelCard(m){const pts=levelPoints(m),pace=paceBlock(m);
   const others=S.members.filter(x=>x.id!==m.id&&memberState(x)!=="former"&&levelPoints(x).length>=3).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
   const cmp=S.ui.lvCmp&&others.find(x=>x.id===S.ui.lvCmp),cp=cmp?levelPoints(cmp):[];
   const t0=Math.min(pts[0].t,...(cp.length?[cp[0].t]:[])),t1=Date.now(),top=Math.min(60,Math.ceil(Math.max(...pts.map(p=>p.lv),...cp.map(p=>p.lv))/10)*10||10);
-  const W=560,H=200,L=30,R=14,T=12,B=24,x=t=>L+(t-t0)/Math.max(1,t1-t0)*(W-L-R),y=v=>T+(1-v/top)*(H-T-B);
+  const W=560,H=216,L=30,R=26,T=26,B=26,x=t=>L+(t-t0)/Math.max(1,t1-t0)*(W-L-R),y=v=>T+(1-v/top)*(H-T-B);
   const line=P=>P.map((p,i)=>(i&&!p.gap?"L":"M")+x(p.t).toFixed(1)+","+y(p.lv).toFixed(1)).join("");
   const gaps=P=>P.map((p,i)=>p.gap&&i?"M"+x(P[i-1].t).toFixed(1)+","+y(P[i-1].lv).toFixed(1)+"L"+x(p.t).toFixed(1)+","+y(p.lv).toFixed(1):"").join("");
   const bw=bestWeek(pts),days=(t1-pts[0].t)/864e5,gain=pts[pts.length-1].lv-pts[0].lv,rate=days>=7?gain/(days/7):gain;
@@ -8253,7 +8313,11 @@ function levelCard(m){const pts=levelPoints(m),pace=paceBlock(m);
   let svg=`<svg viewBox="0 0 ${W} ${H}" class="lv-svg" role="img" aria-label="${xmlEsc(nameOf(m))}: level ${pts[0].lv} to ${pts[pts.length-1].lv} since ${fmt(pts[0].t)}${cmp?", compared with "+xmlEsc(nameOf(cmp)):""}">`;
   for(let v=0;v<=top;v+=10)svg+=`<line x1="${L}" x2="${W-R}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="lv-g"/><text x="${L-6}" y="${(y(v)+3.5).toFixed(1)}" class="lv-ax" text-anchor="end">${v}</text>`;
   const ticks=4;for(let i=0;i<=ticks;i++){const t=t0+(t1-t0)*i/ticks;svg+=`<text x="${x(t).toFixed(1)}" y="${H-6}" class="lv-ax" text-anchor="${i===0?"start":i===ticks?"end":"middle"}">${fmt(t)}</text>`}
-  if(bw&&bw.n>1){const a=Math.max(L,x(bw.from)),b=Math.min(W-R,x(bw.to));if(b>a)svg+=`<rect x="${a.toFixed(1)}" y="${T}" width="${(b-a).toFixed(1)}" height="${H-T-B}" class="lv-best"/>`}
+  if(bw&&bw.n>1){const a=Math.max(L,x(bw.from)),b=Math.min(W-R,x(bw.to));if(b>a)svg+=`<rect x="${a.toFixed(1)}" y="${T}" width="${(b-a).toFixed(1)}" height="${H-T-B}" class="lv-best"/><text x="${((a+b)/2).toFixed(1)}" y="${T-7}" class="lv-ax lv-bl" text-anchor="middle">+${bw.n}</text>`}
+  // The climb is filled in under the line, in the class colour, and ends at their face.
+  const last=pts[pts.length-1],uid="lv"+String(m.id).replace(/\W/g,""),av=charPic(m,"avatar"),fx=x(last.t),fy=y(last.lv);
+  svg+=`<defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="lv-f0"/><stop offset="1" class="lv-f1"/></linearGradient><clipPath id="${uid}c"><circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="14"/></clipPath></defs>`;
+  svg+=`<path d="M${x(pts[0].t).toFixed(1)},${y(0).toFixed(1)}${pts.map(p=>"L"+x(p.t).toFixed(1)+","+y(p.lv).toFixed(1)).join("")}L${fx.toFixed(1)},${y(0).toFixed(1)}Z" fill="url(#${uid}g)"/>`;
   if(cp.length)svg+=`<path d="${line(cp)}" class="lv-l2"/>`;
   svg+=`<path d="${line(pts)}" class="lv-l1"/>`;if(pts.some(p=>p.gap))svg+=`<path d="${gaps(pts)}" class="lv-l1 lv-gap"/>`;
   for(const p of pts)if(p.lv%10===0&&p.t<t1-6e4)svg+=`<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.lv).toFixed(1)}" r="3.5" class="lv-mk"><title>Level ${p.lv}, ${fmt(p.t)}</title></circle>`;
@@ -8262,8 +8326,8 @@ function levelCard(m){const pts=levelPoints(m),pace=paceBlock(m);
   const onLine=t=>{if(t<=pts[0].t)return pts[0].lv;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(t<=b.t)return a.lv+(b.lv-a.lv)*(t-a.t)/Math.max(1,b.t-a.t)}return pts[pts.length-1].lv};
   for(const d of m.isAlt?[]:passportOf(m)){const t=Date.parse(d.at||"");if(!t||t<t0||t>t1)continue;const cx=x(t),cy=y(onLine(t));
     svg+=`<path d="M${cx.toFixed(1)} ${(cy-3.75).toFixed(1)}l3.75 3.75-3.75 3.75-3.75-3.75z" class="lv-dg"><title>${xmlEsc(d.name)}, ${fmt(t)}</title></path>`}
-  const last=pts[pts.length-1];svg+=`<circle cx="${x(last.t).toFixed(1)}" cy="${y(last.lv).toFixed(1)}" r="4.5" class="lv-now"/></svg>`;
-  const chart=h("div",{class:"lv-chart"});chart.innerHTML=svg;
+  svg+=`<circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="${av?15.5:5}" class="lv-now"/>${av?`<image href="${xmlEsc(av)}" x="${(fx-14).toFixed(1)}" y="${(fy-14).toFixed(1)}" width="28" height="28" clip-path="url(#${uid}c)" preserveAspectRatio="xMidYMid slice"/>`:""}</svg>`;
+  const chart=h("div",{class:"lv-chart",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`});chart.innerHTML=svg;
   const stats=[[String(last.lv),"level now"],[(Math.round(rate*10)/10).toLocaleString("en-AU"),"levels a week"],bw?["+"+bw.n,"best week ("+fmt(bw.from)+")"]:null].filter(Boolean);
   return h("section",{class:"card lv-card","aria-labelledby":"lv-h-"+m.id},
     h("div",{class:"spread"},h("h2",{id:"lv-h-"+m.id},"Levelling"),h("span",{class:"small ter"},"since "+fmt(pts[0].t))),
@@ -8280,9 +8344,12 @@ function levelCard(m){const pts=levelPoints(m),pace=paceBlock(m);
 const charLinkUrl=m=>"https://bloodandtears.web.app/c/"+nameOf(m).trim().toLowerCase().replace(/\s+/g," ").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 async function copyCharLink(m){const u=charLinkUrl(m);try{await navigator.clipboard.writeText(u);toast("Link copied. Paste it in Discord and "+nameOf(m)+"'s card shows up.")}
   catch(e){if(navigator.share)navigator.share({title:nameOf(m),url:u}).catch(()=>{});else toast(u)}}
+// An address that leads nowhere: what happened, and the way back.
+const lostPage=(art,title,text,href,label)=>h("section",{class:"lost",style:`--art:url("art/dungeons/${art}.webp")`},h("img",{src:"logo.svg",alt:"",width:"64",height:"64"}),h("h1",{},title),h("p",{},text),h("a",{class:"btn primary",href},label));
+const viewLost=()=>[lostPage("shapers","You took a wrong turn","There's no page at this address. The link may be old, or missing a letter.","#roster","Back to the Roster")];
 function viewChar(coll,id){
   const m=coll==="alts"?altById(id):memberById(id);
-  if(!m)return[h("div",{class:"card"},h("h3",{},"Character not found"),h("p",{class:"sub"},"They may have been removed. ",h("a",{href:"#roster"},"Back to the roster")))];
+  if(!m)return[lostPage("lordaeron","Nobody here by that name","They may have left the guild, or asked to be taken off the site.","#roster","Back to the Roster")];
   const can=canEdit(m),ref=charRef(m);
   const saved=Array.isArray(m.journey)?m.journey:[];
   const journey=saved.map((j,i)=>({...j,idx:i}));
@@ -8294,13 +8361,19 @@ function viewChar(coll,id){
   const clock=j=>/^\d{4}-\d{2}-\d{2}$/.test(String(j.at))?"":new Date(j.at).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).replace(" ","").toLowerCase();
   const jdays=[];for(const j of journey.filter(x=>Date.parse(x.at)).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at))){const l=dayOf(j.at);if(!jdays.length||jdays[jdays.length-1][0]!==l)jdays.push([l,[]]);jdays[jdays.length-1][1].push(j)}
   const jOpen=S.ui.jOpen||{},hasToday=jdays.some(d=>d[0]==="Today");
-  const journeyRow=j=>h("div",{style:"align-items:center"},h("span",{style:"flex:1;min-width:0"},journeyText(j,m)),h("span",{class:"ter",style:"white-space:nowrap"},clock(j)),
-    can&&j.idx!=null?h("button",{class:"btn ghost sm","aria-label":"Remove "+j.t,title:"Remove",onclick:()=>{write(updateDoc(ref,{journey:saved.filter((_,k)=>k!==j.idx),updatedAt:nowIso()}));toast("Removed from your journey",()=>write(updateDoc(ref,{journey:saved,updatedAt:nowIso()}),"Put back"))}},"✕"):null);
+  // Each step has its own marker down the left: the item itself, the level they reached, the dungeon they finished, or the crest.
+  const journeyRow=j=>h("li",{class:"jr"},...(()=>{const t=String(j.t||""),eq=/^(Equipped|Got) (.+)$/.exec(t),lv=/^Reached level (\d+)/.exec(t),dg=/^Finished (.+)$/.exec(t),art=dg&&dgArt(dg[1],1);
+      const sub=x=>h("span",{class:"jr-s"},[x,clock(j)].filter(Boolean).join(" \u00b7 "));
+      if(eq){const it=journeyText(j,m)[1],ic=it.querySelector&&it.querySelector(".item-ic");if(ic){ic.width=ic.height=32;it.lastChild.textContent=eq[2]}
+        return[ic?null:h("span",{class:"jr-m","aria-hidden":"true"},crestPic()),h("span",{class:"jr-t"+(ic?" it":"")},it,sub(eq[1]))]}
+      return[h("span",{class:"jr-m"+(lv?" lv":art?" dg":""),"aria-hidden":"true",style:art?`background-image:url("${art}")`:null},lv?lv[1]:art?null:crestPic()),
+        h("span",{class:"jr-t"},h("b",{},lv?"Reached level "+lv[1]:t),sub(""))]})(),
+    can&&j.idx!=null?h("button",{class:"btn ghost sm","aria-label":"Remove "+j.t,title:"Remove from your journey",onclick:()=>{write(updateDoc(ref,{journey:saved.filter((_,k)=>k!==j.idx),updatedAt:nowIso()}));toast("Removed from your journey",()=>write(updateDoc(ref,{journey:saved,updatedAt:nowIso()}),"Put back"))}},"✕"):null);
   const journeyCard=h("section",{class:"card",style:"gap:0"},h("h2",{style:"margin-bottom:.25rem"},"Journey"),
     jdays.length?jdays.map(([l,list],i)=>{const key=m.id+"|"+l,open=key in jOpen?jOpen[key]:(l==="Today"||(!hasToday&&i===0));
       return h("details",{class:"hist-day",open:open||null,ontoggle:e=>{if(e.target.open!==(key in (S.ui.jOpen||{})?S.ui.jOpen[key]:open))S.ui.jOpen={...(S.ui.jOpen||{}),[key]:e.target.open}}},
         h("summary",{},h("h2",{},l),h("span",{class:"small ter"},list.length+(list.length===1?" thing":" things"))),
-        h("div",{class:"journey"},list.map(journeyRow)))}):emptyArt("scroll","Nothing yet. Levels, loot and professions show up here."));
+        h("ul",{class:"journey"},list.map(journeyRow)))}):emptyArt("scroll","Nothing yet. Levels, loot and professions show up here."));
   // The days sit in a box of fixed height that scrolls, so a long journey doesn't stretch the page.
   if(jdays.length){const box=h("div",{class:"j-scroll",tabindex:"0","aria-label":"Journey"});box.append(...[...journeyCard.childNodes].slice(1));journeyCard.append(box)}
   const groups=[["Primary",PRIMARY],["Secondary",SECONDARY]].map(([t,l])=>[t,l.filter(p=>m.profs&&p in m.profs)]).filter(x=>x[1].length);
@@ -9258,13 +9331,13 @@ function openLink(pre,auto){
   const free=S.members.filter(m=>!Array.isArray(m.owners)).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
   // New guildies come here first, so it opens on the names: type a few letters, tap yours, done. The code for a second
   // phone or computer is folded underneath (open if a code came with the link, or if everyone's claimed).
-  const names=h("div",{class:"row"}),q=h("input",{id:"l-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Type your character's name","aria-label":"Find your character",autocomplete:"off"});
+  const names=h("div",{class:"cl-names"}),q=h("input",{id:"l-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Type your character's name","aria-label":"Find your character",autocomplete:"off"});
   const draw=()=>{const s=q.value.trim().toLowerCase(),l=free.filter(m=>!s||nameOf(m).toLowerCase().includes(s));
-    names.replaceChildren(...(l.length?l.map(m=>h("button",{class:"btn sm",type:"button",onclick:()=>{claim(m);dlg.close();location.hash="#char/members/"+m.id}},classIcon(m.cls),nameOf(m)))
+    names.replaceChildren(...(l.length?l.map(m=>h("button",{class:"cl-n",type:"button",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`,onclick:()=>{claim(m);dlg.close();location.hash="#char/members/"+m.id}},crewFace(m),h("span",{},h("b",{},nameOf(m)),h("small",{},"Level "+(m.level||1)+(m.cls?" "+m.cls:"")))))
       :[h("p",{class:"small ter",style:"margin:0"},"Nobody unclaimed by that name. New guildies show up within the hour. If yours is already claimed, ask "+officerNames()+" to free it up.")]))};
   q.oninput=draw;draw();const byCode=!!pre||!free.length;
-  f.replaceChildren(...[h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},"Claim Your Character"),
-    free.length?h("div",{style:"display:flex;flex-direction:column;gap:.75rem"},h("span",{class:"sub"},"Tap your character. No sign-up or password needed."),free.length>8?q:null,names):null,
+  f.replaceChildren(...[dlgHero("barrow","Claim Your Character",free.length?"Tap your character. No sign-up or password needed.":"Everyone here is claimed already."),
+    free.length?h("div",{style:"display:flex;flex-direction:column;gap:.75rem"},free.length>8?q:null,names):null,
     h("details",{class:"claim-code",open:byCode||null},h("summary",{},"Already claimed it on another device?"),
       h("label",{class:"f"},"Code from your other device",code,err,h("span",{class:"small ter"},"On that device, open your character, tap the menu, then \u201cUse on another device\u201d.")),
       h("button",{class:"btn primary",type:"submit"},"Link this device")),
@@ -9280,7 +9353,7 @@ function openLink(pre,auto){
       deleteDoc(doc(db,"links",c)).catch(()=>{});
       dlg.close();toast("This device can edit "+nameOf(m)+" now");location.hash="#char/members/"+m.id}
     catch(x){err.textContent=navigator.onLine?"That code didn't work. Make a new one on your other device.":"You need a connection to link a device.";err.hidden=false}};
-  dlg.showModal();if(byCode)code.focus();else if(HOVER&&free.length>8)q.focus();else{const t=f.querySelector("h1");t.tabIndex=-1;t.style.outline="none";t.focus()}if(auto&&pre)f.requestSubmit()}
+  dlg.showModal();if(byCode)code.focus();else if(HOVER&&free.length>8)q.focus();else f.querySelector("h2").focus();if(auto&&pre)f.requestSubmit()}
 // Opening a #link/CODE address links this device straight away.
 function checkLinkHash(){const m=/^#link\/([A-Za-z0-9]{6})$/.exec(location.hash);if(!m||!S.user||!S.members.length)return;
   history.replaceState(null,"","#roster");render();openLink(m[1],true)}
@@ -9390,7 +9463,7 @@ function milestoneToast({badge,title,sub},after){
 /* ---------- render ---------- */
 function route(){const p=(location.hash||"#roster").slice(1).split("/");
   // The Cards page is now the Roster's Cards view: old links (and the old card games) land there.
-  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]==="history"))return{page:"activity",tab:"history"};if(p[0]==="activity"){history.replaceState(null,"","#history");return{page:"activity",tab:"history"}}if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};if(p[0]==="scribe")return{page:"scribe"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:"roster"}}
+  if(p[0]==="cards"||(p[0]==="roster"&&p[1]==="cards")||["duel","draft","trumps","guess"].includes(p[0])){S.ui.rView="cards";history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="char")return{page:"char",coll:p[1],id:p[2]};if(p[0]==="history"||(p[0]==="activity"&&p[1]==="history"))return{page:"activity",tab:"history"};if(p[0]==="activity"){history.replaceState(null,"","#history");return{page:"activity",tab:"history"}}if(["today","recap","guild"].includes(p[0])){history.replaceState(null,"","#roster");return{page:"roster"}}if(p[0]==="style")return{page:"style"};if(p[0]==="discord")return{page:"discord"};if(p[0]==="scribe")return{page:"scribe"};const pg=p[0]==="events"||p[0]==="trades"?"lfg":p[0];return{page:pg==="raids"||PAGES.some(x=>x[0]===pg)?pg:!pg||pg==="link"?"roster":"lost"}}
 // Saved pages: a copy of the last few pages seen goes on this device, a moment after each redraw, so the next visit
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
@@ -9437,11 +9510,11 @@ function render(){
   const r=route();
   keepSiteData();
   countView(r.page);requestAnimationFrame(()=>watchSections(r.page));
-  const views={discord:viewDiscord,scribe:viewScribe,roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle};
+  const views={discord:viewDiscord,scribe:viewScribe,roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle,lost:viewLost};
   const body=r.page==="char"?viewChar(r.coll,r.id):r.page==="activity"?viewActivity(r.tab):views[r.page]();
   document.documentElement.classList.add("gl-ember");
   // The tab says which page it is, for screen readers and anyone with a few tabs open.
-  const tc=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,tn={lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",scribe:"Join with the Scribe"}[r.page]||(tc?nameOf(tc):"");
+  const tc=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,tn={lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",scribe:"Join with the Scribe",lost:"Page not found"}[r.page]||(tc?nameOf(tc):"");
   document.title=(tn?tn+" · ":"")+"Blood and Tears";
   // A raid night is named after its raid.
   const nt=r.page==="raids"&&[body].flat(3).map(x=>x&&x.querySelector&&(x.matches(".rn-page")?x:x.querySelector(".rn-page"))).find(Boolean),nh=nt&&nt.querySelector("h1");
@@ -9495,19 +9568,18 @@ function setPending(p){S.pending=p;if(!p){clearTimeout(syncTimer);syncTimer=0;if
 const beenBefore=()=>{try{return localStorage.getItem("lg-been")==="1"}catch(e){return true}};
 const route0=()=>location.hash.replace(/^#(roster)?/,"");
 // A first visit has nothing saved, and the full guild (gear, talents, every journey) is a few megabytes. So one small request
-// fetches just what the Roster's rows show, and the page is up while the rest downloads. Nothing is worked out or saved from this copy: the full one replaces it.
-const LOOK_FIELDS=["char","first","last","cls","race","gender","role","role2","spec","level","main","profs","owners","createdAt","updatedAt","fromGuild","visitedAt","played","joined","titlePick","banner","link","altOf","quiet",
-  ...["avatar","render","bg","fallbackBg","fallbackFg","gender","level","hk","hkWeek","ilvl","guild","at","updated","rank","spec"].map(k=>"armory."+k)];
+// fetches just what the Roster's rows show, and the page is up while the rest downloads. Nothing is worked out or saved from that small copy.
+// The rest comes as one plain download (btAsk, near the top of the page): on a slow phone the live connection took up to two seconds longer.
 const restVal=v=>"mapValue"in v?restDoc(v.mapValue):"arrayValue"in v?(v.arrayValue.values||[]).map(restVal):"integerValue"in v?+v.integerValue:"doubleValue"in v?+v.doubleValue
   :"timestampValue"in v?(ms=>({seconds:Math.floor(ms/1000),nanoseconds:0,toMillis:()=>ms,toDate:()=>new Date(ms)}))(Date.parse(v.timestampValue)):"nullValue"in v?null:Object.values(v)[0];
 const restDoc=d=>Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,restVal(v)]));
-async function firstLook(){try{const base="https://firestore.googleapis.com/v1/projects/"+firebaseConfig.projectId+"/databases/(default)/documents",headers={Authorization:"Bearer "+await S.user.getIdToken()};
-    const get=async(p,o)=>{const x=await fetch(base+p,{headers,...o});if(!x.ok)throw new Error(String(x.status));return x.json()};
-    const[rows,guild]=await Promise.all([get(":runQuery",{method:"POST",body:JSON.stringify({structuredQuery:{from:[{collectionId:"members"}],select:{fields:LOOK_FIELDS.map(fieldPath=>({fieldPath}))}}})}),
-      get("/guild/roster")]);
-    if(S.loaded||S.slim)return;const list=rows.filter(x=>x.document).map(x=>({id:x.document.name.split("/").pop(),...restDoc(x.document)}));if(!list.length)return;
-    for(const m of list)if(m.profs)for(const p in CLASS_SKILLS)delete m.profs[p];
-    S.members=list;if(!S.guildRoster)S.guildRoster=restDoc(guild);S.slim=true;schedule()}catch(e){}}
+async function firstLook(once){try{const ask=async()=>btAsk(firebaseConfig.projectId,await S.user.getIdToken()),{look,full}=await(window.btLook?window.btLook.catch(ask):ask());
+    const clean=x=>{const m={id:x.name.split("/").pop(),...restDoc(x)};if(m.profs)for(const p in CLASS_SKILLS)delete m.profs[p];return m};
+    await look.then(([rows,guild])=>{if(S.loaded||S.slim)return;const list=rows.filter(x=>x.document).map(x=>clean(x.document));if(!list.length)return;
+      S.members=list;if(!S.guildRoster)S.guildRoster=restDoc(guild);S.slim=true;schedule()}).catch(()=>{});
+    const all=await full;if(S.loaded||!all.documents||all.nextPageToken)return;
+    S.members=once(all.documents.map(clean));S.loaded=true;S.slim=false;loadLoot();render();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;setTimeout(f,300)}
+    await new Promise(r=>setTimeout(r,300))}catch(e){}}
 function subscribe(){
   S.unsub.forEach(u=>u());S.unsub=[];S.loaded=false;S.error="";
   const fail=e=>{S.error=e&&e.code==="permission-denied"?"You don't have access to the roster.":"The roster stopped updating. Reload the page to reconnect.";schedule()};
@@ -9519,15 +9591,19 @@ function subscribe(){
   // Older journeys can say "Equipped X" twice for the same item (swapped out for a fishing pole and back on). Only
   // the first one counts; the server no longer writes repeats (gearSeen, functions/index.js).
   const once=list=>{for(const m of list)if(Array.isArray(m.journey)){const had=new Set();m.journey=m.journey.slice().reverse().filter(j=>{const id=j&&j.item&&j.item.id&&/^Equipped /.test(String(j.t||""))?String(j.item.id):null;if(!id)return true;if(had.has(id))return false;had.add(id);return true}).reverse()}return list};
-  live("members",x=>{S.members=once(x);strip(x);setTimeout(checkLinkHash)});
-  live("alts",x=>{S.alts=once(x.map(a=>({...a,isAlt:true})));strip(S.alts)});
+  const first=!route0()&&!beenBefore(),mine=S.unsub;
+  const guild=()=>{if(S.unsub!==mine||guild.done)return;guild.done=true;
+    live("members",x=>{if(!x.length&&S.members.length)return;S.members=once(x);strip(x);setTimeout(checkLinkHash)});
+    live("alts",x=>{S.alts=once(x.map(a=>({...a,isAlt:true})));strip(S.alts)})};
+  // A first visit gets the guild in two plain downloads (firstLook), then the live connection takes over. If they're slow or fail, it starts anyway.
+  if(first){firstLook(once).finally(guild);setTimeout(guild,7000)}else guild();
   S.unsub.push(onSnapshot(doc(db,"guild","officers"),snap=>{S.officers=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","roster"),snap=>{S.guildRoster=snap.exists()?snap.data():null;schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","info"),snap=>{S.guild=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?rhTidyDoc(snap.data()):{};schedule()},()=>{}));
   // The first time someone opens the site there's nothing saved on their phone, so the roster comes down by itself and the
   // rest follows once it's showing. After that it's all read from the phone at once, so there's no need to wait.
-  const mine=S.unsub,first=!route0()&&!beenBefore();
+  
   const more=()=>{if(more.done||S.unsub!==mine)return;more.done=true;try{localStorage.setItem("lg-been","1")}catch(e){}
   S.unsub.push(onSnapshot(doc(db,"guild","helpers"),snap=>{S.helpers=snap.exists()?snap.data():{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribeAsks"),snap=>{S.scribeAsks=snap.exists()?(snap.data().asks||{}):{};schedule()},()=>{}));
@@ -9553,7 +9629,6 @@ function subscribe(){
   S.unsub.push(onSnapshot(doc(db,"guild","records"),snap=>{S.recDays=snap.exists()?(snap.data().days||{}):{};schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","firsts"),snap=>{const d=snap.exists()?snap.data():{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true;schedule()},()=>{S.firstsReady=true;schedule()}));
   };
-  if(first)firstLook();
   if(first){S.afterRoster=more;setTimeout(more,6000)}else more();
 }
 addEventListener("online",render);addEventListener("offline",render);
@@ -9643,7 +9718,7 @@ window.btPeople=()=>({chars:S.members.filter(m=>memberState(m)==="current").map(
 // No sign-in screen: each browser quietly gets its own anonymous ID, and characters remember which IDs can edit them.
 if(configured){onAuthStateChanged(auth,u=>{S.user=u;
   if(u){subscribe();render()}
-  else signInAnonymously(auth).catch(e=>{S.authError=e&&e.code==="auth/operation-not-allowed"
+  else(window.btSign?window.btSign.catch(()=>signInAnonymously(auth)):signInAnonymously(auth)).catch(e=>{S.authError=e&&e.code==="auth/operation-not-allowed"
     ?"Anonymous sign-in is turned off. In the Firebase console go to Authentication, Sign-in method, and turn on Anonymous."
     :navigator.onLine?"Can't reach the guild's data right now. Check your internet, then try again.":"You need a connection the first time you open the site.";render()})})}
 else render();
