@@ -11,12 +11,12 @@ document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest||!t.clo
   const m=t.closest(".ph-mark");m.style.transition="transform .12s";m.style.transform=`rotate(${(taps.length%2?-1:1)*taps.length*2}deg)`;setTimeout(()=>{m.style.transform=""},140);
   if(taps.length>=TAPS){taps=[];start()}},true);
 // Trigger 2: type "zugzug" anywhere that isn't a text box.
-document.addEventListener("keydown",e=>{if(open||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;
+document.addEventListener("keydown",e=>{if(open||jam||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;
   if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))return;
   if(e.key.length!==1){return}keys=(keys+e.key.toLowerCase()).slice(-WORD.length);if(keys===WORD){keys="";if(!e.isTrusted)fakeHit=true;start()}});
 
 // Trigger 3: type "zugzug" into any search box on the site (the header Search, roster search and so on).
-document.addEventListener("input",e=>{const t=e.target;if(open||!t||t.tagName!=="INPUT"||t.type!=="search")return;
+document.addEventListener("input",e=>{const t=e.target;if(open||jam||!t||t.tagName!=="INPUT"||t.type!=="search")return;
   if(String(t.value).toLowerCase().replace(/[^a-z]/g,"")!==WORD)return;
   t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.blur();const d=t.closest("dialog");if(d&&d.open)try{d.close()}catch(x){}
   setTimeout(start,50)},true);
@@ -922,4 +922,126 @@ function startCanvas(){const c=canvas,g=c.getContext("2d");let W=0,H=0,dpr=1;
     g.fillStyle="rgb(255 255 255/.85)";g.textAlign="center";g.fillText(tx,W/2,gy+26);
     raf=requestAnimationFrame(frame)};
   raf=requestAnimationFrame(frame)}
+
+// ---------- Jamhoof: a dancing bull dressed as a sandwich, with the real song on his telly ----------
+// Trigger: type "jelly" anywhere that isn't a text box, or into any search box. The song is the artist's own upload
+// (DJ Chipman), played by YouTube's own player, which only loads once he's been found. If YouTube is blocked or won't
+// play it, he dances to a little tune of his own instead. The player must stay in full view: nothing over it.
+// JAM_CLIP: a clip of a dancer to show instead of the drawing (e.g. "art/jam.webm", see-through background); empty means Jamhoof.
+const JAM_WORD="jelly",JAM_YT="6Coh8XuIp24",JAM_HOST="https://www.youtube-nocookie.com",JAM_CLIP="";
+let jamKeys="",jam=null;
+document.addEventListener("keydown",e=>{if(open||jam||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;const a=document.activeElement;
+  if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(a.tagName)))return;
+  jamKeys=(jamKeys+e.key.toLowerCase()).slice(-JAM_WORD.length);if(jamKeys===JAM_WORD){jamKeys="";e.preventDefault();jamStart()}});
+document.addEventListener("input",e=>{const t=e.target;if(open||jam||!t||t.tagName!=="INPUT"||t.type!=="search")return;
+  if(String(t.value).toLowerCase().trim()!==JAM_WORD)return;
+  t.value="";t.dispatchEvent(new Event("input",{bubbles:true}));t.blur();const d=t.closest("dialog");if(d&&d.open)try{d.close()}catch(x){}
+  setTimeout(jamStart,50)},true);
+
+SONGS.jam={name:"Jamhoof's Kitchen Stomp",bpm:126,len:16,root:130.8,sc:[0,2,4,7,9],
+  step(i,t,b){const n=(d,o)=>mHz(this.root,this.sc,d,o);if(i%4===0)kick(t,.8);if(i%8===4)snare(t,.35);if(i%4===2)hat(t,.14);
+   if(i%4===2)mTone(t,n([0,3,4,3][b%4],-1),.16,"triangle",.16);const m=[7,null,5,4,null,5,null,2,3,null,4,2,null,0,1,null][i];
+   if(m!=null)mTone(t,n(m+(b%4===2?1:0),1),.13,"square",.04)}};
+
+const JAM_CSS=`
+.jam{position:fixed;inset:0;z-index:2147483000;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;justify-items:center;gap:1rem;padding:max(1rem,env(safe-area-inset-top)) 4vw max(1rem,env(safe-area-inset-bottom));box-sizing:border-box;color:#fff3d9;font:600 1rem/1.4 Figtree,system-ui,sans-serif;background:radial-gradient(60% 70% at 28% 55%,#7d2347,transparent 75%),#2a0d1c;animation:btt-in .25s ease-out}
+@keyframes btt-in{from{opacity:0}to{opacity:1}}
+.jam-x{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + .75rem);right:.75rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:#fff3d9;color:#2a0d1c;font:700 1.5rem/1 system-ui;cursor:pointer}
+.jam button:focus-visible,.jam a:focus-visible{outline:3px solid #ffc95c;outline-offset:3px}
+.jam-him{all:unset;box-sizing:border-box;cursor:pointer;width:min(84%,76dvh,32rem);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;border-radius:1.5rem}
+.jam-him :is(svg,video){display:block;width:100%;height:auto;overflow:visible}
+.jam-side{display:grid;justify-items:center;gap:1rem;width:min(100%,34rem)}
+.jam-tv{position:relative;width:100%;box-sizing:border-box;margin-top:3rem;padding:1rem 1rem 2.75rem;border-radius:1.5rem;background:linear-gradient(#a5673a,#7c4524);box-shadow:inset 0 0 0 3px #5a2f17,0 1.25rem 3rem rgb(0 0 0/.45)}
+.jam-tv::before,.jam-tv::after{content:"";position:absolute;bottom:100%;left:50%;width:.25rem;height:3rem;border-radius:1rem;background:#d9b98c;transform-origin:50% 100%;transform:rotate(-32deg)}.jam-tv::after{transform:rotate(32deg)}
+.jam-scr{position:relative;aspect-ratio:3/2;min-height:200px;width:100%;border-radius:.75rem;overflow:hidden;background:#120509}
+.jam-scr iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.jam-off{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.75rem;padding:1rem;text-align:center}.jam-off p{margin:0;max-width:20rem}
+.jam-off a{color:#2a0d1c;background:#ffc95c;border-radius:.5rem;padding:.625rem 1rem;text-decoration:none;font-weight:700}
+.jam-knobs{position:absolute;right:1.25rem;bottom:.75rem;display:flex;gap:.625rem}.jam-knobs i{width:1.25rem;height:1.25rem;border-radius:50%;background:#3d1d0e;box-shadow:inset 0 0 0 3px #d9b98c}
+.jam-say{margin:0;min-height:2.8em;max-width:26rem;text-align:center;text-wrap:balance;font-size:1.125rem}
+.jam g,.jam ellipse{transform-box:view-box}
+.jam.go .j-all{animation:j-hop .48s cubic-bezier(.3,0,.4,1) infinite alternate}
+.jam.go .j-turn{transform-origin:200px 300px;animation:j-turn 7.68s linear infinite}
+.jam.go .j-body{transform-origin:200px 370px;animation:j-sway .96s ease-in-out infinite alternate}
+.jam.go .j-head{transform-origin:200px 165px;animation:j-nod .96s ease-in-out infinite alternate}
+.jam.go .j-l1{transform-origin:165px 370px;animation:j-l1 .96s ease-in-out infinite}
+.jam.go .j-l2{transform-origin:235px 370px;animation:j-l1 .96s ease-in-out -.48s infinite}
+.jam.go .j-a1{transform-origin:112px 235px;animation:j-a1 .96s ease-in-out infinite alternate}
+.jam.go .j-a2{transform-origin:288px 235px;animation:j-a2 .96s ease-in-out infinite alternate}
+.jam.go .j-tail{transform-origin:255px 350px;animation:j-tail .48s ease-in-out infinite alternate}
+.jam.go .j-sh{transform-origin:200px 476px;animation:j-sh .48s cubic-bezier(.3,0,.4,1) infinite alternate}
+@keyframes j-hop{from{transform:translateY(6px)}to{transform:translateY(-16px)}}
+@keyframes j-sh{from{transform:none}to{transform:scale(.82)}}
+@keyframes j-turn{0%,72%{transform:none}76%{transform:scaleX(-1)}80%,92%{transform:scaleX(-1)}96%,100%{transform:none}}
+@keyframes j-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes j-nod{from{transform:rotate(9deg)}to{transform:rotate(-9deg)}}
+@keyframes j-l1{0%,50%,100%{transform:none}25%{transform:translateY(-26px) rotate(14deg)}}
+@keyframes j-a1{from{transform:rotate(12deg)}to{transform:rotate(88deg)}}
+@keyframes j-a2{from{transform:rotate(-88deg)}to{transform:rotate(-12deg)}}
+@keyframes j-tail{from{transform:rotate(-14deg)}to{transform:rotate(18deg)}}
+.jam-him.spin :is(svg,video){animation:j-spin .6s cubic-bezier(.3,0,.2,1)}@keyframes j-spin{to{transform:rotate(360deg)}}
+@media (max-width:760px){.jam{grid-template-columns:minmax(0,1fr);align-content:center;gap:.75rem}.jam-side{order:-1}.jam-tv{margin-top:3.25rem}.jam-him{width:min(84%,42dvh)}.jam-say{font-size:1rem}.jam-tv{padding:.75rem .75rem 2.25rem}.jam-knobs{bottom:.5rem}}
+@media (prefers-reduced-motion:reduce){.jam,.jam *{animation:none!important}}
+`;
+const JAM_SVG=`<svg viewBox="0 0 400 490" aria-hidden="true"><g stroke="#2b1522" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+<ellipse class="j-sh" cx="200" cy="476" rx="120" ry="12" fill="#1a0711" stroke="none"/>
+<g class="j-turn"><g class="j-all"><g class="j-tail"><path d="M255 350q58 4 66-46" fill="none" stroke-width="16"/><path d="M255 350q58 4 66-46" fill="none" stroke="#6f7f9c" stroke-width="7"/><path d="M321 310q-20-20-2-42 20 18 2 42z" fill="#f0e2c4"/></g>
+<g class="j-l1"><path d="M142 355h46v82h-46z" fill="#6f7f9c"/><path d="M136 418q28-14 58 0v22h-58z" fill="#f0e2c4"/><path d="M134 440h62l5 32h-72z" fill="#4a2c3a"/><path d="M165 450v20" fill="none"/></g>
+<g class="j-l2"><path d="M212 355h46v82h-46z" fill="#6f7f9c"/><path d="M206 418q28-14 58 0v22h-58z" fill="#f0e2c4"/><path d="M204 440h62l5 32h-72z" fill="#4a2c3a"/><path d="M235 450v20" fill="none"/></g>
+<g class="j-body">
+<path d="M112 205q-26-46 24-56 74-18 148 0 50 10 24 56v150q0 22-22 22H134q-22 0-22-22z" fill="#b9743a" transform="translate(12 -6)"/>
+<path d="M104 214q-4-50 40-58h120q46 8 42 58l2 136q-10 24-30 16-10 26-30 8-18 22-40 2-22 20-44 0-26 14-34-12-24 2-26-20z" fill="#a3184b"/>
+<path d="M104 210q-22-44 26-54 72-16 142 0 48 10 26 54v144q0 20-20 20H124q-20 0-20-20z" fill="#d99650"/>
+<path d="M120 212q-18-34 20-42 62-12 122 0 38 8 20 42v132q0 14-14 14H134q-14 0-14-14z" fill="#f8dfae" stroke="none"/>
+<path d="M134 232q20-22 62-16 50-8 70 16 12 40-4 62-6 18-20 8-4 30-20 10-16 20-32-2-22 14-30-10-24 2-26-68z" fill="#c98a3d" stroke="none"/>
+<path d="M160 246q22-14 46-6" fill="none" stroke="#e8b873" stroke-width="7"/>
+<g class="j-a1"><path d="M112 235q-46 14-56 62" fill="none" stroke-width="46"/><path d="M112 235q-46 14-56 62" fill="none" stroke="#6f7f9c" stroke-width="34"/>
+<g transform="rotate(14 54 320)"><path d="M26 316h58v50q0 10-10 10H36q-10 0-10-10z" fill="#8f1644"/><path d="M22 300h66v18H22z" fill="#ffc95c"/><path d="M34 334h42v24H34z" fill="#fff3d9"/><path d="M48 346h14" stroke="#8f1644"/></g><circle cx="55" cy="300" r="19" fill="#4a2c3a"/></g>
+<g class="j-a2"><path d="M288 235q46 14 56 62" fill="none" stroke-width="46"/><path d="M288 235q46 14 56 62" fill="none" stroke="#6f7f9c" stroke-width="34"/>
+<path d="M340 316l10 72q14 10 18-6l-10-70z" fill="#e4e9f2"/><circle cx="346" cy="302" r="19" fill="#4a2c3a"/></g>
+<g class="j-head">
+<path d="M128 86Q70 84 62 34q34 22 78 22z" fill="#f0e2c4"/><path d="M272 86q58-2 66-52-34 22-78 22z" fill="#f0e2c4"/>
+<path d="M132 104q-42-8-54 18 28 20 58 4z" fill="#6f7f9c"/><path d="M268 104q42-8 54 18-28 20-58 4z" fill="#6f7f9c"/>
+<path d="M130 100q0-60 70-60t70 60v44q-10 44-70 44t-70-44z" fill="#6f7f9c"/>
+<path d="M138 62q8-34 36-26 8-22 30-12 22-10 32 10 28-4 28 30-20-6-28 8-14-10-26 6-14-14-28 2-18-16-44-18z" fill="#f0e2c4"/>
+<path d="M122 150q6-34 78-34t78 34q4 52-78 52t-78-52z" fill="#f3c9b0"/>
+<ellipse cx="172" cy="146" rx="8" ry="6" fill="#2b1522" stroke="none"/><ellipse cx="228" cy="146" rx="8" ry="6" fill="#2b1522" stroke="none"/>
+<path d="M186 152q14 22 28 0" fill="none" stroke="#ffc95c" stroke-width="7"/>
+<path d="M156 170q44 30 88 0-6 24-44 24t-44-24z" fill="#7a1337"/><path d="M178 180h16v9h-14z" fill="#fff" stroke="none"/>
+<circle cx="166" cy="96" r="15" fill="#fff"/><circle cx="234" cy="96" r="15" fill="#fff"/><circle cx="170" cy="98" r="6" fill="#2b1522" stroke="none"/><circle cx="230" cy="98" r="6" fill="#2b1522" stroke="none"/>
+<path d="M146 78l32 6M254 78l-32 6" fill="none"/>
+<path d="M240 174q16-6 20 6-10 10-20-6z" fill="#a3184b" stroke="none"/></g>
+</g></g></g></g></svg>`;
+const JAM_SAY=["This is Jamhoof. He was told the raid had a sandwich buff.","Crusts on. He is not a calf.","Two slices of plate armour, medium rare.","He rolled need on the bread knife.","Eats: restores 2,148 health over 30 sec. Must remain dancing.","Best in slot, if the slot is a toaster.","The other bulls make him sit downwind."];
+
+function jamStart(){if(open||jam)return;
+  if(!document.getElementById("jam-css"))document.head.append(el("style",{id:"jam-css"},JAM_CSS));
+  const say=el("p",{class:"jam-say",role:"status"},JAM_SAY[0]);let line=0;
+  const him=el("button",{class:"jam-him",type:"button","aria-label":"Poke Jamhoof, the dancing sandwich bull",onclick:()=>{him.classList.remove("spin");void him.offsetWidth;him.classList.add("spin");say.textContent=JAM_SAY[line=(line+1)%JAM_SAY.length]}});if(JAM_CLIP){const v=el("video",{src:JAM_CLIP,loop:"",playsinline:""});v.muted=true;if(!reduce)v.play().catch(()=>{});him.append(v)}else him.innerHTML=JAM_SVG;
+  const scr=el("div",{class:"jam-scr"});
+  const f=el("iframe",{title:"The song, on YouTube",allow:"autoplay; encrypted-media",referrerpolicy:"strict-origin-when-cross-origin",
+    src:`${JAM_HOST}/embed/${JAM_YT}?autoplay=1&loop=1&playlist=${JAM_YT}&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`});
+  const box=el("div",{class:"jam",role:"dialog","aria-modal":"true","aria-label":"Jamhoof, the dancing sandwich bull"},him,
+    el("div",{class:"jam-side"},el("div",{class:"jam-tv"},scr,el("div",{class:"jam-knobs","aria-hidden":"true"},el("i"),el("i"))),say),
+    el("button",{class:"jam-x",type:"button","aria-label":"Close",onclick:()=>jamStop()},"×"));
+  const j=jam={box,back:document.activeElement,over:document.documentElement.style.overflow,pushed:false,ready:false};
+  const go=on=>box.classList.toggle("go",on);
+  // No YouTube here (blocked at work, or it won't play): his own tune, and a link to the real one.
+  const ownTune=()=>{if(jam!==j||j.own)return;j.own=true;scr.replaceChildren(el("div",{class:"jam-off"},el("p",{},"YouTube won't play here, so he's humming his own tune."),
+    el("a",{href:"https://www.youtube.com/watch?v="+JAM_YT,target:"_blank",rel:"noopener",onclick:()=>music(null,true)},"Hear the real song")));muted=false;music("jam");go(true)};
+  j.msg=e=>{if(e.source!==f.contentWindow||e.origin!==JAM_HOST)return;let d;try{d=JSON.parse(e.data)}catch(x){return}j.ready=true;
+    if(d.event==="onError")ownTune();const s=d.event==="infoDelivery"&&d.info?d.info.playerState:null;if(s!=null)go(s===1||s===3)};
+  f.addEventListener("load",()=>{try{f.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),JAM_HOST)}catch(x){}});
+  j.wait=setTimeout(()=>{if(!j.ready)ownTune()},9000);
+  j.pop=()=>{j.pushed=false;jamStop()};
+  j.key=e=>{if(e.key==="Escape"){e.preventDefault();e.stopPropagation();jamStop()}
+    else if(e.key==="Tab"){const q=[...box.querySelectorAll("button,a,iframe")],a=q.indexOf(document.activeElement);if(a<0||(e.shiftKey?a===0:a===q.length-1)){e.preventDefault();q[e.shiftKey?q.length-1:0].focus()}}
+    else if(e.key==="/")e.stopPropagation()};
+  addEventListener("message",j.msg);addEventListener("popstate",j.pop);addEventListener("keydown",j.key,true);
+  scr.append(f);document.body.append(box);document.documentElement.style.overflow="hidden";
+  try{history.pushState({o:1},"",location.href);j.pushed=true}catch(e){}
+  box.querySelector(".jam-x").focus({preventScroll:true})}
+function jamStop(){const j=jam;if(!j)return;jam=null;clearTimeout(j.wait);removeEventListener("message",j.msg);removeEventListener("popstate",j.pop);removeEventListener("keydown",j.key,true);
+  if(j.own)music(null,true);j.box.remove();document.documentElement.style.overflow=j.over;if(j.pushed)try{history.back()}catch(e){}
+  if(j.back&&j.back.focus)try{j.back.focus({preventScroll:true})}catch(e){}}
 })();
