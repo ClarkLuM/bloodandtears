@@ -28,7 +28,7 @@ function btAsk(project,token,page){const rows=!page||page==="roster";const FIELD
   const get=async(p,o)=>{const x=await fetch("https://firestore.googleapis.com/v1/projects/"+project+"/databases/(default)/documents"+p,{headers:{Authorization:"Bearer "+token},...o});if(!x.ok)throw new Error(String(x.status));return x.json()};
   const post=(p,b)=>get(p,{method:"POST",body:JSON.stringify(b)}),root="projects/"+project+"/databases/(default)/documents/guild/";
   // The small guild documents this page is drawn from, so it's drawn once and doesn't jump as each one lands.
-  const docs=post(":batchGet",{documents:["roster","info","officers","raidhelper",...rows?[]:["titles","streaks","firsts",...{raids:["raidhelperPast","rhArt","discordLinks","wcl"],records:["wcl","records","recaps"],char:["wcl"]}[page]||[]]].map(d=>root+d)});
+  const docs=post(":batchGet",{documents:["roster","info","officers","raidhelper",...rows?[]:["titles","streaks","firsts",...{raids:["raidhelperPast","rhArt","discordLinks","wcl","scribe"],records:["wcl","records","recaps"],char:["wcl"]}[page]||[]]].map(d=>root+d)});
   const look=rows?post(":runQuery",{structuredQuery:{from:[{collectionId:"members"}],select:{fields:FIELDS.map(fieldPath=>({fieldPath}))}}}):null,full=get("/members?pageSize=300");
   for(const x of[docs,look,full])if(x)x.catch(()=>{});return{look,docs,full}}
 // A first visit signs in and asks for the guild right here, before the rest of the page and Google's scripts have arrived.
@@ -7673,7 +7673,8 @@ function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#
 // as a Raid Helper raid, with who came from the scribe (or the guildies in the log) and the logs under the header.
 function viewDayRaid(key){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const r=pastRaids().find(x=>x.key===key);
-  if(!r)return[S.scribe||S.wcl?lostPage("onyxia","This raid isn't on the list","That raid night is no longer saved here.","#raids","See all raids"):h("p",{class:"note",role:"status"},"Loading…")];
+  // Raid nights come from the scribe and the logs, so nothing is called missing until both have answered.
+  if(!r)return[S.scribe!==undefined&&S.wcl!==undefined?lostPage("onyxia","This raid isn't on the list","That raid night is no longer saved here.","#raids","See all raids"):h("p",{class:"note",role:"status"},"Loading…")];
   const R=knownRaid(r.name),t=r.logs.length?Math.min(...r.logs.map(x=>x.start)):r.t,going=r.ids.map(memberById).filter(Boolean).map(m=>({m,role:ROLES.includes(m.role)?m.role:"DPS"}));
   const logs=r.logs.length?wclRaidCard(t,true,r.name):null;
   return[raidPage({R,t,g:{going,maybe:[],bench:[],no:[],scribe:String(key).startsWith("w-")?"log":r.logs.length?"both":true},back,logs,art:dgArt(r.name),title:r.name,sub:""})].filter(Boolean)}
@@ -9621,7 +9622,7 @@ const restVal=v=>"mapValue"in v?restDoc(v.mapValue):"arrayValue"in v?(v.arrayVal
 const restDoc=d=>Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,restVal(v)]));
 // Where each of the guild's small documents goes, whether it came with the first copy (firstLook) or over the live connection.
 const GUILD_DOCS={officers:d=>S.officers=d,roster:d=>S.guildRoster=d,info:d=>S.guild=d||{},raidhelper:d=>S.raidHelper=d?rhTidyDoc(d):{},raidhelperPast:d=>S.raidHelperPast=d?rhTidyDoc(d):{},
-  rhArt:d=>S.rhArt=d||{},discordLinks:d=>S.discordLinks=d||{},wcl:d=>S.wcl=d,streaks:d=>S.streaks=d,titles:d=>S.titlesDoc=d,recaps:d=>S.recapWeeks=d&&d.weeks||{},records:d=>S.recDays=d&&d.days||{},
+  rhArt:d=>S.rhArt=d||{},discordLinks:d=>S.discordLinks=d||{},wcl:d=>S.wcl=d,scribe:d=>S.scribe=d,streaks:d=>S.streaks=d,titles:d=>S.titlesDoc=d,recaps:d=>S.recapWeeks=d&&d.weeks||{},records:d=>S.recDays=d&&d.days||{},
   firsts:d=>{d=d||{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true}},docSeen=new Set();
 const guildDoc=(name,failed)=>S.unsub.push(onSnapshot(doc(db,"guild",name),snap=>{const d=snap.exists()?snap.data():null;if(d)docSeen.add(name);GUILD_DOCS[name](d);schedule()},failed||(()=>{})));
 async function firstLook(once){try{const{look,docs,full}=window.btEarly||btAsk(firebaseConfig.projectId,await S.user.getIdToken(),route0().split("/")[0]);
@@ -9673,9 +9674,9 @@ function subscribe(){
   guildDoc("rhArt");
   guildDoc("discordLinks");
   guildDoc("raidhelperPast");
-  guildDoc("wcl");
+  guildDoc("wcl",()=>{S.wcl=S.wcl||null;schedule()});
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidDiscord":"raidDiscord"),snap=>{S.raidDiscord=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
+  guildDoc("scribe",()=>{S.scribe=S.scribe||null;schedule()});
   guildDoc("streaks");
   guildDoc("titles");
   guildDoc("recaps");
