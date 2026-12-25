@@ -927,7 +927,8 @@ function startCanvas(){const c=canvas,g=c.getContext("2d");let W=0,H=0,dpr=1;
 // Trigger: type "jelly" anywhere that isn't a text box, or into any search box. The song is the artist's own upload
 // (DJ Chipman), played by YouTube's own player, which only loads once he's been found. If YouTube is blocked or won't
 // play it, he dances to a little tune of his own instead. The player must stay in full view: nothing over it.
-// JAM_CLIP: a clip of a dancer to show instead of the drawing (e.g. "art/jam.webm", see-through background); empty means Jamhoof.
+// JAM_CLIP: a clip of a dancer to show instead of the drawing (a moving .webp with a see-through
+// background, such as "art/jam.webp", which also works on iPhones); empty means Jamhoof. People who asked for less motion always get the drawing.
 const JAM_WORD="jelly",JAM_YT="6Coh8XuIp24",JAM_HOST="https://www.youtube-nocookie.com",JAM_CLIP="";
 let jamKeys="",jam=null;
 document.addEventListener("keydown",e=>{if(open||jam||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;const a=document.activeElement;
@@ -949,7 +950,7 @@ const JAM_CSS=`
 .jam-x{position:fixed;z-index:2;top:calc(env(safe-area-inset-top) + .75rem);right:.75rem;width:2.75rem;height:2.75rem;border:0;border-radius:50%;background:#fff3d9;color:#2a0d1c;font:700 1.5rem/1 system-ui;cursor:pointer}
 .jam button:focus-visible,.jam a:focus-visible{outline:3px solid #ffc95c;outline-offset:3px}
 .jam-him{all:unset;box-sizing:border-box;cursor:pointer;width:min(84%,76dvh,32rem);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;border-radius:1.5rem}
-.jam-him :is(svg,video){display:block;width:100%;height:auto;overflow:visible}
+.jam-him :is(svg,img){display:block;width:100%;height:auto;overflow:visible}
 .jam-side{display:grid;justify-items:center;gap:1rem;width:min(100%,34rem)}
 .jam-tv{position:relative;width:100%;box-sizing:border-box;margin-top:3rem;padding:1rem 1rem 2.75rem;border-radius:1.5rem;background:linear-gradient(#a5673a,#7c4524);box-shadow:inset 0 0 0 3px #5a2f17,0 1.25rem 3rem rgb(0 0 0/.45)}
 .jam-tv::before,.jam-tv::after{content:"";position:absolute;bottom:100%;left:50%;width:.25rem;height:3rem;border-radius:1rem;background:#d9b98c;transform-origin:50% 100%;transform:rotate(-32deg)}.jam-tv::after{transform:rotate(32deg)}
@@ -966,8 +967,8 @@ const JAM_CSS=`
 .jam.go .j-head{transform-origin:200px 165px;animation:j-nod .96s ease-in-out infinite alternate}
 .jam.go .j-l1{transform-origin:165px 370px;animation:j-l1 .96s ease-in-out infinite}
 .jam.go .j-l2{transform-origin:235px 370px;animation:j-l1 .96s ease-in-out -.48s infinite}
-.jam.go .j-a1{transform-origin:112px 235px;animation:j-a1 .96s ease-in-out infinite alternate}
-.jam.go .j-a2{transform-origin:288px 235px;animation:j-a2 .96s ease-in-out infinite alternate}
+.jam.go .j-a1{transform-origin:112px 235px;animation:j-a1 7.68s ease-in-out infinite}
+.jam.go .j-a2{transform-origin:288px 235px;animation:j-a2 7.68s ease-in-out infinite}
 .jam.go .j-tail{transform-origin:255px 350px;animation:j-tail .48s ease-in-out infinite alternate}
 .jam.go .j-sh{transform-origin:200px 476px;animation:j-sh .48s cubic-bezier(.3,0,.4,1) infinite alternate}
 @keyframes j-hop{from{transform:translateY(6px)}to{transform:translateY(-16px)}}
@@ -976,10 +977,10 @@ const JAM_CSS=`
 @keyframes j-sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @keyframes j-nod{from{transform:rotate(9deg)}to{transform:rotate(-9deg)}}
 @keyframes j-l1{0%,50%,100%{transform:none}25%{transform:translateY(-26px) rotate(14deg)}}
-@keyframes j-a1{from{transform:rotate(12deg)}to{transform:rotate(88deg)}}
-@keyframes j-a2{from{transform:rotate(-88deg)}to{transform:rotate(-12deg)}}
+@keyframes j-a1{0%,12.5%,25%,37.5%{transform:rotate(18deg)}6.25%,18.75%,31.25%{transform:rotate(4deg)}43.75%,56.25%,68.75%{transform:rotate(112deg)}50%,62.5%{transform:rotate(84deg)}75%,87.5%,100%{transform:rotate(18deg)}81.25%,93.75%{transform:rotate(80deg)}}
+@keyframes j-a2{0%,12.5%,25%,37.5%{transform:rotate(52deg)}6.25%,18.75%,31.25%{transform:rotate(98deg)}43.75%,56.25%,68.75%{transform:rotate(-20deg)}50%,62.5%{transform:rotate(-48deg)}75%,87.5%,100%{transform:rotate(-80deg)}81.25%,93.75%{transform:rotate(-14deg)}}
 @keyframes j-tail{from{transform:rotate(-14deg)}to{transform:rotate(18deg)}}
-.jam-him.spin :is(svg,video){animation:j-spin .6s cubic-bezier(.3,0,.2,1)}@keyframes j-spin{to{transform:rotate(360deg)}}
+.jam-him.spin :is(svg,img){animation:j-spin .6s cubic-bezier(.3,0,.2,1)}@keyframes j-spin{to{transform:rotate(360deg)}}
 @media (max-width:760px){.jam{grid-template-columns:minmax(0,1fr);align-content:center;gap:.75rem}.jam-side{order:-1}.jam-tv{margin-top:3.25rem}.jam-him{width:min(84%,42dvh)}.jam-say{font-size:1rem}.jam-tv{padding:.75rem .75rem 2.25rem}.jam-knobs{bottom:.5rem}}
 @media (prefers-reduced-motion:reduce){.jam,.jam *{animation:none!important}}
 `;
@@ -1017,7 +1018,7 @@ const JAM_SAY=["This is Jamhoof. He was told the raid had a sandwich buff.","Cru
 function jamStart(){if(open||jam)return;
   if(!document.getElementById("jam-css"))document.head.append(el("style",{id:"jam-css"},JAM_CSS));
   const say=el("p",{class:"jam-say",role:"status"},JAM_SAY[0]);let line=0;
-  const him=el("button",{class:"jam-him",type:"button","aria-label":"Poke Jamhoof, the dancing sandwich bull",onclick:()=>{him.classList.remove("spin");void him.offsetWidth;him.classList.add("spin");say.textContent=JAM_SAY[line=(line+1)%JAM_SAY.length]}});if(JAM_CLIP){const v=el("video",{src:JAM_CLIP,loop:"",playsinline:""});v.muted=true;if(!reduce)v.play().catch(()=>{});him.append(v)}else him.innerHTML=JAM_SVG;
+  const him=el("button",{class:"jam-him",type:"button","aria-label":"Poke Jamhoof, the dancing sandwich bull",onclick:()=>{him.classList.remove("spin");void him.offsetWidth;him.classList.add("spin");say.textContent=JAM_SAY[line=(line+1)%JAM_SAY.length]}});if(JAM_CLIP&&!reduce)him.append(el("img",{src:JAM_CLIP,alt:"",onerror:()=>{him.innerHTML=JAM_SVG}}));else him.innerHTML=JAM_SVG;
   const scr=el("div",{class:"jam-scr"});
   const f=el("iframe",{title:"The song, on YouTube",allow:"autoplay; encrypted-media",referrerpolicy:"strict-origin-when-cross-origin",
     src:`${JAM_HOST}/embed/${JAM_YT}?autoplay=1&loop=1&playlist=${JAM_YT}&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`});
