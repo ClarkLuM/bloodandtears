@@ -1,14 +1,14 @@
 // Small copies of every character's armory picture, for phones on mobile data.
 // Blizzard only serves WoW Forever renders at full size (1600x1200 PNG, about 470 KB). This makes an 800-wide WebP of
 // each (about 10 times smaller) into public/thumbs/, plus public/thumbs/index.json saying which armory picture and
-// armory update each copy was made from, and where the head is. The site only uses a copy while it still matches the character's armory;
+// armory update each copy was made from, and which head-and-shoulders picture (p) goes in their Roster row. The site only uses a copy while it still matches the character's armory;
 // if they've changed gear since, it shows the full picture until the next deploy.
 // Run by "Deploy the site" and "Preview the site" with the deploy key in GOOGLE_APPLICATION_CREDENTIALS
 // (needs the Cloud Datastore Viewer role to read the character list). If anything fails, the site deploys without it.
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import sharp from "sharp";
-import { headAt } from "./head.mjs";
+import { facePic } from "./face.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const OUT = process.argv[2] || "../../public/thumbs";
@@ -19,7 +19,7 @@ await mkdir(OUT, { recursive: true });
 const jobs = [];
 for (const coll of ["members", "alts"]) {
   const snap = await db.collection(coll).get();
-  for (const d of snap.docs) { const a = d.data().armory || {}, r = pic(a.render); if (r && a.updated) jobs.push({ coll, id: d.id, r, u: a.updated }); }
+  for (const d of snap.docs) { const m = d.data(), a = m.armory || {}, r = pic(a.render); if (r && a.updated) jobs.push({ coll, id: d.id, r, u: a.updated, race: m.race, gender: a.gender || m.gender }); }
 }
 const index = {};
 let ok = 0, bytesIn = 0, bytesOut = 0;
@@ -31,7 +31,10 @@ async function one(j) {
     const small = await sharp(buf).resize({ width: 800 }).webp({ quality: 78, alphaQuality: 90 }).toBuffer();
     const f = `${j.coll}-${j.id}.webp`;
     await writeFile(`${OUT}/${f}`, small);
-    index[`${j.coll}/${j.id}`] = { f, r: j.r, u: j.u, h: await headAt(small) };
+    let p; // without one, the Roster shows their square portrait
+    try { const face = await facePic(buf, small, j.race, j.gender); if (face) { p = `${j.coll}-${j.id}-face.webp`; await writeFile(`${OUT}/${p}`, face); } }
+    catch (e) { console.warn("no face picture", j.coll, j.id, e.message); }
+    index[`${j.coll}/${j.id}`] = { f, r: j.r, u: j.u, p };
     ok++; bytesIn += buf.length; bytesOut += small.length;
   } catch (e) { console.warn("skipped", j.coll, j.id, e.message); }
 }
