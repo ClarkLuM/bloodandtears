@@ -1048,15 +1048,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 .r-x:focus-visible,.cm-tog:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.r-x::before,.cm-tog::before,.dg-x::before{transition:none}}
 .roster-t tr.r-more>td{padding:.25rem 1rem 1.125rem;border-top:0;background:var(--subtle)}
-.r-detail{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:1rem 1.5rem}
 .roster-t .item-link{overflow-wrap:normal;word-break:normal}
-.r-detail h4{margin:0 0 .375rem;font-size:var(--fs-caption);line-height:1rem;font-weight:600;color:var(--ter)}
-.r-detail .pbar{margin-bottom:.375rem}
-.r-detail p{margin:0}.rd-late{grid-column:1/-1}.rd-late ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}.rd-late li{display:flex;gap:.75rem;justify-content:space-between}.rd-late li>span:first-child{min-width:0}.rd-late li>.ter{flex:none}
-.r-items{display:flex;flex-direction:column;gap:.125rem;font-size:var(--fs-caption);line-height:1.125rem}
-.r-acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.25rem}
-@media (max-width:900px){.r-detail{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media (max-width:640px){.r-detail{grid-template-columns:minmax(0,1fr)}}
 .roster-t tr.r-group td{background:var(--sunken);font-weight:600;padding:.5rem 1rem}
 .r-group-in{display:flex;align-items:center;gap:.5rem}
 .sync{display:inline-flex;align-items:center;gap:.375rem;white-space:nowrap}
@@ -1119,7 +1111,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
 @media (max-width:700px){.to-top{bottom:calc(4.75rem + env(safe-area-inset-bottom,0px))}}
 body:has(dialog[open]) .to-top,body:has(.toast:not([hidden])) .to-top{opacity:0;visibility:hidden}
 .toast{transition:transform var(--dur-3) var(--ease-out),opacity var(--dur-3) var(--ease-out),visibility 0s}
-.toast[hidden]{display:flex;visibility:hidden;opacity:0;transform:translate(-50%,calc(100% + 1.5rem));pointer-events:none;transition:transform var(--dur-2) ease-in,opacity var(--dur-2) ease-in,visibility 0s var(--dur-2)}
+.toast[hidden]{display:flex;visibility:hidden;opacity:0;transform:translate(-50%,calc(100% + 1.5rem));pointer-events:none;transition:transform var(--dur-2) var(--ease-out),opacity var(--dur-2) var(--ease-out),visibility 0s var(--dur-2)}
 .spot.opening{animation:spotSwap var(--dur-3) cubic-bezier(.23,1,.32,1)}
 @keyframes spotSwap{from{opacity:.35;filter:blur(2px)}}
 @media (prefers-reduced-motion:reduce){.toast[hidden]{transform:translateX(-50%)}.spot.opening{animation:spotFade var(--dur-3) ease}}
@@ -1208,7 +1200,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 /* Character page: face beside the name, headline numbers in a strip, professions in two columns */
 .ch-hero{display:flex;align-items:center;gap:1rem;min-width:0}
 
-.ch-hero h1{margin:0;min-width:0}.ch-h1{display:flex;align-items:center;flex-wrap:wrap;min-width:0}
+.ch-hero h1{margin:0;min-width:0}.ch-h1{display:flex;align-items:center;flex-wrap:wrap;gap:0 .625rem;min-width:0}
 .prof-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;align-items:start}
 .prof-cols>div:only-child{grid-column:1/-1}
 @media (max-width:860px){.prof-cols{grid-template-columns:minmax(0,1fr)}}
@@ -1571,12 +1563,6 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .lg-tab{position:relative}.lg-tab::after{content:"";position:absolute;inset:-.375rem 0}
 .lg-tab{line-height:1.625rem;font-size:var(--fs-eyebrow)}
 .lg-lv.lg-lv-b{position:static;flex:none;width:1.875rem;height:1.875rem;font-size:var(--fs-caption);align-self:center}
-/* An opened roster row: the card beside the details */
-.r-open{display:flex;gap:2rem;align-items:center;padding:.5rem 0}
-.r-open .r-detail{flex:1;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));align-self:flex-start}
-.r-card{flex:none;order:2}
-.r-card .lg-flip{zoom:.9}
-@media (max-width:760px){.r-open{flex-direction:column;align-items:stretch;gap:1rem}.r-card{align-self:center}.r-card .lg-flip{zoom:1}.r-open .r-detail{grid-template-columns:minmax(0,1fr);align-self:stretch}}
 /* Reigns, frame swatches, title news and roster status badges */
 .hot-fr{flex:none;width:1.125rem;height:1.5rem;border-radius:var(--r-sm);box-shadow:inset 0 0 0 2px rgb(15 10 9 / .55)}
 .title-wk{margin-left:.375rem;font-size:var(--fs-eyebrow);font-weight:600}
@@ -1590,7 +1576,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .flame>span:first-child{display:inline-flex;width:.875rem;height:.875rem}
 .flame svg{width:100%;height:100%}
 .r-seen{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.flame.big{font-size:var(--fs-body);margin-left:.625rem;vertical-align:middle}
+.flame.big{font-size:var(--fs-body);vertical-align:middle}
 .flame.on-card{flex:none;font-family:var(--body);font-size:var(--fs-body-sm);margin-left:.375rem;vertical-align:middle;color:var(--c-flame-3);text-shadow:0 1px 3px rgb(0 0 0/.85);letter-spacing:0;text-transform:none}.flame.on-card>span:first-child{width:1rem;height:1rem;filter:drop-shadow(0 1px 2px rgb(0 0 0/.8))}
 .flame.big>span:first-child{width:1.125rem;height:1.125rem}
 .lg-pvp{position:absolute;top:3.25rem;right:.625rem;width:2.25rem;z-index:1;display:flex;justify-content:center;filter:drop-shadow(0 1px 2px rgb(0 0 0 / .85))}
@@ -2757,15 +2743,6 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
   .l2-wide{display:none!important}.roster-t .l2.l2-ph{display:block}
   .roster-t .r-pin{display:none}
   .r-st{margin-top:.125rem}
-  /* Opened row: the card (smaller) beside talents and status, professions under both, buttons last */
-  .r-open{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"card tal" "card stat" "prof prof" "late late" "acts acts";grid-template-rows:auto 1fr;gap:.75rem 1rem;align-items:start}
-  .r-open .r-detail{display:contents}
-  .r-card{grid-area:card;align-self:start}.r-card .lg-flip{zoom:.56}
-  .rd-tal{grid-area:tal}.rd-stat{grid-area:stat}.rd-prof{grid-area:prof}.r-acts{grid-area:acts}.rd-late{grid-area:late}
-  .r-detail .pbar{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) 4.25em;gap:.5rem;margin-bottom:.25rem}
-  .r-detail .pbar .lbl .r{display:none}
-  .r-acts .btn{flex:1 1 auto}
-  .roster-t tr.r-more>td{padding:.875rem .875rem 1rem 1rem}
 }
 
 /* Look pass (9 Dec 2026): roster and character pages */
@@ -2783,8 +2760,6 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .pbar-n{display:inline-flex;align-items:center;gap:.375rem}
 .l2-ph.fit1 .r-pcls{display:none}
 /* Opened roster row on phones: the page and section buttons share one line. */
-@media (max-width:640px){.r-acts{flex-wrap:nowrap;gap:.25rem;overflow-x:auto;scrollbar-width:none}.r-acts::-webkit-scrollbar{display:none}
-  .r-acts .btn{flex:1 0 auto!important;padding-inline:.625rem;white-space:nowrap}.r-acts-lg{display:none}}
 /* Roster on a computer: the arrow column is gone, so best loot gets the room and shows its whole name (wrapping onto
    up to three short lines, which still fit inside the row's height, so the row doesn't grow). */
 @media (min-width:761px){
@@ -2988,7 +2963,7 @@ main .card.rn-card::before,main section.card.rn-card::after{content:none!importa
 .gh-nums{margin:0;color:var(--sec);font-size:var(--fs-body-sm);line-height:1.25rem;white-space:pre-wrap}.gh-nums span{white-space:nowrap}.gh-nums b{color:var(--ginger);font-weight:600;font-variant-numeric:tabular-nums}
 .r-roles{display:flex;gap:.5rem}.r-roles .q-chip{display:inline-flex;align-items:center;gap:.375rem}.r-roles i{width:.5rem;height:.5rem;border-radius:50%}
 .r-count.idle{display:none}.r-ring.ph{display:none}
-.r-st{display:inline;margin:0}.rd-streak .flame{margin-right:.125rem}
+.r-st{display:inline;margin:0}
 @media (min-width:761px){
   .r-count.sort-only,.r-count .r-sortnow{display:none}
   .roster-t thead tr,.roster-t tr.r-row{grid-template-columns:minmax(0,1fr) 6.5rem 9rem 8.5rem}
@@ -3086,7 +3061,7 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 /* Records: folded lists. */
 .rec-fold>summary{min-height:2.75rem;box-sizing:border-box}.rec-fold .wlc-fold-n{font-weight:600}.wl-fast .rec-fold+.rec-fold{margin-top:.125rem}
 .th-log{list-style:none;padding:0}
-:root[data-theme="light"] .rsu-n .linkish{color:color-mix(in oklab,var(--cc,#6b4a3a) 40%,#2a1d1a)!important}
+:root[data-theme="light"] .rsu-n .linkish{color:color-mix(in oklab,var(--cc,#6b4a3a) 24%,#2a1d1a)!important}
 @media (max-width:640px){
   .gfy-l{gap:.5rem}
   .gfy-i{text-shadow:0 1px 3px #000}.gfy-i::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,rgb(8 5 4/.72),transparent 60%)}
@@ -3298,6 +3273,52 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
    (the news bar, spellbook, character cards) keep theirs. */
 :is(.gt-eb,.label,.rb-h,.pf-kind,.dg-ach-eb,.eyebrow,.rr-eyebrow,.rrc-d,.wk-eb,.cal-w,.stats h3,.hub-eb,.lb-you-k,.gc-hd>span,.nx-tab-d,.pt-grp,.pt-spoon,.ap-k,.chr-when span,.roster-t thead th){text-transform:none!important;letter-spacing:0!important}
 :is(.gt-eb,.eyebrow,.rr-eyebrow,.rrc-d,.wk-eb,.stats h3,.chr-when span,.roster-t thead th){font-size:var(--fs-body-sm)!important}
+
+/* An opened roster row (25 Dec 2026): their character in the armory scene, with the details over it. */
+.roster-t tr.r-more>td:has(.rd){padding:0;overflow:hidden;background:var(--frame-bg);border-color:color-mix(in srgb,var(--cc) 34%,transparent)}
+.rd{position:relative;--text:var(--frame-text);--sec:var(--frame-text-2);--ter:var(--frame-text-3);--sep:var(--frame-line);--b-def:var(--frame-line-strong);--accent-text:var(--frame-gold);--gold-hi:var(--frame-gold);--q1:#fff;--q2:var(--wow-q2);--q3:var(--wow-q3-bright);--q4:var(--wow-q4-bright);--q5:var(--wow-q5);color:var(--text);color-scheme:dark}
+.rd p,.rd ul{margin:0;padding:0;list-style:none}
+.rd-h{margin:0 0 .5rem;font:400 var(--fs-lead)/1.25rem var(--display);color:var(--text)}
+.rd-h a{position:relative;color:inherit;text-decoration:none}.rd-h a::after{content:"";display:inline-block;width:.375rem;height:.375rem;margin:0 0 .125rem .4375rem;border:solid var(--ter);border-width:1.5px 1.5px 0 0;transform:rotate(45deg);transition:transform var(--dur-2) var(--ease-out)}
+.rd-h a::before{content:"";position:absolute;inset:-.625rem -.5rem}
+@media (hover:hover) and (pointer:fine){.rd-h a:hover{color:var(--accent-text)}.rd-h a:hover::after{transform:translateX(3px) rotate(45deg);border-color:currentColor}.rd-it:hover span{text-decoration:underline;text-underline-offset:3px}}
+.rd-seen:empty{display:none!important}.rd-nums{display:flex}.rd-nums span{display:flex;flex-direction:column;padding:0 1.25rem;font-size:var(--fs-caption);line-height:1rem;color:var(--sec)}
+.rd-nums span:first-child{padding-left:0}.rd-nums span+span{border-left:1px solid color-mix(in srgb,var(--cc) 45%,transparent)}
+.rd-nums b{font:400 1.75rem/2rem var(--display);color:var(--gold-hi)}
+.rd-seen{margin-top:.625rem!important;display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:center;font-size:var(--fs-small);color:var(--sec)}
+.rd-sync{margin-top:.375rem!important;font-size:var(--fs-caption);display:flex;flex-wrap:wrap;gap:.25rem .5rem}
+.rd-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem}
+.rd-it{display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:.625rem;align-items:center;font-size:var(--fs-small);line-height:1.0625rem;text-shadow:none!important}
+.rd-it .item-ic{width:2.25rem;height:2.25rem;margin:0;border-radius:var(--r-md);border:0;box-shadow:0 0 0 1.5px currentColor!important}
+.rd-tr{display:flex;flex-wrap:wrap;gap:.25rem 1rem;color:var(--sec);align-items:center}.rd-tr span{display:inline-flex;align-items:center;gap:.375rem}.rd-tr img{border-radius:var(--r-sm)}.rd-tr .on{color:var(--text)}.rd-tr b{font-weight:600}
+.rd-pl{display:flex;flex-wrap:wrap;gap:.5rem 1.125rem}.rd-pl li{display:inline-flex;align-items:center;gap:.4375rem;color:var(--sec)}.rd-pl .prof-ic{width:1.25rem;height:1.25rem;border-radius:var(--r-sm)}.rd-pl b{color:var(--text);font-weight:600}.rd-pl .max b{color:var(--gold-hi)}
+.rd-late ul{display:grid;gap:.375rem;font-size:var(--fs-small)}.rd-late li{display:flex;gap:.75rem;justify-content:space-between}.rd-late li>span:first-child{min-width:0}.rd-late .ter{flex:none;color:var(--ter)}
+.rd .r-acts{display:flex;flex-wrap:wrap;gap:.5rem}.rd-lg{white-space:pre}.rd .r-acts .btn{gap:0}.rd .rd-go{background:color-mix(in srgb,var(--gilt) 18%,var(--frame-bg));color:#f6dfb0;border-color:color-mix(in srgb,var(--gilt) 60%,transparent)}@media (hover:hover) and (pointer:fine){.rd .rd-go:hover{background:color-mix(in srgb,var(--gilt) 30%,var(--frame-bg));border-color:var(--gilt)}}
+.rd-main{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
+.rd::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--cc);z-index:1}
+.rd{padding:1.5rem 1.25rem 1.25rem;isolation:isolate}.rd .rd-main{width:62%}
+.rd-scene{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(60% 70% at 82% 60%,color-mix(in srgb,var(--cc) 34%,transparent),transparent),var(--bg,none) 70% 40%/cover,var(--frame-bg)}
+.rd-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--frame-bg) 40%,color-mix(in srgb,var(--frame-bg) 78%,transparent) 62%,transparent 88%),linear-gradient(0deg,var(--frame-bg),transparent 22%)}
+.rd-scene img{position:absolute;right:-6%;top:0;height:100%;width:56%;object-fit:cover;object-position:50% 45%;transform:scale(1.25);z-index:1}
+.rd-two{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:1.25rem}.rd-two .rd-pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem 1rem}.rd-two .rd-tr{flex-direction:column;align-items:flex-start;gap:.5rem}.rd-two .rd-tr span:not(.on){padding-left:1.625rem}
+@media (max-width:760px){
+  .rd{padding:0 1rem 1rem}.rd .rd-main{width:auto}.rd-main{gap:1rem}.rd .rd-top{min-height:12.75rem;display:flex;flex-direction:column;justify-content:flex-end;padding-top:1rem}
+  .rd-scene{inset:0 0 auto;height:14.5rem}.rd-scene::after{z-index:2;background:linear-gradient(0deg,var(--frame-bg) 6%,color-mix(in srgb,var(--frame-bg) 84%,transparent) 32%,transparent 62%)}.rd-scene img{right:0;top:0;height:100%;width:100%;transform:scale(1.2);object-position:50% 40%}
+  .rd-two{grid-template-columns:minmax(0,1fr)}.rd-two .rd-tr{flex-direction:row}.rd-two .rd-tr span:not(.on){padding-left:0}.rd-late li:nth-child(3){display:none}
+  .rd-lg{display:none}.rd .r-acts .btn{height:2.75rem;flex:1 1 auto!important;padding-inline:.75rem}
+  .rd-items{gap:.625rem .75rem}.rd-nums span{padding:0 1rem}
+}
+@media (prefers-reduced-motion:no-preference){.r-more.opening .rd-scene img{animation:rd-in var(--dur-5) var(--ease-out)}}
+@keyframes rd-in{from{opacity:0;translate:1rem 0}}
+
+/* Ease of use and feel (25 Dec 2026). Everything that can be pressed gives a little, and folds light up under the mouse. */
+.whtip{animation:tip-in 125ms var(--ease-out)}.whtip.now,.tsh-tip{animation:none}@keyframes tip-in{from{opacity:0}}
+:is(details>summary,.sb-tab,.sb-e,.tt-cell,.gslot,a.cal-ev,.qt-q,.og-pic,.rf-pick,.feed-go,.cm-tog):active{scale:.98}
+@media (prefers-reduced-motion:reduce){:is(details>summary,.sb-tab,.sb-e,.tt-cell,.gslot,a.cal-ev,.qt-q,.og-pic,.rf-pick,.feed-go,.cm-tog):active{scale:none}}
+@media (hover:hover) and (pointer:fine){main details>summary:hover{color:var(--accent-text)}:is(.tt-cell,.gslot,.sb-tab):hover{filter:brightness(1.18)}.og-pic:hover{border-color:var(--gilt)}}
+/* Light mode: green item names and class-coloured names read clearly on the darker parchment boxes. */
+:root[data-theme="light"]{--q2:#226a0e}
+:root[data-theme="light"] .gh .gh-nums{padding:.5rem 0;border-radius:var(--r-lg);background:color-mix(in srgb,var(--base) 78%,transparent)}:root[data-theme="light"] .gh .gh-nums span{color:var(--text)}
 </style>
 </head>
 <body>
@@ -3421,25 +3442,27 @@ function cleanTip(html){const doc=new DOMParser().parseFromString(String(html),"
     if(c.tagName==="A"){const sp=document.createElement("span");sp.append(...c.childNodes);if(cls)sp.className=cls;c.replaceWith(sp);walk(sp)}else walk(c)}};
   walk(doc.body);return doc.body.innerHTML}
 (()=>{if(!matchMedia("(hover: hover)").matches)return;
-  let tip=null,cur=null,timer=0,mx=0,my=0;
+  let tip=null,cur=null,timer=0,mx=0,my=0,shut=-1e4;
+  // The first tip waits a moment. Moving straight on to the next thing shows its tip at once, without the fade.
+  const soon=()=>performance.now()-shut<300,show=(el,t)=>{tip=t;if(el._now)t.classList.add("now");(el.closest("dialog[open]")||document.body).append(t);place()},wait=(el,ms)=>(el._now=soon())?0:ms;
   const place=()=>{if(!tip)return;const w=tip.offsetWidth,hh=tip.offsetHeight;let x=mx+16,y=my+16;if(x+w>innerWidth-8)x=mx-w-16;if(y+hh>innerHeight-8)y=Math.max(8,innerHeight-hh-8);tip.style.left=Math.max(8,x)+"px";tip.style.top=y+"px"};
-  const hide=()=>{clearTimeout(timer);cur=null;if(tip){tip.remove();tip=null}};
+  const hide=()=>{clearTimeout(timer);cur=null;if(tip){tip.remove();tip=null;shut=performance.now()}};
   const idOf=el=>{if(el.dataset.item)return el.dataset.item;const u=el.getAttribute("href")||"",i=/item=(\d+)/.exec(u),sp=/spell=(\d+)/.exec(u);return i?i[1]:sp?"-"+sp[1]:null};
   document.addEventListener("mouseover",e=>{const el=e.target.closest&&e.target.closest("[data-item],a[href*='wowhead.com'],[data-tip-name],a[href^='#char/']");if(!el||el===cur)return;
     // Character names: a small card (face, level and class, title, where they were last seen). Not in the roster
     // table, which already shows all that, and not on map faces, which have their own label.
-    if(el.matches("a[href^='#char/']")){if(el instanceof SVGElement||el.closest(".r-row,.r-detail,.wm-map"))return;
+    if(el.matches("a[href^='#char/']")){if(el instanceof SVGElement||el.closest(".r-row,.rd,.wm-map"))return;
       const[,coll,id]=(el.getAttribute("href")||"").split("/"),m=(coll==="alts"?S.alts:S.members).find(x=>x.id===id);if(!m)return;
-      hide();cur=el;timer=setTimeout(()=>{if(cur!==el)return;tip=charPeek(m);(el.closest("dialog[open]")||document.body).append(tip);place()},350);return}
+      hide();cur=el;timer=setTimeout(()=>{if(cur!==el)return;show(el,charPeek(m))},wait(el,350));return}
     // Talents: the armory's own text for their rank, in the same box as Wowhead's item tooltips.
     if(el.dataset.tipName){hide();cur=el;timer=setTimeout(()=>{if(cur!==el)return;const ic=tipIcon(el.dataset.tipIcon||"");
       tip=h("div",{class:"whtip",role:"tooltip"},h("div",{class:"hd"},ic?h("img",{src:ic,alt:"",referrerpolicy:"no-referrer"}):null,
         h("div",{},h("b",{class:"wt-name"},el.dataset.tipName),el.dataset.tipRank?h("div",{class:"wt-rank"},el.dataset.tipRank):null,
-          el.dataset.tipDesc?h("div",{class:"wt-desc"},el.dataset.tipDesc):null)));(el.closest("dialog[open]")||document.body).append(tip);place()},120);return}
+          el.dataset.tipDesc?h("div",{class:"wt-desc"},el.dataset.tipDesc):null)));show(el,tip)},wait(el,120));return}
     const id=idOf(el);if(!id)return;
     hide();cur=el;timer=setTimeout(async()=>{const d=await tipData(id);if(cur!==el||!d)return;
       tip=h("div",{class:"whtip",role:"tooltip"});const body=h("div",{});body.innerHTML=cleanTip(d.tooltip);
-      tip.append(h("div",{class:"hd"},d.icon?h("img",{src:WH_ICON(d.icon),alt:""}):null,body));(el.closest("dialog[open]")||document.body).append(tip);place()},120)});
+      tip.append(h("div",{class:"hd"},d.icon?h("img",{src:WH_ICON(d.icon),alt:""}):null,body));show(el,tip)},wait(el,120))});
   document.addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;place()},{passive:true});
   document.addEventListener("mouseout",e=>{if(cur&&!cur.contains(e.relatedTarget))hide()});
   addEventListener("scroll",hide,{passive:true});addEventListener("hashchange",hide)})();
@@ -3725,6 +3748,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-25","A new look for opened rows","Tap someone on the Roster and they now stand in their own scene, with their numbers, best gear, professions and talents beside them. Tap a heading to go straight to that part of their page.","#roster"],
   ["2026-12-24","Dungeons in pictures","Every dungeon is now a picture card showing who still needs its stamp, with a tag on the ones that suit you. On the Roster, tap the next raid to see who's coming, or any Guild Feed line to open that person.","#lfg"],
   ["2026-12-24","Seals, pages and quicker taps","Clear a dungeon and its wax seal stamps down in your passport. Passport and spellbook pages turn like a book, trophies catch the light, and pages open much quicker on phones.","#records"],
   ["2026-12-24","Raids that move","The Raids page now opens on the next raid's own picture, with who's signed up and the way to join in. Barrow Deeps has drifting mist and lanterns, Onyxia breathes, and leaves fall over Hyjal.","#raids"],
@@ -4047,10 +4071,10 @@ function rosterFilters(){
   // Phones: the same three views as one small button (the switch above takes a whole row there).
   const viewPh=h("label",{class:"r-vsel"},icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/></svg>',"r-ib-ic"),
     h("select",{"aria-label":"View",onchange:e=>set({rView:e.target.value})},VIEWS.map(([v,l])=>h("option",{value:v,selected:(u.rView||"list")===v},l))));
-  const toggle=h("button",{class:"btn r-ftoggle",type:"button","aria-expanded":String(!!u.rFiltersOpen),"aria-controls":"r-filters",onclick:()=>{if(!u.rFiltersOpen)openAnim("filters");setUi({rFiltersOpen:!u.rFiltersOpen})}},
+  const toggle=h("button",{class:"btn r-ftoggle",type:"button","aria-label":chips.length?"Filters, "+chips.length+" on":"Filters","aria-expanded":String(!!u.rFiltersOpen),"aria-controls":"r-filters",onclick:()=>{if(!u.rFiltersOpen)openAnim("filters");setUi({rFiltersOpen:!u.rFiltersOpen})}},
     icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 4h12M4.5 8h7M7 12h2"/></svg>',"r-ficon"),h("span",{class:"r-ftxt"},"Filters"),
     chips.length?h("span",{class:"r-badge","aria-label":chips.length+" on"},String(chips.length)):null);
-  const sort=h("label",{class:"r-sort"},h("span",{class:"ter r-sort-l"},"Sort"),icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5v11M2.5 11 5 13.5 7.5 11M11 13.5v-11M8.5 5 11 2.5 13.5 5"/></svg>',"r-ib-ic"),h("select",{id:"r-sort",onchange:e=>set({rSort:e.target.value})},R_SORTS.map(([v,l])=>h("option",{value:v,selected:(u.rSort||"level-desc")===v},l))));
+  const sort=h("label",{class:"r-sort"},h("span",{class:"ter r-sort-l"},"Sort"),icon('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5v11M2.5 11 5 13.5 7.5 11M11 13.5v-11M8.5 5 11 2.5 13.5 5"/></svg>',"r-ib-ic"),h("select",{id:"r-sort","aria-label":"Sort the roster",onchange:e=>set({rSort:e.target.value})},R_SORTS.map(([v,l])=>h("option",{value:v,selected:(u.rSort||"level-desc")===v},l))));
   // One-tap shortcuts for the common questions, at the top of the Filters panel (folded away by default). They set the
   // same filters as the menus below them, so the two stay in step.
   const cur=S.members.filter(m=>isMine(m)||memberState(m)==="current");
@@ -4124,31 +4148,38 @@ function latelyOf(m){let lv=false;const out=[];
     if(x.k==="level"){if(lv)continue;lv=true}
     const t=x.parts[1].trimStart();out.push([[t[0].toUpperCase()+t.slice(1),...x.parts.slice(2)],x.t]);if(out.length===3)break}
   return out}
+// The slots people look at first, for picking the four pieces to show.
+const RD_SLOTS=["Main Hand","Two-Hand","Head","Chest","Legs","Shoulder","Off Hand","Ranged","Hands","Feet","Waist","Wrist","Back","Neck","Finger 1","Finger 2","Trinket 1","Trinket 2"];
+// An opened row is a small version of their page: the character in their armory scene, their numbers, then the details.
+// Clark picked this look on 25 Dec 2026. The scene stays dark in both themes, like the gear panel.
 function rosterDetail(m){
-  const st=syncState(m),a=m.armory||{},trees=(a.talents||[]).filter(t=>t&&t.points),prof=Object.entries(m.profs||{}).filter(([p])=>!CLASS_SKILLS[p]).sort((x,y)=>+y[1]-+x[1]);
-  const items=Object.values(m.gear||{}).filter(g=>g&&g.id&&+g.q>=3).sort((x,y)=>+y.q-+x.q).slice(0,4);
-  const free=!Array.isArray(m.owners);
-  // Their trading card sits beside the details, so the roster and the cards feel like one thing.
-  return h("div",{class:"r-open"},h("div",{class:"r-card"},flipCard(m)),h("div",{class:"r-detail"},
-    h("div",{class:"rd-prof"},h("h4",{},"Professions"),prof.length?prof.map(([p,v])=>profBar(p,v)):h("p",{class:"small ter"},st.k==="none"||st.k==="wait"?"Not on the armory yet.":"None trained.")),
-    h("div",{class:"rd-tal"},h("h4",{},"Talents"),
-      h("p",{class:"small"},trees.length?trees.map(t=>t.name+" "+t.points).join(" · "):h("span",{class:"ter"},"Not on the armory yet.")),
-      items.length?[h("h4",{style:"margin-top:.625rem"},"Best gear"),h("div",{class:"r-items"},items.map(qLink))]:null),
-    // Seen and kills first; the armory's state only when something's off (not found yet, or not checked lately).
-    h("div",{class:"rd-stat"},h("h4",{},"Status"),
-      (stt=>stt?h("p",{class:"small",title:stt[1]},h("span",{class:"r-st st-"+stt[2]},stt[0])):null)(statusOf(m)),
-      (n=>n?h("p",{class:"small rd-streak"},flameEl(n)," days running"):null)(streakOf(m)),
-      (()=>{const sc=scribeOf(m),t=seenOf(m);return t?h("p",{class:"small"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,"Seen "+ago(t)+(sc&&sc.zone?" in "+sc.zone:"")):null})(),
-      a.hk!=null?h("p",{class:"small",style:"margin-top:.25rem"},(+a.hk||0).toLocaleString("en-AU")+" kills · "+pvpRank(+a.rank||0)):null,
-      st.k==="fresh"||st.k==="quiet"?null:[h("p",{class:"small",style:"margin-top:.5rem"},syncChip(m)),h("p",{class:"small ter",style:"margin-top:.25rem"},st.d)]),
-    (l=>l.length?h("div",{class:"rd-late"},h("h4",{},"Lately"),h("ul",{},l.map(([p,t])=>h("li",{class:"small"},h("span",{},p),h("span",{class:"ter"},agoShort(new Date(t).toISOString())))))):null)(latelyOf(m)),
-    h("div",{class:"r-acts"},h("a",{class:"btn sm",href:`#char/members/${m.id}`},"Open",h("span",{class:"r-acts-lg"}," their")," page"),
-      // Straight to the part people usually open the page for.
-      [Object.values(m.gear||{}).some(g=>g&&g.id)?["gear","Gear"]:null,trees.length?["tal","Talents"]:null,prof.length?["profs","Professions"]:null].filter(Boolean)
-        .map(([k,l])=>h("a",{class:"btn sm ghost",href:`#char/members/${m.id}`,onclick:()=>{viewChar.jumpTo=k}},l)),
-      isMine(m)?null:h("button",{class:"btn sm ghost",type:"button",onclick:e=>{e.stopPropagation();togglePin(m)}},isPinned(m)?"Unpin":["Pin",h("span",{class:"r-acts-lg"}," to the top")]),
-      free&&!isMine(m)?h("button",{class:"btn sm primary",type:"button",onclick:e=>{e.stopPropagation();claim(m);location.hash="#char/members/"+m.id}},"This is me"):null,
-      )))}
+  const st=syncState(m),a=m.armory||{},trees=(a.talents||[]).filter(t=>t&&t.points).sort((x,y)=>y.points-x.points),prof=Object.entries(m.profs||{}).filter(([p])=>!CLASS_SKILLS[p]).sort((x,y)=>+y[1]-+x[1]||x[0].localeCompare(y[0]));
+  // Best quality first, then the slots people look at first, so the four don't swap about between visits.
+  const place=k=>{const i=RD_SLOTS.indexOf(k);return i<0?99:i};
+  const items=Object.entries(m.gear||{}).filter(([,g])=>g&&g.id&&+g.q>=2).sort(([k,x],[l,y])=>+y.q-+x.q||place(k)-place(l)).map(x=>x[1]).slice(0,4);
+  const page=`#char/${m.isAlt?"alts":"members"}/${m.id}`,free=!Array.isArray(m.owners);
+  // Each heading is the way to that part of their page.
+  const sec=(cls,k,t,...kids)=>h("section",{class:"rd-s "+cls},h("div",{class:"rd-h",role:"heading","aria-level":"2"},k?h("a",{href:page,onclick:()=>{viewChar.jumpTo=k}},t):t),kids);
+  const gear=items.length?sec("rd-gear","gear","Best gear",h("div",{class:"rd-items"},items.map(g=>{const q=Math.max(0,Math.min(6,+g.q||1)),im=itemIcon(g.id);
+    if(safePic(g.iconUrl)){im.src=safePic(g.iconUrl);im.removeAttribute("data-icon");im.referrerPolicy="no-referrer"}
+    return h("a",{class:"item-link rd-it q"+q,href:whItemUrl(g.id),target:"_blank",rel:"noopener",style:`color:var(--q${q})`},im,h("span",{},g.name))}))):null;
+  const profs=prof.length?sec("rd-profs","profs","Professions",h("ul",{class:"rd-pl"},prof.map(([p,v])=>h("li",{class:+v>=300?"max":""},profIc(p),h("span",{},p),h("b",{},String(+v||0)))))):null;
+  const tal=trees.length?sec("rd-tal","tal","Talents",h("p",{class:"rd-tr"},trees.map((t,i)=>h("span",{class:i?"":"on"},!i&&safePic(t.icon)?h("img",{src:safePic(t.icon),alt:"",width:"20",height:"20",referrerpolicy:"no-referrer",onerror:e=>e.target.remove()}):null,t.name+" ",h("b",{},String(t.points)))))):null;
+  const l=latelyOf(m),late=l.length?sec("rd-late",null,"Lately",h("ul",{},l.map(([p,t])=>h("li",{},h("span",{},p),h("span",{class:"ter"},agoShort(new Date(t).toISOString())))))):null;
+  const dun=passportOf(m).length,streak=streakOf(m);
+  const nums=[a.hk!=null?[fmtN(+a.hk||0),"Kills"]:null,dun?[String(dun),dun===1?"Dungeon":"Dungeons"]:null,streak?[String(streak),"Days running"]:null].filter(Boolean);
+  const sc=scribeOf(m),t=seenOf(m),stt=statusOf(m);
+  const top=h("div",{class:"rd-top"},nums.length?h("p",{class:"rd-nums"},nums.map(([n,x])=>h("span",{},h("b",{},n),x))):null,
+    h("p",{class:"rd-seen"},stt?h("span",{class:"r-st st-"+stt[2],title:stt[1]},stt[0]):null,t?h("span",{},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,"Seen "+ago(t)+(sc&&sc.zone?" in "+sc.zone:"")):null),
+    // The armory's state only when something's off (not found yet, or not checked lately).
+    st.k==="fresh"||st.k==="quiet"?null:h("p",{class:"rd-sync"},syncChip(m),h("span",{class:"ter"},st.d)));
+  const acts=h("div",{class:"r-acts"},h("a",{class:"btn sm rd-go",href:page},isMine(m)?"Open my page":"Open their page"),
+    h("button",{class:"btn sm ghost",type:"button",onclick:()=>openCard(m)},"Show card"),
+    isMine(m)?null:h("button",{class:"btn sm ghost",type:"button",onclick:e=>{e.stopPropagation();togglePin(m)}},isPinned(m)?"Unpin":["Pin",h("span",{class:"rd-lg"}," to top")]),
+    free&&!isMine(m)?h("button",{class:"btn sm primary",type:"button",onclick:e=>{e.stopPropagation();claim(m);location.hash=page}},"This is me"):null);
+  const bg=charPic(m,"bg")||genericBg(m),pic=renderPic(m)||genericFg(m);
+  return h("div",{class:"rd"},h("div",{class:"rd-scene","aria-hidden":"true",style:bg?`--bg:url("${bg}")`:""},pic?fadeImg({src:pic,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null),
+    h("div",{class:"rd-main"},top,gear,h("div",{class:"rd-two"},profs,tal),late,acts))}
 // Computers: their armory character fades in behind the row under the mouse. The picture is only asked for on the
 // first hover, and shown once it has loaded. People with no armory picture keep the plain row.
 const HOVER=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){return false}})();
@@ -4187,7 +4218,11 @@ function viewRoster(){
     // computers, beside the name on phones (so every row there is the same height).
     const ring=cls=>avg==null?null:h("span",{class:"r-ring "+cls,style:`--p:${parseCol(avg)};--v:${Math.max(0,Math.min(100,avg))}`,title:"Average raid parse: better than "+avg+"% of players",role:"img","aria-label":"Average raid parse "+avg},
       h("span",{class:"r-ring-c","aria-hidden":"true"},h("b",{},String(avg))));
-    const toggle=()=>{if(!open)openAnim("r:"+m.id);setUi({rOpen:open?null:m.id})};
+    // Opening a row closes the one that was open. If that one was above, the page moves up with it, so the row that was
+    // tapped stays under the finger instead of jumping off the screen.
+    const topNow=()=>{const e=document.querySelector(`.r-row[data-id="${m.id}"]`);return e?e.getBoundingClientRect().top:null};
+    const toggle=()=>{const was=topNow();if(!open)openAnim("r:"+m.id);setUi({rOpen:open?null:m.id});const now=topNow();
+      if(was!=null&&now!=null&&Math.abs(now-was)>1)scrollBy({top:now-was,behavior:"instant"})};
     const av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
     const pr=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]);
     const gain=lvGain(m);const tr=h("tr",{"data-id":m.id,"data-gain":gain||null,"data-lv":lv,class:"r-row"+(lv>=60?" max":"")+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onmouseenter:HOVER?e=>rowArt(e.currentTarget,m):null,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
@@ -4215,7 +4250,7 @@ function viewRoster(){
         // Their streak and status ("On a tear") are in the opened row, so this column says one thing.
         ring("lg"))),
       h("td",{},h("button",{class:"r-x",type:"button","aria-expanded":String(open),"aria-label":(open?"Hide details for ":"More about ")+nameOf(m),onclick:toggle})));
-    return open?[tr,h("tr",{class:"r-more"+anim("r:"+m.id)},h("td",{colspan:"5"},rosterDetail(m)))]:[tr]};
+    return open?[tr,h("tr",{class:"r-more"+anim("r:"+m.id),style:`--cc:${cc}`},h("td",{colspan:"5"},rosterDetail(m)))]:[tr]};
   let body;
   if(view==="class"){
     const groups=new Map();for(const m of list){const k=m.cls||"Unknown";(groups.get(k)||groups.set(k,[]).get(k)).push(m)}
