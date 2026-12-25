@@ -927,9 +927,10 @@ function startCanvas(){const c=canvas,g=c.getContext("2d");let W=0,H=0,dpr=1;
 // Trigger: type "jelly" anywhere that isn't a text box, or into any search box. The song is the artist's own upload
 // (DJ Chipman), played by YouTube's own player, which only loads once he's been found. If YouTube is blocked or won't
 // play it, he dances to a little tune of his own instead. The player must stay in full view: nothing over it.
+// It is Clark's own in-game recording of his tauren, cut out, with no sound (5 seconds, looped).
 // JAM_CLIP: a clip of a dancer to show instead of the drawing (a moving .webp with a see-through
 // background, such as "art/jam.webp", which also works on iPhones); empty means Jamhoof. People who asked for less motion always get the drawing.
-const JAM_WORD="jelly",JAM_YT="6Coh8XuIp24",JAM_HOST="https://www.youtube-nocookie.com",JAM_CLIP="";
+const JAM_WORD="jelly",JAM_YT="6Coh8XuIp24",JAM_HOST="https://www.youtube-nocookie.com",JAM_CLIP="art/jam.webp";
 let jamKeys="",jam=null;
 document.addEventListener("keydown",e=>{if(open||jam||e.ctrlKey||e.metaKey||e.altKey||e.key.length!==1)return;const a=document.activeElement;
   if(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(a.tagName)))return;
@@ -1013,16 +1014,16 @@ const JAM_SVG=`<svg viewBox="0 0 400 490" aria-hidden="true"><g stroke="#2b1522"
 <path d="M146 78l32 6M254 78l-32 6" fill="none"/>
 <path d="M240 174q16-6 20 6-10 10-20-6z" fill="#a3184b" stroke="none"/></g>
 </g></g></g></g></svg>`;
-const JAM_SAY=["This is Jamhoof. He was told the raid had a sandwich buff.","Crusts on. He is not a calf.","Two slices of plate armour, medium rare.","He rolled need on the bread knife.","Eats: restores 2,148 health over 30 sec. Must remain dancing.","Best in slot, if the slot is a toaster.","The other bulls make him sit downwind."];
+const JAM_SAY=[JAM_CLIP&&!reduce?"He was told the raid had a sandwich buff.":"This is Jamhoof. He was told the raid had a sandwich buff.","Crusts on. He's not a calf.","Two slices of plate armour, medium rare.","He rolled need on the bread knife.","Eats: restores 2,148 health over 30 sec. Must remain dancing.","Best in slot, if the slot is a toaster.","The other bulls make him sit downwind."];
 
 function jamStart(){if(open||jam)return;
   if(!document.getElementById("jam-css"))document.head.append(el("style",{id:"jam-css"},JAM_CSS));
   const say=el("p",{class:"jam-say",role:"status"},JAM_SAY[0]);let line=0;
-  const him=el("button",{class:"jam-him",type:"button","aria-label":"Poke Jamhoof, the dancing sandwich bull",onclick:()=>{him.classList.remove("spin");void him.offsetWidth;him.classList.add("spin");say.textContent=JAM_SAY[line=(line+1)%JAM_SAY.length]}});if(JAM_CLIP&&!reduce)him.append(el("img",{src:JAM_CLIP,alt:"",onerror:()=>{him.innerHTML=JAM_SVG}}));else him.innerHTML=JAM_SVG;
+  const him=el("button",{class:"jam-him",type:"button","aria-label":"Poke the dancing tauren",onclick:()=>{him.classList.remove("spin");void him.offsetWidth;him.classList.add("spin");say.textContent=JAM_SAY[line=(line+1)%JAM_SAY.length]}});if(JAM_CLIP&&!reduce)him.append(el("img",{src:JAM_CLIP,alt:"",onerror:()=>{him.innerHTML=JAM_SVG}}));else him.innerHTML=JAM_SVG;
   const scr=el("div",{class:"jam-scr"});
   const f=el("iframe",{title:"The song, on YouTube",allow:"autoplay; encrypted-media",referrerpolicy:"strict-origin-when-cross-origin",
     src:`${JAM_HOST}/embed/${JAM_YT}?autoplay=1&loop=1&playlist=${JAM_YT}&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`});
-  const box=el("div",{class:"jam",role:"dialog","aria-modal":"true","aria-label":"Jamhoof, the dancing sandwich bull"},him,
+  const box=el("div",{class:"jam",role:"dialog","aria-modal":"true","aria-label":"Dancing tauren"},him,
     el("div",{class:"jam-side"},el("div",{class:"jam-tv"},scr,el("div",{class:"jam-knobs","aria-hidden":"true"},el("i"),el("i"))),say),
     el("button",{class:"jam-x",type:"button","aria-label":"Close",onclick:()=>jamStop()},"×"));
   const j=jam={box,back:document.activeElement,over:document.documentElement.style.overflow,pushed:false,ready:false};
