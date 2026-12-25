@@ -8408,7 +8408,7 @@ async function copyCharLink(m){const u=charLinkUrl(m);try{await navigator.clipbo
   catch(e){if(navigator.share)navigator.share({title:nameOf(m),url:u}).catch(()=>{});else toast(u)}}
 // An address that leads nowhere: what happened, and the way back.
 const lostPage=(art,title,text,href,label)=>h("section",{class:"lost",style:`--art:url("art/dungeons/${art}.webp")`},h("img",{src:"logo.svg",alt:"",width:"64",height:"64"}),h("h1",{},title),h("p",{},text),h("a",{class:"btn primary",href},label));
-const viewLost=()=>[lostPage("shapers","You took a wrong turn","There's no page at this address. The link may be old, or missing a letter. Nothing here but crumbs and jelly.","#roster","Back to the Roster")];
+const viewLost=()=>[lostPage("shapers","You took a wrong turn","There's no page at this address. The link may be old, or missing a letter.","#roster","Back to the Roster")];
 function viewChar(coll,id){
   const m=coll==="alts"?altById(id):memberById(id);
   if(!m)return[lostPage("lordaeron","Nobody here by that name","They may have left the guild, or asked to be taken off the site.","#roster","Back to the Roster")];
@@ -9232,7 +9232,7 @@ function openPrivacy(){
       h("p",{},"Site use: a count of how many devices opened each page each day. It's only a number per page; it doesn't record who. Notes sent with Send feedback are kept until an officer reads and removes them."),
       h("p",{},"No real names, email addresses, passwords or payment details. There's no sign-up: each browser gets an anonymous ID, used only to remember which characters it can edit."),
       h("h2",{},"Saved in your browser"),
-      h("p",{},"Your settings (light or dark mode, your last character, pinned items, what you've already seen) are saved in your own browser and never sent anywhere. Clearing your browser data removes them. The site itself has no ads, tracking cookies or analytics. Item pictures and tooltips load from Wowhead and character pictures from Blizzard, so those sites see the visit like any web page. One hidden surprise plays a song through YouTube's own player, which loads only if you find it; YouTube sees that visit too."),
+      h("p",{},"Your settings (light or dark mode, your last character, pinned items, what you've already seen) are saved in your own browser and never sent anywhere. Clearing your browser data removes them. The site itself has no ads, tracking cookies or analytics. Item pictures and tooltips load from Wowhead and character pictures from Blizzard, so those sites see the visit like any web page."),
       h("h2",{},"Who can see it"),
       h("p",{},"Anyone with the link. Treat it like a public notice board. The site asks search engines not to list it, so it won't turn up when someone searches a character's name."),
       h("h2",{},"Opting out"),
