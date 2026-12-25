@@ -1741,6 +1741,7 @@ dialog.srch-dlg form{padding:1rem;gap:.5rem}
 .sk-rows li:nth-child(2n){animation-delay:.2s}@keyframes skPulse{50%{opacity:.6}}
 .skel.ch-wait :is(.sk-rows,.sk-news){display:none}.hdr-tools[aria-hidden] :is(.wn-btn,.theme-btn,.dc-btn){min-width:2.625rem}
 @media (max-width:760px){.sk-rows li{height:4.25rem}}
+@media (min-width:761px){.sk-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem .75rem;max-width:50.5rem}.sk-rows li{height:4.25rem}}
 @media (prefers-reduced-motion:reduce){.sk-rows li{animation:none}}
 /* Pictures fade in the first time they load, and a box keeps their space so nothing jumps. */
 img.fade{opacity:0;transition:opacity var(--dur-4) ease}img.fade.in{opacity:1}
