@@ -1756,8 +1756,6 @@ main .card,main .tablebox,main .totals{border-color:color-mix(in srgb,var(--sep)
 @media (hover:hover) and (pointer:fine){.roster-t tr.r-row:hover{background:color-mix(in srgb,var(--cc) 6%,var(--raised))}}
 .roster-t tr.r-row.open{border-bottom-left-radius:0;border-bottom-right-radius:0;background:color-mix(in srgb,var(--cc) 6%,var(--raised))}
 .roster-t tr.r-row>td{border:0;background:none}
-@media (hover:hover) and (pointer:fine) and (min-width:761px){.roster-t tr.r-row::before{content:"";position:absolute;inset:0 0 0 auto;width:62%;pointer-events:none;opacity:0;background:var(--ra,none) 50% 30%/auto 520% no-repeat;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent);mask-image:linear-gradient(90deg,transparent,#000 35%,#000 65%,transparent);transition:opacity var(--dur-2) ease-out}
-  .roster-t tr.r-row>td{position:relative}.roster-t tr.r-row.has-art:hover::before{opacity:.42}:root[data-theme="light"] .roster-t tr.r-row.has-art:hover::before{opacity:.3}}
 .roster-t tr.r-more{display:block;margin-top:-.5rem}
 .roster-t tr.r-more>td{display:block;border:1px solid color-mix(in srgb,var(--sep) 70%,transparent);border-top:0;border-radius:0 0 var(--r-xl) var(--r-xl);box-shadow:inset 3px 0 0 var(--cc);padding:1rem 1.25rem 1.25rem}
 .roster-t tr.r-group{display:block;margin-top:.75rem}
@@ -3349,6 +3347,57 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 /* Light mode: green item names and class-coloured names read clearly on the darker parchment boxes. */
 :root[data-theme="light"]{--q2:#226a0e}
 :root[data-theme="light"] .gh .gh-nums{padding:.5rem 0;border-radius:var(--r-lg);background:color-mix(in srgb,var(--base) 78%,transparent)}:root[data-theme="light"] .gh .gh-nums span{color:var(--text)}
+/* The Roster in two groups, 60s then levelling: everyone cut out of their armory picture, and the 60s in their armory
+   scene (Clark's pick, 25 Dec 2026). Two columns on computers, one on phones. The scene stays dark in both themes. */
+.roster-t .r-lvh.r-group>td{padding:0;font:400 1.625rem/1.3 var(--display);color:var(--gold-hi);letter-spacing:0;text-transform:none}
+:root[data-theme="light"] .roster-t .r-lvh.r-group>td{color:var(--text)}
+.r-lvh .r-group-in{gap:.75rem}.r-lvh .r-group-in::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--gilt) 60%,transparent),transparent)}
+.r-lvh .r-when-n{font:400 var(--fs-body-sm)/1 var(--body);color:var(--sec)}
+.roster-t tr.r-group.r-lvh:first-child{margin-top:0}
+.roster-t tr.r-row{--rf:5.5rem;isolation:isolate}
+.roster-t tr.r-row>td:first-child{position:static;padding-left:calc(var(--rf) + .5rem)!important}
+.roster-t tr.r-row .r-who{position:static}.roster-t tr.r-row .r-who>:not(.r-av),.roster-t tr.r-row>td[data-label="Last seen"]{position:relative;z-index:1}.roster-t tr.r-row>td[data-label="Level"]{position:static;z-index:1}
+.roster-t tr.r-row:not(.r-60){background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 34%,var(--raised)),color-mix(in srgb,var(--cc) 11%,var(--raised)) 45%,var(--raised) 85%);border-color:color-mix(in srgb,var(--cc) 30%,transparent)}
+.roster-t .r-av{width:var(--rf)}
+.roster-t .r-av.fig{background:none;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,#000 76%,transparent);mask-image:linear-gradient(90deg,#000 76%,transparent)}
+.roster-t .r-av.fig>img,.roster-t .r-av.fig.on>img{position:absolute;max-width:none;width:auto;height:490%;aspect-ratio:4/3;object-fit:fill;left:45%;top:calc(8% - var(--hy)*490%);transform:translateX(calc(var(--hx)*-100%));filter:brightness(1.12)}
+.roster-t tr.r-60{--rf:6.25rem;color-scheme:dark;--text:#f5ece6;--sec:#ded0ca;--ter:#c9b8b1;--raised:#1a1211;background:#1a1211;border-color:color-mix(in srgb,var(--cc) 42%,transparent)}
+.roster-t tr.r-60,.roster-t .r-60 .r-seen .sync{color:var(--text)}:root[data-theme="light"] .roster-t .r-60 .r-ring-c{background:conic-gradient(var(--p) calc(var(--v)*1%),#4a3a36 0)}:root[data-theme="light"] .roster-t .r-60 .r-ring-c b{color:color-mix(in srgb,var(--p) 65%,#fff)}
+:root[data-theme="light"] .roster-t .r-60 .sync.fresh i{background:#4cc36a}:root[data-theme="light"] .roster-t .r-60 td[data-label="Last seen"]{color:var(--ter)}
+.r-sc{position:absolute;inset:0;z-index:0;pointer-events:none;background:50% 45%/170% auto no-repeat}
+.r-sc::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(18 11 10/.05),rgb(18 11 10/.42) 30%,rgb(18 11 10/.48) 62%,rgb(18 11 10/.8)),linear-gradient(90deg,color-mix(in srgb,var(--cc) 30%,transparent),transparent 60%)}
+.r-60 .r-av{z-index:0}.roster-t .r-60 a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}.roster-t .r-60 :is(.r-name,.l2){text-shadow:0 1px 6px rgb(0 0 0/.9)}
+.roster-t .r-60 .l2{color:var(--sec)}.roster-t .r-60 .r-title:not(.past){color:#e9b765}
+.roster-t tr.r-60>td[data-label="Level"]{display:none!important}
+@media (hover:hover) and (pointer:fine){.roster-t tr.r-row.r-60:hover{background:#1a1211;border-color:var(--cc)}.roster-t tr.r-row:not(.r-60):hover{border-color:color-mix(in srgb,var(--cc) 60%,transparent);background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 42%,var(--raised)),color-mix(in srgb,var(--cc) 17%,var(--raised)) 50%,color-mix(in srgb,var(--cc) 6%,var(--raised)))}}
+@media (min-width:761px){
+  .roster-t tbody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row dense;gap:.625rem .75rem}
+  .roster-t tbody>tr:not(.r-row){grid-column:1/-1}.roster-t tr.r-group.r-lvh:not(:first-child){margin-top:.75rem}
+  .roster-t tr.r-row{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"name lv" "name seen";gap:.125rem .75rem;align-content:center;min-height:4.25rem;padding:0 .875rem 0 0}
+  .roster-t tr.r-row>td{padding:0!important}
+  .roster-t tr.r-row>td:first-child{grid-area:name;align-self:center;padding-left:calc(var(--rf) + .5rem)!important}
+  .roster-t tr.r-row>td[data-label="Level"]{grid-area:lv;position:static;justify-self:end;display:flex;align-items:center;flex-direction:row-reverse;gap:.375rem}
+  .roster-t tr.r-row .r-lv i{position:absolute;left:0;right:0;bottom:0;border-radius:0;background:none}
+  .roster-t tr.r-row>td[data-label="Last seen"]{grid-area:seen;justify-self:end}.roster-t tr.r-row>td:last-child{position:absolute}
+  .roster-t .r-seen{font-size:var(--fs-small)}.roster-t .r-seen .sync .seen-md{display:none}.roster-t .r-seen .sync .seen-sm{display:inline}
+  .roster-t a.r-name{font-size:1.0625rem}
+  .roster-t tr.r-60{grid-template-areas:"name seen";min-height:5.75rem}
+  /* The parse ring sits over the time, so long names keep their room. */
+  .r-60 .r-seen:has(.r-ring){grid-template-columns:auto;grid-template-areas:"r" "t";justify-items:center;row-gap:.375rem}
+  /* In the other sorts the 60s show their level too, so the ring gets smaller to fit under it. */
+  .roster-t tr.r-row:not(.r-60) .r-ring-c{width:1.625rem;height:1.625rem}.roster-t tr.r-row:not(.r-60) .r-ring-c b{width:1.3125rem;height:1.3125rem;font-size:.6875rem}
+  /* An opened row reaches down to its details like a tab, so it's clear which of the two it belongs to. */
+  .roster-t tbody tr.r-row.open{margin-bottom:-.6875rem;padding-bottom:.625rem;border-bottom:0;z-index:1}
+  .roster-t tr.r-more{margin-top:0}.roster-t tr.r-more>td{border-top:1px solid color-mix(in srgb,var(--cc) 34%,transparent);border-radius:0 0 var(--r-xl) var(--r-xl)}
+}
+@media (min-width:761px) and (max-width:960px){
+  .roster-t tr.r-row{--rf:4.25rem;column-gap:.375rem;padding-right:.625rem}.roster-t tr.r-60{--rf:5rem}.roster-t a.r-name{font-size:1rem}.roster-t .r-up:not(.ph){display:none}
+}
+@media (max-width:760px){
+  .roster-t .r-lvh.r-group>td{font-size:1.375rem}
+  .roster-t tbody tr.r-row{--rf:5rem}.roster-t tr.r-row>td:first-child{padding-left:calc(var(--rf) + .25rem)!important}.roster-t .r-av{width:var(--rf)}
+  .roster-t tbody tr.r-60{--rf:5.5rem;min-height:5rem;grid-template-areas:"name seen"}.roster-t tr.r-60>td[data-label="Last seen"]{align-self:center}.roster-t tbody tr.r-lvh{border-top:0}
+}
 </style>
 </head>
 <body>
@@ -3794,6 +3843,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-25","The 60s get their own scenes","The Roster now starts with the level 60s, each standing in their armory scene, with everyone still levelling underneath. On a computer it's two columns, so there's far less scrolling.","#roster"],
   ["2026-12-25","Professions in pictures","Every profession is now a picture card with its best crafter on the front. Tap one to see everyone who has it. On character pages, the levelling graph and journey have a new look too.","#professions"],
   ["2026-12-25","A new look for opened rows","Tap someone on the Roster and they now stand in their own scene, with their numbers, best gear, professions and talents beside them. Tap a heading to go straight to that part of their page.","#roster"],
   ["2026-12-24","Dungeons in pictures","Every dungeon is now a picture card showing who still needs its stamp, with a tag on the ones that suit you. On the Roster, tap the next raid to see who's coming, or any Guild Feed line to open that person.","#lfg"],
@@ -4229,11 +4279,18 @@ function rosterDetail(m){
   const bg=charPic(m,"bg")||genericBg(m),pic=renderPic(m)||genericFg(m);
   return h("div",{class:"rd"},h("div",{class:"rd-scene","aria-hidden":"true",style:bg?`--bg:url("${bg}")`:""},pic?fadeImg({src:pic,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null),
     h("div",{class:"rd-main"},top,gear,h("div",{class:"rd-two"},profs,tal),late,acts))}
-// Computers: their armory character fades in behind the row under the mouse. The picture is only asked for on the
-// first hover, and shown once it has loaded. People with no armory picture keep the plain row.
+// A mouse or trackpad, rather than a finger.
 const HOVER=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){return false}})();
-function rowArt(tr,m){if(tr.dataset.art)return;tr.dataset.art="1";const rd=safePic((m.armory||{}).render),src=rd&&!/\/shadow\//.test(rd)?renderPic(m):"";if(!src)return;
-  const im=new Image();im.referrerPolicy="no-referrer";im.onload=()=>{tr.style.setProperty("--ra",`url("${src}")`);tr.classList.add("has-art")};im.src=src}
+// The character for a Roster row, cut out of their armory picture. Only the small copies say where the head is (h), so
+// anyone without one keeps their portrait. A copy that's a little behind their latest gear is fine at this size, and far
+// lighter than the full picture.
+function rowFig(m){const t=THUMBS&&THUMBS[(m.isAlt?"alts/":"members/")+m.id];
+  return t&&Array.isArray(t.h)&&/^[\w-]+\.webp$/.test(t.f)?{src:"thumbs/"+t.f+"?v="+(Math.floor((Date.parse(t.u)||0)/1000)),x:+t.h[0]||.5,y:+t.h[1]||0}:null}
+// Their armory backdrop goes by race, so four small copies cover the guild (the armory's own are about 500 KB each).
+// Each row shows a different part of it, always the same part for the same person.
+const SCENES={orc:"orc",troll:"orc",tauren:"tauren",undead:"undead",skyborne:"skyborne",windshaperskyborne:"skyborne"};
+function rowScene(m){const f=SCENES[raceSlug(m.race)];if(!f)return null;let n=7;for(const c of String(m.id))n=(n*31+c.charCodeAt(0))>>>0;
+  return h("span",{class:"r-sc","aria-hidden":"true",style:`background-image:url("art/scenes/${f}.webp");background-position:${n%101}% ${35+(n>>>8)%26}%`})}
 function viewRoster(){
   const my=me(),u=S.ui;
   const claimCard=claimBanner();
@@ -4262,7 +4319,8 @@ function viewRoster(){
     filtered?h("button",{class:"linkish small",type:"button",onclick:clear},"Clear filters"):null);
   const PROF_SHORT={Mining:"Mine",Leatherworking:"LW",Blacksmithing:"Smith",Jewelcrafting:"JC",Engineering:"Eng",Enchanting:"Ench",Alchemy:"Alch",Herbalism:"Herb",Tailoring:"Tailor",Skinning:"Skin"};
   // One tidy line each: face, name in class colour with their top title, level, professions with skill, last seen. Best gear is in the opened row.
-  const row=m=>{const open=u.rOpen===m.id,st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),avg=wclReports().length?wclAvg(wclOf(m)):null;
+  // Under the Level 60 heading (sixty) a row is taller, stands in their armory scene and leaves the level out.
+  const row=(m,sixty)=>{const open=u.rOpen===m.id,fig=rowFig(m),st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),avg=wclReports().length?wclAvg(wclOf(m)):null;
     // Raiders only: their average Warcraft Logs parse as a small ring filled to the parse, in its colour. By last seen on
     // computers, beside the name on phones (so every row there is the same height).
     const ring=cls=>avg==null?null:h("span",{class:"r-ring "+cls,style:`--p:${parseCol(avg)};--v:${Math.max(0,Math.min(100,avg))}`,title:"Average raid parse: better than "+avg+"% of players",role:"img","aria-label":"Average raid parse "+avg},
@@ -4274,9 +4332,9 @@ function viewRoster(){
       if(was!=null&&now!=null&&Math.abs(now-was)>1)scrollBy({top:now-was,behavior:"instant"})};
     const av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
     const pr=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]);
-    const gain=lvGain(m);const tr=h("tr",{"data-id":m.id,"data-gain":gain||null,"data-lv":lv,class:"r-row"+(lv>=60?" max":"")+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onmouseenter:HOVER?e=>rowArt(e.currentTarget,m):null,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
-      h("td",{"data-label":"Character"},h("div",{class:"r-who"},
-        h("span",{class:"r-av"+(onLately(m)?" on":""),style:`--cc:${cc}`,"aria-hidden":"true",title:onLately(m)?"On in the last hour":null},av?fadeImg({src:av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(classFace(m,ini))}):classFace(m,ini)),
+    const gain=lvGain(m);const tr=h("tr",{"data-id":m.id,"data-gain":gain||null,"data-lv":lv,class:"r-row"+(lv>=60?" max":"")+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":"")+(sixty===true?" r-60":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
+      h("td",{"data-label":"Character"},sixty===true?rowScene(m):null,h("div",{class:"r-who"},
+        h("span",{class:"r-av"+(fig?" fig":"")+(onLately(m)?" on":""),style:`--cc:${cc}`,"aria-hidden":"true",title:onLately(m)?"On in the last hour":null},fig?fadeImg({src:fig.src,alt:"",loading:"lazy",style:`--hx:${fig.x};--hy:${fig.y}`,onerror:e=>{e.target.parentNode.classList.remove("fig");e.target.replaceWith(classFace(m,ini))}}):av?fadeImg({src:av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(classFace(m,ini))}):classFace(m,ini)),
         h("div",{style:"min-width:0"},
           // One tag at most beside the name (You, then Guild Master, Officer, Not in the guild), so the line under it has room.
           h("span",{class:"row r-l1",style:"gap:.375rem;flex-wrap:nowrap"},h("a",{class:"linkish r-name",style:`--cc:${cc}`,href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)),isMine(m)?null:pinBtn(m),annivBadge(m),null,isMine(m)?h("span",{class:"tag gold"},"You"):rosterTag(m)),
@@ -4303,7 +4361,7 @@ function viewRoster(){
   let body;
   if(view==="class"){
     const groups=new Map();for(const m of list){const k=m.cls||"Unknown";(groups.get(k)||groups.set(k,[]).get(k)).push(m)}
-    body=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([c,ms])=>[h("tr",{class:"r-group r-cls",style:`--cc:${CLASSES[c]||"#bfaea9"}`},h("td",{colspan:"5"},h("span",{class:"r-group-in"},classIcon(c),h("span",{class:"r-cls-n"},c+(c==="Unknown"?"":"s")),h("span",{class:"r-cls-c"},String(ms.length))))),...ms.flatMap(row)]);
+    body=[...groups].sort((a,b)=>a[0].localeCompare(b[0])).flatMap(([c,ms])=>[h("tr",{class:"r-group r-cls",style:`--cc:${CLASSES[c]||"#bfaea9"}`},h("td",{colspan:"5"},h("span",{class:"r-group-in"},classIcon(c),h("span",{class:"r-cls-n"},c+(c==="Unknown"?"":"s")),h("span",{class:"r-cls-c"},String(ms.length))))),...ms.flatMap(m=>row(m))]);
   }else{const isOut=m=>!isMine(m)&&rosterEntry(m)===null,inG=list.filter(m=>!isOut(m)),out=list.filter(isOut);
         // Anyone not seen for two weeks folds into one line under the list, so it's mostly people who are around. Any
         // search or filter looks through everyone, and your own characters and pinned friends never fold.
@@ -4311,10 +4369,14 @@ function viewRoster(){
         const quietRow=fold?h("tr",{class:"r-group r-quiet"},h("td",{colspan:"5"},h("button",{type:"button","aria-expanded":String(!!u.rQuiet),onclick:()=>setUi({rQuiet:!u.rQuiet})},
           "Not seen for 2 weeks",h("span",{},String(quiet.length)),h("i",{"aria-hidden":"true"})))):null;
         // Sorted by Recently on, small headings say when. Your own characters and pinned friends stay on top without one.
-        const top=m=>isMine(m)||isPinned(m),heads=ms=>{if(u.rSort!=="seen")return ms.flatMap(row);
+        // Sorted by level, the 60s come first under their own heading, then everyone still levelling (Clark's pick, 25 Dec 2026).
+        const byLevel=/^level-/.test(u.rSort||"level-desc"),big=m=>(+m.level||1)>=60;
+        const lvHead=(t,ms,r60)=>ms.length?[h("tr",{class:"r-group r-lvh"},h("td",{colspan:"5"},h("span",{class:"r-group-in",role:"heading","aria-level":"2"},t,h("span",{class:"r-when-n"},String(ms.length))))),...ms.flatMap(m=>row(m,r60))]:[];
+        const top=m=>isMine(m)||isPinned(m),heads=ms=>{if(byLevel){const g=[lvHead("Level 60",ms.filter(big),true),lvHead("Levelling",ms.filter(m=>!big(m)),false)];return(u.rSort==="level-asc"?g.reverse():g).flat()}
+          if(u.rSort!=="seen")return ms.flatMap(m=>row(m));
           const n=new Map();for(const m of ms)if(!top(m))n.set(seenGroup(m),(n.get(seenGroup(m))||0)+1);let last="";
           return ms.flatMap(m=>{const g=top(m)?"":seenGroup(m),hd=g&&g!==last?[h("tr",{class:"r-group r-when"},h("td",{colspan:"5"},h("span",{class:"r-group-in"},g,h("span",{class:"r-when-n"},String(n.get(g))))))]:[];last=g||last;return[...hd,...row(m)]})};
-        body=[...heads(near),...(fold?[quietRow,...(u.rQuiet?quiet.flatMap(row):[])]:[]),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"5"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(row)]}
+        body=[...heads(near),...(fold?[quietRow,...(u.rQuiet?quiet.flatMap(m=>row(m)):[])]:[]),...(out.length&&inG.length?[h("tr",{class:"r-group"},h("td",{colspan:"5"},h("span",{class:"r-group-in"},"Not in the guild",h("span",{class:"small ter"},String(out.length)))))]:[]),...out.flatMap(m=>row(m))]}
   const empty=h("div",{class:"card"},h("h3",{},total?"Nobody matches":"No one's on the roster yet"),
     total?h("p",{class:"sub"},"Try fewer filters, or a different search."):emptyArt("banner",h("p",{class:"sub"},"The guild list from the armory fills this in within the hour.")),total?h("div",{},h("button",{class:"btn sm",type:"button",onclick:clear},"Clear filters")):null);
   const results=!list.length?empty:view==="cards"?[cardOfWeek(),h("div",{class:"binder"},list.map(binderIt))]
