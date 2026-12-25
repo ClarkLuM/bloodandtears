@@ -62,8 +62,10 @@ Other things worth knowing about:
 ## Who can do what
 
 - **No sign-in screen.** Each browser gets an anonymous ID. Anyone with the link can read the site.
-- **Claiming** links a character to a device, so that device can stamp its passport and write its flavour text. **Use on another device** gives a one-time code for a second device.
-- **Officers** can edit or remove anything, free up wrong claims, merge duplicates, add characters by hand and set the guild basics. To make someone an officer, add their character name to `OFFICER_NAMES` in `functions/index.js` and deploy.
+- **Claiming** links a character to a device, so that device can stamp its passport and write its flavour text. **Use on another device** gives a one-time code for a second device, good for a day. Players can change their role, stamps, flavour text, title and banner; gear, professions and (once the armory has found them) level only come from the server.
+- **Officers** can edit or remove anything (players take their own character off with **Take off the site**, which an officer can undo), free up wrong claims (not an officer's or scribe's: take the role off first), merge duplicates, add characters by hand and set the guild basics. To make someone an officer, add their character name to `OFFICER_NAMES` in `functions/index.js` and deploy.
+- **If every officer is locked out,** open `guild/officers` in the Firebase console (Firestore) and set `pinned` to the right character ID, or have that character's `owners` list the new device.
+- **After changing `firestore.rules`,** run `cd tools/check-rules && npm install && npm test`. It checks what players, officers and strangers can do on a test database on your computer.
 - **Only officers add characters by hand.** Everyone else arrives from the guild list within the hour.
 
 ## Privacy

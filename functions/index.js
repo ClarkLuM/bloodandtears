@@ -572,8 +572,11 @@ async function updateOfficers() {
   const docs = (await db().collection("members").get()).docs.map(d => ({ id: d.id, ...d.data() }));
   for (const n of OFFICER_NAMES.map(keyOf)) {
     if (pinned[n] && docs.some(d => d.id === pinned[n])) continue;
-    const match = docs.filter(d => keyOf(d.first ? `${d.first} ${d.last || ""}` : d.char) === n).sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")))[0];
-    if (match) pinned[n] = match.id; else delete pinned[n];
+    // If the character it was tied to has gone (two entries merged, say), only one that's already on an officer's device can
+    // take its place. Otherwise anyone could rename theirs to match.
+    const known = d => !pinned[n] || (d.owners || []).some(u => (prev.uids || []).includes(u));
+    const match = docs.filter(d => keyOf(d.first ? `${d.first} ${d.last || ""}` : d.char) === n && known(d)).sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || "")))[0];
+    if (match) pinned[n] = match.id;
   }
   // Plus anyone an officer made an officer on the site (guild/officerPicks).
   const pk = (await db().doc("guild/officerPicks").get()).data() || {};
@@ -705,7 +708,7 @@ exports.optOut = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 60 },
 // from removed features (notes, availability, time zone, wishlist, Discord link and so on), records in collections the
 // site no longer reads (old groups, trades, events), and device codes more than a day old. Check first, then run.
 const OLD_FIELDS = ["notes", "tz", "avail", "wishlist", "crafts", "shots", "showoff", "pic", "discordId", "link"];
-const KEEP_COLLECTIONS = ["members", "alts", "links", "guild", "views", "feedback", "raiders", "raidPlans", "raidDiscord", "discordPosts", "discordLinks", "discordPending", "discordPrefs",
+const KEEP_COLLECTIONS = ["members", "alts", "links", "guild", "views", "feedback", "raiders", "raidPlans", "raidDiscord", "scribeKeys", "discordPosts", "discordLinks", "discordPending", "discordPrefs",
   "test_raidPlans", "test_raidDiscord", "test_discordPosts", "test_discordLinks", "raidAttendance", "test_raidAttendance"];
 exports.privacyCleanup = onCall({ region: REGION, maxInstances: 1, timeoutSeconds: 300 }, async req => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Open the site first.");
@@ -726,7 +729,7 @@ exports.privacyCleanup = onCall({ region: REGION, maxInstances: 1, timeoutSecond
   }
   const dayAgo = new Date(Date.now() - 864e5).toISOString();
   for (const d of (await db().collection("links").get()).docs) {
-    const at = (d.data() || {}).at; if (at && String(at) < dayAgo) { links++; if (run) await d.ref.delete(); }
+    let at = (d.data() || {}).at; if (at && at.toDate) at = at.toDate().toISOString(); if (at && String(at) < dayAgo) { links++; if (run) await d.ref.delete(); }
   }
   logger.info("privacy clean-up", { run, fields, collections, links });
   return { run, fields, collections, links };
@@ -848,7 +851,10 @@ async function moveAlts() {
   for (const d of snap.docs) {
     const { owner, ...rest } = d.data(), main = owner ? (await db().doc(`members/${owner}`).get()).data() || {} : {};
     const owners = Array.isArray(main.owners) && main.owners.length ? { owners: main.owners } : {};
-    await db().doc(`members/${d.id}`).set({ ...rest, ...owners, quiet: true, updatedAt: new Date().toISOString() });
+    // Never over the top of a character that's already there.
+    const to = db().doc(`members/${d.id}`);
+    if ((await to.get()).exists) { logger.warn("alt not moved, that ID is taken", d.id); continue; }
+    await to.create({ ...rest, ...owners, quiet: true, updatedAt: new Date().toISOString() });
     await db().doc(`alts/${d.id}`).delete();
   }
   return snap.docs.length;
@@ -1472,7 +1478,7 @@ exports.guildSummary = onRequest({ region: REGION, maxInstances: 1, timeoutSecon
   const holders = Object.entries((titlesD.data() || {}).holders || {});
   if (holders.length) {
     html.push(`<h2>Title holders</h2><table><thead><tr><th>Title</th><th>Holder</th><th>Since</th></tr></thead><tbody>`);
-    for (const [k, v] of holders) html.push(`<tr><td>${esc(TITLE_NAME[k] || (k.startsWith("p:") ? "Top " + k.slice(2) : k))}</td><td>${esc(v.name)} (${esc(v.cls)})</td><td>${day(v.since)}</td></tr>`);
+    for (const [k, v] of holders) html.push(`<tr><td>${esc(TITLE_NAME[k] || (k.startsWith("p:") ? "Top " + k.slice(2) : k))}</td><td>${esc(v.name)} (${esc(v.cls)})</td><td>${esc(day(v.since))}</td></tr>`);
     html.push(`</tbody></table>`);
   }
   const FIRST_NAME = { lv10: "First to level 10", lv20: "First to 20", lv30: "First to 30", lv40: "First to 40", lv50: "First to 50", lv60: "First to 60",
@@ -1481,7 +1487,7 @@ exports.guildSummary = onRequest({ region: REGION, maxInstances: 1, timeoutSecon
   if (firsts.length) {
     html.push(`<h2>Hall of Firsts</h2><table><thead><tr><th>First</th><th>Who</th><th>When</th><th>Detail</th></tr></thead><tbody>`);
     for (const [k, v] of firsts.sort((a, b) => String(a[1].at).localeCompare(String(b[1].at))))
-      html.push(`<tr><td>${esc(FIRST_NAME[k] || k)}</td><td>${esc(v.name)}${v.cls ? " (" + esc(v.cls) + ")" : ""}</td><td>${v.by ? "by " : ""}${day(v.at)}</td><td>${esc((v.item && v.item.name) || v.note || "")}</td></tr>`);
+      html.push(`<tr><td>${esc(FIRST_NAME[k] || k)}</td><td>${esc(v.name)}${v.cls ? " (" + esc(v.cls) + ")" : ""}</td><td>${v.by ? "by " : ""}${esc(day(v.at))}</td><td>${esc((v.item && v.item.name) || v.note || "")}</td></tr>`);
     html.push(`</tbody></table>`);
   }
   html.push(`</body></html>`);

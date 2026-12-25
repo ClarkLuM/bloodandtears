@@ -18,6 +18,20 @@ service cloud.firestore {
       return signedIn() && exists(officersDoc()) && get(officersDoc()).data.get('uids', []).hasAny([uid()]);
     }
 
+    // Characters that carry officer or guild scribe powers. If one is ever unclaimed, nobody can simply tap "This is me" on
+    // it: that would hand them the powers too. An officer takes the role off first, or approves a device request.
+    function hasPowers(id) {
+      return exists(officersDoc()) && (id in get(officersDoc()).data.get('members', []) || id in get(officersDoc()).data.get('scribes', []));
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // What a player can change on their own character. Gear, professions, history dates and so on come from the server.
+    // Race, class and level can be filled in by hand only until the armory has found the character.
+    function playerEdit() {
+      return changed().hasOnly(['first', 'last', 'char', 'role', 'role2', 'roleEditedAt', 'joined', 'main', 'flavour', 'titlePick', 'titlesEver', 'banner',
+          'cleared', 'clearedWith', 'notWith', 'visitedAt', 'journey', 'owners', 'ownerReq', 'updatedAt', 'player', 'race', 'cls', 'level']) &&
+        (!changed().hasAny(['race', 'cls', 'level']) || !('armory' in resource.data) || resource.data.armory == null || !('at' in resource.data.armory));
+    }
+
     function optStr(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
     function optList(d, k, max) { return !(k in d) || (d[k] is list && d[k].size() <= max); }
     // Armory data (talents, stats, honourable kills...) is only written by the sync on the server, never from the site,
@@ -64,10 +78,11 @@ service cloud.firestore {
         request.resource.data.owners == [uid()] || !('owners' in request.resource.data));
       allow update: if validChar(request.resource.data) && (
         // Editing your own character (you can't remove every device, including your own).
-        (resource.data.get('owners', []).hasAny([uid()]) && request.resource.data.owners.hasAny([uid()])) ||
+        (resource.data.get('owners', []).hasAny([uid()]) && request.resource.data.owners.hasAny([uid()]) && playerEdit()) ||
         isOfficer() ||
         // "This is me": unclaimed characters (added by the guild list, or before devices were tracked) can be claimed once.
-        (!('owners' in resource.data) && request.resource.data.owners == [uid()]) ||
+        (!('owners' in resource.data) && request.resource.data.owners == [uid()] &&
+          changed().hasOnly(['owners', 'updatedAt']) && !hasPowers(memberId)) ||
         // "Not me": undoing a claim straight after, when this is the only device on it.
         (resource.data.get('owners', []) == [uid()] && !('owners' in request.resource.data) &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owners', 'updatedAt'])) ||
@@ -76,15 +91,19 @@ service cloud.firestore {
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerReq']) && (
           ('ownerReq' in request.resource.data && request.resource.data.ownerReq.uid == uid()) ||
           (!('ownerReq' in request.resource.data) && resource.data.ownerReq.uid == uid()))) ||
-        // Adding this device with a one-time code made on a device that already owns the character.
+        // Adding this device with a one-time code made on a device that already owns the character. The code has to be
+        // deleted in the same step (so it can't be used again) and be less than a day old.
         ('link' in request.resource.data && request.resource.data.link is string &&
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['owners', 'link']) &&
           exists(/databases/$(database)/documents/links/$(request.resource.data.link)) &&
           get(/databases/$(database)/documents/links/$(request.resource.data.link)).data.member == memberId &&
+          get(/databases/$(database)/documents/links/$(request.resource.data.link)).data.at > request.time - duration.value(24, 'h') &&
+          !existsAfter(/databases/$(database)/documents/links/$(request.resource.data.link)) &&
           request.resource.data.owners.hasAll(resource.data.get('owners', [])) &&
           request.resource.data.owners.hasAny([uid()]) &&
           request.resource.data.owners.size() == resource.data.get('owners', []).size() + 1));
-      allow delete: if signedIn() && (resource.data.get('owners', []).hasAny([uid()]) || isOfficer());
+      // Players take their own character off with "Take off the site" (optOut on the server), which an officer can undo.
+      allow delete: if isOfficer();
     }
 
     // One-time device codes. Anyone who knows a code can read it; nobody can list them.
@@ -92,19 +111,14 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list: if false;
       allow create: if ownsMember(request.resource.data.member) &&
-        request.resource.data.keys().hasOnly(['member', 'at']);
+        request.resource.data.keys().hasOnly(['member', 'at']) && request.resource.data.at == request.time;
       allow delete: if signedIn();
     }
 
-    // Alts point at their main in 'owner'. Whoever can edit the main can edit its alts.
+    // Alts were dropped: every character is its own entry in members. The server moves any old ones over; nothing new goes in.
     match /alts/{altId} {
       allow read: if signedIn();
-      allow create: if validChar(request.resource.data) &&
-        (ownsMember(request.resource.data.owner) || isOfficer());
-      allow update: if validChar(request.resource.data) &&
-        request.resource.data.owner == resource.data.owner &&
-        (ownsMember(resource.data.owner) || isOfficer());
-      allow delete: if signedIn() && (ownsMember(resource.data.owner) || isOfficer());
+      allow delete: if isOfficer();
     }
 
     // Looking for Group: one doc per character joining a goal.

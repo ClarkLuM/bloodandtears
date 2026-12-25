@@ -3456,7 +3456,7 @@ try{if(localStorage.getItem("lg-been")!=="1"&&/^(#(roster)?)?$/.test(location.ha
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, addDoc, deleteField, getDoc, getDocs, query, where, documentId, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, addDoc, deleteField, getDoc, getDocs, query, where, documentId, increment, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import * as cfg from "./firebase-config.js";
@@ -6025,7 +6025,7 @@ function whereBody(){
       const m=x.m,cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),id="wm"+(i++),fresh=now-x.t<36e5,old=now-x.t>2*864e5;
       if(av)defs+=`<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R-1.5}"/></clipPath>`;
       const ini=xmlEsc(nameOf(m).split(/\s+/).map(s=>s[0]).join("").slice(0,2).toUpperCase());
-      g+=`<a href="#char/members/${m.id}" class="wm-f${fresh?" on":""}${old?" old":""}" style="--cc:${cc}"><title>${xmlEsc(nameOf(m))}: ${xmlEsc(x.sc.zone)}, ${xmlEsc(ago(x.sc.last))}</title>`+
+      g+=`<a href="#char/members/${xmlEsc(m.id)}" class="wm-f${fresh?" on":""}${old?" old":""}" style="--cc:${cc}"><title>${xmlEsc(nameOf(m))}: ${xmlEsc(x.sc.zone)}, ${xmlEsc(ago(x.sc.last))}</title>`+
         (fresh?`<circle cx="${cx}" cy="${cy}" r="${R+3}" class="wm-ping"/>`:"")+`<circle cx="${cx}" cy="${cy}" r="${R}" class="wm-ring"/>`+
         (av?`<image href="${xmlEsc(av)}" x="${cx-R}" y="${cy-R}" width="${R*2}" height="${R*2}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`:`<text x="${cx}" y="${cy+3}" class="wm-ini">${ini}</text>`)+`</a>`});
     if(l.length>6)g+=`<text x="${p.x}" y="${p.y+2*20+6}" class="wm-more">+${l.length-6} more</text>`}
@@ -9158,7 +9158,7 @@ function openEdit(m,opts={}){
       ?"From the armory: level "+(d.level||1)+" "+classLine(d)+". Level, class, professions and gear update by themselves every hour."
       :"Once the armory finds "+(m?nameOf(m):"your character")+" (from level 10, after a logout), level, professions and gear fill in by themselves."),
     h("div",{class:"dlg-actions"},
-      m&&canEdit(m)?h("button",{class:"btn danger",type:"button",onclick:confirmTwice(f,"Remove character",()=>{write(deleteDoc(charRef(m)),"Removed from the roster");dlg.close();if(location.hash.includes(m.id))location.hash="#roster"})},"Remove character"):h("span"),
+      m&&isOfficer()?h("button",{class:"btn danger",type:"button",onclick:confirmTwice(f,"Remove character",()=>{write(deleteDoc(charRef(m)),"Removed from the roster");dlg.close();if(location.hash.includes(m.id))location.hash="#roster"})},"Remove character"):h("span"),
       h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Cancel"),h("button",{class:"btn primary",type:"submit"},"Save character")))].filter(Boolean));
   f.dataset.confirm="0";f.noValidate=true;
   f.onsubmit=e=>{e.preventDefault();
@@ -9277,7 +9277,7 @@ function openOptOutList(){
 // Two entries with the same name (say, one from the guild list and one added by hand). Merging keeps the one synced
 // with the armory (or the older one) and folds everything from the other into it.
 function dupeBanner(m){const d=dupeOf(m);if(!d||m.isAlt)return null;
-  const can=isOfficer()||(owns(m)&&(owns(d)||!Array.isArray(d.owners)));
+  const can=isOfficer();
   return h("div",{class:"card",style:"flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem;border-color:var(--accent-b)"},
     h("span",{},"There are two ",h("b",{},nameOf(m))," on the roster. ",h("a",{href:`#char/members/${d.id}`},"See the other one")),
     can?h("button",{class:"btn primary sm",onclick:()=>mergeDupes(m,d)},"Merge them"):h("span",{class:"small ter"},"An officer can merge them."))}
@@ -9369,17 +9369,19 @@ function openAddMine(main){
     q,list,h("div",{class:"dlg-actions"},h("span"),h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Done")));
   f.onsubmit=e=>e.preventDefault();dlg.showModal();q.focus()}
 function freeUp(m){const before=m.owners.slice();
+  // Freed up, anyone could claim it, and an officer's or scribe's powers go with the character. So the role comes off first.
+  if(isOfficerChar(m)||isScribeChar(m)){toast("Take their "+(isOfficerChar(m)?"officer":"guild scribe")+" role off first, or have them tap This is me, on a new device, and approve it.");return}
   write(updateDoc(charRef(m),{owners:deleteField(),updatedAt:nowIso()}));
   toast(nameOf(m)+" can be claimed again. Its player taps This is me on their page.",()=>write(updateDoc(charRef(m),{owners:before,updatedAt:nowIso()}),"Put back"))}
 function makeCode(m){
   const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let code="";for(const b of crypto.getRandomValues(new Uint8Array(6)))code+=A[b%A.length];
-  write(setDoc(doc(db,"links",code),{member:m.id,at:nowIso()}));
+  write(setDoc(doc(db,"links",code),{member:m.id,at:serverTimestamp()}));
   const linkUrl=location.origin+"/#link/"+code;
   const dlg=$("#dlg"),f=$("#dlgForm");
   f.replaceChildren(h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},"Use on Another Device"),
     h("p",{class:"sub"},"On your other phone or computer, open the site, tap Claim my character, and type this code:"),
     h("p",{style:"font-family:var(--display);font-size:2.5rem;line-height:3rem;letter-spacing:.12em;color:var(--accent-text)"},code),
-    h("p",{class:"small ter"},"It works once. Make a new one for each device."),
+    h("p",{class:"small ter"},"It works once, within a day. Make a new one for each device."),
     h("p",{class:"sub"},"Or send yourself this link and open it on the other device:"),
     h("div",{class:"row"},h("code",{style:"font-size:.8125rem;overflow-wrap:anywhere"},linkUrl),
       h("button",{class:"btn sm",type:"button",onclick:async()=>{try{await navigator.clipboard.writeText(linkUrl);toast("Link copied")}catch(e){toast("Couldn't copy. Press and hold the link to copy it.")}}},"Copy link"),
@@ -9411,8 +9413,8 @@ function openLink(pre,auto){
     try{const snap=await getDoc(doc(db,"links",c));const l=snap.exists()?snap.data():null;const m=l&&memberById(l.member);
       if(!m){err.textContent="That code didn't work. Make a new one on your other device.";err.hidden=false;return}
       if((m.owners||[]).includes(S.user.uid)){dlg.close();toast("This device can already edit "+nameOf(m));location.hash="#char/members/"+m.id;return}
-      await updateDoc(charRef(m),{owners:[...(m.owners||[]),S.user.uid].slice(-10),link:c});
-      deleteDoc(doc(db,"links",c)).catch(()=>{});
+      // The code is used up in the same step, so it can't be used again (firestore.rules insists on it).
+      const b=writeBatch(db);b.update(charRef(m),{owners:[...(m.owners||[]),S.user.uid].slice(-10),link:c});b.delete(doc(db,"links",c));await b.commit();
       dlg.close();toast("This device can edit "+nameOf(m)+" now");location.hash="#char/members/"+m.id}
     catch(x){err.textContent=navigator.onLine?"That code didn't work. Make a new one on your other device.":"You need a connection to link a device.";err.hidden=false}};
   dlg.showModal();if(byCode)code.focus();else if(HOVER&&free.length>8)q.focus();else f.querySelector("h2").focus();if(auto&&pre)f.requestSubmit()}

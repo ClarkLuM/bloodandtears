@@ -100,5 +100,7 @@ export const httpsCallable=(f,name)=>async d=>{window.__calls=(window.__calls||[
 window.__notify=()=>notify();
 
 export const initializeAppCheck=()=>({});export class ReCaptchaEnterpriseProvider{constructor(k){this.k=k}}
+export const serverTimestamp=()=>new Date().toISOString();
+export const writeBatch=()=>{const l=[];return{update(...a){l.push(()=>updateDoc(...a))},set(...a){l.push(()=>setDoc(...a))},delete(r){l.push(()=>deleteDoc(r))},commit:async()=>{for(const f of l)await f()}}};
 export const increment=n=>n;export const documentId=()=>"__id";export const where=(...a)=>a;export const query=(c)=>c;
 export const getDocs=async ref=>({docs:Object.entries(store[ref.c]||{}).map(([id,d])=>({id,data:()=>d}))});
