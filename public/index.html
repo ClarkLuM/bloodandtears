@@ -21,6 +21,30 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://bloodandtears.web.app/og-gingerbread.png?v=2">
 <script>try{const t=localStorage.getItem("lg-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>
+// What a first visit asks for (see firstLook): on the Roster just what its rows show, with the guild's own list, and then everyone in full.
+function btAsk(project,token,page){const rows=!page||page==="roster";const FIELDS=["char","first","last","cls","race","gender","role","role2","spec","level","main","profs","owners","createdAt","updatedAt","fromGuild","visitedAt","played","joined","titlePick","banner","link","altOf","quiet",
+  ...["avatar","render","bg","fallbackBg","fallbackFg","gender","level","hk","hkWeek","ilvl","guild","at","updated","rank","spec"].map(k=>"armory."+k)];
+  const get=async(p,o)=>{const x=await fetch("https://firestore.googleapis.com/v1/projects/"+project+"/databases/(default)/documents"+p,{headers:{Authorization:"Bearer "+token},...o});if(!x.ok)throw new Error(String(x.status));return x.json()};
+  const post=(p,b)=>get(p,{method:"POST",body:JSON.stringify(b)}),root="projects/"+project+"/databases/(default)/documents/guild/";
+  // The small guild documents this page is drawn from, so it's drawn once and doesn't jump as each one lands.
+  const docs=post(":batchGet",{documents:["roster","info","officers","raidhelper",...rows?[]:["titles","streaks","firsts",...{raids:["raidhelperPast","rhArt","discordLinks","wcl"],records:["wcl","records","recaps"],char:["wcl"]}[page]||[]]].map(d=>root+d)});
+  const look=rows?post(":runQuery",{structuredQuery:{from:[{collectionId:"members"}],select:{fields:FIELDS.map(fieldPath=>({fieldPath}))}}}):null,full=get("/members?pageSize=300");
+  for(const x of[docs,look,full])if(x)x.catch(()=>{});return{look,docs,full}}
+// A first visit signs in and asks for the guild right here, before the rest of the page and Google's scripts have arrived.
+// Signing in is one plain request, and its answer is left where Firebase looks for a signed-in device, so it carries on
+// with that same ID. Anyone who's been before (or has a Firebase sign-in saved) skips this and starts the usual way, and so does a copy run for testing.
+window.btFirst=(async()=>{try{
+  if(!/\.web\.app$/.test(location.hostname)||localStorage.getItem("lg-been")==="1"||/^#(link|discord)\//.test(location.hash)||/^#char\/alts\//.test(location.hash))return null;
+  if(!indexedDB.databases||(await indexedDB.databases()).some(d=>/^firebase/.test(d.name)))return null;
+  const{firebaseConfig:f,APP_CHECK_SITE_KEY:check}=await import("./firebase-config.js");if(check)return null;
+  const k="firebase:authUser:"+f.apiKey+":[DEFAULT]",stop=new AbortController();if(localStorage.getItem(k))return null;setTimeout(()=>stop.abort(),4000);
+  // Sent as plain text, so the browser doesn't have to ask Google's permission first (one round trip less).
+  const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+f.apiKey,{method:"POST",body:'{"returnSecureToken":true}',signal:stop.signal});if(!r.ok)return null;
+  const u=await r.json(),now=Date.now();if(!u.idToken||!u.localId||!u.refreshToken||stop.signal.aborted)return null;
+  localStorage.setItem(k,JSON.stringify({uid:u.localId,emailVerified:false,isAnonymous:true,providerData:[],stsTokenManager:{refreshToken:u.refreshToken,accessToken:u.idToken,expirationTime:now+u.expiresIn*1000},createdAt:String(now),lastLoginAt:String(now),apiKey:f.apiKey,appName:"[DEFAULT]"}));
+  return{uid:u.localId,...btAsk(f.projectId,u.idToken,location.hash.slice(1).split("/")[0])}}catch(e){return null}})();
+</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -1707,22 +1731,15 @@ dialog.srch-dlg form{padding:1rem;gap:.5rem}
 .srch-main b.cc{color:var(--cc)}:root[data-theme="light"] .srch-main b.cc{color:color-mix(in oklab,var(--cc) 40%,#2a1d1a)}.srch-main b.q2{color:var(--q2,var(--wow-q2))}.srch-main b.q3{color:var(--q3,var(--wow-q3-bright))}.srch-main b.q4{color:var(--q4,var(--c-srch-1))}
 /* The first screen while the guild loads (the markup is at the top of the page): the crest in the header turns, and
    empty rows hold the roster's place. */
-/* The loading screen: the crest spins while the guild loads. The moment the page is ready it shows behind the crest,
-   which finishes its turn and flies up to land as the header logo, so it never keeps anyone waiting. */
-#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;text-align:center;color:var(--sec);background:var(--base)}
-#boot img{width:7.5rem;height:7.5rem;filter:drop-shadow(0 6px 14px rgb(0 0 0/.45));animation:gb-spin 1.6s cubic-bezier(.55,.05,.35,1) infinite}
-#boot b{display:block;font:400 1.75rem/2.25rem var(--display,serif);color:var(--text)}#boot p{margin:0;padding:0 1.5rem}
-#boot.go{pointer-events:none;background:none}#boot.go img{animation:none}#boot.go p{opacity:0;transition:opacity var(--dur-2) ease}
-#boot::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(28rem 22rem at 50% 46%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 72%),var(--base);transition:opacity .32s ease}#boot.go::before,#boot.gone{opacity:0}#boot.gone{transition:opacity .3s ease;pointer-events:none}
-.crest-landing header .brand-logo{opacity:0}
-/* With motion turned down there is no crest screen: the page's own outline shows straight away. */
-@media (prefers-reduced-motion:reduce){#boot{display:none}}
+/* While the guild loads, the crest in the header turns. The page's name, menu and picture are there to read from the start. */
+.skel .brand-logo{animation:gb-spin 1.6s cubic-bezier(.55,.05,.35,1) infinite}
+@media (prefers-reduced-motion:reduce){.skel .brand-logo{animation:none}}
 @keyframes gb-spin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(200deg) scale(1.06)}100%{transform:rotate(360deg) scale(1)}}
 .sk-say{margin:0;color:var(--sec)}
 .sk-rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.5rem;max-width:52rem}
 .sk-rows li{height:4.5rem;border-radius:var(--r-xl);background:linear-gradient(90deg,color-mix(in srgb,var(--text) 9%,transparent) 0 4.5rem,transparent 4.5rem),linear-gradient(color-mix(in srgb,var(--text) 10%,transparent) 0 0) 6rem 1.25rem/9rem .75rem no-repeat,linear-gradient(color-mix(in srgb,var(--text) 6%,transparent) 0 0) 6rem 2.625rem/13rem .5rem no-repeat,var(--raised);animation:skPulse 1.6s ease-in-out infinite}
 .sk-rows li:nth-child(2n){animation-delay:.2s}@keyframes skPulse{50%{opacity:.6}}
-.skel.other .sk-rows{display:none}
+.skel.ch-wait :is(.sk-rows,.sk-news){display:none}.hdr-tools[aria-hidden] :is(.wn-btn,.theme-btn,.dc-btn){min-width:2.625rem}
 @media (max-width:760px){.sk-rows li{height:4.25rem}}
 @media (prefers-reduced-motion:reduce){.sk-rows li{animation:none}}
 /* Pictures fade in the first time they load, and a box keeps their space so nothing jumps. */
@@ -3403,15 +3420,14 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 <body>
 <!-- The first screen, painted from the page itself while the guild loads: the header, the banner and empty rows. A saved
      copy of the page (below) or the live page takes its place. Nothing here can be clicked. -->
-<div id="boot" role="status"><img src="logo.svg" alt="" width="120" height="120"><p><b>Blood and Tears</b><span class="sk-say">Gathering the guild…</span></p></div>
-<div id="app" class="shell skel" inert><header class="top"><div class="wrap"><a class="brand gl-ring" href="#roster"><i class="brand-mk"><img class="brand-logo" src="logo.svg" alt="" width="40" height="40"></i><b>Blood and Tears</b><span>Horde · WoW Forever</span></a><nav class="main" aria-label="Main"><a href="#roster">Roster</a><a href="#lfg">Dungeons</a><a href="#raids">Raids</a><a href="#records">Records</a></nav><nav class="bottom" aria-label="Main"><a href="#roster"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M2.5 17c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="14.5" cy="6.5" r="2.25"/><path d="M14 11.2c2 .1 3.5 1.6 4 4.3"/></svg><span class="nb-l">Roster</span><span class="nb-s" aria-hidden="true">Roster</span></a><a href="#lfg"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V8a6 6 0 0 1 12 0v10"/><path d="M2.5 18h15"/><path d="M8 18v-5h4v5"/></svg><span class="nb-l">Dungeons</span><span class="nb-s" aria-hidden="true">Dungeons</span></a><a href="#raids"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5 13 13"/><path d="M16.5 3.5 7 13"/><path d="M11 15l4-4M9 15l-4-4"/><path d="M14.5 14.5l2 2M5.5 14.5l-2 2"/></svg><span class="nb-l">Raids</span><span class="nb-s" aria-hidden="true">Raids</span></a><a href="#records"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8v4a4 4 0 0 1-8 0z"/><path d="M6 4.5H3.5a2.5 2.5 0 0 0 2.6 3M14 4.5h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M10 11v3.5M6.5 17.5h7l-.6-3h-5.8z"/></svg><span class="nb-l">Records</span><span class="nb-s" aria-hidden="true">Records</span></a></nav></div></header>
+<div id="app" class="shell skel" inert><header class="top"><div class="wrap"><a class="brand gl-ring" href="#roster"><i class="brand-mk"><img class="brand-logo" src="logo.svg" alt="" width="40" height="40"></i><b>Blood and Tears</b><span>Horde · WoW Forever</span></a><nav class="main" aria-label="Main"><a href="#roster">Roster</a><a href="#lfg">Dungeons</a><a href="#raids">Raids</a><a href="#records">Records</a></nav><nav class="bottom" aria-label="Main"><a href="#roster"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M2.5 17c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="14.5" cy="6.5" r="2.25"/><path d="M14 11.2c2 .1 3.5 1.6 4 4.3"/></svg><span class="nb-l">Roster</span><span class="nb-s" aria-hidden="true">Roster</span></a><a href="#lfg"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V8a6 6 0 0 1 12 0v10"/><path d="M2.5 18h15"/><path d="M8 18v-5h4v5"/></svg><span class="nb-l">Dungeons</span><span class="nb-s" aria-hidden="true">Dungeons</span></a><a href="#raids"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5 13 13"/><path d="M16.5 3.5 7 13"/><path d="M11 15l4-4M9 15l-4-4"/><path d="M14.5 14.5l2 2M5.5 14.5l-2 2"/></svg><span class="nb-l">Raids</span><span class="nb-s" aria-hidden="true">Raids</span></a><a href="#records"><svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8v4a4 4 0 0 1-8 0z"/><path d="M6 4.5H3.5a2.5 2.5 0 0 0 2.6 3M14 4.5h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M10 11v3.5M6.5 17.5h7l-.6-3h-5.8z"/></svg><span class="nb-l">Records</span><span class="nb-s" aria-hidden="true">Records</span></a></nav><div class="hdr-tools" aria-hidden="true"><span class="btn quiet srch-btn"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg><span class="srch-l">Search</span><span class="srch-ph"><span class="sp-long">Search guildies, items, recipes</span><span class="sp-short">Search</span></span><kbd class="srch-k">/</kbd></span><span class="btn quiet wn-btn"></span><span class="btn quiet wn-btn fb-btn"></span><span class="btn quiet theme-btn"></span><span class="btn quiet dc-btn"><span class="dc-l">Discord</span></span></div></div></header><div class="news sk-news" aria-hidden="true"><span class="nt-label"><span class="nt-dot"></span>Guild news</span></div>
 <main class="wrap"><div class="page-head gh"><div class="gh-id"><img class="gh-crest" src="logo.svg" alt="" width="72" height="72"><div class="gh-txt"><h1>Blood and Tears</h1><p class="sk-say">Gathering the guild…</p></div></div></div><ul class="sk-rows" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ul></main></div>
 <script>
 // Saved pages: the last copy of this page (kept on this device by render()) shows straight away while the guild loads,
 // instead of the loading screen. It can't be clicked until the live page replaces it, a second or two later.
 try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.parse(localStorage.getItem("bt-pages")||"{}")[k];
   // Only a copy saved by this same version of the site: after an update, an old copy could flash the old layout.
-  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b==="__BUILD__"){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel");document.getElementById("boot").remove()}}catch(e){}
+  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b==="__BUILD__"){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel")}}catch(e){}
 // No saved copy, and it isn't the Roster: the first screen says which page is on its way.
 (()=>{const a=document.getElementById("app");if(!a.classList.contains("skel"))return;const k=(location.hash.slice(1)||"roster").split("/")[0],
   t={roster:"Blood and Tears",cards:"Blood and Tears",lfg:"Dungeons",raids:"Raids",records:"Records",professions:"Professions",history:"Guild History",activity:"Guild History",char:"",scribe:""}[k];
@@ -3419,30 +3435,14 @@ try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.par
   // Its picture starts loading now, not once the guild data is in. The same ones as pageHead() uses.
   const art={lfg:"blackfathom",raids:"onyxia",records:"spire",professions:"dalaran",history:"lordaeron",activity:"lordaeron",scribe:"excavation"}[k];
   if(art&&!location.hash.includes("/"))a.querySelector(".page-head").style.setProperty("--art","url(art/dungeons/"+art+".webp)");
-  if(k==="char"){const l=document.createElement("link");l.rel="preconnect";l.href="https://render.worldofwarcraft.com";document.head.append(l)}
+  if(k==="char"){a.classList.add("ch-wait");const l=document.createElement("link");l.rel="preconnect";l.href="https://render.worldofwarcraft.com";document.head.append(l)}
   const on=a.querySelectorAll('nav a[href="#'+(k==="professions"?"records":t==null||k==="cards"?"roster":k)+'"]');for(const x of on)x.setAttribute("aria-current","page")})();
 setTimeout(()=>{for(const p of document.querySelectorAll(".sk-say"))p.textContent="Still loading. This can take a little while on a slow connection."},10000);
 // No signal, or the scripts are blocked: the page itself never starts. Say so with a button instead of spinning forever.
-function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;const b=document.getElementById("boot");if(b)b.remove();const d=document.createElement("div");
+function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;const d=document.createElement("div");
   d.className="boot-help bar";d.setAttribute("role","alert");d.innerHTML='<p style="margin:0">Can\'t reach the site right now. Check your internet, then try again.</p><button type="button" class="btn primary">Try again</button>';
   d.querySelector("button").onclick=()=>location.reload();document.body.append(d)}
 setTimeout(bootHelp,15000);addEventListener("DOMContentLoaded",()=>{if(!navigator.onLine)setTimeout(bootHelp,3000)});
-</script>
-<script>
-// What a first visit asks for (see firstLook): just what the Roster's rows show with the guild's own list, and then everyone in full.
-function btAsk(project,token){const FIELDS=["char","first","last","cls","race","gender","role","role2","spec","level","main","profs","owners","createdAt","updatedAt","fromGuild","visitedAt","played","joined","titlePick","banner","link","altOf","quiet",
-  ...["avatar","render","bg","fallbackBg","fallbackFg","gender","level","hk","hkWeek","ilvl","guild","at","updated","rank","spec"].map(k=>"armory."+k)];
-  const get=async(p,o)=>{const x=await fetch("https://firestore.googleapis.com/v1/projects/"+project+"/databases/(default)/documents"+p,{headers:{Authorization:"Bearer "+token},...o});if(!x.ok)throw new Error(String(x.status));return x.json()};
-  const look=Promise.all([get(":runQuery",{method:"POST",body:JSON.stringify({structuredQuery:{from:[{collectionId:"members"}],select:{fields:FIELDS.map(fieldPath=>({fieldPath}))}}})}),get("/guild/roster")]),full=get("/members?pageSize=300");look.catch(()=>{});full.catch(()=>{});return{look,full}}
-</script>
-<!-- A first visit to the Roster signs in and asks for that copy while the rest of this page is still arriving, so it's there
-     by the time the page can show it. Anyone who's been before, or is opening another page, skips this. -->
-<script type="module" async>
-try{if(localStorage.getItem("lg-been")!=="1"&&/^(#(roster)?)?$/.test(location.hash)){
-  const F="https://www.gstatic.com/firebasejs/10.12.2/firebase-",[a,b,c]=await Promise.all([import(F+"app.js"),import(F+"auth.js"),import("./firebase-config.js")]);
-  if(!c.APP_CHECK_SITE_KEY){const auth=b.getAuth(a.initializeApp(c.firebaseConfig));
-    window.btSign=auth.authStateReady().then(()=>auth.currentUser?{user:auth.currentUser}:b.signInAnonymously(auth));
-    window.btLook=window.btSign.then(async x=>btAsk(c.firebaseConfig.projectId,await x.user.getIdToken()));window.btLook.catch(()=>{})}}}catch(e){}
 </script>
 <!-- Fetched while the rest of this page is still arriving, instead of after it. Same addresses as the imports below. -->
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
@@ -3502,7 +3502,7 @@ let DUNGEON_LOOT={};
 // Asked for once the roster is showing (or the page has finished), so it doesn't hold that up on a slow connection.
 let lootAsked=null;
 const loadLoot=()=>lootAsked||(lootAsked=fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{DUNGEON_LOOT=d||{};if(typeof schedule==="function")schedule()}).catch(()=>{}));
-addEventListener("load",()=>loadLoot(),{once:true});
+addEventListener("load",()=>{if(!(window.btEarly&&window.btEarly.look))loadLoot()},{once:true});
 // The raids opening on 9 December (Blizzard's WoW Forever raid overview): size, the group we aim for, and any attunement.
 const RAIDS=[["Barrow Deeps",10,{Tank:2,Healer:3,DPS:5},""],["Hyjal Summit",20,{Tank:3,Healer:5,DPS:12},""],
   ["Onyxia's Lair",40,{Tank:5,Healer:10,DPS:25},"Needs the Drakefire Amulet in your bags. The Horde quest chain starts with Warlord Goretooth in the Badlands."]];
@@ -3615,7 +3615,7 @@ const configured=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.a
 let auth,db,fns;
 if(configured){const app=initializeApp(firebaseConfig);
   // App Check: proves requests come from this site, not a script. Only on once APP_CHECK_SITE_KEY is set in firebase-config.js.
-  if(cfg.APP_CHECK_SITE_KEY){try{initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(cfg.APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn("App Check",e)}}auth=getAuth(app);try{fns=getFunctions(app,"australia-southeast1")}catch(e){}
+  if(cfg.APP_CHECK_SITE_KEY){try{initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(cfg.APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn("App Check",e)}}window.btEarly=await window.btFirst;auth=getAuth(app);try{fns=getFunctions(app,"australia-southeast1")}catch(e){}
   db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
 // Writes only resolve once the server confirms, so say it's saved straight away and speak up only if it's refused.
 // Failed saves stay on screen (not a quick toast) so they can't be missed, with the reason for troubleshooting.
@@ -4298,7 +4298,7 @@ function viewRoster(){
   // the crest, the name, the week and the totals, and one button. Adding characters and the armory line are in Officer tools.
   const gn=guildNums(),nums=[[S.members.filter(m=>isMine(m)||memberState(m)==="current").length,"characters"],[gn.hk,"PvP kills"],[gn.sixty,gn.sixty===1?"level 60":"level 60s"]].filter(x=>x[0]);
   const head=h("div",{class:"page-head gh"},h("div",{class:"gh-id"},h("img",{class:"gh-crest",src:"logo.svg",alt:"",width:"72",height:"72"}),
-      h("div",{class:"gh-txt"},h("h1",{},"Blood and Tears"),h("p",{class:"gh-week"},weekHeadline()),
+      h("div",{class:"gh-txt"},h("h1",{},"Blood and Tears"),h("p",{class:"gh-week"},S.slim&&!S.loaded?"Gathering this week\u2019s news\u2026":weekHeadline()),
         )),
     S.members.length?h("p",{class:"gh-nums"},nums.map(([n,l])=>h("span",{},h("b",{},fmtN(n))," "+l))):null,
     my?h("div",{class:"row gh-acts"},h("a",{class:"btn primary",href:`#char/members/${my.id}`},"My character"))
@@ -4320,7 +4320,8 @@ function viewRoster(){
   const PROF_SHORT={Mining:"Mine",Leatherworking:"LW",Blacksmithing:"Smith",Jewelcrafting:"JC",Engineering:"Eng",Enchanting:"Ench",Alchemy:"Alch",Herbalism:"Herb",Tailoring:"Tailor",Skinning:"Skin"};
   // One tidy line each: face, name in class colour with their top title, level, professions with skill, last seen. Best gear is in the opened row.
   // Under the Level 60 heading (sixty) a row is taller, stands in their armory scene and leaves the level out.
-  const row=(m,sixty)=>{const open=u.rOpen===m.id,fig=rowFig(m),st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),avg=wclReports().length?wclAvg(wclOf(m)):null;
+  let drawn=0;
+  const row=(m,sixty)=>{const open=u.rOpen===m.id,wait=S.slim&&!S.loaded&&++drawn>8,fig=wait?null:rowFig(m),st=syncState(m),cc=CLASSES[m.cls]||"#bfaea9",lv=Math.max(1,Math.min(60,+m.level||1)),tt=shownTitle(m),avg=wclReports().length?wclAvg(wclOf(m)):null;
     // Raiders only: their average Warcraft Logs parse as a small ring filled to the parse, in its colour. By last seen on
     // computers, beside the name on phones (so every row there is the same height).
     const ring=cls=>avg==null?null:h("span",{class:"r-ring "+cls,style:`--p:${parseCol(avg)};--v:${Math.max(0,Math.min(100,avg))}`,title:"Average raid parse: better than "+avg+"% of players",role:"img","aria-label":"Average raid parse "+avg},
@@ -4330,7 +4331,7 @@ function viewRoster(){
     const topNow=()=>{const e=document.querySelector(`.r-row[data-id="${m.id}"]`);return e?e.getBoundingClientRect().top:null};
     const toggle=()=>{const was=topNow();if(!open)openAnim("r:"+m.id);setUi({rOpen:open?null:m.id});const now=topNow();
       if(was!=null&&now!=null&&Math.abs(now-was)>1)scrollBy({top:now-was,behavior:"instant"})};
-    const av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+    const av=wait?"":charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
     const pr=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]);
     const gain=lvGain(m);const tr=h("tr",{"data-id":m.id,"data-gain":gain||null,"data-lv":lv,class:"r-row"+(lv>=60?" max":"")+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":"")+(sixty===true?" r-60":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
       h("td",{"data-label":"Character"},sixty===true?rowScene(m):null,h("div",{class:"r-who"},
@@ -5802,6 +5803,8 @@ function newsItems(){
     else if(x.k==="title"&&x.parts[0]&&x.parts[0].textContent==="Blood and Tears")add(x.t,"Milestone","n-ms",x.parts)}
   return out.sort((a,b)=>b.t-a.t).slice(0,10)}
 function newsTicker(){newsTicker.shown=false;
+  // The quick first copy keeps the strip's place, so nothing below it moves when the news arrives.
+  if(S.slim&&!S.loaded){newsTicker.shown=true;return h("div",{class:"news sk-news","aria-hidden":"true"},h("span",{class:"nt-label"},h("span",{class:"nt-dot"}),"Guild news"))}
   if(!S.loaded||!S.members.length)return null;const list=newsItems();if(!list.length)return null;newsTicker.shown=true;
   const one=list.map(x=>h("li",{class:"nt-item"},h("span",{class:"nt-tag "+x.cls},x.tag),h("span",{class:"nt-tx"},x.parts),h("span",{class:"nt-when"},ago(new Date(x.t).toISOString()))));
   // In December the Winter Veil countdown leads the headlines, so there's one strip across the top instead of two.
@@ -9537,16 +9540,6 @@ function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
   const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now(),b:BUILD};
   const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);for(const x of keys.slice(5))delete all[x];
   localStorage.setItem("bt-pages",JSON.stringify(all))}catch(e){try{localStorage.removeItem("bt-pages")}catch(_){}}},1500)}
-// The page is ready (or it can't load): the loading screen clears at once and the crest flies up to the header.
-function bootDone(){const b=document.getElementById("boot");if(!b||b.classList.contains("go")||b.classList.contains("gone"))return;
-  const mark=b.querySelector("img"),dst=document.querySelector("header .brand-logo"),root=document.documentElement,end=()=>{root.classList.remove("crest-landing");b.remove()};
-  if(!dst||!mark.animate||document.hidden||S.error||S.authError||matchMedia("(prefers-reduced-motion:reduce)").matches){b.classList.add("gone");setTimeout(end,320);return}
-  // Where the spin is right now, so it finishes the turn instead of snapping.
-  const m=new DOMMatrix(getComputedStyle(mark).transform),deg=(Math.atan2(m.b,m.a)*180/Math.PI+360)%360;
-  b.classList.add("go");root.classList.add("crest-landing");
-  const a=mark.getBoundingClientRect(),z=dst.getBoundingClientRect(),dx=z.left+z.width/2-(a.left+a.width/2),dy=z.top+z.height/2-(a.top+a.height/2);
-  mark.animate([{transform:`rotate(${deg}deg)`},{transform:`translate(${dx}px,${dy}px) rotate(360deg) scale(${z.width/mark.offsetWidth})`}],{duration:620,easing:"cubic-bezier(.65,0,.2,1)",fill:"forwards"}).finished.then(end,end);
-  setTimeout(end,1500)}
 function render(){
   const app=$("#app");
   // The first screen or a saved page is showing: leave it up until the guild has loaded, then the live page takes over.
@@ -9567,7 +9560,6 @@ function render(){
   for(const el of app.querySelectorAll("input[id],textarea[id]"))if(el.type!=="checkbox")typed[el.id]=el.value;
   // Boxes that scroll on their own (long recipe lists) keep their place through a redraw, e.g. opening a recipe.
   const scrolls={};for(const el of app.querySelectorAll("[data-ks]"))scrolls[el.dataset.ks]=el.scrollTop;
-  if(!configured||S.authError)bootDone();
   if(!configured){app.replaceChildren(h("main",{class:"wrap"},h("div",{class:"note warn"},"This copy isn't connected to Firebase yet. Paste your project's config into firebase-config.js.")));return}
   if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn spread",role:"alert"},h("span",{},S.authError),h("button",{class:"btn sm",type:"button",onclick:()=>location.reload()},"Try again"))));return}
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
@@ -9600,7 +9592,6 @@ function render(){
   else if(fAt>=0&&fHash===location.hash){const l=fSame(fa),el=l[Math.min(fAt,l.length-1)];if(el)el.focus({preventScroll:true})}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
   fitNews();hoistNotes(app);
-  bootDone();
   if(S.slim&&!S.loaded)return;
   watchSeals();litTrophies();
   savePage();
@@ -9637,11 +9628,18 @@ const route0=()=>location.hash.replace(/^#(roster)?/,"");
 const restVal=v=>"mapValue"in v?restDoc(v.mapValue):"arrayValue"in v?(v.arrayValue.values||[]).map(restVal):"integerValue"in v?+v.integerValue:"doubleValue"in v?+v.doubleValue
   :"timestampValue"in v?(ms=>({seconds:Math.floor(ms/1000),nanoseconds:0,toMillis:()=>ms,toDate:()=>new Date(ms)}))(Date.parse(v.timestampValue)):"nullValue"in v?null:Object.values(v)[0];
 const restDoc=d=>Object.fromEntries(Object.entries(d.fields||{}).map(([k,v])=>[k,restVal(v)]));
-async function firstLook(once){try{const ask=async()=>btAsk(firebaseConfig.projectId,await S.user.getIdToken()),{look,full}=await(window.btLook?window.btLook.catch(ask):ask());
+// Where each of the guild's small documents goes, whether it came with the first copy (firstLook) or over the live connection.
+const GUILD_DOCS={officers:d=>S.officers=d,roster:d=>S.guildRoster=d,info:d=>S.guild=d||{},raidhelper:d=>S.raidHelper=d?rhTidyDoc(d):{},raidhelperPast:d=>S.raidHelperPast=d?rhTidyDoc(d):{},
+  rhArt:d=>S.rhArt=d||{},discordLinks:d=>S.discordLinks=d||{},wcl:d=>S.wcl=d,streaks:d=>S.streaks=d,titles:d=>S.titlesDoc=d,recaps:d=>S.recapWeeks=d&&d.weeks||{},records:d=>S.recDays=d&&d.days||{},
+  firsts:d=>{d=d||{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true}},docSeen=new Set();
+const guildDoc=(name,failed)=>S.unsub.push(onSnapshot(doc(db,"guild",name),snap=>{const d=snap.exists()?snap.data():null;if(d)docSeen.add(name);GUILD_DOCS[name](d);schedule()},failed||(()=>{})));
+async function firstLook(once){try{const{look,docs,full}=window.btEarly||btAsk(firebaseConfig.projectId,await S.user.getIdToken(),route0().split("/")[0]);
     const clean=x=>{const m={id:x.name.split("/").pop(),...restDoc(x)};if(m.profs)for(const p in CLASS_SKILLS)delete m.profs[p];return m};
-    await look.then(([rows,guild])=>{if(S.loaded||S.slim)return;const list=rows.filter(x=>x.document).map(x=>clean(x.document));if(!list.length)return;
-      S.members=list;if(!S.guildRoster)S.guildRoster=restDoc(guild);S.slim=true;schedule()}).catch(()=>{});
-    const all=await full;if(S.loaded||!all.documents||all.nextPageToken)return;
+    // What's already live is newer than this copy, so only the gaps are filled.
+    const small=docs.then(l=>{for(const{found:f}of l)if(f){const k=f.name.split("/").pop();if(!docSeen.has(k)&&GUILD_DOCS[k])GUILD_DOCS[k](restDoc(f))}}).catch(()=>{});
+    if(look)await Promise.all([look,small]).then(([rows])=>{if(S.loaded||S.slim)return;const list=rows.filter(x=>x.document).map(x=>clean(x.document));if(!list.length)return;
+      S.members=list;S.slim=true;schedule()}).catch(()=>{});
+    const[all]=await Promise.all([full,small]);if(S.loaded||!all.documents||all.nextPageToken)return;
     S.members=once(all.documents.map(clean));S.loaded=true;S.slim=false;loadLoot();render();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;setTimeout(f,300)}
     await new Promise(r=>setTimeout(r,300))}catch(e){}}
 function subscribe(){
@@ -9655,16 +9653,16 @@ function subscribe(){
   // Older journeys can say "Equipped X" twice for the same item (swapped out for a fishing pole and back on). Only
   // the first one counts; the server no longer writes repeats (gearSeen, functions/index.js).
   const once=list=>{for(const m of list)if(Array.isArray(m.journey)){const had=new Set();m.journey=m.journey.slice().reverse().filter(j=>{const id=j&&j.item&&j.item.id&&/^Equipped /.test(String(j.t||""))?String(j.item.id):null;if(!id)return true;if(had.has(id))return false;had.add(id);return true}).reverse()}return list};
-  const first=!route0()&&!beenBefore(),mine=S.unsub;
+  const first=!beenBefore()&&(!!window.btEarly||!route0()),mine=S.unsub;
   const guild=()=>{if(S.unsub!==mine||guild.done)return;guild.done=true;
     live("members",x=>{if(!x.length&&S.members.length)return;S.members=once(x);strip(x);setTimeout(checkLinkHash)});
     live("alts",x=>{S.alts=once(x.map(a=>({...a,isAlt:true})));strip(S.alts)})};
   // A first visit gets the guild in two plain downloads (firstLook), then the live connection takes over. If they're slow or fail, it starts anyway.
   if(first){firstLook(once).finally(guild);setTimeout(guild,7000)}else guild();
-  S.unsub.push(onSnapshot(doc(db,"guild","officers"),snap=>{S.officers=snap.exists()?snap.data():null;schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","roster"),snap=>{S.guildRoster=snap.exists()?snap.data():null;schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","info"),snap=>{S.guild=snap.exists()?snap.data():{};schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","raidhelper"),snap=>{S.raidHelper=snap.exists()?rhTidyDoc(snap.data()):{};schedule()},()=>{}));
+  guildDoc("officers");
+  guildDoc("roster");
+  guildDoc("info");
+  guildDoc("raidhelper");
   // The first time someone opens the site there's nothing saved on their phone, so the roster comes down by itself and the
   // rest follows once it's showing. After that it's all read from the phone at once, so there's no need to wait.
   
@@ -9681,19 +9679,19 @@ function subscribe(){
   S.raidPlans=[];
   // Discord raid bot answers (empty until the bot is switched on; an error just means none to show).
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidAttendance":"raidAttendance"),snap=>{S.raidAttendance=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","rhArt"),snap=>{S.rhArt=snap.exists()?snap.data():{};schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","discordLinks"),snap=>{S.discordLinks=snap.exists()?snap.data():{};schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","raidhelperPast"),snap=>{S.raidHelperPast=snap.exists()?rhTidyDoc(snap.data()):{};schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","wcl"),snap=>{S.wcl=snap.exists()?snap.data():null;schedule()},()=>{}));
+  guildDoc("rhArt");
+  guildDoc("discordLinks");
+  guildDoc("raidhelperPast");
+  guildDoc("wcl");
   S.unsub.push(onSnapshot(collection(db,RAID_TEST?"test_raidDiscord":"raidDiscord"),snap=>{S.raidDiscord=Object.fromEntries(snap.docs.map(d=>[d.id,d.data()]));schedule()},()=>{}));
   S.unsub.push(onSnapshot(doc(db,"guild","scribe"),snap=>{S.scribe=snap.exists()?snap.data():null;schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","streaks"),snap=>{S.streaks=snap.exists()?snap.data():null;schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","titles"),snap=>{S.titlesDoc=snap.exists()?snap.data():null;schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","recaps"),snap=>{S.recapWeeks=snap.exists()?(snap.data().weeks||{}):{};schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","records"),snap=>{S.recDays=snap.exists()?(snap.data().days||{}):{};schedule()},()=>{}));
-  S.unsub.push(onSnapshot(doc(db,"guild","firsts"),snap=>{const d=snap.exists()?snap.data():{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true;schedule()},()=>{S.firstsReady=true;schedule()}));
+  guildDoc("streaks");
+  guildDoc("titles");
+  guildDoc("recaps");
+  guildDoc("records");
+  guildDoc("firsts",()=>{S.firstsReady=true;schedule()});
   };
-  if(first){S.afterRoster=more;setTimeout(more,6000)}else more();
+  if(first&&!route0()){S.afterRoster=more;setTimeout(more,6000)}else more();
 }
 addEventListener("online",render);addEventListener("offline",render);
 // Refresh who's online every minute while the page is open.
@@ -9780,9 +9778,12 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 // A read-only peek at names, classes and levels for a little something in tok.js.
 window.btPeople=()=>({chars:S.members.filter(m=>memberState(m)==="current").map(m=>{const e=rosterEntry(m);return{name:nameOf(m),cls:m.cls||"",race:m.race||"",gender:genderOf(m),pic:charPic(m,"avatar"),href:"#char/members/"+encodeURIComponent(m.id),level:+m.level||0,gm:!!(e&&e.rank===0)}}),me:(m=>m?{name:nameOf(m)}:null)(me())});
 // No sign-in screen: each browser quietly gets its own anonymous ID, and characters remember which IDs can edit them.
-if(configured){onAuthStateChanged(auth,u=>{S.user=u;
-  if(u){subscribe();render()}
-  else(window.btSign?window.btSign.catch(()=>signInAnonymously(auth)):signInAnonymously(auth)).catch(e=>{S.authError=e&&e.code==="auth/operation-not-allowed"
+// A first visit already has its ID (btFirst, near the top of the page), so its page is drawn without waiting for Firebase to check it.
+if(configured){if(window.btEarly){S.user={uid:window.btEarly.uid};subscribe()}
+  onAuthStateChanged(auth,u=>{const same=u&&window.btEarly&&S.user&&S.user.uid===u.uid;S.user=u;
+  if(same)return;
+  if(u){window.btEarly=null;subscribe();render()}
+  else signInAnonymously(auth).catch(e=>{S.authError=e&&e.code==="auth/operation-not-allowed"
     ?"Anonymous sign-in is turned off. In the Firebase console go to Authentication, Sign-in method, and turn on Anonymous."
     :navigator.onLine?"Can't reach the guild's data right now. Check your internet, then try again.":"You need a connection the first time you open the site.";render()})})}
 else render();
