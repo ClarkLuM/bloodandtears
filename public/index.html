@@ -3426,9 +3426,10 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 <script>
 // Saved pages: the last copy of this page (kept on this device by render()) shows straight away while the guild loads,
 // instead of the loading screen. It can't be clicked until the live page replaces it, a second or two later.
+window.btBuild="__BUILD__";
 try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.parse(localStorage.getItem("bt-pages")||"{}")[k];
   // Only a copy saved by this same version of the site: after an update, an old copy could flash the old layout.
-  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b==="__BUILD__"){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel")}}catch(e){}
+  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b===window.btBuild){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel")}}catch(e){}
 // No saved copy, and it isn't the Roster: the first screen says which page is on its way.
 (()=>{const a=document.getElementById("app");if(!a.classList.contains("skel"))return;const k=(location.hash.slice(1)||"roster").split("/")[0],
   t={roster:"Blood and Tears",cards:"Blood and Tears",lfg:"Dungeons",raids:"Raids",records:"Records",professions:"Professions",history:"Guild History",activity:"Guild History",char:"",scribe:""}[k];
@@ -3998,7 +3999,7 @@ function wcDots(page){const seen=wcRead(),dots={};
 // same into version.json. Every few minutes, and when the tab comes back into view, the page checks version.json; if a
 // newer site has gone live since it loaded, a strip offers a one-tap refresh. Copies deployed by hand have no stamp and
 // don't check.
-const BUILD="__BUILD__";
+const BUILD=window.btBuild;
 let newVersion=false;
 (()=>{if(!/^[0-9a-f]{7,40}$/.test(BUILD))return;
   const check=async()=>{if(newVersion)return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=await r.json();
