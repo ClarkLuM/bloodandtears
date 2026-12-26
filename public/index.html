@@ -1314,17 +1314,15 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
   background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art,linear-gradient(135deg,#5a1a12,#160b0a)) center 35%/cover}
 .cal-ev.rh{background:linear-gradient(180deg,rgb(30 34 80/.6),rgb(20 22 60/.92));border-color:#7c86ff}.cal-ev.rh.art{background:linear-gradient(180deg,rgb(20 8 8/.25),rgb(20 8 8/.85)),var(--art) center 35%/cover}.cal-ev.rh .cal-pop{color:var(--text)}
 .cl-row.rh{background:linear-gradient(90deg,rgb(24 26 64/.96),rgb(36 40 96/.8));border-color:#7c86ff}.cl-row.rh.art{background:linear-gradient(90deg,rgb(20 8 8/.95) 30%,rgb(20 8 8/.55)),var(--art) center 35%/cover}.rh-tag{background:rgb(88 101 242/.35);color:#dfe2ff;border-color:#7c86ff}
-.rrc{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--text);background:rgba(0,0,0,.18);transition:border-color .15s}
+.rrc{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--b-sub);border-radius:var(--r-xl);overflow:hidden;text-decoration:none;color:var(--text);background:rgba(0,0,0,.18);transition:border-color .15s}
 @media (hover:hover) and (pointer:fine){.rrc:hover{border-color:var(--gold,#c9a45c)}}
 /* Raids page: numbers strip, Raid Progress tiles, Recent Raids cards (18 Dec 2026) */
 .rp-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
-.rp-t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.25rem;min-height:9.5rem;padding:.875rem 1rem;border:1px solid var(--b-sub);border-radius:10px;overflow:hidden;color:#fff;text-decoration:none;
+.rp-t{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.25rem;min-height:9.5rem;padding:.875rem 1rem;border:1px solid var(--b-sub);border-radius:var(--r-xl);overflow:hidden;color:#fff;text-decoration:none;
   background:linear-gradient(0deg,rgb(10 6 6/.92),rgb(10 6 6/.35) 70%),var(--art,linear-gradient(135deg,#3a1418,#1a0b0d)) center/cover;transition:border-color .15s}
 @media (hover:hover) and (pointer:fine){a.rp-t:hover{border-color:var(--gold,#c9a45c)}}.rp-t.todo{filter:saturate(.55)}
 .rp-t b{font:400 1.375rem/1.2 var(--display);color:#fff}.rp-s{font-size:var(--fs-caption);color:#e6d9c8}
-.rp-pips{display:flex;gap:.3rem;margin:.125rem 0}.rp-pips i{flex:1;height:.375rem;border-radius:3px;background:rgb(255 255 255/.2)}.rp-pips i.on{background:var(--gold-hi,#e8c987)}
-.rp-tag{position:absolute;top:.75rem;right:.75rem;font-size:var(--fs-caption);font-weight:600;padding:.125rem .5rem;border-radius:999px;background:rgb(0 0 0/.55);color:#e6d9c8;border:1px solid rgb(255 255 255/.2)}
-.rp-tag.gold{color:#1a1208;background:var(--gold-hi,#e8c987);border-color:transparent}
+.rp-tag{position:absolute;top:.75rem;right:.75rem;font-size:var(--fs-caption);font-weight:600;padding:.125rem .5rem;border-radius:var(--r-pill);background:rgb(0 0 0/.55);color:#e6d9c8;border:1px solid rgb(255 255 255/.2)}
 .rr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.rr-c{display:flex!important;flex-direction:column}
 .rr-foot{display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem .625rem;border-top:1px solid var(--b-sub);color:var(--sec);margin-top:auto}.rr-foot b{color:var(--text)}
 /* Side by side, a night with few guildies has a taller picture instead of an empty half. */
@@ -2903,7 +2901,7 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 .rs-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.2rem;padding:.75rem .875rem;min-height:112px;border-radius:var(--r-lg,.75rem);overflow:hidden;text-decoration:none;color:#fff;background:linear-gradient(135deg,#3a1418,#1a0b0d)}
 .rs-hero.art{background:linear-gradient(to top,rgba(10,4,5,.94) 20%,rgba(10,4,5,.3) 80%),var(--art) center 35%/cover}
 @media (hover:hover) and (pointer:fine){.rs-hero:hover .rs-n{text-decoration:underline}}
-.rs-cd{position:absolute;top:.5rem;right:.5rem;font:700 .75rem/1 var(--body);padding:.25rem .5rem;border-radius:999px;background:rgb(12 6 6/.82);border:1px solid rgb(255 255 255/.18)}
+.rs-cd{position:absolute;top:.5rem;right:.5rem;font:700 .75rem/1 var(--body);padding:.25rem .5rem;border-radius:var(--r-pill);background:rgb(12 6 6/.82);border:1px solid rgb(255 255 255/.18)}
 .rs-n{font:1.25rem/1.2 var(--display)}.rs-d{font-size:var(--fs-body-sm);color:rgb(255 255 255/.82)}
 .rs-go{width:fit-content}
 .rs-later{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem;font-size:var(--fs-body-sm)}
@@ -3049,7 +3047,6 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 :root[data-theme="light"] :is(.wl-tr.up,.wl-ahead){color:#23703a}:root[data-theme="light"] :is(.wl-tr.down,.wl-behind){color:#a3302c}
 :root[data-theme="light"] .wlc-chart [style*="--tc"]{fill:color-mix(in oklab,var(--tc) 45%,#2a1d1a)}
 :root[data-theme="light"] .ft-tag:not(.big){color:#7a4a1c;border-color:#c79a4a}
-:root[data-theme="light"] .rp-tag.gold{background:#f0cf8b;color:#2a1d1a}
 :root[data-theme="light"] .rh-tag{background:#e3e5ff;color:#2f3799;border-color:#7c86ff}
 :root[data-theme="light"] .rrc{background:var(--raised)}
 .wl-behind{color:#e98a8a}.wl-ahead{color:#8fc98a}
@@ -3123,7 +3120,7 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 /* Raids: weeks with nothing on are short. */
 @media (min-width:641px){.cal-d.quiet{min-height:2.5rem}}
 .wl-best{display:none;margin:0}
-:root[data-theme="light"] .wl-pull.k span{color:#3a2410}.rp-pips i.on{background:#e8c987}
+:root[data-theme="light"] .wl-pull.k span{color:#3a2410}
 /* A raid night's bosses: one open, the rest a line each. */
 .wl-b{position:relative}.wl-tog{flex:none;border-color:transparent}.wl-head>div:first-child{flex:1;min-width:0}.wl-head>.wl-tog{order:3}
 .wl-b.shut{padding-block:.625rem}.wl-b.shut>:not(.wl-head),.wl-b.shut .wl-pulls{display:none}.wl-b.shut .wl-best{display:block}
@@ -3506,6 +3503,65 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
   .roster-t td[data-label="Last seen"] .sync.fresh>i{display:block}
 }
 @media (max-width:380px){.roster-t tbody tr.r-row{--rf:4.25rem;column-gap:.375rem;padding-right:.625rem}}
+/* One style (Clark, 26 Dec 2026: "gold line with a diamond"). The passport, seals and spellbook set the look; everything
+   around them is made of the same few parts: a double gold line round buttons and picture cards, small square corners, a gold
+   line with a diamond under the open tab, struck coins for 1st to 3rd, and a wax seal on anything finished. New controls
+   should use these, not pills or plain grey boxes. No red leather, wood or parchment here: those stay on the stamps,
+   spellbook and trophies. */
+:root{--r-pill:3px;--r-3xl:4px;--r-2xl:4px;--r-xl:4px;--r-lg:4px;--r-md:3px;--r-sm:3px;--ln:color-mix(in srgb,var(--gilt) 45%,transparent);--ln2:color-mix(in srgb,var(--gilt) 24%,transparent);
+  --plate:linear-gradient(180deg,#2c1f1a,#1c1311);--plate-in:#1c1311;--plate-t:#ecdcc4;--tab-on:#f0c987}
+:root[data-theme="light"]{--plate:linear-gradient(180deg,#fffdf8,#f6ecdd);--plate-in:#fbf4e8;--plate-t:#4a3218;--tab-on:#7a4a1c;--ln:color-mix(in srgb,var(--gilt) 62%,transparent);--ln2:color-mix(in srgb,var(--gilt) 36%,transparent)}
+/* Trading cards keep their own corners, so they match the picture you can copy. */
+.lg-card{--r-3xl:16px;--r-2xl:12px;--r-xl:10px;--r-lg:8px;--r-md:6px;--r-sm:4px;--r-pill:999px}
+/* Buttons */
+:root .btn:not(.primary,.danger,.rsu-go,.claim-go){background:var(--plate);border:1px solid var(--ln);color:var(--plate-t);box-shadow:inset 0 0 0 2px var(--plate-in),inset 0 0 0 3px var(--ln2),0 1px 2px rgb(0 0 0/.3)}
+:root .btn:is(.ghost,.quiet):not(.primary,.danger){border-color:color-mix(in srgb,var(--gilt) 36%,transparent);box-shadow:0 1px 2px rgb(0 0 0/.25)}
+:root .btn[aria-pressed="true"]:not(.primary){border-color:var(--gilt);color:var(--tab-on)}
+:root .btn:is(.primary,.claim-go){border:1px solid #d9a35c;box-shadow:inset 0 0 0 2px rgb(60 0 12/.45),inset 0 0 0 3px rgb(240 200 130/.4),0 2px 5px rgb(0 0 0/.35)}
+:root .btn.rsu-go{box-shadow:inset 0 0 0 2px rgb(255 240 205/.35),0 2px 8px color-mix(in srgb,var(--gilt) 30%,transparent)}
+:root .btn[disabled]{box-shadow:none}
+@media (hover:hover) and (pointer:fine){:root .btn:not(.primary,.danger,.rsu-go,.claim-go,[disabled]):hover{border-color:var(--gilt);color:var(--text);box-shadow:inset 0 0 0 2px var(--plate-in),inset 0 0 0 3px var(--ln),0 0 14px -4px color-mix(in srgb,var(--gilt) 60%,transparent)}}
+/* Tabs: the line belongs to each tab, so a row that wraps on a phone keeps it. */
+:root .seg{background:none;border:0;padding:0;gap:0;overflow:visible}
+:root .seg button{position:relative;border-radius:0;background:none;font-family:var(--display);font-weight:400;font-size:1rem;color:var(--sec);box-shadow:inset 0 -1px 0 var(--ln);transform-origin:50% 100%}
+:root .seg button:not(.seg.dg-band button){height:2.375rem}
+:root .seg button[aria-pressed="true"]{background:none;color:var(--tab-on);box-shadow:inset 0 -2px 0 var(--gilt)}
+:root .seg button[aria-pressed="true"]::after{content:"";position:absolute;left:50%;bottom:-.1875rem;width:.4375rem;height:.4375rem;margin-left:-.21875rem;rotate:45deg;background:var(--tab-on);box-shadow:0 0 0 2px var(--base)}
+@media (hover:hover) and (pointer:fine){:root .seg button:not([aria-pressed="true"]):hover{background:none;color:var(--text);box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--gilt) 70%,transparent)}}
+@media (forced-colors:active){.seg button[aria-pressed="true"]{border-bottom:3px solid Highlight}}
+.dg-bands{overflow:visible}
+/* Small choices and boxes to type in */
+:root :is(.q-chip,.rf-pick){border-color:var(--ln2);background:none;color:var(--sec)}
+:root :is(.q-chip,.rf-pick)[aria-pressed="true"]{background:color-mix(in srgb,var(--gilt) 14%,transparent);border-color:var(--gilt);color:var(--tab-on)}:root .q-chip[aria-pressed="true"] span{color:inherit}
+@media (hover:hover) and (pointer:fine){:root :is(.q-chip,.rf-pick):not([aria-pressed="true"]):hover{border-color:var(--gilt);color:var(--text)}}
+:root :is(input:not([type="checkbox"],[type="radio"],[type="range"]),textarea,select){border-radius:3px}
+:root select:not([multiple]){appearance:none;-webkit-appearance:none;padding-right:2rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23b98635'%3E%3Cpath d='M6 1 11 6 6 11 1 6z'/%3E%3Cpath d='M4 5.2 6 7.2 8 5.2' stroke-width='1.3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .625rem center;background-size:.9375rem}
+/* Sections: one gold line on top, none under the words */
+main .card h2:not(.rr-eyebrow){background:none;padding-bottom:0}
+/* Things that fold are a line, not a box */
+main :is(.wlc-fold,.rec-craft){border-radius:0;border-width:1px 0;border-color:var(--ln2);background:none}.wlc-fold-n{font:400 1.0625rem/1.25 var(--display)!important}
+.wlc-fold>summary::before{color:var(--gilt)}
+main .card.card.folded>.ch-fold{border:0!important;border-top:1px solid var(--ln2)!important;border-radius:0;background:none;padding-inline:.25rem}
+main .r-quiet button{border-width:1px 0;border-color:var(--ln2);border-radius:0;background:none}
+/* Labels */
+:is(.rs-cd,.rx-when,.rp-tag,.cal-spots,.dg-good){border:1px solid var(--ln)!important}
+:is(.rs-cd,.rx-when,.rp-tag){background:rgb(16 10 8/.8);color:#f0d9ac}
+.cal-cd{background:linear-gradient(180deg,#e9c67f,#b98635);color:#251605}
+/* Picture cards */
+main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.rs-hero,.dg-grid>.dg-item.has-art:not(.open)){position:relative;border-radius:4px;border:1px solid var(--ln)}
+main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.rs-hero,.dg-grid>.dg-item.has-art:not(.open))::after{content:"";position:absolute;inset:3px;z-index:3;border:1px solid var(--ln2);border-radius:2px;background:none;box-shadow:none;pointer-events:none}
+/* Coins */
+:root .medal:not(.m0),:root .wk-b.crown{--a:#f7dd94;--b:#c8912f;--c:#7a5215;position:relative;isolation:isolate;border:0;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 70%,var(--b)) 0 4deg,var(--b) 4deg 8deg);box-shadow:0 1px 3px rgb(0 0 0/.5);color:#3a2708;font-family:var(--display);font-weight:400;text-shadow:0 1px 0 rgb(255 255 255/.4)}
+:root .medal:not(.m0)::before,:root .wk-b.crown::before{content:"";position:absolute;inset:8%;z-index:-1;border-radius:50%;background:radial-gradient(circle at 35% 25%,var(--a),var(--b) 75%);box-shadow:0 0 0 1px var(--c),inset 0 -1px 1px rgb(0 0 0/.3),inset 0 1px 1px rgb(255 255 255/.5)}
+:root .medal.m2{--a:#f1f4f7;--b:#9aa6b2;--c:#59636e;color:#28303a}:root .medal.m3{--a:#f0b98a;--b:#b56c37;--c:#66361a;color:#2c1407}
+:root .medal.m0{background:none;border:0;font-family:var(--display);font-weight:400}
+.rec-row .medal,:root .wk-list .wk-b.crown{width:1.75rem;height:1.75rem;min-width:0;padding:0;font-size:1rem}.wk-list .wk-b.crown{margin-right:1.75rem}
+/* Wax seals on raids: one per boss that's down, and on nights that are over (bossSeal draws them) */
+.rp-seals{display:flex;gap:.125rem;margin:.25rem 0 .125rem -.125rem}.rp-seals .rs-seal{width:1.75rem;height:1.75rem}.rp-seals .rs-seal.none{width:1.375rem;height:1.375rem;margin:.1875rem}
+.rp-seals.many .rs-seal{width:1.5rem;height:1.5rem}.rp-seals.many .rs-seal.none{width:1.125rem;height:1.125rem}.rp-seals.one .rs-seal{width:2.5rem;height:2.5rem}.rp-seals.one .rs-seal.none{width:2rem;height:2rem}
+.cal-ev>.rs-seal{position:absolute;right:-.25rem;bottom:-.3125rem;width:1.75rem;height:1.75rem}
+.cal-d.past .cal-ev.gone,.cal-ev.gone{filter:none;opacity:1}.cal-ev.gone>.cal-name{padding-right:.25rem}.cal-ev.gone>.cal-sub{padding-right:1.25rem}
+@media (max-width:640px){.cal-ev>.rs-seal{display:none}.rp-seals.many{gap:.0625rem}.rp-seals.many .rs-seal{width:1.375rem;height:1.375rem}.rp-seals.many .rs-seal.none{width:1rem;height:1rem;margin:.1875rem .125rem}}
 </style>
 </head>
 <body>
@@ -3934,6 +3990,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-26","One style, every page","Tabs, buttons and labels now match the passport and spellbook, with a gold line and a diamond on the open tab. Raids gets a wax seal for every boss the guild has killed, and the top three on Records get gold, silver and bronze coins.","#raids"],
   ["2026-12-26","A spellbook that fits","Rogues don't have many abilities, so on computers their spellbook is now a smaller book that looks full. The screen also stays still when you change its tabs.","#roster"],
   ["2026-12-26","The passport is a real book","Your Dungeon Passport now has a cover that opens, a page about you, and pages that bend as you turn them. Drag one with your finger or mouse. New clears are stamped down as you watch.","#roster"],
   ["2026-12-26","Raid bosses, stamped off","Character pages now show each raid with a wax seal on every boss you've killed, in the colour of your best parse. Tap a boss for your numbers.","#roster"],
@@ -7277,7 +7334,7 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
     const want=(R&&R[2])||{},have=r=>g.going.filter(x=>x.role===r).length;
     return h("a",{class:"cal-ev rh"+(gone?" gone":"")+(art?" art":""),href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null,
       "aria-label":e.title+", "+ownClock(t)+", "+n+(gone?" came":" signed up")},
-      h("b",{class:"cal-name"},gone?"✓ ":"",e.title),h("span",{class:"cal-sub"},gone?n+(g.scribe?" came":" signed up"):ownClock(t)+" · "+n+(R&&R[1]?"/"+R[1]:"")),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R&&R[1]?"/"+R[1]:"")),
+      gone?bossSeal({},e.id+""):null,h("b",{class:"cal-name"},e.title),h("span",{class:"cal-sub"},gone?n+(g.scribe?" came":" signed up"):ownClock(t)+" · "+n+(R&&R[1]?"/"+R[1]:"")),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R&&R[1]?"/"+R[1]:"")),
       h("span",{class:"cal-pop",role:"tooltip"},h("b",{},e.title),h("span",{class:"small"},"Raid Helper · "+new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(!gone&&startsIn(t)?" · "+startsIn(t):"")),
         !gone&&R?h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok")},ic(r),h("b",{},have(r)+"/"+want[r])))):null,
         n?ROLES.map(r=>{const l=g.going.filter(x=>x.role===r);return l.length?h("span",{class:"cal-pop-r"},ic(r),l.map(x=>x.m.char||nameOf(x.m)).join(", ")):null}):h("span",{class:"small ter"},"Nobody signed up yet"),
@@ -7285,7 +7342,7 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
   // Nights nobody posted in Discord (a pug, or a raid that just happened): only the scribe or the logs saw them.
   const seenDay={};for(const x of pastRaids())if(/^[sw]-/.test(x.key)){const k=calKey(new Date(x.t));(seenDay[k]=seenDay[k]||[]).push(x)}
   const seenEv=x=>h("a",{class:"cal-ev gone",href:x.href,onclick:()=>{S.fromRaids=true},style:x.art?`--art:url(${x.art})`:null,"aria-label":x.name+", "+x.n+" came"},
-    h("b",{class:"cal-name"},"✓ ",x.name),h("span",{class:"cal-sub"},x.n+" came"),h("span",{class:"cal-c","aria-hidden":"true"},"✓"));
+    bossSeal({},x.key+""),h("b",{class:"cal-name"},x.name),h("span",{class:"cal-sub"},x.n+" came"),h("span",{class:"cal-c","aria-hidden":"true"},"✓"));
   const weeks=Math.ceil(((first.getDay()+6)%7+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7),cells=[];
   // Weeks with nothing on are drawn shorter, so the weeks with raids stand out.
   const quiet=w=>Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+w*7+i);return calKey(d)}).every(k=>!byDay[k]&&!rhDay[k]&&!seenDay[k]);
@@ -7318,7 +7375,7 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
       onpointerdown:e=>{if(e.pointerType!=="touch")return;timer=setTimeout(()=>{held=1;document.querySelectorAll(".cal-ev.peek").forEach(x=>x.classList.remove("peek"));el.classList.add("peek")},450)},
       onpointerup:()=>clearTimeout(timer),onpointerleave:()=>clearTimeout(timer),oncontextmenu:e=>{if(held)e.preventDefault()}},
       // One slim line in the calendar (time, raid, count); everything else lives in the preview.
-      h("b",{class:"cal-name"},gone?"✓ ":"",R[0]),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R[1]?"/"+R[1]:"")),
+      gone?bossSeal({},p.id+""):null,h("b",{class:"cal-name"},R[0]),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R[1]?"/"+R[1]:"")),
       h("span",{class:"cal-pop",role:"tooltip"},h("b",{},R[0]),h("span",{class:"small"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(cd?" · "+cd:"")+(mine?" · you're going":"")),
         !gone&&(CAL_MOCK.gaps||CAL_MOCK.spots)?h("span",{class:"cal-roles"},CAL_MOCK.gaps?ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok"),title:have(r)+" of "+want[r]+" "+r},ic(r),h("b",{},have(r)+"/"+want[r]))):null,
           CAL_MOCK.spots&&R[1]?h("span",{class:"cal-spots"+(n>=R[1]?" full":"")},n>=R[1]?"Full":(R[1]-n)+(R[1]-n===1?" spot":" spots")):null):null,
@@ -8082,12 +8139,12 @@ function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids
   return h("section",{class:"card","aria-labelledby":"rf-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rf-h"},"Raid Progress"),
       h("span",{class:"small ter"},started+" of "+RAIDS.length+" raids started")),
     h("div",{class:"rp-tiles"},RAIDS.map(([name])=>{const f=firstIn(name),b=wclBosses(name),art=dgArt(name),cd=b.cleared?clearDay(name):null;
-      const tag=b.cleared?h("span",{class:"rp-tag gold"},"Cleared"):b.total?h("span",{class:"rp-tag"},b.down+" of "+b.total):f?h("span",{class:"rp-tag"},"Started"):h("span",{class:"rp-tag"},"Up for grabs");
+      const tag=b.cleared&&cd?null:b.cleared?h("span",{class:"rp-tag"},"Cleared"):b.total?h("span",{class:"rp-tag"},b.down+" of "+b.total):f?h("span",{class:"rp-tag"},"Started"):h("span",{class:"rp-tag"},"Up for grabs");
       const line=!f?"Not started yet":[cd?"Cleared "+rdDay(cd):"First in "+rdDay(f.day),f.n+(f.n===1?" guildie":" guildies")+" the first night",!b.total?"no logs yet":null].filter(Boolean).join(" · ");
       return h(f&&f.href?"a":"div",{class:"rp-t"+(f?"":" todo"),href:f&&f.href||null,style:art?`--art:url("${art}")`:null},tag,h("b",{},name),
-        b.total?h("span",{class:"rp-pips",role:"img","aria-label":b.down+" of "+b.total+" bosses down"},Array.from({length:b.total},(_,i)=>h("i",{class:i<b.down?"on":""}))):null,
+        b.total?h("span",{class:"rp-seals"+(b.total>10?" many":b.total===1?" one":""),role:"img","aria-label":b.down+" of "+b.total+" bosses down"},Array.from({length:b.total},(_,i)=>bossSeal(i<b.down?{}:null,name+i))):null,
         h("span",{class:"rp-s"},line))})),
-    all.length||wclReports().length?h("p",{class:"small ter fn",style:"margin:0"},"From the guild scribe's raid notes and Warcraft Logs. A bar fills in for each boss the guild has killed; Cleared means every boss is down."):null)}
+    all.length||wclReports().length?h("p",{class:"small ter fn",style:"margin:0"},"From the guild scribe's raid notes and Warcraft Logs. Each boss the guild has killed gets a wax seal; Cleared means every boss is down."):null)}
 function recentRaids(){const past=pastRaids();if(!past.length)return null;
   const more=!!S.ui.rrAll,list=past.slice(0,more?12:3);
   const att=new Map();for(const r of past)for(const id of r.ids)att.set(id,(att.get(id)||0)+1);
