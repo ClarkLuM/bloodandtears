@@ -23,14 +23,20 @@
 <script>try{const t=localStorage.getItem("lg-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <script>
 // What a first visit asks for (see firstLook): on the Roster just what its rows show, with the guild's own list, and then everyone in full.
-function btAsk(project,token,page){const rows=!page||page==="roster";const FIELDS=["char","first","last","cls","race","gender","role","role2","spec","level","main","profs","owners","createdAt","updatedAt","fromGuild","visitedAt","played","joined","titlePick","banner","link","altOf","quiet",
+// The copy of everyone leaves out the bulkiest parts, each talent tree and every good item ever worn. A person's own page asks for
+// theirs in full (whole), and the live connection brings the rest a moment later. A new field on a character goes in MORE too.
+function btAsk(project,token,path){const[page,coll,id]=path.split("/"),rows=!page||page==="roster";const FIELDS=["char","first","last","cls","race","gender","role","role2","spec","level","main","profs","owners","createdAt","updatedAt","fromGuild","visitedAt","played","joined","titlePick","banner","link","altOf","quiet",
   ...["avatar","render","bg","fallbackBg","fallbackFg","gender","level","hk","hkWeek","ilvl","guild","at","updated","rank","spec"].map(k=>"armory."+k)];
-  const get=async(p,o)=>{const x=await fetch("https://firestore.googleapis.com/v1/projects/"+project+"/databases/(default)/documents"+p,{headers:{Authorization:"Bearer "+token},...o});if(!x.ok)throw new Error(String(x.status));return x.json()};
+  const MORE=["gear","journey","lvlog","goals","recipes","cleared","clearedWith","notWith","titlesEver","flavour","roleEditedAt","dst","tz","avail","notes","ownerReq","crafts","wishlist","shots","pic","showoff","discord","armory.url","armory.stats","armory.profMax","armory.change","armory.guildSlug",...page==="raids"?["gearSeen"]:[]];
+  // The sign-in goes in the address, the way Google's own scripts send it: as a header, the browser would ask permission before every request.
+  const get=async(p,o)=>{const x=await fetch("https://firestore.googleapis.com/v1/projects/"+project+"/databases/(default)/documents"+p+(p.includes("?")?"&":"?")+"%24httpHeaders="+encodeURIComponent("Authorization:Bearer "+token+"\r\n"),o);if(!x.ok)throw new Error(String(x.status));return x.json()};
   const post=(p,b)=>get(p,{method:"POST",body:JSON.stringify(b)}),root="projects/"+project+"/databases/(default)/documents/guild/";
   // The small guild documents this page is drawn from, so it's drawn once and doesn't jump as each one lands.
   const docs=post(":batchGet",{documents:["roster","info","officers","raidhelper",...rows?[]:["titles","streaks","firsts",...{raids:["raidhelperPast","rhArt","discordLinks","wcl","scribe"],records:["wcl","records","recaps"],char:["wcl"]}[page]||[]]].map(d=>root+d)});
-  const look=rows?post(":runQuery",{structuredQuery:{from:[{collectionId:"members"}],select:{fields:FIELDS.map(fieldPath=>({fieldPath}))}}}):null,full=get("/members?pageSize=300");
-  for(const x of[docs,look,full])if(x)x.catch(()=>{});return{look,docs,full}}
+  const list=f=>post(":runQuery",{structuredQuery:{from:[{collectionId:"members"}],select:{fields:f.map(fieldPath=>({fieldPath}))}}}).then(l=>l.filter(x=>x.document).map(x=>x.document));
+  const whole=id=>get("/members/"+encodeURIComponent(id)),one=page==="char"&&coll==="members"&&id?whole(decodeURIComponent(id)).catch(()=>null):null;
+  const look=rows?list(FIELDS):null,full=list([...FIELDS,...MORE]);
+  for(const x of[docs,look,full])if(x)x.catch(()=>{});return{look,docs,full,whole,one}}
 // A first visit signs in and asks for the guild right here, before the rest of the page and Google's scripts have arrived.
 // Signing in is one plain request, and its answer is left where Firebase looks for a signed-in device, so it carries on
 // with that same ID. Anyone who's been before (or has a Firebase sign-in saved) skips this and starts the usual way, and so does a copy run for testing.
@@ -39,11 +45,19 @@ window.btFirst=(async()=>{try{
   if(!indexedDB.databases||(await indexedDB.databases()).some(d=>/^firebase/.test(d.name)))return null;
   const{firebaseConfig:f,APP_CHECK_SITE_KEY:check}=await import("./firebase-config.js");if(check)return null;
   const k="firebase:authUser:"+f.apiKey+":[DEFAULT]",stop=new AbortController();if(localStorage.getItem(k))return null;setTimeout(()=>stop.abort(),4000);
+  // The database is slow to answer the first question on a new connection, so it's asked for nothing while the sign-in is on its way.
+  fetch("https://firestore.googleapis.com/v1/projects/"+f.projectId+"/databases/(default)/documents:batchGet",{method:"POST",body:'{"documents":[]}'}).catch(()=>{});
   // Sent as plain text, so the browser doesn't have to ask Google's permission first (one round trip less).
   const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+f.apiKey,{method:"POST",body:'{"returnSecureToken":true}',signal:stop.signal});if(!r.ok)return null;
   const u=await r.json(),now=Date.now();if(!u.idToken||!u.localId||!u.refreshToken||stop.signal.aborted)return null;
   localStorage.setItem(k,JSON.stringify({uid:u.localId,emailVerified:false,isAnonymous:true,providerData:[],stsTokenManager:{refreshToken:u.refreshToken,accessToken:u.idToken,expirationTime:now+u.expiresIn*1000},createdAt:String(now),lastLoginAt:String(now),apiKey:f.apiKey,appName:"[DEFAULT]"}));
-  return{uid:u.localId,...btAsk(f.projectId,u.idToken,location.hash.slice(1).split("/")[0])}}catch(e){return null}})();
+  return{uid:u.localId,...btAsk(f.projectId,u.idToken,location.hash.slice(1).split("?")[0])}}catch(e){return null}})();
+</script>
+<script>
+// Firebase, fetched while the rest of this page is still arriving. A first visit draws its page without it (btFirst), so there it waits until the guild is in.
+(()=>{const get=()=>{for(const f of["app","auth","firestore","functions","app-check"]){const l=document.createElement("link");l.rel="modulepreload";l.href="https://www.gstatic.com/firebasejs/10.12.2/firebase-"+f+".js";document.head.append(l)}};
+  let been=false;try{been=localStorage.getItem("lg-been")==="1"}catch(e){}
+  if(been)get();else window.btFirst.then(x=>{if(!x)get()})})();
 </script>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -3567,6 +3581,7 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.rs-hero,.dg-grid>.dg-item.has-art:not(.ope
 .cal-d.past .cal-ev.gone,.cal-ev.gone{filter:none;opacity:1}.cal-ev.gone>.cal-name{padding-right:.25rem}.cal-ev.gone>.cal-sub{padding-right:1.25rem}
 @media (max-width:640px){.cal-ev>.rs-seal{display:none}.rp-seals.many{gap:.0625rem}.rp-seals.many .rs-seal{width:1.375rem;height:1.375rem}.rp-seals.many .rs-seal.none{width:1rem;height:1rem;margin:.1875rem .125rem}}
 </style>
+<!--js-->
 </head>
 <body>
 <!-- The first screen, painted from the page itself while the guild loads: the header, the banner and empty rows. A saved
@@ -3576,9 +3591,10 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.rs-hero,.dg-grid>.dg-item.has-art:not(.ope
 <script>
 // Saved pages: the last copy of this page (kept on this device by render()) shows straight away while the guild loads,
 // instead of the loading screen. It can't be clicked until the live page replaces it, a second or two later.
+window.btBuild="__BUILD__";
 try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.parse(localStorage.getItem("bt-pages")||"{}")[k];
   // Only a copy saved by this same version of the site: after an update, an old copy could flash the old layout.
-  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b==="__BUILD__"){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel")}}catch(e){}
+  if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b===window.btBuild){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel")}}catch(e){}
 // No saved copy, and it isn't the Roster: the first screen says which page is on its way.
 (()=>{const a=document.getElementById("app");if(!a.classList.contains("skel"))return;const k=(location.hash.slice(1)||"roster").split("/")[0],
   t={roster:"Blood and Tears",cards:"Blood and Tears",lfg:"Dungeons",raids:"Raids",records:"Records",professions:"Professions",history:"Guild History",activity:"Guild History",char:"",scribe:""}[k];
@@ -3595,23 +3611,11 @@ function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;
   d.querySelector("button").onclick=()=>location.reload();document.body.append(d)}
 setTimeout(bootHelp,15000);addEventListener("DOMContentLoaded",()=>{if(!navigator.onLine)setTimeout(bootHelp,3000)});
 </script>
-<!-- Fetched while the rest of this page is still arriving, instead of after it. Same addresses as the imports below. -->
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js">
 <dialog id="dlg"><div class="dlg-top"><button type="button" class="dlg-x" aria-label="Close"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div><form id="dlgForm" method="dialog"></form></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, onSnapshot, setDoc, updateDoc, deleteDoc, addDoc, deleteField, getDoc, getDocs, query, where, documentId, increment, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
 import * as cfg from "./firebase-config.js";
-window.btUp=true;for(const b of document.querySelectorAll(".boot-help"))b.remove();
 const firebaseConfig=cfg.firebaseConfig;
 // Officers are listed by character ID (shown on your own character page). Keep in sync with firestore.rules.
 const OFFICER_CHARS=Array.isArray(cfg.OFFICER_CHARS)?cfg.OFFICER_CHARS:[];
@@ -3763,11 +3767,30 @@ const setUi=(patch,save)=>{Object.assign(S.ui,patch);if(save)saveUi();render()};
 
 /* ---------- Firebase ---------- */
 const configured=firebaseConfig&&firebaseConfig.apiKey&&!String(firebaseConfig.apiKey).startsWith("PASTE");
-let auth,db,fns;
-if(configured){const app=initializeApp(firebaseConfig);
+window.btEarly=await window.btFirst;
+// Firebase arrives after the page has started. Until it's here, anything that names a place (doc, collection) or a value
+// (deleteField) is only noted down, and anything that reads or saves waits for it, so the rest of the page can ignore this.
+let FB=null,fbApp,auth;
+const fbLater=f=>Object.assign(f,{fbLater:true}),fbNow=v=>typeof v==="function"&&v.fbLater?v():Array.isArray(v)?v.map(fbNow)
+  :v&&Object.getPrototypeOf(v)===Object.prototype?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fbNow(x)])):v;
+const fbNote=k=>(...a)=>{const f=()=>FB[k](...a.map(fbNow));return FB?f():fbLater(f)},fbDo=k=>async(...a)=>{await fbReady;return FB[k](...a.map(fbNow))};
+const[collection,doc,query,where,documentId,increment,deleteField,serverTimestamp]=["collection","doc","query","where","documentId","increment","deleteField","serverTimestamp"].map(fbNote);
+const[setDoc,updateDoc,deleteDoc,addDoc,getDoc,getDocs]=["setDoc","updateDoc","deleteDoc","addDoc","getDoc","getDocs"].map(fbDo);
+const onSnapshot=(...a)=>{let off,stop=false;fbReady.then(()=>{if(!stop)off=FB.onSnapshot(...a.map(fbNow))},()=>{});return()=>{stop=true;if(off)off()}};
+const httpsCallable=(f,name)=>async x=>{await fbReady;return FB.httpsCallable(fbNow(f),name)(x)};
+let db0,fns0;const db=fbLater(()=>db0),fns=fbLater(()=>fns0);
+const btUp=()=>{window.btUp=true;for(const b of document.querySelectorAll(".boot-help"))b.remove()};
+const fbReady=(async()=>{if(!configured)return btUp();
+  // A first visit gets the guild first, so the two don't share a slow connection.
+  const e=window.btEarly;if(e)btUp();if(e)await Promise.race([Promise.all([e.look,e.docs,e.full]).catch(()=>{}),new Promise(r=>setTimeout(r,7000))]);
+  const m=await Promise.all([import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js"),import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js")]);
+  const X=Object.assign({},...m);fbApp=X.initializeApp(firebaseConfig);
   // App Check: proves requests come from this site, not a script. Only on once APP_CHECK_SITE_KEY is set in firebase-config.js.
-  if(cfg.APP_CHECK_SITE_KEY){try{initializeAppCheck(app,{provider:new ReCaptchaEnterpriseProvider(cfg.APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn("App Check",e)}}window.btEarly=await window.btFirst;auth=getAuth(app);try{fns=getFunctions(app,"australia-southeast1")}catch(e){}
-  db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
+  if(cfg.APP_CHECK_SITE_KEY){try{X.initializeAppCheck(fbApp,{provider:new X.ReCaptchaEnterpriseProvider(cfg.APP_CHECK_SITE_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.warn("App Check",e)}}
+  auth=X.getAuth(fbApp);try{fns0=X.getFunctions(fbApp,"australia-southeast1")}catch(e){}
+  db0=X.initializeFirestore(fbApp,{localCache:X.persistentLocalCache({tabManager:X.persistentMultipleTabManager()})});FB=X;btUp()})();
+fbReady.catch(e=>{console.warn("Firebase",e);if(S.user){S.error="The roster stopped updating. Reload the page to reconnect.";schedule()}});
 // Writes only resolve once the server confirms, so say it's saved straight away and speak up only if it's refused.
 // Failed saves stay on screen (not a quick toast) so they can't be missed, with the reason for troubleshooting.
 function write(promise,okMsg){if(okMsg)toast(navigator.onLine?okMsg:okMsg+". It'll sync when you're back online.");
@@ -3843,6 +3866,11 @@ const genericFg=m=>safePic(m.armory&&m.armory.fallbackFg)||(m.race?safePic(`http
 // The class hall from the armory: a scene with nobody standing in it. Used behind the character page.
 const CLASS_BG=new Set(["warrior","paladin","hunter","rogue","priest","shaman","mage","warlock","druid"]);
 const classBg=m=>{const c=raceSlug(m.cls||"");return CLASS_BG.has(c)?`https://render.worldofwarcraft.com/profile-backgrounds/v2/armory_bg_class_${c}.jpg`:""};
+// Those class halls and race backdrops are large (190 to 710 KB), so the page shows the site's own copies (art/halls, about a tenth of
+// the size, and smaller again for phones). A backdrop there's no copy of comes from Blizzard as before.
+const SCENES=new Set(["class-warrior","class-paladin","class-hunter","class-rogue","class-priest","class-shaman","class-mage","class-warlock","class-druid","race-tauren","race-troll","race-orc","race-undead","race-skyborne"]);
+const smallScreen=()=>matchMedia("(max-width:760px)").matches;
+const scene=(u,small=smallScreen())=>{const x=/armory_bg_((?:class|race)_[a-z]+)\.jpg/.exec(u||""),n=x&&x[1].replace("_","-");return n&&SCENES.has(n)?`art/halls/${n}${small?"-sm":""}.webp`:u};
 const genericBg=m=>safePic(m.armory&&m.armory.fallbackBg)||(m.race&&m.cls?safePic(`https://render.worldofwarcraft.com/shadow/profile-background/${raceSlug(m.cls)}-${raceSlug(m.race)}-${genderOf(m)}.jpg`):"");
 // If a picture fails to load, try the generic one, then give up quietly.
 const picFallback=alt=>e=>{const im=e.target;if(alt&&im.src!==alt&&!im.dataset.fb){im.dataset.fb="1";im.src=alt}else im.remove()};
@@ -3850,13 +3878,23 @@ const picFallback=alt=>e=>{const im=e.target;if(alt&&im.src!==alt&&!im.dataset.f
 // only used while it matches the character's armory picture and last armory update; otherwise the full picture shows.
 // The list is fetched straight away, so it's usually here before the characters are.
 let THUMBS=null;
-fetch("thumbs/index.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{THUMBS=d&&typeof d==="object"?d:{};if(typeof schedule==="function")schedule()});
+const thumbsIn=fetch("thumbs/index.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{THUMBS=d&&typeof d==="object"?d:{};if(typeof schedule==="function")schedule()});
 function thumbOf(m){
   if(!THUMBS)return"";
   const a=m&&m.armory||{},t=THUMBS[(m.isAlt?"alts/":"members/")+m.id];
   return t&&t.r===a.render&&t.u===a.updated&&/^[\w-]+\.webp$/.test(t.f)?"thumbs/"+t.f+"?v="+(Math.floor((Date.parse(t.u)||0)/1000)):""};
 // The character's picture to show: the small copy when there is one, the armory's full picture otherwise.
 const renderPic=m=>thumbOf(m)||charPic(m,"render");
+// The top of a character page on a phone: if the small copy is a little behind their armory, it still shows first, and the
+// full picture (about 430 KB) takes over once it's in, after everything else on the page.
+const bigIn=new Set();
+const heroPic=m=>{const now=renderPic(m),full=charPic(m,"render"),t=(THUMBS||{})[(m.isAlt?"alts/":"members/")+m.id];
+  if(now!==full||bigIn.has(full)||!smallScreen()||!t||!/^[\w-]+\.webp$/.test(t.f||""))return now;
+  if(!heroPic.busy&&!(navigator.connection||{}).saveData){heroPic.busy=true;setTimeout(()=>{const i=new Image();i.referrerPolicy="no-referrer";i.onload=()=>{bigIn.add(full);heroPic.busy=false;schedule()};i.onerror=()=>{heroPic.busy=false};i.src=full},3000)}
+  return"thumbs/"+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000)};
+// The top of their page (viewChar), asked for as soon as we know who it is, before the page can be drawn.
+const heroBg=m=>bannerOf(m)||scene(classBg(m)||genericBg(m));
+const warm=u=>{if(u){const i=new Image();i.fetchPriority="high";i.referrerPolicy="no-referrer";i.src=u}};
 const charPic=(m,k)=>{const a=m&&m.armory||{},u=safePic(a[k]);if(!u)return"";const v=Date.parse(a.updated||"")||Date.parse(a.at||"")||0;return v?u+"?v="+Math.floor(v/1000):u};
 // How fresh a character's armory data is, in plain words. The armory only updates when someone logs out, so old data
 // usually just means they haven't played since; it only looks like a problem when the site hasn't checked in a while.
@@ -4147,7 +4185,7 @@ function wcDots(page){const seen=wcRead(),dots={};
 // same into version.json. Every few minutes, and when the tab comes back into view, the page checks version.json; if a
 // newer site has gone live since it loaded, a strip offers a one-tap refresh. Copies deployed by hand have no stamp and
 // don't check.
-const BUILD="__BUILD__";
+const BUILD=window.btBuild;
 let newVersion=false;
 (()=>{if(!/^[0-9a-f]{7,40}$/.test(BUILD))return;
   const check=async()=>{if(newVersion)return;try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=await r.json();
@@ -4415,7 +4453,7 @@ function rosterDetail(m){
   const items=Object.entries(m.gear||{}).filter(([,g])=>g&&g.id&&+g.q>=2).sort(([k,x],[l,y])=>+y.q-+x.q||place(k)-place(l)).map(x=>x[1]).slice(0,4);
   const page=`#char/${m.isAlt?"alts":"members"}/${m.id}`,free=!Array.isArray(m.owners);
   // Each heading is the way to that part of their page.
-  const sec=(cls,k,t,...kids)=>h("section",{class:"rd-s "+cls},h("div",{class:"rd-h",role:"heading","aria-level":"2"},k?h("a",{href:page,onclick:()=>{viewChar.jumpTo=k}},t):t),kids);
+  const sec=(cls,k,t,...kids)=>h("section",{class:"rd-s "+cls},h("div",{class:"rd-h",role:"heading","aria-level":"2"},k?h("a",{href:page,onclick:()=>{S.jumpTo=k}},t):t),kids);
   const gear=items.length?sec("rd-gear","gear","Best gear",h("div",{class:"rd-items"},items.map(g=>{const q=Math.max(0,Math.min(6,+g.q||1)),im=itemIcon(g.id);
     if(safePic(g.iconUrl)){im.src=safePic(g.iconUrl);im.removeAttribute("data-icon");im.referrerPolicy="no-referrer"}
     return h("a",{class:"item-link rd-it q"+q,href:whItemUrl(g.id),target:"_blank",rel:"noopener",style:`color:var(--q${q})`},im,h("span",{},g.name))}))):null;
@@ -4433,7 +4471,7 @@ function rosterDetail(m){
     h("button",{class:"btn sm ghost",type:"button",onclick:()=>openCard(m)},"Show card"),
     isMine(m)?null:h("button",{class:"btn sm ghost",type:"button",onclick:e=>{e.stopPropagation();togglePin(m)}},isPinned(m)?"Unpin":["Pin",h("span",{class:"rd-lg"}," to top")]),
     free&&!isMine(m)?h("button",{class:"btn sm primary",type:"button",onclick:e=>{e.stopPropagation();claim(m);location.hash=page}},"This is me"):null);
-  const bg=charPic(m,"bg")||genericBg(m),pic=renderPic(m)||genericFg(m);
+  const bg=scene(charPic(m,"bg")||genericBg(m)),pic=renderPic(m)||genericFg(m);
   return h("div",{class:"rd"},h("div",{class:"rd-scene","aria-hidden":"true",style:bg?`--bg:url("${bg}")`:""},pic?fadeImg({src:pic,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null),
     h("div",{class:"rd-main"},top,gear,h("div",{class:"rd-two"},profs,tal),late,acts))}
 // A mouse or trackpad, rather than a finger.
@@ -7132,7 +7170,7 @@ function shownTitle(m){const held=titlesOf(m),p=m.titlePick;if(p==="none")return
   return held[0]||null}
 // While an owner or an officer has the site open, any title one of their characters holds is added to its record.
 const _tRec=new Set();
-function recordTitles(){if(!S.loaded||!S.user)return;
+function recordTitles(){if(!S.loaded||!S.user||S.part)return;
   for(const[id,l]of titleMap()){const m=S.members.find(x=>x.id===id);if(!m||!canEdit(m))continue;
     const ever=m.titlesEver||{},add={};for(const x of l)if(!ever[x.k]&&!_tRec.has(id+"|"+x.k)){_tRec.add(id+"|"+x.k);add[x.k]=nowIso()}
     if(Object.keys(add).length)updateDoc(charRef(m),{titlesEver:{...ever,...add}}).catch(()=>{})}}
@@ -8118,8 +8156,9 @@ function livingArt(k){const sm=matchMedia("(max-width:760px)").matches,src=`art/
     new IntersectionObserver(es=>{if(!v.src)return;es[es.length-1].isIntersecting?v.play().catch(()=>{}):v.pause()}).observe(v)}
   else requestAnimationFrame(()=>{if(liveV.src&&liveV.isConnected)liveV.play().catch(()=>{})});
   return liveV}
+const raidUp=()=>((S.raidHelper||{}).events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).sort((a,b)=>a.start-b.start)[0];
 function raidOpening(){
-  const e=((S.raidHelper||{}).events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).sort((a,b)=>a.start-b.start)[0];if(!e)return null;
+  const e=raidUp();if(!e)return null;
   const t=e.start*1000,R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),L=R&&LIVING[R[0]],k=L&&L[0],art=k?`art/living/${k}.webp`:rhArt(e);if(!art)return null;
   const d=Math.round((t-Date.now())/864e5),until=startsIn(t)||"In "+d+" days";
   return h("div",{class:"page-head rx",style:`--art:url(${art})`+(k?`;--art-sm:url(art/living/${k}-sm.webp);--pos:${L[1]};--pos-sm:${L[2]}`:"")},h("div",{class:"rx-pic","aria-hidden":"true"},k?livingArt(k):null),
@@ -8147,7 +8186,7 @@ function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids
   const started=RAIDS.filter(([n])=>firstIn(n)).length;
   return h("section",{class:"card","aria-labelledby":"rf-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rf-h"},"Raid Progress"),
       h("span",{class:"small ter"},started+" of "+RAIDS.length+" raids started")),
-    h("div",{class:"rp-tiles"},RAIDS.map(([name])=>{const f=firstIn(name),b=wclBosses(name),art=dgArt(name),cd=b.cleared?clearDay(name):null;
+    h("div",{class:"rp-tiles"},RAIDS.map(([name])=>{const f=firstIn(name),b=wclBosses(name),art=dgArt(name,smallScreen()),cd=b.cleared?clearDay(name):null;
       const tag=b.cleared&&cd?null:b.cleared?h("span",{class:"rp-tag"},"Cleared"):b.total?h("span",{class:"rp-tag"},b.down+" of "+b.total):f?h("span",{class:"rp-tag"},"Started"):h("span",{class:"rp-tag"},"Up for grabs");
       const line=!f?"Not started yet":[cd?"Cleared "+rdDay(cd):"First in "+rdDay(f.day),f.n+(f.n===1?" guildie":" guildies")+" the first night",!b.total?"no logs yet":null].filter(Boolean).join(" · ");
       return h(f&&f.href?"a":"div",{class:"rp-t"+(f?"":" todo"),href:f&&f.href||null,style:art?`--art:url("${art}")`:null},tag,h("b",{},name),
@@ -8747,12 +8786,12 @@ function viewChar(coll,id){
   // Full-bleed profile: their armory render on their class hall, across the top of the page behind the name.
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   // A banner they picked (Dress up your page) replaces the class hall, and shows even without an armory render.
-  const bleed=(()=>{const rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),ban=bannerOf(m);if(!real&&!ban)return null;const bg=ban||classBg(m)||genericBg(m);
-    return h("div",{class:"ch-bleed"+(real?" me":""),"aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:${real?`url("${renderPic(m)}")`:"none"};--bl-lg:${real?`url("${charPic(m,"render")}")`:"none"}`},h("b"))})();
+  const bleed=(()=>{const rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),ban=bannerOf(m);if(!real&&!ban)return null;const bg=heroBg(m);
+    return h("div",{class:"ch-bleed"+(real?" me":""),"aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:${real?`url("${heroPic(m)}")`:"none"};--bl-lg:${real?`url("${charPic(m,"render")}")`:"none"}`},h("b"))})();
   const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"btn ghost sm cal-back back-link"},"‹ Back to roster"),mineSwitch(m)),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
-        (()=>{const t=tierOf(+m.level||1),bg=genericBg(m),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?renderPic(m):"";
+        (()=>{const t=tierOf(+m.level||1),bg=scene(genericBg(m)),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?heroPic(m):"";
           const c=h("span",{class:"ch-card",style:`--cc:${cc};--t1:${t[2][0]};--t2:${t[2][1]}`,"aria-hidden":"true"},
             h("span",{class:"ch-card-art",style:bg?`background-image:url("${bg}")`:""},src?fadeImg({src,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))})
               :av?fadeImg({class:"ch-card-face",src:av,alt:"",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(h("span",{class:"ch-card-ini"},classFace(m,ini)))}):h("span",{class:"ch-card-ini"},classFace(m,ini))),
@@ -8845,7 +8884,7 @@ function viewChar(coll,id){
   if(!C.gear&&!C.tal&&!m.isAlt)cells[0].prepend(o(h("section",{class:"card"},h("h2",{},"Gear"),emptyArt("chest","Nothing here yet. Gear and talents fill in once the armory finds this character.")),2));
   out.push(h("div",{class:"profile"},cells));
   // Arriving from a roster shortcut (Gear, Talents, Professions): go straight to that section once the page is drawn.
-  if(viewChar.jumpTo){const k=viewChar.jumpTo;viewChar.jumpTo=null;setTimeout(()=>goTo(k,false),350)}
+  if(S.jumpTo){const k=S.jumpTo;S.jumpTo=null;setTimeout(()=>goTo(k,false),350)}
   return out}
 // One quiet line that opens to the rest. It stays open while you look around.
 function foldLine(k,title,sum,...body){const key="fl_"+k;return h("details",{class:"hist-day fold-l",open:S.ui[key]||null,ontoggle:e=>{S.ui[key]=e.target.open}},h("summary",{},h("h2",{},title),h("span",{class:"small ter"},sum)),body)}
@@ -9004,7 +9043,7 @@ function mergeCards(title,id,parts){parts=parts.filter(Boolean);if(!parts.length
 function gearCard(m){
   const gear=m.gear||{},worn=GEAR_ALL.filter(n=>gear[n]&&gear[n].id),filled=worn.length;
   if(!filled&&!(m.armory&&m.armory.stats))return null;
-  const bg=charPic(m,"bg")||genericBg(m),render=charPic(m,"render")||genericFg(m);
+  const bg=scene(charPic(m,"bg")||genericBg(m)),render=heroPic(m)||genericFg(m);
   const cc=CLASSES[m.cls]||"#d4a24c",glow=`rgb(${parseInt(cc.slice(1,3),16)} ${parseInt(cc.slice(3,5),16)} ${parseInt(cc.slice(5,7),16)} / .14)`;
   const q=n=>worn.filter(k=>+gear[k].q===n).length,ep=worn.filter(k=>+gear[k].q>=4).length,bl=q(3),gr=q(2),il=(m.armory||{}).ilvl;
   const sum=[il?[il,"item level"]:null,ep?[ep,ep===1?"epic":"epics",4]:null,bl?[bl,bl===1?"blue":"blues",3]:null,gr?[gr,gr===1?"green":"greens",2]:null,[GEAR_ALL.length-filled,GEAR_ALL.length-filled===1?"empty slot":"empty slots"]].filter(Boolean);
@@ -9371,7 +9410,7 @@ function openAutoUpload(){
 // Officers and scribes send the server the addon's site data while they have the site open (at most every 30 minutes
 // from one browser). The server keeps the parts only the browser works out and rebuilds the rest every hour.
 let siteDataBusy=false;
-function keepSiteData(){if(siteDataBusy||!fns||!S.loaded||!S.members.length||!(isOfficer()||isScribe()))return;
+function keepSiteData(){if(siteDataBusy||!fns||!S.loaded||S.part||!S.members.length||!(isOfficer()||isScribe()))return;
   let last=0;try{last=+localStorage.getItem("lg-sd")||0}catch(e){}
   if(Date.now()-last<30*60e3)return;siteDataBusy=true;
   setTimeout(async()=>{try{const ex=siteExtra();await httpsCallable(fns,"saveSiteData")({text:addonFile(ex),extra:ex});try{localStorage.setItem("lg-sd",String(Date.now()))}catch(e){}}catch(e){}siteDataBusy=false},4000)}
@@ -9452,7 +9491,7 @@ function openEdit(m,opts={}){
       m&&isOfficer()?h("button",{class:"btn danger",type:"button",onclick:confirmTwice(f,"Remove character",()=>{write(deleteDoc(charRef(m)),"Removed from the roster");dlg.close();if(location.hash.includes(m.id))location.hash="#roster"})},"Remove character"):h("span"),
       h("div",{class:"row"},h("button",{class:"btn",type:"button",onclick:()=>dlg.close()},"Cancel"),h("button",{class:"btn primary",type:"submit"},"Save character")))].filter(Boolean));
   f.dataset.confirm="0";f.noValidate=true;
-  f.onsubmit=e=>{e.preventDefault();
+  f.onsubmit=e=>{e.preventDefault();if(!FB){fbReady.then(()=>f.requestSubmit(),()=>{});return}
     const fn=fFirst.value.trim(),ln=fLast.value.trim();if(!fn){fFirst.focus();return}
     // Check the level before saving and point at it if it's wrong, rather than quietly changing it.
     for(const el of f.querySelectorAll(".field-err.num"))el.remove();
@@ -9705,7 +9744,7 @@ function openLink(pre,auto){
       if(!m){err.textContent="That code didn't work. Make a new one on your other device.";err.hidden=false;return}
       if((m.owners||[]).includes(S.user.uid)){dlg.close();toast("This device can already edit "+nameOf(m));location.hash="#char/members/"+m.id;return}
       // The code is used up in the same step, so it can't be used again (firestore.rules insists on it).
-      const b=writeBatch(db);b.update(charRef(m),{owners:[...(m.owners||[]),S.user.uid].slice(-10),link:c});b.delete(doc(db,"links",c));await b.commit();
+      const b=FB.writeBatch(fbNow(db));b.update(charRef(m),{owners:[...(m.owners||[]),S.user.uid].slice(-10),link:c});b.delete(doc(db,"links",c));await b.commit();
       dlg.close();toast("This device can edit "+nameOf(m)+" now");location.hash="#char/members/"+m.id}
     catch(x){err.textContent=navigator.onLine?"That code didn't work. Make a new one on your other device.":"You need a connection to link a device.";err.hidden=false}};
   dlg.showModal();if(byCode)code.focus();else if(HOVER&&free.length>8)q.focus();else f.querySelector("h2").focus();if(auto&&pre)f.requestSubmit()}
@@ -9828,12 +9867,24 @@ function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
   const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now(),b:BUILD};
   const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);for(const x of keys.slice(5))delete all[x];
   localStorage.setItem("bt-pages",JSON.stringify(all))}catch(e){try{localStorage.removeItem("bt-pages")}catch(_){}}},1500)}
+// Live, each page's own part of this script is a separate file (tools/minify/split.mjs swaps the line below). Until a page's
+// part is here, what's on the screen stays up. A part that's gone means the site has been updated since: start again.
+const partReady=()=>true;
+const partWait=p=>{const at=location.hash;partGo(p.then(()=>{if(location.hash===at)render()}))};
+const partGo=p=>p.catch(e=>{console.warn("Part",e);let t=0;try{t=+sessionStorage.getItem("bt-part")||0;sessionStorage.setItem("bt-part",Date.now())}catch(_){}
+  if(navigator.onLine&&Date.now()-t>3e4)location.reload();else toast("Couldn't load that. Check your internet, then try again.")});
+// On a first visit, the first copy of the guild leaves out talents (btAsk). A link straight to a person waits for theirs; from another page, and on an opened Roster row, they fill in.
+function wholeHere(id){const p=S.part;if(!p||p.had.has(id)||!memberById(id))return true;
+  p.asked=p.asked||new Set();if(!p.asked.has(id)){p.asked.add(id);p.get(id).then(x=>{if(S.part===p)p.add(x)},()=>p.had.add(id)).then(()=>schedule())}return false}
 function render(){
   const app=$("#app");
   // The first screen or a saved page is showing: leave it up until the guild has loaded, then the live page takes over.
   // The first screen also gives way to an error, since it has nothing on it to read.
   if(app.classList.contains("shell")){if(configured&&!S.authError&&!(S.user&&(S.loaded||S.slim))&&!(S.error&&app.classList.contains("skel")))return;
+    if(!partReady(route().page))return;
     app.classList.remove("shell","skel","other")}
+  else if(!partReady(route().page))return;
+  {const r=route();if(r.page==="char"&&r.coll==="members"&&!wholeHere(r.id)&&!app.querySelector("main[class*=pg-]"))return;if(r.page==="roster"&&S.ui.rOpen)wholeHere(S.ui.rOpen)}
   // The quick first copy (firstLook) can be read and scrolled, but not tapped, until the full guild is in.
   app.inert=!!S.slim&&!S.loaded;
   // It's drawn once: redrawing it for every bit that lands would only slow the full guild down.
@@ -9900,7 +9951,9 @@ const openAnim=k=>{S.anim=k};
 // fold opens: the toggle event comes a frame later, and adding it then showed the menu, hid it and faded it back in.
 document.addEventListener("click",e=>{const sm=e.target.closest("summary"),d=sm&&sm.parentElement;
   if(d instanceof HTMLDetailsElement&&!d.open){d.classList.add("opening");setTimeout(()=>d.classList.remove("opening"),300)}},true);
-let rq=0;const schedule=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;if(!$("#dlg").open)render();else schedule._pending=true})};
+// While the page is starting, a dozen documents land one after another. They're drawn together, not one full redraw each.
+let rq=0,drawnAt=-1e4;const schedule=()=>{if(rq)return;const go=()=>{rq=requestAnimationFrame(()=>{rq=0;if(!$("#dlg").open){render();if(!$("#app").classList.contains("shell"))drawnAt=performance.now()}else schedule._pending=true})};
+  const wait=S.loaded&&performance.now()<12000?drawnAt+600-performance.now():0;if(wait>0){rq=1;setTimeout(go,wait)}else go()};
 // Every pop-up shares one frame: a close cross that stays in the corner, opening at the top, and a tap outside closes the
 // ones with nothing to fill in.
 {const d=$("#dlg"),show=d.showModal.bind(d);d.showModal=()=>{show();d.scrollTop=0};
@@ -9924,19 +9977,22 @@ const GUILD_DOCS={officers:d=>S.officers=d,roster:d=>S.guildRoster=d,info:d=>S.g
   rhArt:d=>S.rhArt=d||{},discordLinks:d=>S.discordLinks=d||{},wcl:d=>S.wcl=d,scribe:d=>S.scribe=d,streaks:d=>S.streaks=d,titles:d=>S.titlesDoc=d,recaps:d=>S.recapWeeks=d&&d.weeks||{},records:d=>S.recDays=d&&d.days||{},
   firsts:d=>{d=d||{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true}},docSeen=new Set();
 const guildDoc=(name,failed)=>S.unsub.push(onSnapshot(doc(db,"guild",name),snap=>{const d=snap.exists()?snap.data():null;if(d)docSeen.add(name);GUILD_DOCS[name](d);schedule()},failed||(()=>{})));
-async function firstLook(once){try{const{look,docs,full}=window.btEarly||btAsk(firebaseConfig.projectId,await S.user.getIdToken(),route0().split("/")[0]);
+async function firstLook(once){try{const{look,docs,full,whole,one}=window.btEarly||btAsk(firebaseConfig.projectId,await S.user.getIdToken(),location.hash.slice(1).split("?")[0]);
     const clean=x=>{const m={id:x.name.split("/").pop(),...restDoc(x)};if(m.profs)for(const p in CLASS_SKILLS)delete m.profs[p];return m};
     // What's already live is newer than this copy, so only the gaps are filled.
     const small=docs.then(l=>{for(const{found:f}of l)if(f){const k=f.name.split("/").pop();if(!docSeen.has(k)&&GUILD_DOCS[k])GUILD_DOCS[k](restDoc(f))}}).catch(()=>{});
-    if(look)await Promise.all([look,small]).then(([rows])=>{if(S.loaded||S.slim)return;const list=rows.filter(x=>x.document).map(x=>clean(x.document));if(!list.length)return;
+    // The big picture at the top is asked for now, not once everyone's in.
+    if(one)Promise.all([one,thumbsIn]).then(([x])=>{if(!x)return;const m=clean(x),rd=m.armory&&m.armory.render;warm(heroBg(m));if(safePic(rd)&&!/\/shadow\//.test(rd))warm(smallScreen()?heroPic(m):charPic(m,"render"))}).catch(()=>{});
+    if(location.hash==="#raids")small.then(()=>{const e=raidUp(),R=e&&rhRaid(e),L=R&&LIVING[R[0]];if(L)warm(`art/living/${L[0]}${smallScreen()?"-sm":""}.webp`)}).catch(()=>{});
+    if(look)await Promise.all([look,small]).then(([rows])=>{if(S.loaded||S.slim)return;const list=rows.map(clean);if(!list.length)return;
       S.members=list;S.slim=true;schedule()}).catch(()=>{});
-    const[all]=await Promise.all([full,small]);if(S.loaded||!all.documents||all.nextPageToken)return;
-    S.members=once(all.documents.map(clean));S.loaded=true;S.slim=false;loadLoot();render();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;setTimeout(f,300)}
+    const[all,own]=await Promise.all([full,one,small]);if(S.loaded||!all.length)return;
+    S.members=once(all.map(clean));S.part={had:new Set(),get:whole,add:x=>{const m=once([clean(x)])[0];S.part.had.add(m.id);S.members=S.members.map(o=>o.id===m.id?m:o)}};if(own)S.part.add(own);S.loaded=true;S.slim=false;loadLoot();render();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;setTimeout(f,300)}
     await new Promise(r=>setTimeout(r,300))}catch(e){}}
 function subscribe(){
   S.unsub.forEach(u=>u());S.unsub=[];S.loaded=false;S.error="";
   const fail=e=>{S.error=e&&e.code==="permission-denied"?"You don't have access to the roster.":"The roster stopped updating. Reload the page to reconnect.";schedule()};
-  const live=(name,fn)=>S.unsub.push(onSnapshot(collection(db,name),{includeMetadataChanges:true},snap=>{fn(snap.docs.map(d=>{const x={id:d.id,...d.data()};if(x.profs&&Object.keys(x.profs).some(p=>CLASS_SKILLS[p])){x.profs={...x.profs};for(const p in CLASS_SKILLS)delete x.profs[p]}return x}));if(name==="members"){setPending(snap.metadata.hasPendingWrites);S.loaded=true;S.slim=false;loadLoot();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;requestAnimationFrame(()=>setTimeout(f))}}schedule()},name==="members"?fail:()=>{}));
+  const live=(name,fn)=>S.unsub.push(onSnapshot(collection(db,name),{includeMetadataChanges:true},snap=>{fn(snap.docs.map(d=>{const x={id:d.id,...d.data()};if(x.profs&&Object.keys(x.profs).some(p=>CLASS_SKILLS[p])){x.profs={...x.profs};for(const p in CLASS_SKILLS)delete x.profs[p]}return x}));if(name==="members"){setPending(snap.metadata.hasPendingWrites);S.loaded=true;S.slim=false;S.part=null;loadLoot();if(S.afterRoster){const f=S.afterRoster;S.afterRoster=null;requestAnimationFrame(()=>setTimeout(f))}}schedule()},name==="members"?fail:()=>{}));
   // Real names stay off the site: clear the Google name the first version saved, wherever you're allowed to.
   const stripped=new Set();
   const strip=list=>{for(const m of list){if(!canEdit(m)||stripped.has(m.id)||!("player" in m))continue;
@@ -10071,18 +10127,18 @@ window.btPeople=()=>({chars:S.members.filter(m=>memberState(m)==="current").map(
 // No sign-in screen: each browser quietly gets its own anonymous ID, and characters remember which IDs can edit them.
 // A first visit already has its ID (btFirst, near the top of the page), so its page is drawn without waiting for Firebase to check it.
 if(configured){if(window.btEarly){S.user={uid:window.btEarly.uid};subscribe()}
-  onAuthStateChanged(auth,u=>{const same=u&&window.btEarly&&S.user&&S.user.uid===u.uid;S.user=u;
+  fbReady.then(()=>FB.onAuthStateChanged(auth,u=>{const same=u&&window.btEarly&&S.user&&S.user.uid===u.uid;S.user=u;
   if(same)return;
   if(u){window.btEarly=null;subscribe();render()}
-  else signInAnonymously(auth).catch(e=>{S.authError=e&&e.code==="auth/operation-not-allowed"
+  else FB.signInAnonymously(auth).catch(e=>{S.authError=e&&e.code==="auth/operation-not-allowed"
     ?"Anonymous sign-in is turned off. In the Firebase console go to Authentication, Sign-in method, and turn on Anonymous."
-    :navigator.onLine?"Can't reach the guild's data right now. Check your internet, then try again.":"You need a connection the first time you open the site.";render()})})}
+    :navigator.onLine?"Can't reach the guild's data right now. Check your internet, then try again.":"You need a connection the first time you open the site.";render()})}),()=>{})}
 else render();
 // The site used to register an empty service worker (sw.js). It did nothing, so it's gone; this lets go of old copies.
 if("serviceWorker" in navigator&&navigator.serviceWorker.getRegistrations)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 </script>
 <script>addEventListener("load",()=>{const go=()=>{const s=document.createElement("script");s.src="ui-extras.js";document.body.append(s)};
   // On a first visit the guild comes down before the extras, so they don't share a slow connection.
-  const wait=()=>{document.getElementById("app").classList.contains("shell")&&performance.now()<12000?setTimeout(wait,200):go()};wait()})</script>
+  const wait=()=>{const a=document.getElementById("app");(a.classList.contains("shell")||a.inert)&&performance.now()<12000?setTimeout(wait,200):go()};wait()})</script>
 </body>
 </html>

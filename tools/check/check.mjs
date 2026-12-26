@@ -9,7 +9,7 @@
 // The deploy workflows run it on the files they're about to publish; if it fails, nothing is deployed.
 import { chromium } from "playwright";
 import { createServer } from "node:http";
-import { readFile, mkdir, cp, writeFile, rm } from "node:fs/promises";
+import { readFile, readdir, mkdir, cp, writeFile, rm } from "node:fs/promises";
 import { join, extname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 
@@ -21,6 +21,11 @@ await cp(SRC, SITE, { recursive: true });
 let html = await readFile(join(SITE, "index.html"), "utf8");
 html = html.replace(/"https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/firebase-[a-z-]+\.js"/g, '"./fake.js"');
 await writeFile(join(SITE, "index.html"), html);
+// Once split for a deploy (tools/minify/split.mjs), the page's script is in js/.
+for (const f of await readdir(join(SITE, "js")).catch(() => [])) {
+  const js = await readFile(join(SITE, "js", f), "utf8");
+  await writeFile(join(SITE, "js", f), js.replace(/"https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/firebase-[a-z-]+\.js"/g, '"../fake.js"'));
+}
 await cp(new URL("./fake.js", import.meta.url), join(SITE, "fake.js"));
 // The site's fonts, served locally (the real page gets them from Google Fonts, which the check can't reach).
 const FONTS = [["Figtree", "figtree", [400, 600, 700]], ["Alegreya Sans SC", "alegreya-sans-sc", [500, 700]], ["Marcellus", "marcellus", [400]], ["Marcellus SC", "marcellus-sc", [400]]];
