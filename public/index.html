@@ -9803,7 +9803,7 @@ const partReady=()=>true;
 const partWait=p=>{const at=location.hash;partGo(p.then(()=>{if(location.hash===at)render()}))};
 const partGo=p=>p.catch(e=>{console.warn("Part",e);let t=0;try{t=+sessionStorage.getItem("bt-part")||0;sessionStorage.setItem("bt-part",Date.now())}catch(_){}
   if(navigator.onLine&&Date.now()-t>3e4)location.reload();else toast("Couldn't load that. Check your internet, then try again.")});
-// On a first visit, the first copy of the guild leaves out talents (btAsk). A person's page waits for theirs, and an opened Roster row fills in.
+// On a first visit, the first copy of the guild leaves out talents (btAsk). A link straight to a person waits for theirs; from another page, and on an opened Roster row, they fill in.
 function wholeHere(id){const p=S.part;if(!p||p.had.has(id)||!memberById(id))return true;
   p.asked=p.asked||new Set();if(!p.asked.has(id)){p.asked.add(id);p.get(id).then(x=>{if(S.part===p)p.add(x)},()=>p.had.add(id)).then(()=>schedule())}return false}
 function render(){
@@ -9814,7 +9814,7 @@ function render(){
     if(!partReady(route().page))return;
     app.classList.remove("shell","skel","other")}
   else if(!partReady(route().page))return;
-  {const r=route();if(r.page==="char"&&r.coll==="members"&&!wholeHere(r.id))return;if(r.page==="roster"&&S.ui.rOpen)wholeHere(S.ui.rOpen)}
+  {const r=route();if(r.page==="char"&&r.coll==="members"&&!wholeHere(r.id)&&!app.querySelector("main[class*=pg-]"))return;if(r.page==="roster"&&S.ui.rOpen)wholeHere(S.ui.rOpen)}
   // The quick first copy (firstLook) can be read and scrolled, but not tapped, until the full guild is in.
   app.inert=!!S.slim&&!S.loaded;
   // It's drawn once: redrawing it for every bit that lands would only slow the full guild down.
