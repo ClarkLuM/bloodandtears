@@ -1359,7 +1359,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .wl-card{gap:.75rem}.rn-logs{display:flex;flex-direction:column;padding:1rem 1.25rem;border-bottom:1px solid var(--b-sub)}.rn-logs h2{margin:0}
 .wl-b.art{position:relative;isolation:isolate;overflow:hidden}.wl-b.art::before{content:"";position:absolute;inset:0 0 0 35%;background:var(--art) center/cover;opacity:.22;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
 .wl-range{align-items:center;gap:.5rem}.wl-range .seg{width:auto!important}.wl-range .seg button{flex:none!important;padding-inline:.75rem}.wl-tr{display:block;font-size:var(--fs-caption);font-weight:600}.wl-tr.up{color:var(--success-text,#8fc98a)}.wl-tr.down{color:#e98a8a}.wlc{gap:.75rem}.wlc-tiles{display:flex;gap:1.5rem;flex-wrap:wrap}.wlc-t b{display:block;font-size:1.5rem;line-height:1.1;color:var(--accent-text);font-variant-numeric:tabular-nums}.wlc-t span{font-size:var(--fs-caption);color:var(--sec)}
-.wlc-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.wlc-list li{display:grid;grid-template-columns:minmax(7rem,1.2fr) 2fr auto auto;align-items:center;gap:.625rem;font-size:var(--fs-body-sm)}
+
 .wl-pb{display:inline-block;font-size:var(--fs-caption);font-weight:700;color:var(--gold-hi,#e8c987);border:1px solid color-mix(in srgb,var(--gold-hi,#e8c987) 50%,transparent);border-radius:var(--r-pill);padding:0 .4375rem;line-height:1.125rem;white-space:nowrap}
 :root[data-theme="light"] .wl-pb{color:#8a5a12;border-color:#c79a4a}
 .wl-rival{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem}.wl-rival-k{font-weight:700;color:var(--accent-text);margin-right:.25rem}
@@ -1373,8 +1373,8 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .du-t img{width:100%;height:100%;object-fit:cover;display:block}.du-t.on{border-color:var(--gold-hi,#e8c987)}
 .du-l{position:absolute;left:0;right:0;bottom:0;padding:.125rem .375rem;font-size:var(--fs-caption);color:#f3e2c0;background:linear-gradient(transparent,rgb(0 0 0/.75));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .du-none{display:grid;place-items:center;height:100%;font-size:var(--fs-caption);color:var(--sec)}
-.wlc-b{display:grid;min-width:0}.wlc-bar{height:.5rem;border-radius:999px;background:var(--sunken);overflow:hidden}.wlc-bar i{display:block;height:100%;width:var(--w);background:var(--cc);border-radius:inherit}
-@media (max-width:640px){.wlc-list li{grid-template-columns:1fr auto auto}.wlc-bar{grid-column:1/-1;grid-row:2}}.wl-b{display:grid;gap:.75rem;padding:.875rem 1rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}.wl-b.kill{border-color:color-mix(in srgb,var(--gilt,#c9a45c) 45%,var(--b-sub))}
+
+.wl-b{display:grid;gap:.75rem;padding:.875rem 1rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}.wl-b.kill{border-color:color-mix(in srgb,var(--gilt,#c9a45c) 45%,var(--b-sub))}
 .wl-head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
 .wl-pick{display:flex;align-items:center;gap:.5rem;font-size:var(--fs-body-sm);font-weight:600;color:var(--accent-text);cursor:pointer;margin-bottom:.25rem;min-height:2rem}.wl-pick input{width:1.125rem;height:1.125rem;accent-color:var(--accent,#d4a65c);margin:0}
 .wl-b.wl-out>:not(.wl-pick){opacity:.4}.wl-b.wl-out .wl-pick{color:var(--sec)}.wl-pick-tip{margin:0;padding:.5rem .75rem;border:1px dashed var(--accent-text);border-radius:var(--r-lg,.75rem)}.wl-head h3{margin:0;font-size:1.125rem}.wl-gold{color:var(--accent-text)}
@@ -2418,6 +2418,19 @@ a.back-link{align-self:flex-start;margin:0}
 /* Bronze corners on both books' covers. */
 .pp-book,.tro-case{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem;
   background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
+/* Raids on character pages: the raid's picture, with a wax seal beside each boss they've killed (bossSeal). */
+.rs-raid-c{position:relative;padding:.875rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);color:#fff;background:linear-gradient(180deg,rgb(12 8 7/.35),rgb(12 8 7/.8) 3.5rem,rgb(12 8 7/.86)),var(--art) 50% 35%/cover #1a1211;text-shadow:0 1px 3px rgb(0 0 0/.9)}
+.rs-h{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.5rem}.rs-h h3{margin:0;font:400 var(--fs-h4)/1.2 var(--display);color:inherit}.rs-h span{font-size:var(--fs-caption)}
+.rs-raid-c ul{list-style:none;margin:0 -.375rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr));gap:0 .25rem}.rs-raid-c li{min-width:0}
+.rs-raid-c li>*{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.75rem;padding:.125rem .375rem;border:0;border-radius:var(--r-md);background:none;color:inherit;font:600 var(--fs-caption)/1.2 var(--body);text-align:left;text-shadow:inherit}
+.rs-raid-c li>*>span:last-child{min-width:0;overflow-wrap:anywhere}.rs-raid-c button{cursor:pointer}.rs-raid-c button[aria-expanded="true"]{background:rgb(255 255 255/.14)}.rs-raid-c button:focus-visible{outline:2px solid #ffc98a;outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.rs-raid-c button:hover{background:rgb(255 255 255/.1)}}
+.rs-seal{flex:none;width:2.5rem;height:2.5rem;transform:rotate(var(--rot));filter:drop-shadow(0 2px 2px rgb(0 0 0/.5))}.rs-seal svg{display:block}.rs-seal.none{width:2rem;height:2rem;margin:.25rem;box-sizing:border-box;border:2px dashed rgb(255 255 255/.45);border-radius:50%;filter:none}
+.rs-raid-c li.none{color:rgb(255 255 255/.72)}.rs-raid-c li.none>*{font-weight:400}
+.rs-more{display:flex;flex-wrap:wrap;align-items:baseline;gap:.125rem .75rem;margin:.5rem 0 0;padding-top:.5rem;border-top:1px solid rgb(255 255 255/.2);font-size:var(--fs-caption);line-height:1.4}.rs-more:empty{display:none}.rs-raid-c .rs-more .wl-tr{display:inline;color:inherit!important}
+.rs-raid-c.go .rs-seal svg{animation:rs-press .3s calc(var(--i)*45ms) both}@keyframes rs-press{0%{opacity:0;transform:scale(1.8);animation-timing-function:cubic-bezier(.5,0,.75,0)}55%{opacity:1;transform:scale(.92);animation-timing-function:var(--ease-out)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.rs-raid-c.go .rs-seal svg{animation:none}}
+@media (max-width:640px){.rs-raid-c{padding:.75rem}.rs-raid-c ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* The passport as a real book (passBook): a leather cover that swings open, pages that bend as they turn, and stamps that
    land with a thump. .bk1 is one page at a time (phones), .bk2 an open spread. */
 .bk{position:relative;overflow-x:clip;margin-inline:-.25rem;padding:.25rem .25rem .5rem}
@@ -3029,8 +3042,7 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 /* Gear: the weapons read as one line, "sword · dagger · bow". */
 .gs-wnames .gs-name{display:inline}
 /* Raid logs on a character page: every bar starts and stops at the same place, with or without a parse. */
-.wlc-list li{grid-template-columns:minmax(7rem,1.2fr) 2fr 4.75rem 2.125rem}.wlc-list li>.wl-v{text-align:right;white-space:nowrap}.wlc-list li>.parse{margin-left:0}
-@media (max-width:640px){.wlc-list li{grid-template-columns:minmax(0,1fr) 4.75rem 2.125rem}}
+
 /* Recent raids: names start right under the picture, so cards in a row line up. */
 .rr-c .rr-foot{margin-top:0}
 /* Purple and blue parses are easier to read on the dark panels. */
@@ -3927,6 +3939,8 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
   ["2026-12-26","Fuller spellbooks","Classes with only a few abilities to a school, like rogues, now get a full book: each ability on its own line with what it does. The screen also stays still when you change tabs.","#roster"],
+  ["2026-12-26","The passport is a real book","Your Dungeon Passport now has a cover that opens, a page about you, and pages that bend as you turn them. Drag one with your finger or mouse. New clears are stamped down as you watch.","#roster"],
+  ["2026-12-26","Raid bosses, stamped off","Character pages now show each raid with a wax seal on every boss you've killed, in the colour of your best parse. Tap a boss for your numbers.","#roster"],
   ["2026-12-26","Your passport, closer to the top","The Dungeon Passport now sits right under the gear on every character page, open on phones too. Its stamps show on the Dungeons page for each one you've cleared, and pages turn without the flicker.","#lfg"],
   ["2026-12-26","The menu comes with you","On computers the menu stays at the top as you scroll, and the Next Raid and Guild Feed stay beside the roster. Records is shorter: top threes first, with the rest one tap away.","#records"],
   ["2026-12-25","The 60s come first","The Roster now starts with the level 60s, edged in gold, with everyone still levelling underneath. On a computer it's two columns, so there's far less scrolling.","#roster"],
@@ -4772,7 +4786,7 @@ function raidStamps(m){
     const got=Object.keys(has).filter(b=>(where.get(b)||{}).raid===raid&&(has[b].dps||has[b].hps)),all=[...new Set([...(lists.get(raid)||[]),...got])];
     return[raid,all.map(b=>{const v=has[b];if(!v||!(v.dps||v.hps))return[b,null];
       const k=(v.hps||0)>(v.dps||0)?"hps":"dps",at=Math.min(...["dpsH","hpsH"].flatMap(q=>(v[q]||[]).map(e=>+e.t)));
-      return[b,{at:isFinite(at)?new Date(at).toISOString():"",parse:v.parse??null,n:v[k],k}]})]}).filter(([,l])=>l.some(([,k])=>k))}
+      return[b,{at:isFinite(at)?new Date(at).toISOString():"",parse:v.parse??null,n:v[k],k,r:v[k+"R"],of:v[k+"Of"],h:v[k+"H"]}]})]}).filter(([,l])=>l.some(([,k])=>k))}
 // Someone else's stamp, or one that can't be changed: a tap presses it down again, just for the fun of it.
 const pressAgain=e=>{const s=e.currentTarget.querySelector(".pstamp");if(!s||reducedMotion())return;s.classList.remove("seal","thunk");s.style.setProperty("--el","0s");s.style.setProperty("--sd","0s");void s.offsetWidth;s.classList.add("thunk");bookJolt(s,.17)};
 // The book jumps a hair as a stamp hits it.
@@ -7772,32 +7786,38 @@ function myRaidNightPng(ds){const rowH=30,hOf=d=>60+d.bosses.length*rowH+(d.mvp?
 // Which raid each boss is in, and its place in that raid's boss list, from the logs.
 function wclBossRaids(){const m=new Map();for(const r of wclReports()){const R=knownRaid(r.zone),k=R?R[0]:r.zone||"Other";
     for(const f of r.fights||[])if(!m.has(f.boss)){const i=(r.bosses||[]).indexOf(f.boss);m.set(f.boss,{raid:k,i:i<0?99:i})}}return m}
-// Character page Raid logs (Clark, 21 Dec 2026: it got too long): headline numbers and rival, their three best logs,
-// then each raid as a fold-out with every boss in it, and the boss-by-night grid folded away too.
+// Character page raids (Clark, 26 Dec 2026): each raid's picture with every boss on it, stamped off with a wax seal once
+// they've killed it. The seal is the colour of their best parse with the number in it, or a tick when the logs have none.
+// Tap a boss for the rest of its numbers; the rival, parse chart and boss-by-night grid fold away underneath.
+// Wax a shade deeper than the site's parse colours, so the number reads on it.
+const waxOf=p=>p==null?"#9c1526":p>=100?"#a5812f":p>=99?"#b8407f":p>=95?"#b85a04":p>=75?"#7a2ab4":p>=50?"#1457b4":p>=25?"#2c7d1f":"#6c6762";
+function bossSeal(k,b){const e=h("span",{class:"rs-seal"+(k?"":" none"),"aria-hidden":"true",style:`--rot:${ppHash(b)%17-8}deg`});
+  if(k)e.innerHTML=`<svg viewBox="0 0 100 100"><path d="${WAX}" fill="${waxOf(k.parse)}"/><path d="${WAX}" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".3" transform="translate(-1 -1.5)"/><circle cx="50" cy="50" r="34" fill="rgb(0 0 0/.16)" stroke="rgb(0 0 0/.35)" stroke-width="2"/>`+
+    (k.parse!=null?`<text x="50" y="64" text-anchor="middle" fill="#fff3e0" font-family="Marcellus,Georgia,serif" font-size="${k.parse>=100?33:42}">${+k.parse}</text>`:`<path d="M33 51l12 12 22-27" fill="none" stroke="#ffe9d0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`)+`</svg>`;
+  return e}
+const rsLit=new Map();
 function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!x.deaths)return null;
-  const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),k=heal?"hps":"dps",rows=Object.entries(x.bosses).filter(([,v])=>v[k]);
-  const avg=x.parses.length?Math.round(x.parses.reduce((a,b)=>a+b,0)/x.parses.length):null,cc=CLASSES[m.cls]||"#bfaea9";
-  const tile=(v,l,col)=>h("div",{class:"wlc-t"},h("b",{style:col?"color:"+col+";--tc:"+col:null},v),h("span",{},l)),nbs=wclNewBests(x),where=wclBossRaids();
-  const row=([b,v])=>h("li",{style:`--w:${Math.max(4,Math.round(v[k]/(v[k+"Top"]||v[k])*100))}%;--cc:${cc}`},
-      h("span",{class:"wlc-b"},h("b",{},b," ",wclPbChip(nbs.find(n=>n.b===b))),h("span",{class:"small ter"},ordinal(v[k+"R"])+" of "+v[k+"Of"]+" on the night",wclTrend(v[k+"H"]))),
-      h("span",{class:"wlc-bar"},h("i",{})),h("span",{class:"wl-v"},fmtN(v[k]),h("small",{}," "+k)),parseTag(v.parse));
-  const best=rows.slice().sort((a,b)=>(b[1].parse??-1)-(a[1].parse??-1)||b[1][k]-a[1][k]).slice(0,3);
-  const raids=new Map();for(const e of rows){const w=where.get(e[0]),r=w?w.raid:"Other";(raids.get(r)||raids.set(r,[]).get(r)).push(e)}
-  const ri=n=>{const i=RAIDS.findIndex(r=>r[0]===n);return i<0?99:i},bi=b=>(where.get(b)||{i:99}).i;
-  const open=S.ui.wlcOpen||{},fold=(key,sum,body)=>h("details",{class:"wlc-fold",open:!!open[key],ontoggle:e=>{if(e.target.open!==!!open[key])setUi({wlcOpen:{...open,[key]:e.target.open}})}},h("summary",{},sum),body);
-  const grid=wclParseGrid(x),chart=wclParseChart(x);
-  return h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raid Logs"),
+  const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),k=heal?"hps":"dps",avg=x.parses.length?Math.round(x.parses.reduce((a,b)=>a+b,0)/x.parses.length):null,nbs=wclNewBests(x);
+  const tile=(v,l,col)=>h("div",{class:"wlc-t"},h("b",{style:col?"color:"+col+";--tc:"+col:null},v),h("span",{},l));
+  const raids=raidStamps(m).map(([raid,l])=>{const down=l.filter(z=>z[1]).length,line=h("p",{class:"rs-more",role:"status"});
+    // A tap presses the seal again and shows that boss's numbers under the names; another tap puts them away.
+    const show=(b,z,on)=>{line.replaceChildren(...(on?[h("b",{},b),h("span",{},fmtN(z.n)+" "+z.k),z.r?h("span",{},ordinal(z.r)+" of "+z.of+" on the night"):null,z.parse!=null?h("span",{},"best parse "+z.parse):h("span",{},"no parse in the logs"),z.at?h("span",{},"first killed "+dayMonth(z.at)):null,wclTrend(z.h),wclPbChip(nbs.find(n=>n.b===b))].filter(Boolean):[]))};
+    const open=(S.ui.rsBoss||{})[m.id+raid],cur=l.find(z=>z[0]===open&&z[1]);if(cur)show(cur[0],cur[1],true);
+    const list=h("ul",{},l.map(([b,z],i)=>h("li",{class:z?"":"none",style:"--i:"+i},z?h("button",{type:"button","aria-expanded":String(b===open),"aria-label":b+", killed, "+(z.parse!=null?"best parse "+z.parse+", ":"")+fmtN(z.n)+" "+z.k,onclick:e=>{const me=e.currentTarget,on=me.getAttribute("aria-expanded")!=="true";
+        for(const q of list.querySelectorAll("button"))q.setAttribute("aria-expanded",String(q===me&&on));S.ui.rsBoss={...(S.ui.rsBoss||{}),[m.id+raid]:on?b:""};show(b,z,on);
+        const sl=me.firstChild;if(on&&sl.animate&&!reducedMotion())sl.animate([{scale:"1.45"},{scale:".92",offset:.55,easing:"ease-out"},{scale:"1"}],{duration:240,easing:"cubic-bezier(.5,0,.75,0)"})}},bossSeal(z,b),h("span",{},b)):h("span",{class:"rs-b"},bossSeal(null,b),h("span",{},b,h("span",{class:"visually-hidden"},", not yet"))))));
+    return h("div",{class:"rs-raid-c",style:`--art:url("${dgArt(raid)}")`},h("div",{class:"rs-h"},h("h3",{},raid),h("span",{},down+" of "+l.length+" down")),list,line)});
+  const open=S.ui.wlcOpen||{},rival=wclRivalLine(m),chart=wclParseChart(x),grid=wclParseGrid(x),what=[rival?"rival":"",chart?"parse chart":"",grid?"boss by night":""].filter(Boolean).join(", ");
+  const box=h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raids"),
     h("div",{class:"wlc-tiles"},x.parse!=null?tile(String(x.parse),"best parse",parseCol(x.parse)):null,avg!=null&&x.parses.length>1?tile(String(avg),"average parse",parseCol(avg)):null,
       x[k]?tile(fmtN(x[k].v),"best "+k):null,tile(String(x.deaths),x.deaths===1?"death":"deaths")),
-    wclRivalLine(m),
-    best.length?h("div",{class:"wlc-sec"},h("h3",{class:"gt-eb"},best.length===1?"Best log":"Best logs"),h("ul",{class:"wlc-list"},best.map(row))):null,
-    // Everything else in one fold: each raid's bosses, the parse chart and the boss grid.
-    rows.length>best.length||chart||grid?fold("all",[h("span",{class:"wlc-fold-n"},"All raids"),h("span",{class:"small ter"},rows.length+(rows.length===1?" boss":" bosses"))],
-      h("div",{class:"wlc-all"},[...raids.entries()].sort((a,b)=>ri(a[0])-ri(b[0])).map(([r,l])=>{const top=Math.max(...l.map(([,v])=>v.parse??-1));
-          return h("div",{class:"wlc-sec"},h("h3",{class:"gt-eb wlc-r"},r,top>=0?parseTag(top,"Their best parse in "+r):null),
-            h("ul",{class:"wlc-list"},l.sort((a,b)=>bi(a[0])-bi(b[0])||a[0].localeCompare(b[0])).map(row)))}),
-        chart,grid)):null,
-    h("p",{class:"small ter fn",style:"margin:0"},"Their best kill of each boss from the guild's Warcraft Logs. The bar is against the top "+(heal?"healer":"damage")+" that night."))}
+    raids,
+    what?h("details",{class:"wlc-fold",open:!!open.all,ontoggle:e=>{if(e.target.open!==!!open.all)setUi({wlcOpen:{...open,all:e.target.open}})}},h("summary",{},h("span",{class:"wlc-fold-n"},"All the numbers"),h("span",{class:"small ter"},what)),h("div",{class:"wlc-all"},rival,chart,grid)):null,
+    h("p",{class:"small ter fn",style:"margin:0"},"Every boss they've killed in the guild's Warcraft Logs. The number on a seal is their best parse, in its parse colour; a tick means the logs gave no parse. Tap a boss for more."));
+  // The seals go on one after another the first time they're on screen this visit.
+  if(raids.length&&!rsLit.has(m.id)&&!reducedMotion()&&window.IntersectionObserver)requestAnimationFrame(()=>{if(!box.isConnected)return;
+    const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);rsLit.set(m.id,1);e.target.classList.add("go")}},{threshold:.35});for(const c of raids)io.observe(c)});
+  return box}
 // Their parses night by night: each raid night's average parse as a dot in its colour, joined by a line, with faint
 // lines at 50, 75 and 95 (blue, purple, orange). Only once there are two nights to compare; the last ten.
 const wclByNight=x=>{const g=new Map();for(const e of x.ph||[]){const d=perthDay(e.t);(g.get(d)||g.set(d,[]).get(d)).push(e)}return[...g.entries()].sort((a,b)=>a[0]<b[0]?-1:1)};
