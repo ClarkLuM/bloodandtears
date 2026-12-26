@@ -2540,6 +2540,10 @@ main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10r
 .dg-good{position:absolute;z-index:1;top:.5rem;left:.5rem;padding:.125rem .5rem;border-radius:var(--r-pill);background:#e6c35c;color:#2a1d0c;font-size:var(--fs-micro);font-weight:700}
 .dg-item.open>.dg-good,.dg-item:has(>.dg-good) .dg-you{display:none!important}main .dg-list .dg-grid .dg-item.has-art:not(.open) .dg-name{display:block;width:100%;text-align:left}main .dg-list .dg-grid .dg-item.has-art:not(.open) .dg-name :is(b,.small){display:block}
 @media (max-width:640px){.dg-stamp{width:2.75rem;right:.5rem;bottom:auto;top:1.75rem}.dg-stamp .ps-ab{display:none}.dg-stamp .ps-face{padding-bottom:7%}.dg-why .crew-f:nth-child(n+3){display:none}.dg-list .dg-item.has-art:not(.open) .dg-sum{padding:.5rem .625rem .75rem!important}}
+/* Search, sort and the groups: one row on computers, search and sort above the groups on phones. */
+.dg-list-head{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem}.dg-list-head>.r-top{flex:1 1 24rem;min-width:0}.dg-list-head>.dg-bands{flex:none}
+.dg-found{margin:0 0 .75rem}
+@media (max-width:640px){.dg-list-head>.r-top,.dg-list-head>.dg-bands{flex:1 1 100%}}
 /* The spellbook */
 .sb-bookwrap{display:flex;flex-direction:column;gap:.625rem}
 .sb-bookwrap{gap:0}.sb-bookwrap>.pp-nav,.sb-bookwrap>.sb-detail{margin-top:.625rem}
@@ -3712,7 +3716,7 @@ const S={user:null,officer:false,members:[],alts:[],guild:{},pending:false,loade
   firsts:{},milestones:{},
   ui:{rangeD:"",role:"All",profTab:"All",suits:false}};
 // Remembered in this browser only: the roster's view and sort, plus a few page filters.
-const UI_KEEP=["role","profTab","suits","rangeD","rView","rSort","sortV2","claimHide","veilHide"];
+const UI_KEEP=["role","profTab","suits","rangeD","rView","rSort","sortV2","dgSort","claimHide","veilHide"];
 try{const u=JSON.parse(localStorage.getItem("lg-ui")||"{}");
   // Once per browser: start everyone on Highest level, like the in-game guild roster, whatever they picked while testing.
   if(!u.sortV2){delete u.rSort;u.sortV2=1;localStorage.setItem("lg-ui",JSON.stringify(u))}
@@ -3987,6 +3991,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-26","Search and sort Dungeons","Find a dungeon by its name, nickname, level, boss or a drop you're after. Sort the list by level, A to Z, or how many guildies still need it.","#lfg"],
   ["2026-12-26","A spellbook that fits","Rogues don't have many abilities, so on computers their spellbook is now a smaller book that looks full. The screen also stays still when you change its tabs.","#roster"],
   ["2026-12-26","The passport is a real book","Your Dungeon Passport now has a cover that opens, a page about you, and pages that bend as you turn them. Drag one with your finger or mouse. New clears are stamped down as you watch.","#roster"],
   ["2026-12-26","Raid bosses, stamped off","Character pages now show each raid with a wax seal on every boss you've killed, in the colour of your best parse. Tap a boss for your numbers.","#roster"],
@@ -4210,9 +4215,9 @@ function searchIndex(){
   const out=[],go=(hash,ui)=>()=>{if(ui)Object.assign(S.ui,ui);if(location.hash===hash)render();else location.hash=hash};
   for(const m of [...S.members,...S.alts])if(isMine(m)||memberState(m)!=="former")
     out.push({t:"Character",l:nameOf(m),sub:"Level "+(m.level||1)+" · "+([m.race,m.cls].filter(Boolean).join(" ")||"Unknown class"),cc:CLASSES[m.cls],cls:m.cls,go:go(`#char/${m.isAlt?"alts":"members"}/${m.id}`)});
-  for(const[n,r]of DUNGEONS)out.push({t:"Dungeon",l:n,sub:"Levels "+r,go:go("#lfg",{rangeD:n,dgGroup:"All"})});
+  for(const[n,r]of DUNGEONS)out.push({t:"Dungeon",l:n,sub:"Levels "+r,go:go("#lfg",{rangeD:n,dgGroup:"All",dgQ:""})});
   for(const[n,size]of RAIDS)out.push({t:"Raid",l:n,sub:size+"-player raid",go:go("#raids")});
-  for(const v of Object.values(DUNGEON_LOOT))out.push({t:"Drop",l:v[2],sub:v[0]+" · "+v[1],q:v[5],go:go("#lfg",{rangeD:v[0],dgGroup:"All",dgLoot:{...(S.ui.dgLoot||{}),[v[0]]:true}})});
+  for(const v of Object.values(DUNGEON_LOOT))out.push({t:"Drop",l:v[2],sub:v[0]+" · "+v[1],q:v[5],go:go("#lfg",{rangeD:v[0],dgGroup:"All",dgQ:"",dgLoot:{...(S.ui.dgLoot||{}),[v[0]]:true}})});
   for(const[p,rows]of Object.entries(S.recipes||{}))for(const x of rows)out.push({t:"Recipe",l:x[0],sub:p+" · "+(x[3]?"about ":"")+x[1],q:x[5],go:go("#professions",{pq:x[0]})});
   for(const[l,hash]of SRCH_PAGES)out.push({t:"Page",l,sub:"Go to "+l,go:go(hash)});
   return out}
@@ -6352,6 +6357,24 @@ function goodForYou(){const my=me();if(!my)return[];const lv=+my.level||1,stampe
     const ppl=cur.filter(m=>m.id!==my.id&&(+m.level||1)>=r[0]&&(+m.level||1)<=r[1]),done=stamped.has(name),need=done?ppl.filter(m=>!passportOf(m).some(p=>p.name===name)).length:0;
     return{name,done,need,fit:Math.abs(lv-(r[0]+r[1])/2)}})
     .filter(Boolean).sort((a,b)=>(a.done-b.done)||(b.need-a.need)||(a.fit-b.fit)).slice(0,3).map(x=>x.name)}
+// Sorting the list. "Good for you" is the usual order: your three suggestions, then lowest level first.
+const DG_SORTS=[["","Good for you"],["low","Lowest level"],["high","Highest level"],["az","A to Z"],["need","Most still need it"]];
+// What people call them in chat, so "rfk" or "sm" finds the right ones.
+const DG_NICK={"Ragefire Chasm":"rfc","Ruins of Lordaeron":"rol","Wailing Caverns":"wc","The Deadmines":"dm vc","Shadowfang Keep":"sfk","Blackfathom Deeps":"bfd","The Stockade":"stocks",
+  "Razorfen Kraul":"rfk","Razorfen Downs":"rfd","Gnomeregan":"gnomer","Scarlet Monastery: Graveyard":"sm gy","Scarlet Monastery: Library":"sm lib","Scarlet Monastery: Armory":"sm arm","Scarlet Monastery: Cathedral":"sm cath",
+  "Zul'Farrak":"zf","Maraudon":"mara","Sunken Temple":"st","Blackrock Depths":"brd","Lower Blackrock Spire":"lbrs brs","Upper Blackrock Spire":"ubrs brs","Dire Maul: East":"dm dme","Dire Maul: West":"dm dmw","Dire Maul: North":"dm dmn",
+  "Stratholme: Living":"strat live","Stratholme: Undead":"strat ud","Scholomance":"scholo"};
+// How a dungeon matches a search: 0 by name, nickname or level, 1 by a boss, 2 by a drop (with what matched), or null.
+function dgMatch(o,q){const w=srchNorm(q).split(/\s+/).filter(Boolean),r=rangeOf(o.range),nick=(DG_NICK[o.name]||"").split(" "),all=t=>{const n=srchNorm(t);return w.every(x=>n.includes(x))};
+  if(!w.length)return null;
+  if(/^\d+$/.test(w.join("")))return w.length===1&&r&&+w[0]>=r[0]&&+w[0]<=r[1]?{rank:0}:null;
+  // One or two letters only count at the start of a word, so "sm" isn't Ragefire Chasm.
+  const nm=srchNorm(o.name);if(w.every(x=>(x.length<3?(" "+nm).includes(" "+x):nm.includes(x))||nick.includes(x)))return{rank:0};
+  if(w.join("").length<3)return null;
+  const loot=Object.values(DUNGEON_LOOT).filter(v=>v[0]===o.name).sort((a,b)=>a[3]-b[3]),boss=loot.find(v=>all(v[1]));
+  if(boss)return{rank:1,why:"Boss: "+boss[1]};
+  const drops=loot.filter(v=>all(v[2]));
+  return drops.length?{rank:2,drop:true,why:"Drops "+drops[0][2]+(drops.length>1?" and "+(drops.length-1)+" more":"")}:null}
 // Who's the right level for a dungeon. Pick one from the list; people are sorted into tank, healer and DPS.
 function rangeBoard(){
   const chars=[...S.members,...S.alts],my=me();
@@ -6372,31 +6395,49 @@ function rangeBoard(){
   // Opens on the group with a dungeon you still need, so the list matches Good for You Now; else the first at your level.
   const myBand=(my&&(DG_GROUPS.find(g=>all.some(x=>bandOf(x)===g[0]&&fits(x)&&!has(x.name)))||DG_GROUPS.find(g=>all.some(x=>bandOf(x)===g[0]&&fits(x))))||DG_GROUPS[0])[0];
   const band=S.ui.dgGroup&&(S.ui.dgGroup==="All"||DG_GROUPS.some(b=>b[0]===S.ui.dgGroup))?S.ui.dgGroup:myBand;
-  const opts=(band==="All"?all:all.filter(x=>bandOf(x)===band)).slice().sort((a,b)=>good.includes(b.name)-good.includes(a.name));
+  // A search looks through every group (Alliance-side ones too): names first, then dungeons whose boss or drop matches.
+  const q=String(S.ui.dgQ||"").trim(),hits=q?new Map([...all,...other].map(o=>[o.name,dgMatch(o,q)]).filter(x=>x[1])):null;
+  const sorts=DG_SORTS.filter(([k])=>k||my),sortBy=sorts.some(([k])=>k===(S.ui.dgSort||""))?S.ui.dgSort||"":"low",lvOf=o=>rangeOf(o.range);
+  const by={"":(a,b)=>good.includes(b.name)-good.includes(a.name),low:(a,b)=>lvOf(a)[0]-lvOf(b)[0]||lvOf(a)[1]-lvOf(b)[1],high:(a,b)=>lvOf(b)[1]-lvOf(a)[1]||lvOf(b)[0]-lvOf(a)[0],
+    az:(a,b)=>a.name.replace(/^The /,"").localeCompare(b.name.replace(/^The /,"")),need:(a,b)=>b.need.length-a.need.length}[sortBy];
+  const opts=(hits?[...all,...other].filter(o=>hits.has(o.name)):band==="All"?all:all.filter(x=>bandOf(x)===band)).slice().sort((a,b)=>(hits?hits.get(a.name).rank-hits.get(b.name).rank:0)||by(a,b));
   const head=h("div",{style:"display:contents"},h("h2",{id:"range-h",class:"visually-hidden"},"Dungeon list"));
-  if(!opts.length)return h("section",{class:"card","aria-labelledby":"range-h",style:"gap:.75rem;margin-top:1rem"},head,emptyArt("compass","Nobody else is in range of a dungeon at your level yet."));
+  if(!opts.length&&!q)return h("section",{class:"card","aria-labelledby":"range-h",style:"gap:.75rem;margin-top:1rem"},head,emptyArt("compass","Nobody else is in range of a dungeon at your level yet."));
   // Simpler page (19 Dec 2026): nothing opens by itself; Good for You Now or a tap opens one.
   const x=S.ui.rangeD&&S.ui.rangeD!=="-"?[...opts,...other].find(o=>o.name===S.ui.rangeD)||null:null;
   // Computers show four across. When that would leave gaps on the last row, the first rows are three bigger cards instead.
   const n=opts.length,wide=n===3||n>5?3*((4-n%4)%4):0;
-  const bandSeg=seg("Achievement",[...DG_GROUPS.map(([k,l])=>[k,l,all.filter(x=>bandOf(x)===k).length]),["All","All"]],band,k=>setUi({dgGroup:k},true));bandSeg.classList.add("dg-band");
-  return h("section",{class:"card dg-list","aria-labelledby":"range-h"},h("div",{class:"dg-list-head"},head,h("div",{class:"dg-bands"},bandSeg)),
+  const bandSeg=seg("Achievement",[...DG_GROUPS.map(([k,l])=>[k,l,all.filter(x=>bandOf(x)===k).length]),["All","All"]],q?"":band,k=>setUi({dgGroup:k,dgQ:""},true));bandSeg.classList.add("dg-band");
+  const pic=(svg,cls)=>{const e=h("span",{"aria-hidden":"true",class:cls||""});e.innerHTML=svg;return e};
+  const tools=h("div",{class:"r-top"},
+    h("div",{class:"r-search"},pic('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="5"/><path d="m11 11 3.5 3.5" stroke-linecap="round"/></svg>'),
+      h("input",{id:"dg-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Dungeon, boss or drop","aria-label":"Search dungeons by name, level, boss or drop",value:S.ui.dgQ||"",autocomplete:"off",
+        oninput:e=>{S.ui.dgQ=e.target.value;S.ui.rangeD="-";schedule()}})),
+    h("div",{class:"r-ctrls"},h("label",{class:"r-sort"},h("span",{class:"ter r-sort-l"},"Sort"),
+      pic('<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5v11M2.5 11 5 13.5 7.5 11M11 13.5v-11M8.5 5 11 2.5 13.5 5"/></svg>',"r-ib-ic"),
+      h("select",{id:"dg-sort","aria-label":"Sort the dungeons",onchange:e=>setUi({dgSort:e.target.value},true)},sorts.map(([v,l])=>h("option",{value:v,selected:sortBy===v},l))))));
+  return h("section",{class:"card dg-list","aria-labelledby":"range-h"},h("div",{class:"dg-list-head"},head,tools,h("div",{class:"dg-bands"},bandSeg)),
+    h("p",{class:q&&opts.length?"small ter dg-found":"visually-hidden",role:"status"},q?opts.length+(opts.length===1?" dungeon matches":" dungeons match"):""),
+    q&&!opts.length?emptyArt("compass","No dungeon, boss or drop matches \u201c"+q+"\u201d."):null,
     // Simpler page (19 Dec 2026): one plain line per dungeon (name, levels, "You need this"), two across on computers.
     // The Legacy achievement banner, level tracks and the In range / Been / Need it columns are gone; opening a dungeon shows all that.
     h("div",{class:"dg-grid"},opts.map((o,i)=>{const el=dgRow(o);if(i<wide)el.classList.add("dg-w");return el})),
-    other.length?h("details",{class:"dg-other",open:other.some(o=>x&&o.name===x.name)||null},h("summary",{},"Alliance-side dungeons ("+other.length+")"),h("div",{class:"dg-grid"},other.map(o=>dgRow(o)))):null);
+    other.length&&!q?h("details",{class:"dg-other",open:other.some(o=>x&&o.name===x.name)||null},h("summary",{},"Alliance-side dungeons ("+other.length+")"),h("div",{class:"dg-grid"},other.map(o=>dgRow(o)))):null);
   // Tag only the dungeons one of your characters is the right level for and hasn't done yet.
-  function dgRow(o){const open=x&&o.name===x.name,mine=!DG_ALLIANCE.includes(o.name)&&o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
+  function dgRow(o){const hit=hits&&hits.get(o.name),open=x&&o.name===x.name,
+      // Opened from a drop search, the loot list starts unfolded.
+      flip=()=>{if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name,...(!open&&hit&&hit.drop?{dgLoot:{...(S.ui.dgLoot||{}),[o.name]:true}}:{})},true)},
+      mine=!DG_ALLIANCE.includes(o.name)&&o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
       const art=dgArt(o.name),been=!mine&&has(o.name);
       return h("div",{class:"dg-item"+(open?" open":"")+(mine?" need":"")+(art?" has-art":""),"data-dg":o.name,style:"--o:0"+(art?`;--art:url("${art}");--art-sm:url("${dgArt(o.name,1)}")`:"")},
         art?h("span",{class:"dg-art","aria-hidden":"true"}):null,
-        h("div",{class:"dg-sum",onclick:e=>{if(!e.target.closest("a,button")){if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}}},
-          h("button",{type:"button",class:"dg-name","aria-expanded":String(!!open),onclick:()=>{if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}},
+        h("div",{class:"dg-sum",onclick:e=>{if(!e.target.closest("a,button"))flip()}},
+          h("button",{type:"button",class:"dg-name","aria-expanded":String(!!open),onclick:flip},
             h("b",{},o.name),h("span",{class:"small ter"},"Levels "+o.range),DG_ALLIANCE.includes(o.name)?h("span",{class:"tag",title:"An Alliance-side dungeon. Horde can run it, but it's a trek to get to, and it doesn't count toward the Horde Spelunker achievement or give Legacy points."},"Alliance · no Legacy points"):null,mine?h("span",{class:"dg-you",title:"One of your characters is the right level and hasn't been"},"You need this"):null,
             been?h("span",{class:open?"dg-been":"visually-hidden",title:nameOf(my)+" has this one's stamp"},"✓ Stamped"):null),
           h("span",{class:"dg-x","aria-hidden":"true"}),
           // A reason to open it: whose stamp book still has a gap here.
-          open?null:h("span",{class:"dg-why"},o.need.length?h("span",{class:"gfy-fs"},o.need.slice(0,3).map(crewFace)):null,h("span",{},o.need.length?o.need.length+(o.need.length===1?" still needs it":" still need it"):o.ppl.length?o.ppl.length+" in range":"Everyone's been"))),
+          open?null:hit&&hit.why?h("span",{class:"dg-why"},hit.why):h("span",{class:"dg-why"},o.need.length?h("span",{class:"gfy-fs"},o.need.slice(0,3).map(crewFace)):null,h("span",{},o.need.length?o.need.length+(o.need.length===1?" still needs it":" still need it"):o.ppl.length?o.ppl.length+" in range":"Everyone's been"))),
         // Your own stamp from the passport, stuck on the card.
         been&&!open?h("span",{class:"dg-stamp"},dungeonStamp(o.name,passportOf(my).find(p=>p.name===o.name))):null,
         !open&&good.includes(o.name)?h("span",{class:"dg-good"},"Good for you"):null,
@@ -9885,7 +9926,7 @@ function render(){
     // Until the guild is in, the page only says it's loading. It used to say "No one's on the roster yet" on slow phones.
     !S.members.length&&(!S.loaded||S.error)?(S.error?null:h("div",{class:"note",role:"status"},"Still loading the guild. This can take a little while on a slow connection.")):body)})(),
     h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("span",{class:"foot-links"},h("a",{class:"foot-link",href:"#scribe"},"Join with the Scribe"),h("button",{type:"button",class:"foot-link",onclick:()=>openFeedback(false)},"Send feedback"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out")),h("span",{class:"foot-legal"},"Fan site, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and its art are trademarks of Blizzard Entertainment, Inc."))].filter(Boolean));
-  for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||el.closest("dialog"))continue;el.value=v}
+  for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||id==="dg-q"||el.closest("dialog"))continue;el.value=v}
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
   else if(fAt>=0&&fHash===location.hash){const l=fSame(fa),el=l[Math.min(fAt,l.length-1)];if(el)el.focus({preventScroll:true})}
