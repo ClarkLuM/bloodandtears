@@ -137,7 +137,7 @@ window.btFirst=(async()=>{try{
 /* Component colours: fixed art (the passport and spellbook paper, medals, map ink) that stays the
    same in both themes. Theme colours come from the aliases above; these are the named one-offs, grouped by component. */
 :root{
-  --c-ap-1:#120c0b;--c-ap-2:#1a1211;--c-ap-3:#2a1408;--c-ap-4:#4a2c1c;--c-ap-5:#8a5a12;--c-ap-6:#f3e7c8;--c-body-1:#ece2cb;--c-cele-1:#c9932d;--c-ch-1:#120c0b;--c-ch-2:#1a1211;--c-cow-1:#1a1211;--c-cow-2:#3a1608;--c-cr-1:#3a0a0a;--c-cr-2:#5e1012;--c-cr-3:#a32420;--c-cr-4:#d9483f;--c-cr-5:#cdbfb0;--c-cr-6:#f6d79a;--c-cr-7:#ffe9b0;--c-cr-8:#f1ebe6;--c-crew-1:#1a1211;--c-dg-1:#8a5a12;--c-ding-1:#1a1211;--c-embers-1:#ffb35c;--c-ff-1:#120b0a;--c-ff-2:#2a1606;--c-ff-3:#c9932d;--c-ff-4:#f0cf8f;--c-flame-1:#a8480c;--c-flame-2:#e2752a;--c-flame-3:#ff9d4d;--c-flex-1:#c9932d;--c-ft-1:#2a1606;--c-ft-2:#c9932d;--c-ft-3:#f0cf8f;--c-gh-1:#3fb950;--c-gl-1:#c9932d;--c-jm-1:#8e1b22;--c-jm-2:#f3e6c8;--c-jm-3:#f6ead0;--c-lg-1:#2a1213;--c-lg-2:#4d0100;--c-lg-3:#5a1f20;--c-lg-4:#a50d2c;--c-lg-5:#d69d56;--c-lg-6:#ff7a6b;--c-lg-7:#f6d77a;--c-lg-8:#ffd77a;--c-lg-9:#f0c58c;--c-lg-10:#d9cdbb;--c-medal-1:#2b1d02;--c-medal-2:#2a1405;--c-medal-3:#1d2228;--c-medal-4:#c4834f;--c-medal-5:#e2b552;--c-medal-6:#dfa678;--c-medal-7:#f3d48a;--c-medal-8:#c3c9d0;--c-medal-9:#e3e7eb;--c-news-1:#7a1428;--c-nt-1:#2a1606;--c-nt-2:#1f5e26;--c-nt-3:#6e4510;--c-nt-4:#7a1428;--c-nt-5:#7a1420;--c-nt-6:#8f1830;--c-nt-7:#6b2fa0;--c-nt-8:#c9932d;--c-nt-9:#ff5a5a;--c-nt-10:#8fdc99;--c-nt-11:#f0c58c;--c-nt-12:#f0cf8f;--c-nt-13:#ffb3bf;--c-pass-1:#2a1213;--c-pass-2:#5a1f20;--c-pass-3:#ffd77a;--c-pod-1:#1a1211;--c-pp-1:#22070c;--c-pp-2:#3b0d15;--c-pp-3:#3a2a1c;--c-pp-4:#5b3d22;--c-pp-5:#6b4a2a;--c-pp-6:#6b5440;--c-pp-7:#7a5f44;--c-pp-8:#8a6534;--c-pp-9:#5b3d8a;--c-pp-10:#8a6a48;--c-pp-11:#9b7d5c;--c-pp-12:#e4d3b0;--c-pp-13:#e9dcc0;--c-preview-1:#a50d2c;--c-preview-2:#ffe1a8;--c-pt-1:#1a1211;--c-ptr-1:#2a1d1b;--c-r-1:#1a1211;--c-r-2:#1a1612;--c-r-3:#3a1608;--c-rc-1:#1d6b30;--c-rc-2:#8a5a12;--c-rc-3:#7fd69a;--c-root-1:#1a1006;--c-root-2:#1d3a4a;--c-root-3:#22414f;--c-root-4:#5e4526;--c-root-5:#2a5163;--c-root-6:#6b5332;--c-root-7:#861a24;--c-root-8:#9e2f30;--c-root-9:#b25440;--c-root-10:#c07a55;--c-root-11:#c99a6c;--c-root-12:#7fb0bf;--c-root-13:#c4ad7e;--c-root-14:#ffd25a;--c-root-15:#ffe27a;--c-root-16:#f0d58a;--c-root-17:#efe0b8;--c-root-18:#d8e4dc;--c-roster-1:#3a1608;--c-rr-1:#7fd69a;--c-sb-1:#1a1110;--c-sb-2:#2a1c10;--c-sb-3:#56402c;--c-sb-4:#2f6b1f;--c-sb-5:#6b4a2a;--c-sb-6:#7a5f44;--c-sb-7:#8a6534;--c-sb-8:#b59d72;--c-sb-9:#c9a66b;--c-sb-10:#f3e7c8;--c-spk-1:#7fd69a;--c-spot-1:#17100b;--c-spot-2:#1a1211;--c-spot-3:#3a1608;--c-spot-4:#5b4128;--c-spot-5:#c9a66b;--c-spot-6:#f1e3c6;--c-srch-1:#c06bff;--c-stamp-1:#1a0b08;--c-stats-1:#b3a9a9;--c-su-1:#2a8d22;--c-su-2:#6b6060;--c-su-3:#c79a0a;--c-su-4:#b02a2a;--c-su-5:#d4600f;--c-su-6:#40bf40;--c-su-7:#d23c3c;--c-su-8:#9a9090;--c-su-9:#e6c34a;--c-su-10:#ff8040;--c-sync-1:#47c26c;--c-title-1:#f3d48a;--c-toast-1:#a32420;--c-toast-2:#f7a097;--c-tsh-1:#070a14;--c-tsh-2:#3a3f55;--c-tt-1:#2a2220;--c-tt-2:#3a2e2c;--c-tt-3:#5b4a46;--c-tt-4:#6d5f5b;--c-tt-5:#c9932d;--c-tt-6:#3fbf5a;--c-tt-7:#7fd48a;--c-tt-8:#f0cf8f;--c-tx-1:#8a6d00;--c-tx-2:#b34a00;--c-tx-3:#40bf40;--c-tx-4:#e6c34a;--c-tx-5:#ff8040;--c-uf-1:#7a5a1c;--c-uf-2:#8a6a2a;--c-uf-3:#b8862e;--c-uf-4:#ffd77a;--c-uf-5:#fff1c9;--c-veil-1:#4d0100;--c-veil-2:#7a0420;--c-veil-3:#d69d56;--c-veil-4:#ffe9d6;--c-whtip-1:#070a14;--c-whtip-2:#3a3f55;--c-whtip-3:#ffd100;--c-wk-1:#7fd69a;--c-wn-1:#1a1110;--c-zm-1:#3a0a10;--c-zm-2:#5a0716;--c-zm-3:#4a3620;--c-zm-4:#5e4526;--c-zm-5:#d9c9a0;--c-zm-6:#e7d6ae;--c-zm-7:#cfe0e6;--c-zm-8:#fff1c9;--c-zm-9:#fff4c9;--c-zm-10:#ffe9c9;--c-zm-11:#f6e7da
+  --c-ap-1:#120c0b;--c-ap-2:#1a1211;--c-ap-3:#2a1408;--c-ap-4:#4a2c1c;--c-ap-5:#8a5a12;--c-ap-6:#f3e7c8;--c-body-1:#ece2cb;--c-cele-1:#c9932d;--c-ch-1:#120c0b;--c-ch-2:#1a1211;--c-cow-1:#1a1211;--c-cow-2:#3a1608;--c-cr-1:#3a0a0a;--c-cr-2:#5e1012;--c-cr-3:#a32420;--c-cr-4:#d9483f;--c-cr-5:#cdbfb0;--c-cr-6:#f6d79a;--c-cr-7:#ffe9b0;--c-cr-8:#f1ebe6;--c-crew-1:#1a1211;--c-dg-1:#8a5a12;--c-ding-1:#1a1211;--c-embers-1:#ffb35c;--c-ff-1:#120b0a;--c-ff-2:#2a1606;--c-ff-3:#c9932d;--c-ff-4:#f0cf8f;--c-flame-1:#a8480c;--c-flame-2:#e2752a;--c-flame-3:#ff9d4d;--c-flex-1:#c9932d;--c-ft-1:#2a1606;--c-ft-2:#c9932d;--c-ft-3:#f0cf8f;--c-gh-1:#3fb950;--c-gl-1:#c9932d;--c-jm-1:#8e1b22;--c-jm-2:#f3e6c8;--c-jm-3:#f6ead0;--c-lg-1:#2a1213;--c-lg-2:#4d0100;--c-lg-3:#5a1f20;--c-lg-4:#a50d2c;--c-lg-5:#d69d56;--c-lg-6:#ff7a6b;--c-lg-7:#f6d77a;--c-lg-8:#ffd77a;--c-lg-9:#f0c58c;--c-lg-10:#d9cdbb;--c-medal-1:#2b1d02;--c-medal-2:#2a1405;--c-medal-3:#1d2228;--c-medal-4:#c4834f;--c-medal-5:#e2b552;--c-medal-6:#dfa678;--c-medal-7:#f3d48a;--c-medal-8:#c3c9d0;--c-medal-9:#e3e7eb;--c-news-1:#7a1428;--c-nt-1:#2a1606;--c-nt-2:#1f5e26;--c-nt-3:#6e4510;--c-nt-4:#7a1428;--c-nt-5:#7a1420;--c-nt-6:#8f1830;--c-nt-7:#6b2fa0;--c-nt-8:#c9932d;--c-nt-9:#ff5a5a;--c-nt-10:#8fdc99;--c-nt-11:#f0c58c;--c-nt-12:#f0cf8f;--c-nt-13:#ffb3bf;--c-pass-1:#2a1213;--c-pass-2:#5a1f20;--c-pass-3:#ffd77a;--c-pod-1:#1a1211;--c-pp-1:#22070c;--c-pp-2:#3b0d15;--c-pp-3:#3a2a1c;--c-pp-4:#5b3d22;--c-pp-5:#6b4a2a;--c-pp-6:#6b5440;--c-pp-7:#7a5f44;--c-pp-8:#8a6534;--c-pp-9:#5b3d8a;--c-pp-10:#8a6a48;--c-pp-11:#9b7d5c;--c-pp-12:#e4d3b0;--c-pp-13:#e9dcc0;--c-preview-1:#a50d2c;--c-preview-2:#ffe1a8;--c-pt-1:#1a1211;--c-ptr-1:#2a1d1b;--c-r-1:#1a1211;--c-r-2:#1a1612;--c-r-3:#3a1608;--c-rc-1:#1d6b30;--c-rc-2:#8a5a12;--c-rc-3:#7fd69a;--c-root-1:#1a1006;--c-root-2:#1d3a4a;--c-root-3:#22414f;--c-root-4:#5e4526;--c-root-5:#2a5163;--c-root-6:#6b5332;--c-root-7:#861a24;--c-root-8:#9e2f30;--c-root-9:#b25440;--c-root-10:#c07a55;--c-root-11:#c99a6c;--c-root-12:#7fb0bf;--c-root-13:#c4ad7e;--c-root-14:#ffd25a;--c-root-15:#ffe27a;--c-root-16:#f0d58a;--c-root-17:#efe0b8;--c-root-18:#d8e4dc;--c-roster-1:#3a1608;--c-rr-1:#7fd69a;--c-sb-1:#1a1110;--c-sb-2:#2a1c10;--c-sb-3:#56402c;--c-sb-4:#2f6b1f;--c-sb-5:#6b4a2a;--c-sb-6:#7a5f44;--c-sb-7:#8a6534;--c-sb-8:#b59d72;--c-sb-9:#c9a66b;--c-sb-10:#f3e7c8;--c-spk-1:#7fd69a;--c-spot-1:#17100b;--c-spot-2:#1a1211;--c-spot-3:#3a1608;--c-spot-4:#5b4128;--c-spot-5:#c9a66b;--c-spot-6:#f1e3c6;--c-srch-1:#c06bff;--c-stamp-1:#1a0b08;--c-stats-1:#b3a9a9;--c-su-1:#2a8d22;--c-su-2:#6b6060;--c-su-3:#c79a0a;--c-su-4:#b02a2a;--c-su-5:#d4600f;--c-su-6:#40bf40;--c-su-7:#d23c3c;--c-su-8:#9a9090;--c-su-9:#e6c34a;--c-su-10:#ff8040;--c-sync-1:#47c26c;--c-title-1:#f3d48a;--c-toast-1:#a32420;--c-toast-2:#f7a097;--c-tsh-1:#070a14;--c-tsh-2:#3a3f55;--c-tt-1:#2a2220;--c-tt-2:#3a2e2c;--c-tt-3:#5b4a46;--c-tt-4:#93847f;--c-tt-5:#c9932d;--c-tt-6:#3fbf5a;--c-tt-7:#7fd48a;--c-tt-8:#f0cf8f;--c-tx-1:#8a6d00;--c-tx-2:#b34a00;--c-tx-3:#40bf40;--c-tx-4:#e6c34a;--c-tx-5:#ff8040;--c-uf-1:#7a5a1c;--c-uf-2:#8a6a2a;--c-uf-3:#b8862e;--c-uf-4:#ffd77a;--c-uf-5:#fff1c9;--c-veil-1:#4d0100;--c-veil-2:#7a0420;--c-veil-3:#d69d56;--c-veil-4:#ffe9d6;--c-whtip-1:#070a14;--c-whtip-2:#3a3f55;--c-whtip-3:#ffd100;--c-wk-1:#7fd69a;--c-wn-1:#1a1110;--c-zm-1:#3a0a10;--c-zm-2:#5a0716;--c-zm-3:#4a3620;--c-zm-4:#5e4526;--c-zm-5:#d9c9a0;--c-zm-6:#e7d6ae;--c-zm-7:#cfe0e6;--c-zm-8:#fff1c9;--c-zm-9:#fff4c9;--c-zm-10:#ffe9c9;--c-zm-11:#f6e7da
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -564,7 +564,7 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
   .ap-lv{min-width:1.375rem;height:1.375rem;font-size:var(--fs-eyebrow);top:.25rem;right:.25rem}
   .ap-plate,.ap-p.top .ap-plate{min-height:6.5rem;padding:.5rem .25rem .5rem;gap:.125rem}.ap-p.top .ap-plate{min-height:7.75rem}
   .ap-k{font-size:var(--fs-micro);letter-spacing:.08em}.ap-t,.ap-p.top .ap-t{font-size:var(--fs-body-sm);line-height:1.0625rem}.ap-p.top .ap-t{font-size:var(--fs-body)}
-  .ap-nl{display:none}.ap-ns{display:inline}.ap-q,.ap-r{display:none}.ap-v{font-size:var(--fs-micro);padding:.0625rem .375rem;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.ap-pl{font-size:var(--fs-display-l);right:.125rem;bottom:-.5rem}
+  .ap-n>.ap-nl{position:absolute;width:1px;height:1px;clip-path:inset(50%)}.ap-ns{display:inline}.ap-q,.ap-r{display:none}.ap-v{font-size:var(--fs-micro);padding:.0625rem .375rem;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.ap-pl{font-size:var(--fs-display-l);right:.125rem;bottom:-.5rem}
   /* Phones and small tablets: the place number sits whole under the value instead of half-hidden behind it, and a long value ("1,329 gear score") wraps rather than cutting off. */
   .ap-plate,.ap-p.top .ap-plate{padding-bottom:2.5rem}.ap-pl{bottom:.375rem;right:50%;transform:translateX(50%);font-size:2rem;color:rgb(255 255 255 / .14)}.ap-p.top .ap-pl{color:rgb(255 226 160 / .3)}
   .ap-v{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;padding:.125rem .5rem}}
@@ -2493,8 +2493,7 @@ a.back-link{align-self:flex-start;margin:0}
 .bk-ph{position:relative;aspect-ratio:4/5;border:4px solid #fffaf0;box-shadow:0 1px 4px rgb(60 30 10/.5);background:#3a2a24 center/cover;display:grid;place-items:end center;overflow:hidden}
 .bk-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bk-ph img.full{object-fit:none;object-position:50% 22%;scale:.9}
 .bk-ph>span{align-self:center;font:400 2rem/1 var(--display);color:#efe3c8}
-.bk-id dl{display:grid;gap:.4375rem;margin:0}.bk-id dt{font-size:var(--fs-eyebrow);line-height:1;letter-spacing:.06em;color:var(--c-pp-7)}.bk-id dd{margin:.125rem 0 0;font:400 var(--fs-body)/1.2 var(--display);color:var(--c-pp-3);overflow-wrap:anywhere}
-.bk-id .two{display:grid;grid-template-columns:1fr 1fr;gap:.4375rem .75rem}
+.bk-id dl{display:grid;grid-template-columns:1fr 1fr;gap:.4375rem .75rem;margin:0}.bk-id dl>:not(.half){grid-column:1/-1}.bk-id dt{font-size:var(--fs-eyebrow);line-height:1;letter-spacing:.06em;color:var(--c-pp-7)}.bk-id dd{margin:.125rem 0 0;font:400 var(--fs-body)/1.2 var(--display);color:var(--c-pp-3);overflow-wrap:anywhere}
 .bk-seal{position:absolute;z-index:1;right:5%;bottom:12%;width:32%;max-width:8.5rem;opacity:.5;transform:rotate(-14deg);pointer-events:none;mix-blend-mode:multiply;color:#8c1c2c}
 .bk-crew{display:flex;flex-direction:column;gap:.375rem;font-size:var(--fs-small);color:var(--c-pp-6)}.bk-crew .buddies{gap:.375rem}
 .bk-crew .buddy{color:var(--c-pp-3);border-color:rgb(138 101 52/.6);background:rgb(255 250 240/.5)}.bk-crew .buddy b{color:#8c1c2c}
@@ -3175,7 +3174,7 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 /* Raid calendar by thumb: on phones a raid day fills its square, so the whole square is the button */
 .cal-c{display:none}.rn-you{display:flex;align-items:center;gap:.375rem;margin:0}.rn-you .ic{color:var(--success-text,#8fd08a)}
 @media (max-width:640px){.cal-d.has{padding:0;gap:1px}.cal-d.has .cal-n{position:absolute;top:.1875rem;left:.1875rem;z-index:1;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none}
-  .cal-d .cal-ev{flex:1;height:auto;min-height:1.75rem;align-items:flex-end;justify-content:flex-end;padding:.1875rem .25rem}.cal-d{min-height:3.25rem}.cal-ev>b.cal-name{display:none!important}.cal-ev>span.cal-c:not(.cal-pop){display:block;font-size:.75rem;font-weight:700;line-height:1;color:#fff;text-shadow:0 1px 2px #000}
+  .cal-d .cal-ev{flex:1;height:auto;min-height:1.75rem;align-items:flex-end;justify-content:flex-end;padding:.1875rem .25rem}.cal-d{min-height:3.25rem}.cal-ev>:is(b.cal-name,span.cal-sub){display:block!important;position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cal-ev>span.cal-c:not(.cal-pop){display:block;font-size:.75rem;font-weight:700;line-height:1;color:#fff;text-shadow:0 1px 2px #000}
   .cal-nav .btn.sm{width:2.75rem;height:2.75rem;padding:0}.cal-mo{text-align:center}}
 .rc-ask{color:var(--sec)}.rc-ask.yes{font-weight:600;color:#8fd08a}:root[data-theme="light"] .rc-ask.yes{color:#23603a}
 .rc-ws{display:none}.rc-chip.away{opacity:.7;font-style:italic}.rc.none .rc-name{opacity:.85}
@@ -3584,6 +3583,18 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.rs-hero,.dg-grid>.dg-item.has-art:not(.ope
 .cal-ev>.rs-seal{position:absolute;right:-.25rem;bottom:-.3125rem;width:1.75rem;height:1.75rem}
 .cal-d.past .cal-ev.gone,.cal-ev.gone{filter:none;opacity:1}.cal-ev.gone>.cal-name{padding-right:.25rem}.cal-ev.gone>.cal-sub{padding-right:1.25rem}
 @media (max-width:640px){.cal-ev>.rs-seal{display:none}.rp-seals.many{gap:.0625rem}.rp-seals.many .rs-seal{width:1.375rem;height:1.375rem}.rp-seals.many .rs-seal.none{width:1rem;height:1rem;margin:.1875rem .125rem}}
+/* Pointing at things: the links, boxes and buttons that didn't answer. Links coloured by rarity or class keep their colour and get a line. */
+@media (hover:hover) and (pointer:fine){
+  .item-link:hover,a.linkish:hover{text-decoration:underline;text-underline-offset:3px}button.sync-link:hover{color:var(--text)}
+  :is(main,dialog) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),select,textarea):not(:disabled,:focus):hover{border-color:color-mix(in srgb,var(--gilt) 75%,transparent)}
+  .st-dr:hover{background:var(--subtle)}dialog details>summary:hover{color:var(--accent-text)}.wn-list a:hover,.gs-name:hover{text-decoration-thickness:2px;color:var(--link-hover)}.srch-box:not(:focus-within):hover{border-color:color-mix(in srgb,var(--gilt) 75%,transparent)}}
+.wl-mine .linkish{display:inline-block;padding-block:.125rem}
+/* Animation turned off on the device: nothing moves, anywhere, including anything added later. Each animation still "ends", so what waits for one carries on. (1ms, not less: the deploy's shrinking step breaks .01ms.) */
+@media (prefers-reduced-motion:reduce){
+  *,::before,::after,::backdrop{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  :is(.sj-get a,.cal-ev,.sb-tab):hover{transform:none!important}
+  /* The card doesn't tilt here, so it gets an edge instead. */
+  .lg-flip:hover .lg-card{outline:2px solid var(--gilt);outline-offset:2px}}
 </style>
 <!--js-->
 </head>
@@ -4894,13 +4905,13 @@ function bookJolt(el,delay){const bk=el.closest(".pp-book");if(!bk||!bk.animate|
   bk.animate([{translate:"0 0",rotate:"0deg"},{translate:"0 3px",rotate:"-.18deg",offset:.25},{translate:"0 -1px",rotate:".08deg",offset:.6},{translate:"0 0",rotate:"0deg"}],{duration:220,delay:delay*1000,easing:"ease-out"})}
 function passDetails(m,pass,bosses,sets){
   const cc=CLASSES[m.cls]||"#bfaea9",face=rowFig(m),src=face||renderPic(m),bg=genericBg(m),c=crewOf(m),bud=c.filter(x=>x.n>=BUDDY_AT),show=(bud.length?bud:c).slice(0,4);
-  const first=pass.map(x=>x.at).filter(t=>Date.parse(t||"")).sort()[0],dt=(l,v)=>v?h("div",{},h("dt",{},l),h("dd",{},v)):null;
+  const first=pass.map(x=>x.at).filter(t=>Date.parse(t||"")).sort()[0],dt=(l,v,half)=>v?h("div",half?{class:"half"}:{},h("dt",{},l),h("dd",{},v)):null;
   const z=s=>String(s||"").normalize("NFD").replace(/[^A-Za-z0-9]+/g,"<").toUpperCase(),pad=s=>(s+"<".repeat(36)).slice(0,36);
   const ink=h("span",{class:"bk-seal","aria-hidden":"true"});
   ink.innerHTML=`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="39" stroke-width="1.5"/><path id="bk-arc" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" stroke="none"/><g fill="currentColor" stroke="none" font-family="Marcellus,Georgia,serif" text-anchor="middle"><text font-size="12" letter-spacing="2.2"><textPath href="#bk-arc" startOffset="25%">BLOOD AND TEARS</textPath></text><text x="60" y="58" font-size="16">HORDE</text><text x="60" y="74" font-size="11">LEVEL ${+m.level||1}</text></g></svg>`;
   return[h("h3",{},"Horde passport"),
     h("div",{class:"bk-id-t"},h("div",{class:"bk-ph",style:bg?`background-image:url("${bg}")`:`background:${cc}`,"aria-hidden":"true"},src?h("img",{class:face?"":"full",src,alt:"",referrerpolicy:"no-referrer",loading:"lazy",onerror:e=>e.target.remove()}):h("span",{},nameOf(m)[0])),
-      h("dl",{},dt("Name",nameOf(m)),h("div",{class:"two"},dt("Race",m.race),dt("Class",m.cls),dt("Level",String(m.level||1)),dt("First stamp",first?dayMonth(first):"")),dt("Stamps",dgCounted(pass).length+" dungeons"+(bosses?", "+bosses+(bosses===1?" raid boss":" raid bosses"):"")))),
+      h("dl",{},dt("Name",nameOf(m)),dt("Race",m.race,1),dt("Class",m.cls,1),dt("Level",String(m.level||1),1),dt("First stamp",first?dayMonth(first):"",1),dt("Stamps",dgCounted(pass).length+(dgCounted(pass).length===1?" dungeon":" dungeons")+(bosses?", "+bosses+(bosses===1?" raid boss":" raid bosses"):"")))),
     ink,
     show.length?h("div",{class:"bk-crew"},h("span",{},bud.length?"Dungeon buddies":"Runs most with"),h("div",{class:"buddies"},show.map(x=>h("a",{class:"buddy",href:`#char/members/${x.m.id}`,title:x.n+" dungeons together"},crewFace(x.m),h("span",{},nameOf(x.m).split(/\s+/)[0]),h("b",{},x.n))))):null,
     h("div",{class:"bk-sets"},h("span",{},"Spelunker sets"),sets),
@@ -5211,9 +5222,9 @@ function rosterRaid(slim){
   const until=t=>{const s=startsIn(t);if(s)return s;const d=Math.round((t-Date.now())/864e5);return"In "+d+" days"};
   const e=ups[0],t=e&&e.start*1000,R=e&&rhRaid(e),g=e&&rhAnswers(e),art=e?rhArt(e,true):"",u=e&&rhUrlOf(e);
   // Phones: one slim bar over the list. Signing up, the roles and the last raid are a tap away.
-  if(slim)return e?h("a",{class:"rs-bar",href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=false},style:art?`--art:url(${art})`:null,"aria-label":"Next raid: "+e.title},
-    h("span",{class:"rs-bar-t"},h("b",{class:"rs-n"},e.title),h("span",{class:"rs-d"},day(t)+", "+ownClock(t)+" \u00b7 "+g.going.length+(R&&R[1]?" of "+R[1]:"")+" signed up")),
-    h("span",{class:"rs-bar-c"},h("span",{},until(t)),h("span",{class:"rs-see"},"Who's coming \u203a"))):null;
+  if(slim)return e?h("a",{class:"rs-bar",href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=false},style:art?`--art:url(${art})`:null},
+    h("span",{class:"rs-bar-t"},h("b",{class:"rs-n"},h("span",{class:"visually-hidden"},"Next raid: "),e.title,h("span",{class:"visually-hidden"},", ")),h("span",{class:"rs-d"},day(t)+", "+ownClock(t)+" \u00b7 "+g.going.length+(R&&R[1]?" of "+R[1]:"")+" signed up",h("span",{class:"visually-hidden"},", "))),
+    h("span",{class:"rs-bar-c"},h("span",{},until(t)," "),h("span",{class:"rs-see"},"Who's coming \u203a"))):null;
   return h("section",{class:"card rs-raid","aria-labelledby":"rs-raid-h"},
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rs-raid-h"},e?"Next Raid":"Raids"),h("a",{class:"small",href:"#raids"},"All raids ›")),
     e?h("a",{class:"rs-hero"+(art?" art":""),href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=false},style:art?`--art:url(${art})`:null},
@@ -5877,7 +5888,8 @@ async function copyPng(make,file,what){
   const blob=await made;if(!blob){toast("Couldn't make the "+what+" picture.");return}
   const a=h("a",{href:URL.createObjectURL(blob),download:file+".png"});document.body.append(a);a.click();a.remove();toast(PHONE?What+" saved to your phone. Send it from your gallery or Downloads.":What+" saved as a picture. Drag it into Discord.")}
 // A small "Copy for Discord" button for a section's heading.
-const copyBtn=(fn,label)=>{const ic=h("span",{class:"copy-ic","aria-hidden":"true"});
+// The tick on a raid that's over: seen, not read out ("came" already says it).
+const copyBtn=(fn,label)=>{if(PHONE)label=label.replace(/^Copy\b/,"Save");const ic=h("span",{class:"copy-ic","aria-hidden":"true"});
   ic.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
   return h("button",{type:"button",class:"btn ghost sm copy-png",title:label,"aria-label":label,onclick:fn},ic,h("span",{},PHONE?"Save":"Copy"))};
 const pngName=m=>nameOf(m).replace(/\s+/g,"-");
@@ -6127,7 +6139,7 @@ function newsTicker(){newsTicker.shown=false;
   if(/^#char\//.test(location.hash))return null;// a character page opens on the character
   return h("section",{class:"news","aria-label":"Guild news",onpointerenter:()=>{if(!NT.p)NT.p=performance.now()},onpointerleave:()=>{if(NT.p){NT.t0+=performance.now()-NT.p;NT.p=0}}},
     h("a",{class:"nt-label",href:"#history"},h("span",{class:"nt-dot"+(live?" live":""),"aria-hidden":"true",style:live?"animation-delay:-"+((now-NT.fresh)/1000).toFixed(2)+"s":null}),"Guild news"),
-    h("div",{class:"nt-view",tabindex:"0"},h("div",{class:"nt-run",style:"animation-duration:"+Math.round(secs)+"s;animation-delay:-"+at.toFixed(2)+"s"},track,copy)))}
+    h("div",{class:"nt-view",tabindex:"0",role:"region","aria-label":"Headlines, scrolls sideways"},h("div",{class:"nt-run",style:"animation-duration:"+Math.round(secs)+"s;animation-delay:-"+at.toFixed(2)+"s"},track,copy)))}
 const NT={sig:"",t0:0,p:0,top:"",fresh:0};
 // When the headlines all fit, they sit still instead of scrolling past twice.
 function fitNews(){const v=document.querySelector(".nt-view");if(!v)return;const run=v.firstChild,tr=run&&run.firstChild;if(!tr)return;
@@ -6848,13 +6860,13 @@ function podiumCard(){
     h("div",{class:"ap-stage"},h("div",{class:"ap-light","aria-hidden":"true"}),
     h("div",{class:"ap-row"},row.map(x=>{const m=x.holder[0],fr=frameFor(x.k),f=fr?fr.f:["#bfaea9","#312625","#e0d4d0","#1a1312"],isTop=x===top,src=pic(m),rg=reignOf(x.k,m.id),pl=rank(x);
       const card=h("div",{class:"ap-card"},h("div",{class:"ap-art",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`+(genericBg(m)?`;background-image:url("${genericBg(m)}")`:"")},src?fadeImg({src,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):null,
-          h("span",{class:"ap-lv"},String(m.level||"?"))),
-        h("div",{class:"ap-n"},classIcon(m.cls),h("span",{class:"ap-nl",style:"--nl:"+nameOf(m).length},nameOf(m)),h("span",{class:"ap-ns","aria-hidden":"true",style:"--nl:"+nameOf(m).split(/\s+/)[0].length},nameOf(m).split(/\s+/)[0])));
+          h("span",{class:"ap-lv"},h("span",{class:"visually-hidden"},"Level "),String(m.level||"?"),h("span",{class:"visually-hidden"},", "))),
+        h("div",{class:"ap-n"},classIcon(m.cls),h("span",{class:"ap-nl",style:"--nl:"+nameOf(m).length},nameOf(m),h("span",{class:"visually-hidden"},", ")),h("span",{class:"ap-ns","aria-hidden":"true",style:"--nl:"+nameOf(m).split(/\s+/)[0].length},nameOf(m).split(/\s+/)[0])));
       addTilt(card);
-      return h("a",{class:"ap-p rk"+pl+(isTop?" top":""),href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,style:`--p1:${f[0]};--p2:${f[1]};--p3:${f[2]}`,"aria-label":x.t+": "+nameOf(m)+", "+x.fmt(x.holder[1])},
+      return h("a",{class:"ap-p rk"+pl+(isTop?" top":""),href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,style:`--p1:${f[0]};--p2:${f[1]};--p3:${f[2]}`},
         card,
-        h("div",{class:"ap-plate"},h("span",{class:"ap-pl","aria-hidden":"true"},String(pl)),h("span",{class:"ap-k"},isTop?"Top honour":"Title"),h("b",{class:"ap-t"},x.t),
-          h("span",{class:"ap-q"},PODIUM_QUIP[x.k]||x.how),h("span",{class:"ap-v"},x.fmt(x.holder[1])),rg?h("span",{class:"ap-r"},rg.text):null))})),
+        h("div",{class:"ap-plate"},h("span",{class:"ap-pl","aria-hidden":"true"},String(pl)),h("span",{class:"ap-k"},isTop?"Top honour":"Title",h("span",{class:"visually-hidden"},": ")),h("b",{class:"ap-t"},x.t,h("span",{class:"visually-hidden"},", ")),
+          h("span",{class:"ap-q"},PODIUM_QUIP[x.k]||x.how," "),h("span",{class:"ap-v"},x.fmt(x.holder[1])),rg?h("span",{class:"ap-r"},rg.text):null))})),
     h("div",{class:"ap-floor","aria-hidden":"true"})),
     S.ui.apAll?h("div",{id:"ap-all",class:"ap-all hot"+anim("apAll")},hot.body):null)}
 // Raid recaps: the last few Raid Helper raids and who came (from the guild scribe's raid notes when it was there,
@@ -7292,7 +7304,7 @@ function raidsCard(){
   const close=chars.filter(m=>{const l=+m.level||1;return l>=55&&l<60}).length;
   const days=Math.ceil((RAIDS_OPEN-Date.now())/864e5),open=days<=0;
   const onPace=chars.filter(m=>(+m.level||1)<60&&!isAway(m)).filter(m=>{const f=fc60(m);return f&&f<=RAIDS_OPEN}).length;
-  const toLoot=name=>{setUi({dgLoot:{...(S.ui.dgLoot||{}),[name]:true}});setTimeout(()=>{const el=document.getElementById("rl-"+name.replace(/\W+/g,"-"));if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)};
+  const toLoot=name=>{setUi({dgLoot:{...(S.ui.dgLoot||{}),[name]:true}});setTimeout(()=>{const el=document.getElementById("rl-"+name.replace(/\W+/g,"-"));if(el)el.scrollIntoView({behavior:glide(),block:"start"})},60)};
   const tile=([name,size,want,note])=>{
     const groups=raidGroups(ready,size,want),have=fillRoles(ready,want),short=ROLES.filter(r=>have[r]<want[r]).map(r=>[r,want[r]-have[r]]);
     const missing=Math.max(0,size-ready.length);
@@ -7415,17 +7427,16 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
   const rhEv=e=>{// Once it's over, the count is who came, the same as on the raid's own page, not who signed up.
     const t=e.start*1000,gone=t<Date.now()-3*36e5,g=gone?rhCame(e):rhAnswers(e),n=g.going.length,R=rhRaid(e),art=rhArt(e,true);
     const want=(R&&R[2])||{},have=r=>g.going.filter(x=>x.role===r).length;
-    return h("a",{class:"cal-ev rh"+(gone?" gone":"")+(art?" art":""),href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null,
-      "aria-label":e.title+", "+ownClock(t)+", "+n+(gone?" came":" signed up")},
-      gone?bossSeal({},e.id+""):null,h("b",{class:"cal-name"},e.title),h("span",{class:"cal-sub"},gone?n+(g.scribe?" came":" signed up"):ownClock(t)+" · "+n+(R&&R[1]?"/"+R[1]:"")),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R&&R[1]?"/"+R[1]:"")),
-      h("span",{class:"cal-pop",role:"tooltip"},h("b",{},e.title),h("span",{class:"small"},"Raid Helper · "+new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(!gone&&startsIn(t)?" · "+startsIn(t):"")),
+    return h("a",{class:"cal-ev rh"+(gone?" gone":"")+(art?" art":""),href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true},style:art?`--art:url(${art})`:null},
+      gone?bossSeal({},e.id+""):null,h("b",{class:"cal-name"},e.title,h("span",{class:"visually-hidden"},", ")),h("span",{class:"cal-sub"},gone?n+(g.scribe?" came":" signed up"):[ownClock(t)+" · "+n+(R&&R[1]?"/"+R[1]:""),h("span",{class:"visually-hidden"}," signed up")]),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R&&R[1]?"/"+R[1]:"")),
+      h("span",{class:"cal-pop",role:"tooltip","aria-hidden":"true"},h("b",{},e.title),h("span",{class:"small"},"Raid Helper · "+new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(!gone&&startsIn(t)?" · "+startsIn(t):"")),
         !gone&&R?h("span",{class:"cal-roles"},ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok")},ic(r),h("b",{},have(r)+"/"+want[r])))):null,
         n?ROLES.map(r=>{const l=g.going.filter(x=>x.role===r);return l.length?h("span",{class:"cal-pop-r"},ic(r),l.map(x=>x.m.char||nameOf(x.m)).join(", ")):null}):h("span",{class:"small ter"},"Nobody signed up yet"),
         g.maybe.length||g.bench.length?h("span",{class:"small ter"},[g.maybe.length?g.maybe.length+" tentative":"",g.bench.length?g.bench.length+" bench":""].filter(Boolean).join(" · ")):null))};
   // Nights nobody posted in Discord (a pug, or a raid that just happened): only the scribe or the logs saw them.
   const seenDay={};for(const x of pastRaids())if(/^[sw]-/.test(x.key)){const k=calKey(new Date(x.t));(seenDay[k]=seenDay[k]||[]).push(x)}
-  const seenEv=x=>h("a",{class:"cal-ev gone",href:x.href,onclick:()=>{S.fromRaids=true},style:x.art?`--art:url(${x.art})`:null,"aria-label":x.name+", "+x.n+" came"},
-    bossSeal({},x.key+""),h("b",{class:"cal-name"},x.name),h("span",{class:"cal-sub"},x.n+" came"),h("span",{class:"cal-c","aria-hidden":"true"},"✓"));
+  const seenEv=x=>h("a",{class:"cal-ev gone",href:x.href,onclick:()=>{S.fromRaids=true},style:x.art?`--art:url(${x.art})`:null},
+    bossSeal({},x.key+""),h("b",{class:"cal-name"},x.name,h("span",{class:"visually-hidden"},", ")),h("span",{class:"cal-sub"},x.n+" came"),h("span",{class:"cal-c","aria-hidden":"true"},"✓"));
   const weeks=Math.ceil(((first.getDay()+6)%7+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7),cells=[];
   // Weeks with nothing on are drawn shorter, so the weeks with raids stand out.
   const quiet=w=>Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+w*7+i);return calKey(d)}).every(k=>!byDay[k]&&!rhDay[k]&&!seenDay[k]);
@@ -7453,13 +7464,13 @@ function raidCalendar(){const off=isOfficer(),now=new Date(),mo=+S.ui.calMo||0;c
     const mine=!gone&&["going","late"].includes(myRsvp[p.id]),cd=!gone&&p===next[0]?startsIn(t):"";
     const want=(RAIDS.find(r=>raidKey(r[0])===p.raid)||[])[2]||{},have=r=>g.going.filter(x=>(x.role||"DPS")===r).length;
     // Holding a finger on a raid (phones) shows the same preview as hovering; the tap after it doesn't open the page.
-    let held=0,timer=0;const el=h("a",{class:"cal-ev"+(mine?" mine":"")+(gone?" gone":""),href:"#raids/night/"+p.id,style:art?`--art:url(${art})`:null,"aria-label":R[0]+", "+ownClock(t)+", "+n+" going"+(mine?", you're going":""),
+    let held=0,timer=0;const el=h("a",{class:"cal-ev"+(mine?" mine":"")+(gone?" gone":""),href:"#raids/night/"+p.id,style:art?`--art:url(${art})`:null,
       onclick:e=>{if(held){e.preventDefault();held=0;return}S.fromRaids=true},
       onpointerdown:e=>{if(e.pointerType!=="touch")return;timer=setTimeout(()=>{held=1;document.querySelectorAll(".cal-ev.peek").forEach(x=>x.classList.remove("peek"));el.classList.add("peek")},450)},
       onpointerup:()=>clearTimeout(timer),onpointerleave:()=>clearTimeout(timer),oncontextmenu:e=>{if(held)e.preventDefault()}},
       // One slim line in the calendar (time, raid, count); everything else lives in the preview.
-      gone?bossSeal({},p.id+""):null,h("b",{class:"cal-name"},R[0]),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:"")),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R[1]?"/"+R[1]:"")),
-      h("span",{class:"cal-pop",role:"tooltip"},h("b",{},R[0]),h("span",{class:"small"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(cd?" · "+cd:"")+(mine?" · you're going":"")),
+      gone?bossSeal({},p.id+""):null,h("b",{class:"cal-name"},R[0],h("span",{class:"visually-hidden"},", ")),h("span",{class:"cal-sub"},ownClock(t)+" · "+n+(R[1]?"/"+R[1]:""),h("span",{class:"visually-hidden"}," going"+(mine?", you're going":""))),h("span",{class:"cal-c","aria-hidden":"true"},gone?"✓":n+(R[1]?"/"+R[1]:"")),
+      h("span",{class:"cal-pop",role:"tooltip","aria-hidden":"true"},h("b",{},R[0]),h("span",{class:"small"},new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+", "+ownClock(t)+(cd?" · "+cd:"")+(mine?" · you're going":"")),
         !gone&&(CAL_MOCK.gaps||CAL_MOCK.spots)?h("span",{class:"cal-roles"},CAL_MOCK.gaps?ROLES.filter(r=>want[r]).map(r=>h("span",{class:"cal-role"+(have(r)<want[r]?" short":" ok"),title:have(r)+" of "+want[r]+" "+r},ic(r),h("b",{},have(r)+"/"+want[r]))):null,
           CAL_MOCK.spots&&R[1]?h("span",{class:"cal-spots"+(n>=R[1]?" full":"")},n>=R[1]?"Full":(R[1]-n)+(R[1]-n===1?" spot":" spots")):null):null,
         n?h("span",{class:"cal-who"},g.going.slice(0,10).map(x=>classIcon(x.m.cls)),n>10?h("span",{class:"cal-more"},"+"+(n-10)):null):null,
@@ -7948,9 +7959,9 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
       h("div",{class:"rs-figs"},fig(fmtN(z.n),z.k),z.r?fig(ordinal(z.r),"of "+z.of+" that night",z.of>1&&z.of<=25?h("span",{class:"rs-rank","aria-hidden":"true"},Array.from({length:z.of},(_,i)=>h("i",{class:i+1===z.r?"me":""}))):null):null,
         z.parse!=null?fig(String(z.parse),"best parse",null,({"#0070ff":"#4aa3ff","#a335ee":"#c07bf5"})[parseCol(z.parse)]||parseCol(z.parse)):null)]:[]))};
     const open=(S.ui.rsBoss||{})[m.id+raid],cur=l.find(z=>z[0]===open&&z[1]);if(cur)show(cur[0],cur[1],true);
-    const list=h("ul",{},l.map(([b,z],i)=>h("li",{class:z?"":"none",style:"--i:"+i},z?h("button",{type:"button","aria-expanded":String(b===open),"aria-label":b+", killed, "+(z.parse!=null?"best parse "+z.parse+", ":"")+fmtN(z.n)+" "+z.k,onclick:e=>{const me=e.currentTarget,on=me.getAttribute("aria-expanded")!=="true";
+    const list=h("ul",{},l.map(([b,z],i)=>h("li",{class:z?"":"none",style:"--i:"+i},z?h("button",{type:"button","aria-expanded":String(b===open),onclick:e=>{const me=e.currentTarget,on=me.getAttribute("aria-expanded")!=="true";
         for(const q of list.querySelectorAll("button"))q.setAttribute("aria-expanded",String(q===me&&on));S.ui.rsBoss={...(S.ui.rsBoss||{}),[m.id+raid]:on?b:""};show(b,z,on);if(on&&line.animate&&!reducedMotion())line.animate([{opacity:0,translate:"0 -4px"},{opacity:1,translate:"0 0"}],{duration:180,easing:"cubic-bezier(.23,1,.32,1)"});
-        const sl=me.firstChild;if(on&&sl.animate&&!reducedMotion())sl.animate([{scale:"1.45"},{scale:".92",offset:.55,easing:"ease-out"},{scale:"1"}],{duration:240,easing:"cubic-bezier(.5,0,.75,0)"})}},bossSeal(z,b),h("span",{},b)):h("span",{class:"rs-b"},bossSeal(null,b),h("span",{},b,h("span",{class:"visually-hidden"},", not yet"))))));
+        const sl=me.firstChild;if(on&&sl.animate&&!reducedMotion())sl.animate([{scale:"1.45"},{scale:".92",offset:.55,easing:"ease-out"},{scale:"1"}],{duration:240,easing:"cubic-bezier(.5,0,.75,0)"})}},bossSeal(z,b),h("span",{},b,h("span",{class:"visually-hidden"},", killed, "+(z.parse!=null?"best parse "+z.parse+", ":"")+fmtN(z.n)+" "+z.k))):h("span",{class:"rs-b"},bossSeal(null,b),h("span",{},b,h("span",{class:"visually-hidden"},", not yet"))))));
     return h("div",{class:"rs-raid-c",style:`--art:url("${dgArt(raid)}")`},h("div",{class:"rs-h"},h("h3",{},raid),h("span",{},down+" of "+l.length+" down")),list,line)});
   const open=S.ui.wlcOpen||{},rival=wclRivalLine(m),chart=wclParseChart(x),grid=wclParseGrid(x),what=[rival?"rival":"",chart?"parse chart":"",grid?"boss by night":""].filter(Boolean).join(", ");
   const box=h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raids"),
@@ -8470,7 +8481,7 @@ function timesCard(){
   const roleIn=r=>{const s=rk&&r.raids&&r.raids[rk];return s&&ROLES.includes(s.role)?s.role:roleOfRaider(r)};
   const off=isOfficer(),pad=n=>String(n).padStart(2,"0");
   const plan=key=>{const d=new Date(slotTime(key));setUi({planPre:{raid:rk||null,date:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),time:pad(d.getHours())+":"+pad(d.getMinutes())}});
-    setTimeout(()=>{const el=document.getElementById("rp-h");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)};
+    setTimeout(()=>{const el=document.getElementById("rp-h");if(el)el.scrollIntoView({behavior:glide(),block:"start"})},60)};
   const all=!!S.ui.btAll,zone=myZone(),today=(new Date().getDay()+6)%7,day=S.ui.btDay!=null?S.ui.btDay:today;
   const keyOf=(ld,lh)=>perthKeyAt(cellTime(ld,lh));
   // Tap a start hour, then an end hour on the same day: every hour between takes the start hour's new state.
@@ -8624,7 +8635,7 @@ function plansCard(){
 // Links from Discord (#raids/signup, #raids/times, #raids/night/<id>) scroll to their part of the page once it's there.
 function raidJump(){const m=location.hash.match(/^#raids\/(signup|times|night)(?:\/([\w-]+))?/);if(!m||S.rdJump===location.hash)return null;
   setTimeout(()=>{if(S.rdJump===location.hash)return;const el=document.getElementById(m[1]==="night"?"rp-"+m[2]:"raids-h");
-    if(el){S.rdJump=location.hash;el.scrollIntoView({behavior:"smooth",block:"start"})}},250);return null}
+    if(el){S.rdJump=location.hash;el.scrollIntoView({behavior:glide(),block:"start"})}},250);return null}
 /* ---------- Linking Discord ---------- */
 // The raid bot's "Link my character" button in Discord opens #discord/<one-time code>. This device's character
 // (the one it signs up with) gets tied to that Discord account, so taps on the bot's buttons save as them.
@@ -8810,7 +8821,7 @@ function viewChar(coll,id){
         h("summary",{},h("h2",{},l),h("span",{class:"small ter"},list.length+(list.length===1?" thing":" things"))),
         h("ul",{class:"journey"},list.map(journeyRow)))}):emptyArt("scroll","Nothing yet. Levels, loot and professions show up here."));
   // The days sit in a box of fixed height that scrolls, so a long journey doesn't stretch the page.
-  if(jdays.length){const box=h("div",{class:"j-scroll",tabindex:"0","aria-label":"Journey"});box.append(...[...journeyCard.childNodes].slice(1));journeyCard.append(box)}
+  if(jdays.length){const box=h("div",{class:"j-scroll",tabindex:"0",role:"region","aria-label":"Journey, scrolls"});box.append(...[...journeyCard.childNodes].slice(1));journeyCard.append(box)}
   const groups=[["Primary",PRIMARY],["Secondary",SECONDARY]].map(([t,l])=>[t,l.filter(p=>m.profs&&p in m.profs)]).filter(x=>x[1].length);
   const profCard=h("section",{class:"card",style:"gap:.75rem"},h("div",{class:"spread"},h("h2",{},"Professions"),groups.length?copyBtn(()=>copyPng(()=>profPng(m),pngName(m)+"-professions","professions"),"Copy "+nameOf(m)+"'s professions as a picture for Discord"):null),whereFrom("Skill levels from the armory. Known recipes from the guild scribe once it's seen their profession window; until then, the book shows what their skill allows."),
     groups.length?h("div",{class:"prof-cols"},groups.map(([,l])=>h("div",{style:"display:flex;flex-direction:column;gap:.625rem;min-width:0"},l.map(p=>{const r=rankOfIn(profBoard(p)[2],m),top=r&&r.of>1&&r.place<=3;
@@ -8906,7 +8917,7 @@ function viewChar(coll,id){
   const spy=nav=>{order(nav);if(viewChar.io)viewChar.io.disconnect();if(!window.IntersectionObserver)return;const btns=[...nav.querySelectorAll("button")];
     // Nothing is lit while you're above the first section.
     const inView=new Set();const io=new IntersectionObserver(es=>{for(const e of es){const k=e.target.id.slice(4);inView.delete(k);if(e.isIntersecting)inView.add(k)}
-      const cur=[...inView].pop();for(const b of btns){const on=b.dataset.k===cur;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:"smooth"})}
+      const cur=[...inView].pop();for(const b of btns){const on=b.dataset.k===cur;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:glide()})}
       if(!cur&&scrollY<200)nav.scrollTo({left:0})},{rootMargin:"-25% 0px -65% 0px"});
     for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
   const goTo=(k,smooth)=>{const el=document.getElementById("sec-"+k);if(el&&el.openFold)el.openFold();if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
@@ -9850,6 +9861,8 @@ const cheers=[];let cheering=false;
 function celebrate(c){cheers.push(c);if(!cheering)nextCheer()}
 function nextCheer(){const c=cheers.shift();if(!c){cheering=false;return}cheering=true;(c.kind==="guild"?milestoneToast:cardReveal)(c,()=>nextCheer())}
 const reducedMotion=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+// How a page scrolls to something: a glide, or straight there for people who turn animation off.
+const glide=()=>reducedMotion()?"auto":"smooth";
 // A ding: your card starts face down and turns over, the level is pressed on, and it stays until closed (it has a button).
 function cardReveal({m,lv,lines,next},after){const big=lv>=60||(lines||[]).some(l=>/^First in the guild/.test(l));
   const R=reducedMotion();let done=false;
