@@ -2418,6 +2418,73 @@ a.back-link{align-self:flex-start;margin:0}
 /* Bronze corners on both books' covers. */
 .pp-book,.tro-case{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem;
   background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
+/* The passport as a real book (passBook): a leather cover that swings open, pages that bend as they turn, and stamps that
+   land with a thump. .bk1 is one page at a time (phones), .bk2 an open spread. */
+.bk{position:relative;overflow-x:clip;margin-inline:-.25rem;padding:.25rem .25rem .5rem}
+.bk .pp-book{position:relative;container-type:normal;perspective:2200px;padding:.625rem;gap:0;background:none;box-shadow:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.bk2 .pp-book{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bk1 .pp-book{grid-template-columns:minmax(0,1fr)}
+.bk-bd,.bk-in{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem;position:absolute;box-shadow:0 10px 26px rgb(0 0 0/.4),inset 0 0 0 1px rgb(212 166 92/.25)}
+.bk-bd{inset:0;pointer-events:none}.bk2 .bk-bd.l{right:50%}.bk2 .bk-bd.r{left:50%}
+:is(.bk-bd,.bk-in).l{border-radius:var(--r-xl) 0 0 var(--r-xl);background:linear-gradient(135deg,var(--bz)) 0 0/100% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/100% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
+.bk-bd.r{border-radius:0 var(--r-xl) var(--r-xl) 0;background:linear-gradient(225deg,var(--bz)) 100% 0/100% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/100% 50% no-repeat,linear-gradient(225deg,var(--c-pp-2),var(--c-pp-1))}
+.bk1 .bk-bd.l{display:none}.bk1 .bk-bd.r{border-radius:var(--r-xl)}
+/* Every page is laid out all the time, in the same place, so the book never changes height as you turn. */
+.bk .pp-page{grid-row:1;grid-column:1;visibility:hidden;animation:none!important}.bk2 .pp-page.R{grid-column:2}.bk .pp-page.on{visibility:visible}
+.bk .pp-page:not(.near) .ps-pic{background-image:none}
+.bk2 .pp-page.L{border-radius:var(--r-md) 0 0 var(--r-md);box-shadow:inset -16px 0 20px -14px rgb(60 30 10/.45),-2px 1px 0 #cdb98f,-4px 2px 0 #a8926a}
+.bk2 .pp-page.R{border-radius:0 var(--r-md) var(--r-md) 0;box-shadow:inset 16px 0 20px -14px rgb(60 30 10/.45),2px 1px 0 #cdb98f,4px 2px 0 #a8926a}
+.bk1 .pp-page{border-radius:var(--r-sm) var(--r-md) var(--r-md) var(--r-sm);box-shadow:inset 14px 0 18px -14px rgb(60 30 10/.4),2px 1px 0 #cdb98f}
+.bk1 .pp-page{padding-inline:.75rem}
+/* The turning page: strips joined edge to edge, each bent a little further than the last (leafOf). */
+.bk-leaf{position:absolute;z-index:4;transform-style:preserve-3d;pointer-events:none}
+.bk-st{position:absolute;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.bk-f{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.bk-f.b{transform:rotateY(180deg)}
+.bk-f>:first-child{position:absolute!important;top:0;margin:0;visibility:visible!important}.bk-f .pp-page{visibility:visible!important;box-shadow:none!important}
+.bk-f>i{position:absolute;inset:0;background:linear-gradient(90deg,#1d0b03,rgb(29 11 3/0));opacity:0}.bk-f>i.r{background:linear-gradient(270deg,#1d0b03,rgb(29 11 3/0))}
+.bk-cast{position:absolute;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgb(30 12 4/.65),rgb(30 12 4/.1) 75%,transparent)}.bk-cast.l{transform:scaleX(-1)}
+.bk-in{inset:0;overflow:hidden}.bk1 .bk-in.l,.bk1 .bk-in{border-radius:var(--r-xl)}.bk-in>.pp-page{position:absolute!important;inset:.625rem 0 .625rem .625rem;box-shadow:inset -16px 0 20px -14px rgb(60 30 10/.45)!important}
+.bk-paper{background:linear-gradient(90deg,#d9c69f,#efe3c8)}
+/* The cover */
+.bk-cover{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.5rem,3%,1.25rem);padding:1.5rem;border:0;cursor:pointer;color:#e2b76c;font:inherit;text-align:center;overflow:hidden;
+  border-radius:var(--r-sm) var(--r-xl) var(--r-xl) var(--r-sm);
+  background:linear-gradient(90deg,rgb(0 0 0/.5),rgb(255 210 170/.07) 1.1rem,rgb(0 0 0/.34) 1.35rem,transparent 2.4rem),radial-gradient(90% 70% at 60% 30%,#7a1626,#4d0d18 60%,#32080f);box-shadow:0 16px 34px rgb(0 0 0/.5),inset 0 0 0 1px rgb(212 166 92/.22),3px 2px 0 #cdb98f,5px 4px 0 #3b0d15}
+.bk2 .bk-cover{left:50%}
+.bk-cover::before{content:"";position:absolute;inset:0;opacity:.5;mix-blend-mode:overlay;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='turbulence' baseFrequency='.09 .11' numOctaves='4' seed='4'/%3E%3CfeDiffuseLighting surfaceScale='1.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='235' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23l)'/%3E%3C/svg%3E")}
+.bk-cover::after{content:"";position:absolute;inset:1.1rem 1.1rem 1.1rem 2.5rem;border:1px solid rgb(226 183 108/.7);outline:1px solid rgb(226 183 108/.35);outline-offset:-5px;border-radius:var(--r-sm);pointer-events:none}
+.bk-cover>*{position:relative;margin-left:1.25rem;background:linear-gradient(115deg,#a8742c,#f6dda0 38%,#c58f3f 55%,#f3d596 80%,#a8742c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgb(0 0 0/.55))}
+.bk-cover>img{width:min(42%,9rem);height:auto;background:none;border-radius:50%}
+.bk-cover>b{font:400 clamp(1.5rem,7cqi,2.25rem)/1.1 "Marcellus SC",var(--display);letter-spacing:.08em}
+.bk-cover>span{font:400 var(--fs-body)/1.3 var(--display);letter-spacing:.06em}.bk-cover>.bk-k{font-size:var(--fs-caption);letter-spacing:.2em;text-transform:uppercase}
+.bk-cover:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.bk:not(.shut)>.pp-book>.bk-cover{display:none}.bk.shut .pp-page{visibility:hidden!important}.bk2.shut .bk-bd.l{visibility:hidden}.bk.shut .bk-bd.r{box-shadow:none}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.bk .pp-book>.bk-cover{transform-origin:0 50%;transition:transform var(--dur-5) var(--ease-out)}.bk .pp-book>.bk-cover:hover{transform:rotateY(-9deg)}}
+/* The details page */
+.bk-id{display:flex;flex-direction:column;gap:.875rem}.bk .bk-id{padding-bottom:1.75rem}
+.bk-id h3{margin:0;font:400 var(--fs-lead)/1.2 "Marcellus SC",var(--display);color:#8c1c2c;letter-spacing:.06em;text-align:center}
+.bk-id-t{display:grid;grid-template-columns:38% minmax(0,1fr);gap:1rem;align-items:start}
+.bk-ph{position:relative;aspect-ratio:4/5;border:4px solid #fffaf0;box-shadow:0 1px 4px rgb(60 30 10/.5);background:#3a2a24 center/cover;display:grid;place-items:end center;overflow:hidden}
+.bk-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bk-ph img.full{object-fit:none;object-position:50% 22%;scale:.9}
+.bk-ph>span{align-self:center;font:400 2rem/1 var(--display);color:#efe3c8}
+.bk-id dl{display:grid;gap:.4375rem;margin:0}.bk-id dt{font-size:var(--fs-eyebrow);line-height:1;letter-spacing:.06em;color:var(--c-pp-7)}.bk-id dd{margin:.125rem 0 0;font:400 var(--fs-body)/1.2 var(--display);color:var(--c-pp-3);overflow-wrap:anywhere}
+.bk-id .two{display:grid;grid-template-columns:1fr 1fr;gap:.4375rem .75rem}
+.bk-seal{position:absolute;z-index:1;right:5%;bottom:12%;width:32%;max-width:8.5rem;opacity:.5;transform:rotate(-14deg);pointer-events:none;mix-blend-mode:multiply;color:#8c1c2c}
+.bk-crew{display:flex;flex-direction:column;gap:.375rem;font-size:var(--fs-small);color:var(--c-pp-6)}.bk-crew .buddies{gap:.375rem}
+.bk-crew .buddy{color:var(--c-pp-3);border-color:rgb(138 101 52/.6);background:rgb(255 250 240/.5)}.bk-crew .buddy b{color:#8c1c2c}
+.bk-crew>span,.bk-sets>span{font-size:var(--fs-small);color:var(--c-pp-6)}
+.bk-sets{display:flex;flex-direction:column;gap:.375rem}.bk .spk{display:flex;flex-direction:column;gap:.5rem}.bk .spk-g,.bk .spk-g.done{padding:0;border:0;background:none;gap:.25rem}.bk .spk-t b{font:400 var(--fs-body)/1.2 var(--display);color:var(--c-pp-3)}
+.bk .spk-g .spk-t .ter{color:var(--c-pp-7)}.bk .spk-g.done .spk-t .ter{color:#2c6b2f}.bk .dg-ach-bar{background:rgb(120 80 40/.2)}.bk .spk-miss{color:var(--c-pp-6)}.bk .spk-miss .linkish{color:#7a1626}
+.bk-mrz{margin:auto 0 0;padding-top:.625rem;border-top:1px solid rgb(120 80 40/.35);font:500 clamp(.5rem,2.75cqi,.8125rem)/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--c-pp-4);white-space:pre;overflow:hidden}
+.bk .bk-id,.bk .bk-half{container-type:inline-size}
+.bk .pp-nav{margin-top:.625rem}.bk .pp-nav>.small{min-width:8.5rem;text-align:center}
+/* The thump: the stamp drops onto the page, the wax goes on, and dust jumps from under it. */
+.bk .pstamp.wait{opacity:0}
+.bk .pstamp:is(.seal,.thunk){animation:bk-land .3s calc(var(--sd,0s) - var(--el,0s)) both}
+.bk .pstamp:is(.seal,.thunk) .ps-wax,.bk .pstamp:is(.seal,.thunk) .ps-wax svg{animation-delay:calc(var(--sd,0s) + .34s - var(--el,0s))}
+.bk .pstamp:is(.seal,.thunk)::after{content:"";position:absolute;inset:-6%;z-index:-1;border-radius:18%;background:radial-gradient(closest-side,rgb(120 80 40/.55),transparent);animation:bk-dust .5s var(--ease-out) calc(var(--sd,0s) + .15s - var(--el,0s)) both}
+@keyframes bk-land{0%{opacity:0;transform:rotate(calc(var(--rot) - 9deg)) scale(2.1);animation-timing-function:cubic-bezier(.5,0,.9,.4)}35%{opacity:1}58%{transform:rotate(var(--rot)) scale(.94);animation-timing-function:var(--ease-out)}100%{opacity:1;transform:rotate(var(--rot)) scale(1)}}
+@keyframes bk-dust{0%{opacity:0;scale:.8}20%{opacity:1}100%{opacity:0;scale:1.5}}
+@media (max-width:720px){.bk .pp-book{padding:.5rem}.bk-in>.pp-page{inset:.5rem}.bk .pp-nav>.small{min-width:6.5rem}}
+@media (prefers-reduced-motion:reduce){.bk .pstamp,.bk .pstamp::after,.bk .pstamp .ps-wax,.bk .pstamp .ps-wax svg{animation:none!important}}
 /* Next Raid, the feed and Discord on the Roster: each says where a tap goes. */
 main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10rem;padding:1rem}
 .rs-foot{display:flex;align-items:center;gap:.625rem;margin-top:.5rem}.rs-see{margin-left:auto;font-size:var(--fs-body-sm);font-weight:700;color:#ffe2a0;white-space:nowrap}
@@ -4535,15 +4602,10 @@ function spelunkers(m,by,can){
 function passportCard(m){
   const pass=passportOf(m),by=new Map(pass.map(x=>[x.name,x])),can=canEdit(m);
   return h("section",{class:"card","aria-labelledby":"pass-h",style:"gap:.75rem"},
-    h("div",{class:"spread"},h("h2",{id:"pass-h"},"Dungeon Passport"),h("span",{class:"small ter"},pass.length+" of "+DUNGEONS.length+" cleared")),
-    h("p",{class:can?"small ter":"small ter fn",style:"margin:0"},can?"Tap a dungeon when you've cleared it and say who was with you: they get the stamp too. Tap a stamp to change who was there or take it off.":"A stamp for every dungeon "+nameOf(m)+" has cleared."),
-    (()=>{const c=crewOf(m),bud=c.filter(x=>x.n>=BUDDY_AT),rest=bud.length?[]:c.slice(0,3);
-      return c.length?h("div",{class:"crew-line small"},
-        bud.length?h("div",{class:"buddies"},bud.slice(0,4).map(x=>h("a",{class:"buddy",href:`#char/members/${x.m.id}`,title:"Dungeon buddies: "+x.n+" dungeons together"},crewFace(x.m),h("span",{},nameOf(x.m).split(/\s+/)[0]),h("b",{},x.n)))):null,
-        rest.length?h("p",{style:"margin:0"},h("span",{class:"ter"},"Runs most with "),rest.map((x,i)=>[i?", ":"",h("a",{href:`#char/members/${x.m.id}`},nameOf(x.m)),h("span",{class:"ter"}," \u00d7"+x.n)])):null):null})(),
+    h("div",{class:"spread"},h("h2",{id:"pass-h"},"Passport"),h("span",{class:"small ter"},pass.length+" of "+DUNGEONS.length+" dungeons")),
     whereFrom("Dungeons ticked here, clears the guild scribe saw in game, and loot only one dungeon drops. The armory can't see what you've run, so tick any it missed."),
-    h("div",{class:"pass-bar"},spelunkers(m,by,can),seg("Passport view",[["book","Book"],["map","Map"]],S.ui.passView==="map"?"map":"book",k=>setUi({passView:k},true))),
-    S.ui.passView==="map"?journeyMap(m,pass):passBook(m,by,DUNGEONS.map(([n,r])=>{const x=by.get(n),mine=!!(m.cleared&&m.cleared[n]);
+    h("div",{class:"pass-bar"},h("p",{class:can?"small ter":"small ter fn",style:"margin:0;flex:1 1 16rem"},can?"Tap a dungeon when you've cleared it and say who was with you: they get the stamp too. Tap a stamp to change who was there or take it off.":"A stamp for every dungeon "+nameOf(m)+" has cleared."),seg("Passport view",[["book","Book"],["map","Map"]],S.ui.passView==="map"?"map":"book",k=>setUi({passView:k},true))),
+    S.ui.passView==="map"?journeyMap(m,pass):passBook(m,by,DUNGEONS.map(([n,r])=>{const x=by.get(n);
       // A dungeon stamped from loot looks like any other stamp; the line under it says which item did it.
       const loot=x&&x.via==="loot",cls="pass-st"+(x?" on":""),tip=loot?n+": stamped automatically, from "+x.item+" ("+x.boss+")":n;
       const crew=x?crewAt(m,n):[];
@@ -4555,7 +4617,7 @@ function passportCard(m){
           justStamped=[n,Date.now()];const c={...(m.cleared||{}),[n]:nowIso()};write(updateDoc(charRef(m),{cleared:c,updatedAt:nowIso()}));m.cleared=c;
           // Let the seal land before the pop-up asks who was there.
           if(reducedMotion())runDialog(m,n,true);else setTimeout(()=>{if(location.hash.includes(m.id)&&!$("#dlg").open)runDialog(m,n,true)},900)}},...kids)
-        :h("div",{class:cls,title:tip},...kids)})),markSeals(m,pass))}
+        :h("div",{class:cls,title:tip,onclick:x?pressAgain:null},...kids)}),spelunkers(m,by,can)),markSeals(m,pass))}
 /* ---------- Swipes ---------- */
 // Horizontal swipe on touch and pen (a mouse keeps clicking and selecting as usual). The element follows the finger,
 // damped, and past the first or last page it rubber-bands. Let go fast or far enough and it turns; otherwise it
@@ -4654,11 +4716,7 @@ function journeyMap(m,pass){
   return h("div",{class:"jm-wrap"},done.length?map:h("p",{class:"empty"},"Stamps show up here, numbered in the order they were cleared."),
     done.length?h("ol",{class:"jm-list small"},done.map(x=>h("li",{},h("b",{},x.i),h("span",{},x.name),h("span",{class:"ter"},dayMonth(x.at))))):null)}
 const jmDrawn=new Map();
-// The passport as a little book: cream pages in a leather cover, 9 stamps to a page, two pages side by side when
-// there's room. Each clear is a postage stamp of the dungeon, tilted by its name so it always sits the same way.
-const PASS_PER_PAGE=9;
-let justStamped=null;
-// Turning a page of the passport or the spellbook. The book is redrawn with its new pages, and a loose page is laid over
+// Turning a page of the spellbook. The book is redrawn with its new pages, and a loose page is laid over
 // it: the old page on the front, the new one on its back. It swings across the spine and is thrown away when it lands.
 // On a phone, where there's one page, the old one lifts off (or the previous one comes back down). Books whose pages are
 // stacked, phones with reduced motion, and older browsers keep the short fade.
@@ -4697,30 +4755,132 @@ function litTrophies(){const c=document.querySelector(".tro-case[data-m]");if(!c
   [...c.querySelectorAll(".now .tro-art")].forEach((a,i)=>a.style.setProperty("--gd",(.15+i*.09-(t?(Date.now()-t)/1000:0)).toFixed(2)+"s"));
   if(t){if(Date.now()-t<2500)c.classList.add("lit");return}
   const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();if(!c.isConnected)return;troLit.set(id,Date.now());c.classList.add("lit")},{threshold:.5});io.observe(c)}
-// Like a real book it shows one spread at a time (one page on a phone) and you turn the pages. It opens where you're
-// up to: the page with the first dungeon right for your level that isn't stamped yet. The book always has an even
-// number of pages; a spare last page gets the guild crest and a tally, like the back page of a passport.
+/* ---------- The passport as a real book ---------- */
+// Leather cover, a details page, then the dungeon stamps. Every page is in the book all the
+// time and turning only shows and hides them, so nothing is redrawn and the height never jumps. Where each person's
+// passport is open to is kept for the visit; a redraw part-way through a turn (new data arriving) carries on with it.
+const PASS_PER_PAGE=9;
+let justStamped=null;
+const bkAt=new Map();let bkRun=null,bkIO=null;
 const ppOne=matchMedia("(max-width:720px)");ppOne.addEventListener("change",()=>{if(typeof schedule==="function")schedule()});
-function passBook(m,by,stamps){
-  const pages=[];for(let i=0;i<stamps.length;i+=PASS_PER_PAGE)pages.push(stamps.slice(i,i+PASS_PER_PAGE));
-  if(pages.length%2)pages.push(null);
-  const one=ppOne.matches,step=one?1:2,lv=+m.level||1;
-  const want=DUNGEONS.findIndex(([n,r])=>{const[lo,hi]=String(r).split(/[–-]/).map(Number);return !by.has(n)&&lv>=lo-3&&lv<=(hi||lo)});
-  const last=DUNGEONS.map(d=>by.has(d[0])).lastIndexOf(true);
-  const st=S.ui.passPg&&S.ui.passPg.id===m.id?S.ui.passPg:null;
-  let at=st?st.p:Math.floor(Math.max(0,want>=0?want:last)/PASS_PER_PAGE);
-  at=Math.max(0,Math.min(pages.length-1,at));at-=at%step;
-  const turn=st&&st.dir&&Date.now()-st.t<600?" turn-"+st.dir:"";
-  const go=(d)=>{const p=at+d*step;if(p<0||p>=pages.length)return;S.ui.passPg={id:m.id,p,dir:d>0?"next":"prev",t:Date.now()};turnLeaf(".pp-wrap>.pp-book",d,render,()=>{S.ui.passPg.dir=null})};
-  const page=(l,i)=>l?h("div",{class:"pp-page"},h("div",{class:"pass-grid"},l),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
-    :h("div",{class:"pp-page pp-back"},h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},by.size+" of "+DUNGEONS.length+" stamped"),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
-  const shown=pages.slice(at,at+step);
-  const label=one?"Page "+(at+1)+" of "+pages.length:"Pages "+(at+1)+"\u2013"+(at+2)+" of "+pages.length;
-  return h("div",{class:"pp-wrap"},
-    h("div",{class:"pp-book"+(one?" one":"")+turn,...swipeProps(()=>go(-1),()=>go(1),{canPrev:at>0,canNext:at+step<pages.length})},shown.map((l,i)=>page(l,at+i))),
-    h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Back a page",onclick:()=>go(-1)},"\u2039 Back"),
-      h("span",{class:"small ter",role:"status"},label),
-      h("button",{type:"button",class:"btn sm ghost",disabled:at+step>=pages.length||null,"aria-label":"Turn the page",onclick:()=>go(1)},"Turn \u203a")))}
+// Raid bosses with their best kill: [raid, [[boss, kill or null]]], in the logs' own order. Only raids
+// where they have a kill.
+function raidStamps(m){
+  const x=wclOf(m),has=(x&&x.bosses)||{},where=wclBossRaids(),lists=new Map();
+  for(const r of wclReports()){const R=knownRaid(r.zone);if(R&&(r.bosses||[]).length&&!lists.has(R[0]))lists.set(R[0],r.bosses)}
+  return RAIDS.map(([raid])=>{
+    const got=Object.keys(has).filter(b=>(where.get(b)||{}).raid===raid&&(has[b].dps||has[b].hps)),all=[...new Set([...(lists.get(raid)||[]),...got])];
+    return[raid,all.map(b=>{const v=has[b];if(!v||!(v.dps||v.hps))return[b,null];
+      const k=(v.hps||0)>(v.dps||0)?"hps":"dps",at=Math.min(...["dpsH","hpsH"].flatMap(q=>(v[q]||[]).map(e=>+e.t)));
+      return[b,{at:isFinite(at)?new Date(at).toISOString():"",parse:v.parse??null,n:v[k],k}]})]}).filter(([,l])=>l.some(([,k])=>k))}
+// Someone else's stamp, or one that can't be changed: a tap presses it down again, just for the fun of it.
+const pressAgain=e=>{const s=e.currentTarget.querySelector(".pstamp");if(!s||reducedMotion())return;s.classList.remove("seal","thunk");s.style.setProperty("--el","0s");s.style.setProperty("--sd","0s");void s.offsetWidth;s.classList.add("thunk");bookJolt(s,.17)};
+// The book jumps a hair as a stamp hits it.
+function bookJolt(el,delay){const bk=el.closest(".pp-book");if(!bk||!bk.animate||reducedMotion())return;
+  bk.animate([{translate:"0 0",rotate:"0deg"},{translate:"0 3px",rotate:"-.18deg",offset:.25},{translate:"0 -1px",rotate:".08deg",offset:.6},{translate:"0 0",rotate:"0deg"}],{duration:220,delay:delay*1000,easing:"ease-out"})}
+function passDetails(m,pass,bosses,sets){
+  const cc=CLASSES[m.cls]||"#bfaea9",face=rowFig(m),src=face||renderPic(m),bg=genericBg(m),c=crewOf(m),bud=c.filter(x=>x.n>=BUDDY_AT),show=(bud.length?bud:c).slice(0,4);
+  const first=pass.map(x=>x.at).filter(t=>Date.parse(t||"")).sort()[0],dt=(l,v)=>v?h("div",{},h("dt",{},l),h("dd",{},v)):null;
+  const z=s=>String(s||"").normalize("NFD").replace(/[^A-Za-z0-9]+/g,"<").toUpperCase(),pad=s=>(s+"<".repeat(36)).slice(0,36);
+  const ink=h("span",{class:"bk-seal","aria-hidden":"true"});
+  ink.innerHTML=`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="39" stroke-width="1.5"/><path id="bk-arc" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" stroke="none"/><g fill="currentColor" stroke="none" font-family="Marcellus,Georgia,serif" text-anchor="middle"><text font-size="12" letter-spacing="2.2"><textPath href="#bk-arc" startOffset="25%">BLOOD AND TEARS</textPath></text><text x="60" y="58" font-size="16">HORDE</text><text x="60" y="74" font-size="11">LEVEL ${+m.level||1}</text></g></svg>`;
+  return[h("h3",{},"Horde passport"),
+    h("div",{class:"bk-id-t"},h("div",{class:"bk-ph",style:bg?`background-image:url("${bg}")`:`background:${cc}`,"aria-hidden":"true"},src?h("img",{class:face?"":"full",src,alt:"",referrerpolicy:"no-referrer",loading:"lazy",onerror:e=>e.target.remove()}):h("span",{},nameOf(m)[0])),
+      h("dl",{},dt("Name",nameOf(m)),h("div",{class:"two"},dt("Race",m.race),dt("Class",m.cls),dt("Level",String(m.level||1)),dt("First stamp",first?dayMonth(first):"")),dt("Stamps",pass.length+" dungeons"+(bosses?", "+bosses+(bosses===1?" raid boss":" raid bosses"):"")))),
+    ink,
+    show.length?h("div",{class:"bk-crew"},h("span",{},bud.length?"Dungeon buddies":"Runs most with"),h("div",{class:"buddies"},show.map(x=>h("a",{class:"buddy",href:`#char/members/${x.m.id}`,title:x.n+" dungeons together"},crewFace(x.m),h("span",{},nameOf(x.m).split(/\s+/)[0]),h("b",{},x.n))))):null,
+    h("div",{class:"bk-sets"},h("span",{},"Spelunker sets"),sets),
+    h("p",{class:"bk-mrz","aria-hidden":"true"},pad("P<BNT"+z(nameOf(m)))+"\n"+pad(z(m.race)+"<"+z(m.cls)+"<<"+String(m.level||1).padStart(2,"0")+"<<"+String(pass.length).padStart(2,"0")+"H"))]}
+// A turning page, seen from the spine: strips joined edge to edge so the paper bends, the front page on one side and the
+// back page on the other. at(p) puts it anywhere from lying on the right (0) to lying on the left (1).
+function leafOf(front,back,box,n,dir){
+  const W=box.width,w=W/n,H=box.height,el=h("div",{class:"bk-leaf","aria-hidden":"true",style:`left:${box.left}px;top:${box.top}px;width:${W}px;height:${H}px`}),strips=[];
+  let into=el;
+  for(let i=0;i<n;i++){
+    const put=(src,x)=>{const c=i<n-1?src.cloneNode(true):src;c.style.cssText+=`;left:${-x}px;width:${W}px;height:${H}px`;return c};
+    // Each strip runs a little under the next, so no light shows through the joins.
+    const ov=i<n-1?1.5:0,a=h("div",{class:"bk-f"},put(front,i*w),h("i"),h("i",{class:"r"})),b=h("div",{class:"bk-f b"},put(back,W-(i+1)*w-ov),h("i"),h("i",{class:"r"}));
+    const s=h("div",{class:"bk-st",style:`left:${i?w:0}px;width:${w+ov}px`},a,b);into.append(s);into=s;strips.push([s,[...a.children].slice(1),[...b.children].slice(1)])}
+  // Each strip is shaded from one edge to the other, matching its neighbours where they meet, so the bend looks smooth.
+  const dark=a=>{const c=Math.cos(a*Math.PI/180);return[.42*(1-Math.max(0,c)),.34*(1-Math.max(0,-c))]};
+  const at=p=>{const t=-180*p,bend=n>1?58*Math.sin(Math.PI*p)*dir:0,A=strips.map((_,i)=>Math.max(-180,Math.min(0,t-bend*.35+(n>1?i*bend/(n-1):0))));
+    strips.forEach(([s,fa,fb],i)=>{const a=A[i],l=dark((a+(A[i-1]??a))/2),r=dark((a+(A[i+1]??a))/2);s.style.transform=`rotateY(${(a-(A[i-1]||0)).toFixed(2)}deg)`;
+      // Seen from behind, left and right swap.
+      fa[0].style.opacity=l[0].toFixed(3);fa[1].style.opacity=r[0].toFixed(3);fb[1].style.opacity=l[1].toFixed(3);fb[0].style.opacity=r[1].toFixed(3)})};
+  return{el,at}}
+function passBook(m,by,stamps,sets){
+  const one=ppOne.matches,pass=[...by.values()],sheets=[];
+  const kills=raidStamps(m).reduce((t,[,l])=>t+l.filter(x=>x[1]).length,0);
+  sheets.push({cls:"bk-id",kids:passDetails(m,pass,kills,sets)});
+  for(let i=0;i<stamps.length;i+=PASS_PER_PAGE)sheets.push({kids:[h("div",{class:"pass-grid"},stamps.slice(i,i+PASS_PER_PAGE))]});
+  // An open book shows pages in pairs, so an odd one out gets the crest page at the back.
+  if(sheets.length%2)sheets.push({cls:"pp-back",kids:[h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},by.size+" of "+DUNGEONS.length+" dungeons stamped")]});
+  const step=one?1:2,last=Math.ceil(sheets.length/step)-1,still=reducedMotion();
+  const pages=sheets.map((s,i)=>h("div",{class:"pp-page "+(s.cls||"")+(one||i%2?" R":" L")},s.kids,h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014")));
+  // Opens at a stamp this device hasn't seen yet, else where they're up to: the first dungeon right for their level that
+  // isn't stamped, else their last one.
+  const start=()=>{const fresh=sheets.findIndex((s,i)=>pages[i].querySelector(".pstamp.wait"));if(fresh>=0)return Math.floor(fresh/step);
+    const lv=+m.level||1,want=DUNGEONS.findIndex(([n,r])=>{const[lo,hi]=String(r).split(/[\u2013-]/).map(Number);return !by.has(n)&&lv>=lo-3&&lv<=(hi||lo)}),done=DUNGEONS.map(d=>by.has(d[0])).lastIndexOf(true);
+    return Math.floor((1+Math.floor(Math.max(0,want>=0?want:done)/PASS_PER_PAGE))/step)};
+  // Where it's open to, in pages, so turning a phone sideways keeps your place. -1 is shut.
+  let cur=bkAt.has(m.id)?bkAt.get(m.id):still?start()*step:-1;cur=cur<0?-1:Math.min(last,Math.floor(cur/step));
+  const cover=h("button",{type:"button",class:"bk-cover","aria-label":"Open "+nameOf(m)+"'s passport",onclick:()=>go(start())},h("span",{class:"bk-k"},"Blood and Tears"),h("img",{src:"logo.svg",alt:"",width:"140",height:"140"}),h("b",{},"Passport"),h("span",{},nameOf(m)));
+  const book=h("div",{class:"pp-book"},h("div",{class:"bk-bd l","aria-hidden":"true"}),h("div",{class:"bk-bd r","aria-hidden":"true"}),pages,cover);
+  const prev=h("button",{type:"button",class:"btn sm ghost",onclick:()=>go(cur-1)}),next=h("button",{type:"button",class:"btn sm ghost",onclick:()=>go(cur<0?start():cur+1)}),label=h("span",{class:"small ter",role:"status"});
+  const box=h("div",{class:"bk "+(one?"bk1":"bk2")},book,h("div",{class:"pp-nav"},prev,label,next));
+  const slide=p=>one?"":`translateX(${(-25*(1-p)).toFixed(2)}%)`;
+  // What lies flat: the left page of one opening and the right page of another (the same one unless a page is turning).
+  const lay=(l,r,shut)=>{box.classList.toggle("shut",shut);
+    pages.forEach((p,i)=>{const s=Math.floor(i/step),R=one||i%2,on=R?s===r:s===l;p.classList.toggle("on",on);p.inert=!on;if(Math.abs(s-Math.max(0,r))<=1||Math.abs(s-l)<=1)p.classList.add("near")})};
+  const words=(cur)=>{const a=cur*step+1,b=a+step-1;label.textContent=cur<0?"Closed":one?"Page "+a+" of "+sheets.length:"Pages "+a+"\u2013"+b+" of "+sheets.length;
+    prev.textContent=cur===0?"Close":"\u2039 Back";prev.disabled=cur<0;prev.setAttribute("aria-label",cur===0?"Close the passport":"Back a page");
+    next.textContent=cur<0?"Open":"Turn \u203a";next.disabled=cur>=last;next.setAttribute("aria-label",cur<0?"Open the passport":"Turn the page");};
+  const settle=()=>{lay(cur,cur,cur<0);book.style.transform=slide(cur<0?0:1);words(cur)};
+  let turn=null;
+  // Lay out a turn between two openings and hand back something that can be dragged, played on, or put back.
+  const makeTurn=(from,to)=>{
+    const lo=Math.min(from,to),hi=Math.max(from,to),dir=to>from?1:-1,shut=lo<0;
+    const pg=(s,R)=>pages[one?s:s*2+(R?1:0)],copy=p=>{const c=p.cloneNode(true);c.classList.remove("on");c.classList.add("near");c.inert=true;for(const x of c.querySelectorAll("[id]"))x.removeAttribute("id");for(const x of c.querySelectorAll(".pstamp"))x.classList.remove("seal","thunk");return c};
+    for(const s of[lo,hi])if(s>=0)for(const R of[0,1]){const p=pg(s,R);if(p)p.classList.add("near")}
+    const r=pg(hi,1),bw=book.offsetWidth,bh=book.offsetHeight;let front,back,at,n;
+    if(shut){n=1;front=cover.cloneNode(true);front.className="bk-cover";front.removeAttribute("aria-label");front.tabIndex=-1;front.style.cssText="inset:auto;transform:none";back=h("div",{class:"bk-in l"},one?h("div",{class:"pp-page bk-paper"}):copy(pg(hi,0)));back.style.cssText="inset:auto";
+      at=one?{left:0,top:0,width:bw,height:bh}:{left:bw/2,top:0,width:bw/2,height:bh}}
+    else{n=one?5:7;front=copy(pg(lo,1));back=one?h("div",{class:"pp-page bk-paper"}):copy(pg(hi,0));at={left:r.offsetLeft,top:r.offsetTop,width:r.offsetWidth,height:r.offsetHeight}}
+    const leaf=leafOf(front,back,at,n,dir),cast=(R,p)=>p?h("div",{class:"bk-cast"+(R?"":" l"),"aria-hidden":"true",style:`left:${p.offsetLeft}px;top:${p.offsetTop}px;width:${p.offsetWidth}px;height:${p.offsetHeight}px`}):null;
+    const cr=cast(1,r),cl=one||shut?null:cast(0,pg(lo,0));
+    lay(one?-9:lo,hi,false);if(shut)box.querySelector(".bk-bd.l").style.visibility="hidden";
+    book.append(...[cr,cl,leaf.el].filter(Boolean));
+    const t={from,to,dir,p:dir>0?0:1,set(p){t.p=p;leaf.at(p);const s=Math.sin(Math.PI*p);cr.style.opacity=p<.62?(.75*s).toFixed(3):(.75*s*Math.max(0,(1-p)/.38)).toFixed(3);if(cl)cl.style.opacity=p>.38?(.6*s).toFixed(3):0;if(shut)book.style.transform=slide(p)},
+      end(where){leaf.el.remove();cr.remove();if(cl)cl.remove();box.querySelector(".bk-bd.l").style.visibility="";turn=null;bkRun=null;cur=where;bkAt.set(m.id,cur<0?-1:cur*step);settle();watchSeals()},
+      play(done,ms,t0=performance.now()){const p0=t.p,p1=done===(dir>0)?1:0,ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,out=k=>1-Math.pow(1-k,3),f=t.held?out:ease;
+        if(done){bkRun={id:m.id,from,to,t0,ms,one};words(to)}
+        const tick=now=>{if(turn!==t||t.stop)return;if(!book.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0)/ms));t.set(p0+(p1-p0)*f(k));if(k<1)requestAnimationFrame(tick);else t.end(done?to:from)};requestAnimationFrame(tick)}};
+    t.set(t.p);turn=t;return t};
+  const msOf=(a,b)=>a<0||b<0?900:one?560:720;
+  const go=to=>{to=Math.max(-1,Math.min(last,to));if(turn){const t=turn;t.stop=true;t.end(t.to)}if(to===cur)return;
+    if(still||!book.isConnected||!book.offsetWidth){cur=to;bkAt.set(m.id,cur<0?-1:cur*step);settle();watchSeals();return}
+    bkAt.set(m.id,to<0?-1:to*step);makeTurn(cur,to).play(true,msOf(cur,to))};
+  // Take hold of a page and turn it by hand (finger or mouse). Let go past a third of the way, or with a flick, and it
+  // falls the rest of the way; otherwise it drops back.
+  let g=null;
+  book.addEventListener("pointerdown",e=>{if(still||g||turn||cur<0||e.button)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}});
+  book.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.turn){if(Math.hypot(dx,dy)<10)return;const to=cur+(dx<0?1:-1);if(Math.abs(dx)<Math.abs(dy)*1.2||to>last){g=null;return}
+      try{book.setPointerCapture(g.id)}catch(_){}g.turn=makeTurn(cur,to);g.turn.held=true}
+    const D=book.offsetWidth*(one?.9:.8),d=Math.max(0,Math.min(1,(g.turn.dir>0?-dx:dx)/D));g.d=d;g.turn.set(g.turn.dir>0?d:1-d)});
+  const drop=e=>{if(!g||e.pointerId!==g.id)return;const{turn:t,d=0,x,t:t0}=g;g=null;if(!t)return;
+    const v=Math.abs(e.clientX-x)/Math.max(1,e.timeStamp-t0),yes=e.type==="pointerup"&&(d>.33||v>.45&&d>.05);if(yes)bkAt.set(m.id,t.to<0?-1:t.to*step);t.play(yes,Math.max(180,(yes?1-d:d)*520));
+    // The tap that ends a drag isn't a tap on a stamp.
+    const no=c=>{c.stopPropagation();c.preventDefault()};book.addEventListener("click",no,{capture:true,once:true});setTimeout(()=>book.removeEventListener("click",no,true),60)};
+  book.addEventListener("pointerup",drop);book.addEventListener("pointercancel",drop);
+  const run=bkRun&&bkRun.id===m.id&&bkRun.one===one&&performance.now()-bkRun.t0<bkRun.ms&&bkRun.to<=last&&bkRun.from<=last?bkRun:null;
+  if(run)cur=run.from;settle();
+  requestAnimationFrame(()=>{if(!book.isConnected)return;if(run){makeTurn(run.from,run.to).play(true,run.ms,run.t0);return}
+    if(bkIO)bkIO.disconnect();if(cur>=0||bkAt.has(m.id))return;
+    // The first time it's on screen, it opens itself. After that it stays how you left it.
+    if(!window.IntersectionObserver)return go(start());
+    bkIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;bkIO.disconnect();setTimeout(()=>{if(book.isConnected&&cur<0&&!turn&&!bkAt.has(m.id))go(start())},450)},{threshold:.45});bkIO.observe(book)});
+  return box}
 const ppHash=n=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))>>>0;return x};
 // Which part of the loading screen the stamp shows (across, in %). Wings that share a picture each get their own part of it.
 const PS_POS={"Scarlet Monastery: Graveyard":22,"Scarlet Monastery: Library":78,"Scarlet Monastery: Armory":22,"Scarlet Monastery: Cathedral":64,"Dire Maul: East":15,"Dire Maul: West":50,"Dire Maul: North":85,
@@ -4728,28 +4888,31 @@ const PS_POS={"Scarlet Monastery: Graveyard":22,"Scarlet Monastery: Library":78,
 const WAX=(()=>{let d="";for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,r=45+2.2*Math.sin(a*5+1)+1.6*Math.sin(a*8);d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)}return d+"z"})();
 // Clears this device hasn't seen on someone's passport yet (the scribe or an officer added them): their seals are pressed
 // on when the passport scrolls into view. The first look at a passport only does it for the last two days' clears.
-const SEAL_KEY="bt-seals";let sealSeen=null;const sealRun=new Map();
+const SEAL_KEY="bt-seals";let sealSeen=null;const sealRun=new Map(),sealFirst=new Set();
 const saveSeals=()=>{try{localStorage.setItem(SEAL_KEY,JSON.stringify(sealSeen))}catch(e){}};
 function sealState(m,n,x){
   if(!m||reducedMotion()||!window.IntersectionObserver)return null;
   if(!sealSeen){try{sealSeen=JSON.parse(localStorage.getItem(SEAL_KEY)||"{}")}catch(e){sealSeen={}}}
   const k=m.id+"|"+n,run=sealRun.get(k);if(run)return run;
   const i=DUNGEONS.findIndex(d=>d[0]===n),had=sealSeen[m.id];if(had&&had.includes(i))return null;
-  if(!had&&!(Date.parse(x.at||"")>Date.now()-2*864e5))return null;
+  // On a first look the scribe's clears arrive a moment after the rest, so that whole visit goes by the date.
+  // The preview copy reaches back further, so there's a stamp to watch land.
+  if((!had||sealFirst.has(m.id))&&!(Date.parse(x.at||"")>Date.now()-(IS_PREVIEW?12:2)*864e5))return null;
   const r={t:0};sealRun.set(k,r);return r}
 // Runs after each redraw: remembers what's stamped, and presses the new seals once the page of the book is on screen.
 let sealObs=null;
 function watchSeals(){
   if(sealObs){sealObs.disconnect();sealObs=null}
-  const wait=[...document.querySelectorAll(".pstamp.wait")];if(!wait.length)return;
+  const wait=[...document.querySelectorAll(".bk:not(.shut) .pp-page.on .pstamp.wait")];if(!wait.length)return;
   sealObs=new IntersectionObserver((es,o)=>{let k=0;for(const e of es)if(e.isIntersecting){const el=e.target,run=sealRun.get(el.dataset.seal);o.unobserve(el);if(!run)continue;
     const[id,n]=el.dataset.seal.split("|"),i=DUNGEONS.findIndex(d=>d[0]===n);
-    run.t=Date.now();run.d=.25+.14*k++;el.style.setProperty("--sd",run.d+"s");el.classList.remove("wait");el.classList.add("seal");
+    run.t=Date.now();run.d=.25+.3*k++;bookJolt(el,run.d+.17);el.style.setProperty("--sd",run.d+"s");el.classList.remove("wait");el.classList.add("seal");
     const l=sealSeen[id]||(sealSeen[id]=[]);if(!l.includes(i))l.push(i);saveSeals()}},{threshold:.6});
   for(const el of wait)sealObs.observe(el)}
 // Everything already on the passport counts as seen, apart from seals still waiting to be pressed.
 function markSeals(m,pass){if(reducedMotion())return;if(!sealSeen){try{sealSeen=JSON.parse(localStorage.getItem(SEAL_KEY)||"{}")}catch(e){sealSeen={}}}
   const l=pass.filter(x=>{const r=sealRun.get(m.id+"|"+x.name);return!r||r.t}).map(x=>DUNGEONS.findIndex(d=>d[0]===x.name)).filter(i=>i>=0);
+  if(!sealSeen[m.id])sealFirst.add(m.id);
   if(JSON.stringify(sealSeen[m.id])!==JSON.stringify(l)){sealSeen[m.id]=l;saveSeals()}}
 function dungeonStamp(n,x,m){
   const d=x&&Date.parse(x.at||""),dt=d?new Date(d+8*36e5):null,big=dt?String(dt.getUTCDate()):"\u2713",mon=dt?dt.toLocaleDateString("en-AU",{month:"short",timeZone:"UTC"}).slice(0,3).toUpperCase():"";
@@ -4757,7 +4920,7 @@ function dungeonStamp(n,x,m){
   if(wax)wax.innerHTML=`<svg viewBox="0 0 100 100"><path d="${WAX}" fill="#9c1526"/><path d="${WAX}" fill="none" stroke="#c9414c" stroke-width="2.5" stroke-opacity=".7" transform="translate(-1 -1.5)"/><circle cx="50" cy="50" r="34" fill="#861020" stroke="#5e0a16" stroke-width="2"/>`+
     `<g fill="#ffe9d0" text-anchor="middle"><text x="50" y="${mon?52:63}" font-family="Marcellus,Georgia,serif" font-size="${mon?30:38}">${big}</text><text x="50" y="69" font-family="Figtree,sans-serif" font-weight="700" font-size="15" letter-spacing=".5">${mon}</text></g></svg>`;
   const now=Date.now(),just=x&&justStamped&&justStamped[0]===n&&now-justStamped[1]<2500,run=x&&!just?sealState(m,n,x):null;
-  const cls=just?" thunk":!run?"":!run.t?" wait":now-run.t<1500?" seal":"",el=just?now-justStamped[1]:run&&run.t?now-run.t:0;
+  const cls=just?" thunk":!run?"":!run.t?" wait":now-run.t<3500?" seal":"",el=just?now-justStamped[1]:run&&run.t?now-run.t:0;
   return h("span",{class:"pstamp"+cls,"data-seal":run&&!run.t?m.id+"|"+n:null,"aria-hidden":"true",style:`${el?`--el:${el/1000}s;`:""}${run&&run.t?`--sd:${run.d}s;`:""}--rot:${ppHash(n)%7-3}deg;--art:url("${dgArt(n,1)}");--pos:${PS_POS[n]??50}%`},
     h("span",{class:"ps-face"},h("span",{class:"ps-pic"}),h("span",{class:"ps-ab"},dungAbbr(n))),wax)}
 
@@ -8546,7 +8709,7 @@ function viewChar(coll,id){
   // The card itself opens from the "Show card" button by their name.
   // On computers the trophies are in the narrow column, so both columns end near each other. Stats fold under the gear.
   const wide=!matchMedia("(max-width:900px)").matches;
-  const C={gear:gearCard(m),story:(()=>{const lv=levelCard(m),at60=(+m.level||1)>=60&&lv&&lv.querySelector(".lv-chart"),c=mergeCards(owns(m)?"Your Story":"Their Story","story-h",[at60?null:lv,attendCard(m),journeyCard]);
+  const C={gear:gearCard(m),story:(()=>{const lv=levelCard(m),at60=(+m.level||1)>=60&&lv&&lv.querySelector(".lv-chart"),c=mergeCards(owns(m)?"Your Story":"Their Story","story-h",[at60?null:lv,journeyCard]);
       // At 60 the climb is history, so its graph is one line at the foot.
       if(at60&&c){const kids=[...lv.childNodes].slice(1),p=levelPoints(m).find(x=>x.lv===60);c.append(h("div",{class:"merged-part"},foldLine("lv","Levelling",p?"60 on "+dayMonth(p.t):"to 60",...kids)))}return c})(),raid:wclCharCard(m),
     pass:m.isAlt?null:passportCard(m),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
@@ -8741,14 +8904,6 @@ function openCard(m,page){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
-// Raid nights they were at: the guild scribe's note when it has one, else signed up Going (or Late).
-function attendCard(m){const rh=rhPast().filter(e=>rhCame(e).going.some(x=>x.m===m||x.m.id===m.id)).map(e=>{const R=rhRaid(e);return{raid:R?raidKey(R[0]):e.title,at:new Date(e.start*1000).toISOString()}});
-  const all=[...Object.values(S.raidAttendance||{}).filter(a=>a&&(a.ids||[]).includes(m.id)),...rh].sort((a,b)=>a.at<b.at?1:-1);
-  if(!all.length)return null;
-  const day=t=>new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
-  return h("section",{class:"card","aria-labelledby":"att-h"},h("h2",{id:"att-h"},"Raid Nights"),
-    h("p",{class:"small",style:"margin:0"},h("b",{},all.length+(all.length===1?" raid night":" raid nights")),
-      " · last was "+(a=>((raidByKey(a.raid)||[a.raid||"Raid"])[0])+", "+day(a.at))(all[0])))}
 function mergeCards(title,id,parts){parts=parts.filter(Boolean);if(!parts.length)return null;
   const box=h("section",{class:"card merged","aria-labelledby":id},h("h2",{id},title));
   for(const el of parts){const sec=h("div",{class:"merged-part "+el.className.replace(/\bcard\b/,"").trim()});
