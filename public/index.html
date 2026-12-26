@@ -4365,7 +4365,7 @@ function rosterDetail(m){
   const profs=prof.length?sec("rd-profs","profs","Professions",h("ul",{class:"rd-pl"},prof.map(([p,v])=>h("li",{class:+v>=300?"max":""},profIc(p),h("span",{},p),h("b",{},String(+v||0)))))):null;
   const tal=trees.length?sec("rd-tal","tal","Talents",h("p",{class:"rd-tr"},trees.map((t,i)=>h("span",{class:i?"":"on"},!i&&safePic(t.icon)?h("img",{src:safePic(t.icon),alt:"",width:"20",height:"20",referrerpolicy:"no-referrer",onerror:e=>e.target.remove()}):null,t.name+" ",h("b",{},String(t.points)))))):null;
   const l=latelyOf(m),late=l.length?sec("rd-late",null,"Lately",h("ul",{},l.map(([p,t])=>h("li",{},h("span",{},p),h("span",{class:"ter"},agoShort(new Date(t).toISOString())))))):null;
-  const dun=passportOf(m).length,streak=streakOf(m);
+  const dun=dgCount(m),streak=streakOf(m);
   const nums=[a.hk!=null?[fmtN(+a.hk||0),"Kills"]:null,dun?[String(dun),dun===1?"Dungeon":"Dungeons"]:null,streak?[String(streak),"Days running"]:null].filter(Boolean);
   const sc=scribeOf(m),t=seenOf(m),stt=statusOf(m);
   const top=h("div",{class:"rd-top"},nums.length?h("p",{class:"rd-nums"},nums.map(([n,x])=>h("span",{},h("b",{},n),x))):null,
@@ -4616,15 +4616,15 @@ function spelunkers(m,by,can){
 function passportCard(m){
   const pass=passportOf(m),by=new Map(pass.map(x=>[x.name,x])),can=canEdit(m);
   return h("section",{class:"card","aria-labelledby":"pass-h",style:"gap:.75rem"},
-    h("div",{class:"spread"},h("h2",{id:"pass-h"},"Passport"),h("span",{class:"small ter"},pass.length+" of "+DUNGEONS.length+" dungeons")),
+    h("div",{class:"spread"},h("h2",{id:"pass-h"},"Passport"),h("span",{class:"small ter"},dgCount(m)+" of "+DG_TOTAL+" dungeons")),
     whereFrom("Dungeons ticked here, clears the guild scribe saw in game, and loot only one dungeon drops. The armory can't see what you've run, so tick any it missed."),
     h("div",{class:"pass-bar"},h("p",{class:can?"small ter":"small ter fn",style:"margin:0;flex:1 1 16rem"},can?"Tap a dungeon when you've cleared it and say who was with you: they get the stamp too. Tap a stamp to change who was there or take it off.":"A stamp for every dungeon "+nameOf(m)+" has cleared."),seg("Passport view",[["book","Book"],["map","Map"]],S.ui.passView==="map"?"map":"book",k=>setUi({passView:k},true))),
-    S.ui.passView==="map"?journeyMap(m,pass):passBook(m,by,DUNGEONS.map(([n,r])=>{const x=by.get(n);
+    S.ui.passView==="map"?journeyMap(m,pass):passBook(m,by,DG_ORDER.map(([n,r])=>{const x=by.get(n);
       // A dungeon stamped from loot looks like any other stamp; the line under it says which item did it.
       const loot=x&&x.via==="loot",cls="pass-st"+(x?" on":""),tip=loot?n+": stamped automatically, from "+x.item+" ("+x.boss+")":n;
       const crew=x?crewAt(m,n):[];
       const kids=[dungeonStamp(n,x,m),h("b",{},n),
-        loot?h("small",{},"Looted: ",itemRef(x.item,x.itemRef)):x?null:h("small",{},"Levels "+r),
+        loot?h("small",{},"Looted: ",itemRef(x.item,x.itemRef)):x&&!DG_ALLIANCE.includes(n)?null:h("small",{},DG_ALLIANCE.includes(n)?"Alliance side, not counted":"Levels "+r),
         crew.length?h("span",{class:"pass-crew","aria-label":"With "+crew.map(c=>nameOf(c.m)).join(", ")},crew.slice(0,3).map(c=>crewFace(c.m)),crew.length>3?h("i",{},"+"+(crew.length-3)):null):null];
       return can&&!loot?h("button",{type:"button",class:cls,"aria-pressed":String(!!x),title:x?n+": who was there?":"Stamp "+n,onclick:()=>{
           if(x)return runDialog(m,n,false);
@@ -4800,11 +4800,11 @@ function passDetails(m,pass,bosses,sets){
   ink.innerHTML=`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="39" stroke-width="1.5"/><path id="bk-arc" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" stroke="none"/><g fill="currentColor" stroke="none" font-family="Marcellus,Georgia,serif" text-anchor="middle"><text font-size="12" letter-spacing="2.2"><textPath href="#bk-arc" startOffset="25%">BLOOD AND TEARS</textPath></text><text x="60" y="58" font-size="16">HORDE</text><text x="60" y="74" font-size="11">LEVEL ${+m.level||1}</text></g></svg>`;
   return[h("h3",{},"Horde passport"),
     h("div",{class:"bk-id-t"},h("div",{class:"bk-ph",style:bg?`background-image:url("${bg}")`:`background:${cc}`,"aria-hidden":"true"},src?h("img",{class:face?"":"full",src,alt:"",referrerpolicy:"no-referrer",loading:"lazy",onerror:e=>e.target.remove()}):h("span",{},nameOf(m)[0])),
-      h("dl",{},dt("Name",nameOf(m)),h("div",{class:"two"},dt("Race",m.race),dt("Class",m.cls),dt("Level",String(m.level||1)),dt("First stamp",first?dayMonth(first):"")),dt("Stamps",pass.length+" dungeons"+(bosses?", "+bosses+(bosses===1?" raid boss":" raid bosses"):"")))),
+      h("dl",{},dt("Name",nameOf(m)),h("div",{class:"two"},dt("Race",m.race),dt("Class",m.cls),dt("Level",String(m.level||1)),dt("First stamp",first?dayMonth(first):"")),dt("Stamps",dgCounted(pass).length+" dungeons"+(bosses?", "+bosses+(bosses===1?" raid boss":" raid bosses"):"")))),
     ink,
     show.length?h("div",{class:"bk-crew"},h("span",{},bud.length?"Dungeon buddies":"Runs most with"),h("div",{class:"buddies"},show.map(x=>h("a",{class:"buddy",href:`#char/members/${x.m.id}`,title:x.n+" dungeons together"},crewFace(x.m),h("span",{},nameOf(x.m).split(/\s+/)[0]),h("b",{},x.n))))):null,
     h("div",{class:"bk-sets"},h("span",{},"Spelunker sets"),sets),
-    h("p",{class:"bk-mrz","aria-hidden":"true"},pad("P<BNT"+z(nameOf(m)))+"\n"+pad(z(m.race)+"<"+z(m.cls)+"<<"+String(m.level||1).padStart(2,"0")+"<<"+String(pass.length).padStart(2,"0")+"H"))]}
+    h("p",{class:"bk-mrz","aria-hidden":"true"},pad("P<BNT"+z(nameOf(m)))+"\n"+pad(z(m.race)+"<"+z(m.cls)+"<<"+String(m.level||1).padStart(2,"0")+"<<"+String(dgCounted(pass).length).padStart(2,"0")+"H"))]}
 // A turning page, seen from the spine: strips joined edge to edge so the paper bends, the front page on one side and the
 // back page on the other. at(p) puts it anywhere from lying on the right (0) to lying on the left (1).
 function leafOf(front,back,box,n,dir){
@@ -4828,13 +4828,13 @@ function passBook(m,by,stamps,sets){
   sheets.push({cls:"bk-id",kids:passDetails(m,pass,kills,sets)});
   for(let i=0;i<stamps.length;i+=PASS_PER_PAGE)sheets.push({kids:[h("div",{class:"pass-grid"},stamps.slice(i,i+PASS_PER_PAGE))]});
   // An open book shows pages in pairs, so an odd one out gets the crest page at the back.
-  if(sheets.length%2)sheets.push({cls:"pp-back",kids:[h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},by.size+" of "+DUNGEONS.length+" dungeons stamped")]});
+  if(sheets.length%2)sheets.push({cls:"pp-back",kids:[h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},dgCount(m)+" of "+DG_TOTAL+" dungeons stamped")]});
   const step=one?1:2,last=Math.ceil(sheets.length/step)-1,still=reducedMotion();
   const pages=sheets.map((s,i)=>h("div",{class:"pp-page "+(s.cls||"")+(one||i%2?" R":" L")},s.kids,h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014")));
   // Opens at a stamp this device hasn't seen yet, else where they're up to: the first dungeon right for their level that
   // isn't stamped, else their last one.
   const start=()=>{const fresh=sheets.findIndex((s,i)=>pages[i].querySelector(".pstamp.wait"));if(fresh>=0)return Math.floor(fresh/step);
-    const lv=+m.level||1,want=DUNGEONS.findIndex(([n,r])=>{const[lo,hi]=String(r).split(/[\u2013-]/).map(Number);return !by.has(n)&&lv>=lo-3&&lv<=(hi||lo)}),done=DUNGEONS.map(d=>by.has(d[0])).lastIndexOf(true);
+    const lv=+m.level||1,want=DG_ORDER.findIndex(([n,r])=>{const[lo,hi]=String(r).split(/[\u2013-]/).map(Number);return !by.has(n)&&!DG_ALLIANCE.includes(n)&&lv>=lo-3&&lv<=(hi||lo)}),done=DG_ORDER.map(d=>by.has(d[0])).lastIndexOf(true);
     return Math.floor((1+Math.floor(Math.max(0,want>=0?want:done)/PASS_PER_PAGE))/step)};
   // Where it's open to, in pages, so turning a phone sideways keeps your place. -1 is shut.
   let cur=bkAt.has(m.id)?bkAt.get(m.id):still?start()*step:-1;cur=cur<0?-1:Math.min(last,Math.floor(cur/step));
@@ -5534,7 +5534,7 @@ function cardData(m){
     :profs.slice(0,3).map(([p,v])=>({label:p,icon:p.slice(0,2),col:"#6b5d4b",val:String(v),pct:Math.max(4,Math.min(100,+v/300*100))}));
   // Small numbers along the bottom, like the strip under a trading card's moves.
   const a=m.armory||{},mini=[a.ilvl?["Item lvl",String(a.ilvl)]:null,a.hk!==undefined?["Kills",(+a.hk||0).toLocaleString("en-AU")]:null,
-    ["Dungeons",String(passportOf(m).length)]].filter(Boolean);
+    ["Dungeons",String(dgCount(m))]].filter(Boolean);
   const all=[...S.members,...S.alts].sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||""))||String(a.id).localeCompare(String(b.id)));
   const no=Math.max(1,all.findIndex(x=>x.id===m.id)+1),num=String(no).padStart(2,"0")+"/"+String(Math.max(all.length,no)).padStart(2,"0");
   const rarity=TIER_MARK[tier[1]]||"○";
@@ -5660,14 +5660,14 @@ function cardBack(m){
         :h("p",{class:"lg-none"},"None yet.")),
       held.length?sec("Hall of Firsts",h("p",{class:"lg-none lg-clip",style:"color:#e6bc77",title:held.join(" · ")},held.join(" · "))):null);
   const passPane=h("div",{class:"lg-pane",hidden:!onPass},
-      h("div",{class:"lg-pgrid"},DUNGEONS.map(([n])=>h("span",{class:"lg-pstamp"+(got.has(n)?"":" off"),title:n+(got.has(n)?", cleared":"")},dungAbbr(n)))),
-      h("p",{class:"lg-none",style:"padding:.375rem .75rem 0"},pass.length?"Cleared "+pass.length+" of "+DUNGEONS.length+".":"No stamps yet. They're added on the character's page."));
+      h("div",{class:"lg-pgrid"},DG_ORDER.filter(([n])=>got.has(n)||!DG_ALLIANCE.includes(n)).map(([n])=>h("span",{class:"lg-pstamp"+(got.has(n)?"":" off"),title:n+(got.has(n)?", cleared":"")},dungAbbr(n)))),
+      h("p",{class:"lg-none",style:"padding:.375rem .75rem 0"},pass.length?"Cleared "+dgCount(m)+" of "+DG_TOTAL+".":"No stamps yet. They're added on the character's page."));
   const tab=(k,label)=>h("button",{type:"button",class:"lg-tab",role:"tab","aria-selected":String((k==="pass")===onPass),onclick:e=>{e.stopPropagation();
     backTab.set(m.id,k);statsPane.hidden=k==="pass";passPane.hidden=k!=="pass";for(const b of e.currentTarget.parentElement.children)b.setAttribute("aria-selected",String(b===e.currentTarget))}},label);
   return h("div",{class:"lg-card lg-back"+(shine?" foil":""),style:`background:linear-gradient(135deg,${f[0]},${f[1]} 35%,${f[2]} 55%,${f[3]});--gem:${d.cc};--rim:${f[2]}`+(shine?`;--shine:${shine}`:"")},
     h("div",{class:"lg-card-in"},
       h("div",{class:"lg-hd"},h("b",{},d.name),h("span",{class:"lg-lv lg-lv-b",style:`border-color:${edge};color:${edge}`,title:"Level "+d.lv},String(d.lv))),
-      h("div",{class:"lg-tabs",role:"tablist","aria-label":"Card back"},tab("stats","Stats"),tab("pass","Passport "+pass.length+"/"+DUNGEONS.length)),
+      h("div",{class:"lg-tabs",role:"tablist","aria-label":"Card back"},tab("stats","Stats"),tab("pass","Passport "+dgCount(m)+"/"+DG_TOTAL)),
       statsPane,passPane,
       h("div",{class:"lg-ft"},h("span",{},"Tap to flip"),h("span",{style:`color:${edge}`},(d.first?"1st ed · ":"")+d.rarity+" "+d.num))))}
 // Front and back together. Click, tap, Enter or Space flips it; which cards are flipped (and which tab the back is on)
@@ -6335,7 +6335,7 @@ function rangeBoard(){
     h("div",{class:"dg-grid"},opts.map((o,i)=>{const el=dgRow(o);if(i<wide)el.classList.add("dg-w");return el})),
     other.length?h("details",{class:"dg-other",open:other.some(o=>x&&o.name===x.name)||null},h("summary",{},"Alliance-side dungeons ("+other.length+")"),h("div",{class:"dg-grid"},other.map(o=>dgRow(o)))):null);
   // Tag only the dungeons one of your characters is the right level for and hasn't done yet.
-  function dgRow(o){const open=x&&o.name===x.name,mine=o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
+  function dgRow(o){const open=x&&o.name===x.name,mine=!DG_ALLIANCE.includes(o.name)&&o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
       const art=dgArt(o.name),been=!mine&&has(o.name);
       return h("div",{class:"dg-item"+(open?" open":"")+(mine?" need":"")+(art?" has-art":""),"data-dg":o.name,style:"--o:0"+(art?`;--art:url("${art}");--art-sm:url("${dgArt(o.name,1)}")`:"")},
         art?h("span",{class:"dg-art","aria-hidden":"true"}):null,
@@ -6354,6 +6354,10 @@ function rangeBoard(){
 // The game's Spelunker achievements (legacy points). Master is everything not in the first two.
 // Hall of Thanes and The Stockade are Alliance-side, so they don't count for us; the board folds them away at the bottom.
 const DG_ALLIANCE=["Hall of Thanes","The Stockade"];
+// The full set is the Horde's 33 (Clark, 26 Dec 2026). An Alliance one still gets its stamp, at the back of the passport,
+// but isn't counted anywhere.
+const DG_TOTAL=DUNGEONS.length-DG_ALLIANCE.length,DG_ORDER=[...DUNGEONS.filter(d=>!DG_ALLIANCE.includes(d[0])),...DUNGEONS.filter(d=>DG_ALLIANCE.includes(d[0]))];
+const dgCounted=l=>l.filter(x=>!DG_ALLIANCE.includes(x.name)),dgCount=m=>dgCounted(passportOf(m)).length;
 // Each dungeon's loading screen (public/art/dungeons): the classic ones from the Warcraft Wiki with the frame and logo
 // cropped off, WoW Forever's new ones from Conquest Capped. Wings of one place share a picture.
 const DG_ART={"Ragefire Chasm":"ragefire","Hall of Thanes":"thanes","Ruins of Lordaeron":"lordaeron","Wailing Caverns":"wailing","The Deadmines":"deadmines",
@@ -6592,7 +6596,7 @@ const lootPts=m=>Object.values(m.gear||{}).reduce((t,g)=>t+(g&&g.id?Math.max(0,+
 const REC_BOARDS=[
   ["hk","Honourable kills",m=>m.armory&&m.armory.hk!=null?+m.armory.hk||0:null,v=>v.toLocaleString("en-AU")+(v===1?" kill":" kills")],
   ["level","Highest level",m=>+m.level||1,v=>"Level "+v],
-  ["dungeons","Dungeons stamped",m=>passportOf(m).length,v=>v+" of "+DUNGEONS.length],
+  ["dungeons","Dungeons stamped",dgCount,v=>v+" of "+DG_TOTAL],
   ["gear","Best geared",m=>gearScore(m)||null,v=>fmtN(v)+" gear score"]];
 const profBoard=p=>[p,p,m=>m.profs&&+m.profs[p]>0?+m.profs[p]:null,v=>v+" / 300"];
 // [[member,value,place]] best first; anyone with no number for it is left off.
@@ -7029,7 +7033,7 @@ const daysOn=m=>{const t=Date.parse(m.createdAt||"");return t?Math.max(1,Math.fl
 function titleSpecs(){
   const pl=(n,w)=>n.toLocaleString("en-AU")+" "+w+(n===1?"":"s");
   const out=[["hk","Most Wanted","Most honourable kills",REC_BOARDS[0][2],v=>pl(v,"kill"),"Guild"],
-    ["dungeons","Dungeon Crawler","Most dungeons stamped",REC_BOARDS[2][2],v=>v+" of "+DUNGEONS.length,"Guild"],
+    ["dungeons","Dungeon Crawler","Most dungeons stamped",REC_BOARDS[2][2],v=>v+" of "+DG_TOTAL,"Guild"],
     ["gear","Best Dressed","Best gear score: item level, weighted by quality",REC_BOARDS[3][2],v=>fmtN(v)+" gear score","Guild"],
     ["epics","Collector","Most epics on",m=>epicsOf(m)||null,v=>pl(v,"epic"),"Guild"],
     ["speed","Speed Demon","Most levels gained this week",m=>weekGained(m)||null,v=>"+"+pl(v,"level"),"Guild"],
@@ -8676,7 +8680,7 @@ function viewChar(coll,id){
   const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),ar=m.armory||{};
   const filledN=GEAR_ALL.filter(n=>(m.gear||{})[n]&&m.gear[n].id).length;
   const nums=[["Level",String(m.level||1)],ar.hk!==undefined?["Kills",(+ar.hk||0).toLocaleString("en-AU")]:null,
-    m.isAlt?null:["Dungeons",passportOf(m).length+" of "+DUNGEONS.length],m.isAlt&&ar.ilvl?["Item level",String(ar.ilvl)]:null,
+    m.isAlt?null:["Dungeons",dgCount(m)+" of "+DG_TOTAL],m.isAlt&&ar.ilvl?["Item level",String(ar.ilvl)]:null,
     m.isAlt?null:["Gear score",fmtN(gearScore(m))]].filter(Boolean);
   // Full-bleed profile: their armory render on their class hall, across the top of the page behind the name.
   // Only when the armory has a real render; otherwise the little card stays as the hero.
@@ -8825,9 +8829,9 @@ function trophiesOf(m){const out=[],add=(g,l,c,at,href,ic,top,why)=>out.push({g,
   for(const t of titlesEverOf(m))add(now.has(t.k)?"No.1":"Ex",now.has(t.k)?t.t:t.t,now.has(t.k)?"#f0c58c":"#a6948e",t.since,"#records",titleIcon(t.k),"crown",titleWhy(t.k));
   for(const[k,l]of FIRSTS){const f=(S.firsts||{})[k];if(f&&f.id===m.id&&!f.by)add("1st","First to "+l.replace(/^Level/,"level"),"#e6bc77",f.at,"#records",FIRST_ICON[k]||"achievement_level_"+k.slice(2),"star",FIRST_WHY[k]||"The first in the guild to reach level "+k.slice(2)+".")}
   if(+m.level>=60){const p=levelPoints(m).find(x=>x.lv===60);add("60","Level 60","#e0a862",p?new Date(p.t).toISOString():"","","classicon_"+String(m.cls||"").toLowerCase(),"star","Reached level 60, the highest level.")}
-  const pass=passportOf(m).filter(p=>Date.parse(p.at||"")).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)),all=passportOf(m).length;
-  for(const n of[10,20])if(all>=n)add(String(n),n+" dungeons stamped","#7fb6e6",pass[n-1]&&pass[n-1].at,"",n===10?"inv_misc_key_14":"inv_misc_map_01","","Cleared "+n+" different dungeons. "+all+" of "+DUNGEONS.length+" stamped so far.");
-  if(all>=DUNGEONS.length)add("All","Every dungeon stamped","#7fb6e6",pass[pass.length-1]&&pass[pass.length-1].at,"","inv_misc_head_dragon_01","crown","Cleared all "+DUNGEONS.length+" dungeons in the passport.");
+  const pass=dgCounted(passportOf(m)).filter(p=>Date.parse(p.at||"")).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)),all=dgCount(m);
+  for(const n of[10,20])if(all>=n)add(String(n),n+" dungeons stamped","#7fb6e6",pass[n-1]&&pass[n-1].at,"",n===10?"inv_misc_key_14":"inv_misc_map_01","","Cleared "+n+" different dungeons. "+all+" of "+DG_TOTAL+" stamped so far.");
+  if(all>=DG_TOTAL)add("All","Every dungeon stamped","#7fb6e6",pass[pass.length-1]&&pass[pass.length-1].at,"","inv_misc_head_dragon_01","crown","Cleared all "+DG_TOTAL+" dungeons in the passport.");
   for(const[p,v]of Object.entries(m.profs||{}))if(!CLASS_SKILLS[p]&&+v>=300)add("300","300 "+p,"#ff8000","","",PROF_ICONS[p],"","Reached 300 in "+p+", the highest skill.");
   const ep=Object.values(m.gear||{}).find(g=>g&&g.id&&+g.q>=4);if(ep)add("Epic","Wearing an epic","#b968f5","","",ep.icon||"inv_misc_gem_diamond_02","","Has an epic on"+(ep.name?": "+ep.name:"")+".");
   const j=Date.parse(m.joined||""),mo=j?Math.floor((Date.now()-j)/(30.44*864e5)):0;
@@ -8859,7 +8863,7 @@ const REC_PREV={
   hk:m=>{const a=m.armory||{};if(a.hk==null)return null;return a.hkWeek&&a.hkWeek.wk===weekKey()?+a.hkWeek.base||0:+a.hk||0},
   level:m=>{const ws=weekStartMs(),pts=levelPoints(m);let v=null;for(const p of pts)if(p.t<ws)v=p.lv;
     if(v==null){const after=pts.filter(p=>p.t>=ws);v=after.length?Math.max(1,after[0].lv-1):+m.level||1}return v},
-  dungeons:m=>{const ws=weekStartMs();return passportOf(m).filter(p=>!(Date.parse(p.at||"")>=ws)).length}};
+  dungeons:m=>{const ws=weekStartMs();return dgCounted(passportOf(m)).filter(p=>!(Date.parse(p.at||"")>=ws)).length}};
 const REC_GAP={hk:n=>fmtN(n)+(n===1?" kill":" kills"),level:n=>n+(n===1?" level":" levels"),dungeons:n=>n+(n===1?" dungeon":" dungeons"),gear:n=>fmtN(n)+" gear score"};
 let recMove=null;
 function recMoves(k,rows){const prev=REC_PREV[k];if(!prev)return null;const was=new Map(ranked(prev).map(([m,,pl])=>[m.id,pl])),mv=new Map();
