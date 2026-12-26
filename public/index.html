@@ -3898,7 +3898,7 @@ function claimBanner(){
   const free=S.members.filter(m=>!Array.isArray(m.owners));
   if(!free.length)return null;
   // One line (the jury's note, 26 Dec 2026). The pop-up behind the button explains the rest.
-  return h("section",{class:"card claim-banner","aria-labelledby":"claim-h"},
+  return h("section",{class:"card claim-banner","data-sec":"claim-banner","aria-labelledby":"claim-h"},
     h("p",{},h("b",{id:"claim-h"},"In the guild? Find yourself"),h("span",{class:"sub wide-only"}," and get your own page. No sign-up or password.")),
     h("button",{class:"btn primary sm",type:"button",onclick:()=>openLink()},h("span",{class:"wide-only"},"Claim my character"),h("span",{class:"phone-only"},"Claim")),
     h("button",{class:"btn ghost sm",type:"button",onclick:()=>{setUi({claimHide:true},true);toast("Hidden. Claim any time from a character's page.")}},"Not now"))}
@@ -4705,7 +4705,7 @@ function cardOfWeek(){
   if(why&&typeof why[1]==="string"&&why[1].trim()){const w=why[1].trim();why=[w[0].toUpperCase()+w.slice(1)+" ",...why.slice(2)]}
   if(!m){const best=S.members.map(x=>[x,weekGained(x)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];if(!best)return null;m=best[0];why=["Gained "+best[1]+(best[1]===1?" level":" levels")+" this week"]}
   const t=titlesOf(m);
-  return h("section",{class:"card cow","aria-labelledby":"cow-h",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`},
+  return h("section",{class:"card cow","data-sec":"card-of-the-week","aria-labelledby":"cow-h",style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`},
     h("div",{class:"cow-card"},flipCard(m)),
     h("div",{class:"cow-info"},
       h("span",{class:"pf-kind"},"Card of the Week"),h("h2",{id:"cow-h"},nameOf(m)),h("p",{class:"cow-why"},why),
@@ -5135,7 +5135,7 @@ function markVisit(){if(visitMarked||!S.loaded||!S.user)return;visitMarked=true;
   for(const m of S.members.filter(owns))if(!(Date.parse(m.visitedAt||"")>now-12*36e5))updateDoc(charRef(m),{visitedAt:new Date(now).toISOString()}).catch(()=>{})}
 // Page opens: each device counts once per page per day (views/<Perth day>_<page>, n). Nothing about who is kept.
 // Only pages that still exist (Today, Weekly recap and Guild level were taken off the site).
-const VIEW_PAGES={scribe:"Join with the Scribe",roster:"Roster",lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",activity:"Activity",
+const VIEW_PAGES={scribe:"Join with the Scribe",roster:"Roster",lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",activity:"Guild History",
   char:"Character pages"};
 function countView(page){
   if(!S.user||!VIEW_PAGES[page]||IS_PREVIEW)return;const day=perthDay();let seen={};
@@ -5148,6 +5148,14 @@ function countView(page){
 // The card is named from its heading. Nothing about who is kept, same as page opens.
 const SEC_PAGES={roster:1,lfg:1,raids:1,professions:1,records:1,activity:1,char:1};
 const secSlug=t=>String(t||"").toLowerCase().replace(/'s\b/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30).replace(/-$/,"");
+// Cards that have left the site, or were renamed, by page: "" hides the old count in Site Use, a name adds it to that card.
+// The saved counts stay. Site Use only reads the last 14 days, so a removed card also drops off by itself after that;
+// add it here to hide it sooner, and take it out again if a card with that name comes back.
+const SEC_OLD={
+  roster:{"records-leaders":"","guild-makeup":"","on-discord":"","raids":"","our-guild":"","claim-your-character":"claim-banner","in-the-guild-find-yourself":"claim-banner"},
+  lfg:{"good-for-you-now":""},raids:{"raid-firsts":""},records:{"best-duos":"","every-title":""},
+  activity:{"guild-growth":"","where-the-guild-plays":"","when-the-guild-plays":"","the-last-seven-days":""},
+  char:{"trophy-shelf":"trophies","raid-logs":"raids","achievements":"","stats":"","dungeon-buddies":""}};
 let secSeen=null,secObs=null,secPage="";
 function secMark(kind,key){if(!S.user||IS_PREVIEW||!key)return;const day=perthDay();
   if(!secSeen){try{secSeen=JSON.parse(localStorage.getItem("bt-sec")||"{}")}catch(e){secSeen={}}}
@@ -5155,6 +5163,8 @@ function secMark(kind,key){if(!S.user||IS_PREVIEW||!key)return;const day=perthDa
   try{localStorage.setItem("bt-sec",JSON.stringify(secSeen))}catch(e){}
   setDoc(doc(db,"views",day+"_"+id),{n:increment(1)},{merge:true}).catch(()=>{})}
 const secKey=el=>{const c=el&&el.closest&&el.closest("main section.card,main aside.card");if(!c||!secPage)return"";
+  // A card without a heading of its own, or headed with someone's name, says what it's called.
+  if(c.dataset.sec)return secPage+"-"+c.dataset.sec;
   // The heading's own words only: the "?" tip beside it (hoistNotes) isn't part of the card's name (19 Dec 2026).
   const hd=c.querySelector("h2"),cl=hd&&hd.cloneNode(true);if(cl)for(const q of cl.querySelectorAll(".qt"))q.remove();
   const sl=secSlug(cl&&cl.textContent);return sl?secPage+"-"+sl:""};
@@ -5187,6 +5197,10 @@ function sectionsTable(){const by=new Map(),days=new Set();
   // Those long cut-off names join the card whose name starts them.
   for(const[id,o]of[...by])if(o.c.length>=26){const home=[...by.values()].filter(x=>x!==o&&x.p===o.p&&o.c.startsWith(x.c+"-")).sort((a,b)=>b.c.length-a.c.length)[0];
     if(home){home.s+=o.s;home.t+=o.t;by.delete(id)}}
+  // Card of the Week used to be counted under whoever was on it.
+  const names=new Set(S.members.map(m=>secSlug(nameOf(m))));
+  for(const[id,o]of[...by]){const old=SEC_OLD[o.p]||{},to=o.c in old?old[o.c]:o.p==="roster"&&names.has(o.c)?"card-of-the-week":null;if(to===null)continue;
+    by.delete(id);if(!to)continue;const nid=o.p+"|"+to,x=by.get(nid)||{p:o.p,c:to,s:0,t:0};x.s+=o.s;x.t+=o.t;by.set(nid,x)}
   const open=!!S.ui.secOpen,head=h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(open),onclick:()=>setUi({secOpen:!open})},open?"Hide cards":"Show every card");
   if(!by.size)return h("p",{class:"small ter",style:"margin:.25rem 0 0"},"Card counts start now: which cards get looked at and pressed. Check back in a week or two.");
   const label=c=>c.replace(/-/g," ").replace(/^./,x=>x.toUpperCase());
