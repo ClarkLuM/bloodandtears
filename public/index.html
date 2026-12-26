@@ -756,7 +756,7 @@ nav.bottom{display:none}
 /* With What's new in the header too, the theme button is icon-only (its name is in its label and tooltip) */
 .theme-l{display:none}.theme-btn{min-width:2.5rem;padding-inline:.625rem}
 @media (max-width:700px){.theme-l{display:none}.theme-btn{min-width:2.5rem;padding-inline:.625rem}header.top .wrap{flex-wrap:nowrap}.hdr-tools{flex:none}}
-.claim-banner{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.25rem;border-color:var(--accent-b)}
+.claim-banner{flex-direction:row;align-items:center;gap:.5rem;padding-block:.625rem;border-color:var(--accent-b)}.claim-banner p{flex:1;min-width:0;margin:0}.claim-banner b{font-weight:600}.claim-banner .btn{flex:none}
 @media (max-width:700px){
   nav.main{display:none!important}
   nav.bottom{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:0;right:0;bottom:0;z-index:18;background:var(--sunken);border-top:1px solid var(--sep);padding:0 max(.25rem,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(.25rem,env(safe-area-inset-left,0px))}
@@ -2963,7 +2963,7 @@ main .rl-col>aside.card.gt::after{clip-path:inset(0 0 calc(100% - 2.25rem) 0)}
 :root[data-theme="light"] .parse{color:color-mix(in oklab,var(--pc) 45%,#2a1d1a);background:color-mix(in srgb,var(--pc) 16%,#fff);border-color:color-mix(in oklab,var(--pc) 60%,#2a1d1a);font-weight:700}
 :root[data-theme="light"] .nt-tag.n-epic{color:#fff}
 /* Phones: a shorter Claim box, buttons side by side, so Next Raid shows on the first screen. */
-@media (max-width:640px){.claim-banner{padding-block:.875rem;gap:.5rem}.claim-banner .sub{font-size:var(--fs-body-sm);line-height:1.125rem}.claim-banner .row{flex-wrap:nowrap;gap:.5rem}.claim-banner .row>.small{display:none}
+@media (max-width:640px){.claim-banner{padding-inline:.75rem}.claim-banner b{font-size:var(--fs-body-sm)}
   .totals .total small{white-space:nowrap;font-size:var(--fs-eyebrow)}}
 /* Podium pictures: a soft class-coloured glow while they load, then they fade in. */
 .ap-art::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity var(--dur-4);background:radial-gradient(42% 38% at 50% 46%,color-mix(in srgb,var(--cc) 38%,transparent),transparent 72%),linear-gradient(180deg,color-mix(in srgb,var(--cc) 10%,#1c1214),#120b0c)}
@@ -3214,7 +3214,6 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 .page-head.ph-art,.page-head.gh{position:relative;isolation:isolate;overflow:visible;border:0;border-image:none;border-radius:0;margin-top:-2rem;padding:2.25rem 0 2rem}
 .page-head.ph-art::after,.page-head.gh::after{content:"";position:absolute;z-index:-2;inset:0 calc(50% - 50vw) -1.25rem;border-radius:0;pointer-events:none;opacity:1;
   background:linear-gradient(90deg,rgb(15 9 8/.88),rgb(15 9 8/.62) 38%,rgb(15 9 8/.12) 72%,rgb(15 9 8/.35)),var(--art,none) center 38%/cover;-webkit-mask-image:linear-gradient(#000 48%,transparent);mask-image:linear-gradient(#000 48%,transparent)}
-.page-head.gh{--art:url(art/dungeons/ragefire.webp)}
 .page-head:is(.ph-art,.gh) h1{font-size:3rem;line-height:3.375rem;text-shadow:0 2px 16px rgb(0 0 0/.6)}
 :root:not([data-theme="light"]) .page-head:is(.ph-art,.gh) :is(.sub,.gh-week,.sk-say){color:#dccfc8}
 :root[data-theme="light"] .page-head:is(.ph-art,.gh)::after{background:linear-gradient(90deg,var(--base) 8%,color-mix(in srgb,var(--base) 78%,transparent) 45%,color-mix(in srgb,var(--base) 30%,transparent)),var(--art,none) center 38%/cover;opacity:.75}
@@ -3254,6 +3253,23 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
   .r-who{gap:.5rem}.r-ring-c{width:1.75rem;height:1.75rem}.r-ring-c b{width:1.375rem;height:1.375rem}}
 @media (max-width:640px){.page-head.gh h1{font-size:1.75rem;line-height:2.25rem;white-space:nowrap}.gh .gh-nums{order:3;flex:1 1 100%;margin:.25rem 0 0}.gh .gh-nums span{align-items:flex-start;padding:0 1rem}.gh .gh-nums span:first-child{padding-left:0}
   .gh .sk-say{order:3;flex:1 1 100%}}
+/* The Roster's opening (Clark's pick, 26 Dec 2026): the guild's level 60s in front of a burning battlefield. Each deploy
+   makes the picture (tools/thumbs/lineup.mjs). The first screen and the live page are the same height, so nothing moves
+   when the guild lands. On computers the group stands on the right, so the shading is measured from that side. */
+.page-head.gh{--art:url(art/lineup.webp?v=__BUILD__);box-sizing:border-box;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:1.25rem;min-height:23rem;padding:3.25rem 0 1rem}
+.page-head.gh h1{font-size:3.125rem;line-height:3.5rem}.gh .gh-week{max-width:22rem;text-wrap:pretty}
+.gh .gh-nums,.gh .gh-acts{margin-left:5.625rem}.gh .gh-nums span:first-child{padding-left:0}
+.page-head.gh::after,:root[data-theme="light"] .page-head.gh::after{opacity:1;background:linear-gradient(270deg,transparent 44rem,color-mix(in srgb,var(--base) 62%,transparent) 53rem,var(--base) 67rem),var(--art) right top/auto 100% no-repeat;-webkit-mask-image:linear-gradient(#000 66%,transparent);mask-image:linear-gradient(#000 66%,transparent)}
+/* Tablets: the picture slides off to the right, so the words don't sit on anyone's face. */
+@media (min-width:641px) and (max-width:1149px){.page-head.gh::after,:root[data-theme="light"] .page-head.gh::after{background:linear-gradient(90deg,var(--base) 24rem,color-mix(in srgb,var(--base) 62%,transparent) 30rem,transparent 38rem),var(--art) right -11rem top/auto 100% no-repeat}}
+@media (min-width:1921px){.page-head.gh::after{right:calc(50% - 60rem);-webkit-mask-image:linear-gradient(#000 66%,transparent),linear-gradient(270deg,transparent,#000 16rem);mask-image:linear-gradient(#000 66%,transparent),linear-gradient(270deg,transparent,#000 16rem);-webkit-mask-composite:source-in;mask-composite:intersect}}
+@media (max-width:640px){
+  .page-head.gh{--art:url(art/lineup-sm.webp?v=__BUILD__);flex-direction:row;align-items:center;align-content:space-between;justify-content:space-between;gap:.375rem .75rem;min-height:max(17rem,74vw);padding:1.5rem 0 0}
+  .page-head.gh h1{font-size:1.75rem;line-height:2.25rem}.page-head.gh h1,:root[data-theme="light"] .page-head.gh h1{color:#f6ece4;text-shadow:0 1px 10px rgb(0 0 0/.85)}
+  .gh .gh-nums,.gh .gh-acts{margin-left:0}.gh .gh-nums{justify-content:space-between;text-shadow:0 1px 3px var(--base),0 0 12px var(--base)}
+  .page-head.gh::after,:root[data-theme="light"] .page-head.gh::after{bottom:-.5rem;background:linear-gradient(rgb(15 9 8/.5),transparent 30%),linear-gradient(transparent 58%,color-mix(in srgb,var(--base) 80%,transparent) 84%),var(--art) center top/cover;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}}
+@media (max-width:380px){.page-head.gh h1{font-size:1.5rem;line-height:2rem}}
+.skel.other .page-head.gh{min-height:0;padding:2.25rem 0 2rem}
 /* One ornate frame in the side column (Next Raid). The rest get a plain line; on one-column screens the Guild Feed has it. */
 @media (min-width:1200px){main .roster-layout>.rl-col:nth-child(2)>.card:not(.rs-raid)::before,main .roster-layout>.rl-col:nth-child(2)>.card:not(.rs-raid)::after{content:none!important}}
 @media (max-width:1199px){main .roster-layout>.rl-col:nth-child(2)>.card:not([aria-labelledby="feed-h"])::before,main .roster-layout>.rl-col:nth-child(2)>.card:not([aria-labelledby="feed-h"])::after{content:none!important}}
@@ -3499,7 +3515,7 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 @media (hover:hover) and (pointer:fine){main details>summary:hover{color:var(--accent-text)}:is(.tt-cell,.gslot,.sb-tab):hover{filter:brightness(1.18)}.og-pic:hover{border-color:var(--gilt)}}
 /* Light mode: green item names and class-coloured names read clearly on the darker parchment boxes. */
 :root[data-theme="light"]{--q2:#226a0e}
-:root[data-theme="light"] .gh .gh-nums{padding:.5rem 0;border-radius:var(--r-lg);background:color-mix(in srgb,var(--base) 78%,transparent)}:root[data-theme="light"] .gh .gh-nums span{color:var(--text)}
+:root[data-theme="light"] .gh .gh-nums{padding:.5rem .75rem;border-radius:var(--r-lg);background:color-mix(in srgb,var(--base) 78%,transparent)}:root[data-theme="light"] .gh .gh-nums span{color:var(--text)}
 /* The Roster in two groups, 60s then levelling (Clark's pick, 25 Dec 2026): everyone cut out of their armory picture on their
    class colour, the 60s edged in gold. Two columns on computers, one on phones. */
 .roster-t .r-lvh.r-group>td{padding:0;font:400 1.625rem/1.3 var(--display);color:var(--gold-hi);letter-spacing:0;text-transform:none}
@@ -3874,12 +3890,11 @@ function claimBanner(){
   if(me()||!S.user||S.ui.claimHide)return null;
   const free=S.members.filter(m=>!Array.isArray(m.owners));
   if(!free.length)return null;
+  // One line (the jury's note, 26 Dec 2026). The pop-up behind the button explains the rest.
   return h("section",{class:"card claim-banner","aria-labelledby":"claim-h"},
-    h("div",{style:"display:flex;flex-direction:column;gap:2px;min-width:0"},h("h2",{id:"claim-h",style:"font-size:1.1875rem;line-height:1.625rem"},"In the Guild? Find Yourself"),
-      h("span",{class:"sub wide-only"},"You're already on the roster. Tap your name and this device becomes yours: your own page, your raid nights and your dungeon stamps. No sign-up or password."),
-      h("span",{class:"sub phone-only"},"You're already on here. Tap your name to get your own page. No sign-up or password.")),
-    h("div",{class:"row"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character"),isOfficer()?h("button",{class:"btn",onclick:()=>openEdit(null,{self:true})},"Not listed? Add it"):h("span",{class:"small ter",style:"align-self:center"},"Not listed? New guildies show up within the hour."),
-      h("button",{class:"btn ghost",type:"button",onclick:()=>{setUi({claimHide:true},true);toast("Hidden. Claim any time from a character's page.")}},"Not now")))}
+    h("p",{},h("b",{id:"claim-h"},"In the guild? Find yourself"),h("span",{class:"sub wide-only"}," and get your own page. No sign-up or password.")),
+    h("button",{class:"btn primary sm",type:"button",onclick:()=>openLink()},h("span",{class:"wide-only"},"Claim my character"),h("span",{class:"phone-only"},"Claim")),
+    h("button",{class:"btn ghost sm",type:"button",onclick:()=>{setUi({claimHide:true},true);toast("Hidden. Claim any time from a character's page.")}},"Not now"))}
 const charLink=m=>h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m));
 // A name with a small class icon in front, for lists that otherwise show bare names (feed lines, title holders).
 const nameTag=(m,txt)=>h("span",{class:"nt-ic"},classIcon(m.cls),txt||charLink(m));
@@ -4084,6 +4099,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-26","The level 60s, front and centre","The Roster now opens on everyone at level 60, lined up together. Hit 60 and you're in the picture the next time the site is updated.","#roster"],
   ["2026-12-26","One style, every page","Tabs, buttons and labels now match the passport and spellbook, with a gold line and a diamond on the open tab. Raids gets a wax seal for every boss the guild has killed, and the top three on Records get gold, silver and bronze coins.","#raids"],
   ["2026-12-26","Search and sort Dungeons","Find a dungeon by its name, nickname, level, boss or a drop you're after. Sort the list by level, A to Z, or how many guildies still need it.","#lfg"],
   ["2026-12-26","A spellbook that fits","Rogues don't have many abilities, so on computers their spellbook is now a smaller book that looks full. The screen also stays still when you change its tabs.","#roster"],
