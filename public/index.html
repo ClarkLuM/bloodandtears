@@ -32,13 +32,16 @@ function btAsk(project,token,path){const[page,coll,id]=path.split("/"),rows=!pag
   const get=async(p,o)=>{const x=await fetch("https://firestore.googleapis.com/v1/projects/"+project+"/databases/(default)/documents"+p+(p.includes("?")?"&":"?")+"%24httpHeaders="+encodeURIComponent("Authorization:Bearer "+token+"\r\n"),o);if(!x.ok)throw new Error(String(x.status));return x.json()};
   const post=(p,b)=>get(p,{method:"POST",body:JSON.stringify(b)}),root="projects/"+project+"/databases/(default)/documents/guild/";
   // The small guild documents this page is drawn from, so it's drawn once and doesn't jump as each one lands.
-  const docs=post(":batchGet",{documents:["roster","info","officers","raidhelper",...rows?[]:["titles","streaks","firsts",...{raids:["raidhelperPast","rhArt","discordLinks","wcl","scribe"],records:["wcl","records","recaps"],char:["wcl"]}[page]||[]]].map(d=>root+d)});
-  // Dungeon counts lean on the guild scribe's notes. All of them but the zones, which are most of its size: those come with the live connection.
-  const notes=page==="char"||page==="records"?post(":batchGet",{documents:[root+"scribe"],mask:{fieldPaths:["at","by","up","members","stamps","clears","runs","kills","loot","events","raids","days","hours"]}}).catch(()=>[]):[];
+  const small=l=>post(":batchGet",{documents:l.map(d=>root+d)});
+  // What the picture at the top of a raid page is drawn from. It comes by itself, ahead of everything else (raidFirst).
+  const top=page==="raids"?small(["raidhelper","rhArt",...coll==="rh"?["raidhelperPast"]:[]]):null;
+  const docs=small(["roster","info","officers",...top?[]:["raidhelper"],...rows?[]:["titles","streaks","firsts",...{raids:[...coll==="rh"?[]:["raidhelperPast"],"discordLinks","wcl"],records:["wcl","records","recaps"],char:["wcl"]}[page]||[]]]);
+  // Dungeon counts and raid nights lean on the guild scribe's notes. All of them but the zones, which are most of its size: those come with the live connection.
+  const notes=page==="char"||page==="records"||page==="raids"?post(":batchGet",{documents:[root+"scribe"],mask:{fieldPaths:["at","by","up","members","stamps","clears","runs","kills","loot","events","raids","days","hours"]}}).catch(()=>[]):[];
   const list=f=>post(":runQuery",{structuredQuery:{from:[{collectionId:"members"}],select:{fields:f.map(fieldPath=>({fieldPath}))}}}).then(l=>l.filter(x=>x.document).map(x=>x.document));
   const whole=id=>get("/members/"+encodeURIComponent(id)),one=page==="char"&&coll==="members"&&id?whole(decodeURIComponent(id)).catch(()=>null):null;
   const look=rows?list(FIELDS):null,full=list([...FIELDS,...MORE]);
-  for(const x of[docs,look,full])if(x)x.catch(()=>{});return{look,docs,notes,full,whole,one}}
+  for(const x of[top,docs,look,full])if(x)x.catch(()=>{});return{look,top,docs,notes,full,whole,one}}
 // A first visit signs in and asks for the guild right here, before the rest of the page and Google's scripts have arrived.
 // Signing in is one plain request, and its answer is left where Firebase looks for a signed-in device, so it carries on
 // with that same ID. Anyone who's been before (or has a Firebase sign-in saved) skips this and starts the usual way, and so does a copy run for testing.
@@ -3612,15 +3615,27 @@ window.btBuild="__BUILD__";
 try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.parse(localStorage.getItem("bt-pages")||"{}")[k];
   // Only a copy saved by this same version of the site: after an update, an old copy could flash the old layout.
   if(pg&&pg.html&&Date.now()-pg.at<14*864e5&&pg.b===window.btBuild){const a=document.getElementById("app");a.innerHTML=pg.html;a.classList.remove("skel")}}catch(e){}
-// No saved copy, and it isn't the Roster: the first screen says which page is on its way.
-(()=>{const a=document.getElementById("app");if(!a.classList.contains("skel"))return;const k=(location.hash.slice(1)||"roster").split("/")[0],
-  t={roster:"Blood and Tears",cards:"Blood and Tears",lfg:"Dungeons",raids:"Raids",records:"Records",professions:"Professions",history:"Guild History",activity:"Guild History",char:"",scribe:""}[k];
-  if(t!=="Blood and Tears"&&t!=null){a.classList.add("other");a.querySelector("h1").textContent=t||"Blood and Tears"}
-  // Its picture starts loading now, not once the guild data is in. The same ones as pageHead() uses.
-  const art={lfg:"blackfathom",raids:"onyxia",records:"spire",professions:"dalaran",history:"lordaeron",activity:"lordaeron",scribe:"excavation"}[k];
-  if(art&&!location.hash.includes("/"))a.querySelector(".page-head").style.setProperty("--art","url(art/dungeons/"+art+".webp)");
-  if(k==="char"){a.classList.add("ch-wait");const l=document.createElement("link");l.rel="preconnect";l.href="https://render.worldofwarcraft.com";document.head.append(l)}
-  const on=a.querySelectorAll('nav a[href="#'+(k==="professions"?"records":t==null||k==="cards"?"roster":k)+'"]');for(const x of on)x.setAttribute("aria-current","page")})();
+// Each page's banner: its picture, title and line. pageHead() draws the live page's from the same list.
+window.btHeads={lfg:["blackfathom","Dungeons","Open one to see who's in range, who's been and what drops."],raids:["onyxia","Raids","Raids posted with Raid Helper in Discord, and who's coming."],
+  records:["spire","Records","Who's top of the guild, straight from the armory."],professions:["dalaran","Professions","Who to whisper for crafts and mats."],history:["lordaeron","Guild History","Everything the site has seen, newest first."],
+  scribe:["excavation","Join with the Scribe","The Scribe is our guild's own addon. It notes who's on, dungeon runs, drops and recipes, and the site fills itself in from that."]};btHeads.activity=btHeads.history;
+// No saved copy, and it isn't the Roster: the first screen shows the top of the page that's on its way, the same size and with
+// the same picture as the live one, so the picture is there from the start and nothing moves when the guild lands.
+(()=>{const a=document.getElementById("app");if(!a.classList.contains("skel"))return;const[k,sub,id]=(location.hash.slice(1)||"roster").split("?")[0].split("/"),
+  hd=btHeads[k],old=a.querySelector(".page-head"),say='<p class="sk-say">Gathering the guild…</p>';
+  // A raid night's address says which raid it was. The rest of the raid pages find out in a moment (viewRaidFirst): the Raids page
+  // keeps the next raid's picture its full size until then, so the rows below don't get pushed down when it comes.
+  const night=k==="raids"&&sub==="day"&&{onyxiaslair:["onyxia","Onyxia's Lair"],barrowdeeps:["barrow","Barrow Deeps"],hyjalsummit:["hyjal","Hyjal Summit"]}[(id||"").split("-").pop()];
+  if(night)old.outerHTML='<div class="rn-page"><section class="card rn-card"><div class="rn-hero" style="--art:url(art/dungeons/'+night[0]+'.webp)"><div class="rn-hero-in"><span class="btn ghost sm cal-back">‹ Back to raids</span><h1>'+night[1]+'</h1><p class="rn-when sk-say">Gathering the guild…</p><p class="small" style="margin:0">&nbsp;</p></div></div></section></div>';
+  else if(k==="raids"&&!sub)old.outerHTML='<div class="page-head rx"><div class="rx-pic" style="--art:none"></div><h1><img src="logo.svg" alt="" width="32" height="32">Raids</h1><section class="rx-next"><p class="sk-say">Gathering the guild…</p></section></div>';
+  else if(hd&&!(k==="raids"&&sub==="rh"))old.outerHTML='<div class="page-head ph-logo ph-art" style="--art:url(art/dungeons/'+hd[0]+'.webp)"><div class="ph-id"><img class="ph-mark" src="logo.svg" alt="" width="56" height="56"><div>'+(k==="professions"?'<span class="ph-back">‹ Records</span>':"")+'<h1>'+hd[1]+'</h1><p class="sub">'+hd[2]+'</p></div></div></div>'+say;
+  else if(k==="raids"||k==="char"){if(k==="raids")a.querySelector(".sk-rows").style.visibility="hidden";a.classList.add("other");old.querySelector("h1").textContent=k==="raids"?"Raids":""}
+  if(k==="char"){a.classList.add("ch-wait");const l=document.createElement("link");l.rel="preconnect";l.href="https://render.worldofwarcraft.com";document.head.append(l);
+    // On a phone the small copy of their armory picture comes from this site, so it doesn't have to wait for anything else.
+    if((sub==="members"||sub==="alts")&&matchMedia("(max-width:640px)").matches){window.btThumbs=fetch("thumbs/index.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
+      btThumbs.then(d=>{const t=d&&d[sub+"/"+id],m=a.querySelector("main");if(!t||!/^[\w-]+\.webp$/.test(t.f||"")||!a.classList.contains("skel")||a.querySelector(".ch-bleed"))return;
+        const b=document.createElement("div");b.className="ch-bleed me";b.append(document.createElement("b"));const bg=/^(dungeons|halls)\/[a-z-]+$/.test(t.b||"")?t.b+(t.b[0]==="h"?"-sm":""):"";b.style.setProperty("--bl-bg",bg?"url(art/"+bg+".webp)":"none");b.style.setProperty("--bl-sm",'url("thumbs/'+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000)+'")');m.classList.add("ch-page");m.prepend(b)})}}
+  const on=a.querySelectorAll('nav a[href="#'+(k==="professions"?"records":!hd||k==="history"||k==="activity"||k==="scribe"?k==="raids"?k:"roster":k)+'"]');for(const x of on)x.setAttribute("aria-current","page")})();
 setTimeout(()=>{for(const p of document.querySelectorAll(".sk-say"))p.textContent="Still loading. This can take a little while on a slow connection."},10000);
 // No signal, or the scripts are blocked: the page itself never starts. Say so with a button instead of spinning forever.
 function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;const d=document.createElement("div");
@@ -3899,7 +3914,7 @@ const picFallback=alt=>e=>{const im=e.target;if(alt&&im.src!==alt&&!im.dataset.f
 // only used while it matches the character's armory picture and last armory update; otherwise the full picture shows.
 // The list is fetched straight away, so it's usually here before the characters are.
 let THUMBS=null;
-const thumbsIn=fetch("thumbs/index.json").then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{THUMBS=d&&typeof d==="object"?d:{};if(typeof schedule==="function")schedule()});
+const thumbsIn=(window.btThumbs||fetch("thumbs/index.json").then(r=>r.ok?r.json():{}).catch(()=>({}))).then(d=>{THUMBS=d&&typeof d==="object"?d:{};if(typeof schedule==="function")schedule()});
 function thumbOf(m){
   if(!THUMBS)return"";
   const a=m&&m.armory||{},t=THUMBS[(m.isAlt?"alts/":"members/")+m.id];
@@ -4224,8 +4239,8 @@ const previewStrip=()=>RAID_TEST?h("div",{class:"preview-strip",role:"note"},h("
 
 // The banner across the top of a page: game art behind the crest, the title and a line about it. A page can add a way
 // back above its title, and figures on the right (the Roster's guild numbers use the same look).
-const pageHead=(art,title,sub,back,figs)=>h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/"+art+".webp)"},
-  h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},back||null,h("h1",{},title),h("p",{class:"sub"},sub))),figs||null);
+const pageHead=(k,back,figs)=>{const[art,title,sub]=btHeads[k];return h("div",{class:"page-head ph-logo ph-art",style:"--art:url(art/dungeons/"+art+".webp)"},
+  h("div",{class:"ph-id"},h("img",{class:"ph-mark",src:"logo.svg",alt:"",width:"56",height:"56"}),h("div",{},back||null,h("h1",{},title),h("p",{class:"sub"},sub))),figs||null)};
 
 /* ---------- header ---------- */
 function header(page){
@@ -6408,7 +6423,7 @@ async function loadWidget(){
 // out in game and on Discord.
 function viewLfg(){
   const my=me();
-  return[pageHead("blackfathom","Dungeons","Open one to see who's in range, who's been and what drops."),
+  return[pageHead("lfg"),
     rangeBoard()]}
 // Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
 // ones where the most guildies in range still need the stamp (somewhere you can help), then the
@@ -6836,7 +6851,7 @@ function hallOfTitles(inner){
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"hot-h"},"Every Title"),h("span",{class:"small ter"},held+" of "+l.length+" held")),body)}
 // Guild History's heading. #history, #activity and old #activity/... links all open it (route()).
 function actHead(){
-  return pageHead("lordaeron","Guild History","Everything the site has seen, newest first.")}
+  return pageHead("history")}
 // Activity was trimmed on 21 Dec 2026 (Clark, from the card counts): Guild Growth, Where and When and The Last Seven
 // Days went, and Activity left the menu. Guild History stays, opened from the Roster's feed and the news strip.
 // wherePlays() and whenWePlay() are kept below, unused, in case the map or the hours come back somewhere else.
@@ -6901,7 +6916,7 @@ const menuMq=matchMedia("(min-width:1000px) and (min-height:500px)"),menuH=()=>{
 const beforePaint=f=>queueMicrotask(f);
 const stayInView=c=>{c.style.cssText="position:sticky;align-self:start;top:"+Math.min(menuH()+16,innerHeight-c.offsetHeight-24)+"px"};
 function viewRecords(){
-  return[pageHead("spire","Records","Who's top of the guild, straight from the armory."),
+  return[pageHead("records"),
     // The way in to Professions, which has no tab of its own.
     pageRow("professions","Need something made?","Find a crafter."),
     // The Leaderboards first with This Week under them (left on a computer, first on a phone); the Podium tops the right column,
@@ -7279,7 +7294,7 @@ function viewProfessions(){
     h("ul",{class:"pfc-grid"},[...GATHERING,...PRIMARY.filter(p=>!GATHERING.includes(p)),...SECONDARY].map(card)),
     whereFrom((missing.length?"Nobody has "+missing.join(", ")+" yet. ":"")+"Skills come from the armory. Medals go to the top three; the wooden spoon to the lowest, once there are four."));
   // The finder first, then Who Has What (two columns of professions on computers).
-  return[pageHead("dalaran","Professions","Who to whisper for crafts and mats.",h("a",{class:"ph-back",href:"#records"},"‹ Records")),
+  return[pageHead("professions",h("a",{class:"ph-back",href:"#records"},"‹ Records")),
     h("div",{class:"pf-two"},recipeFinder(),whoHas)]}
 
 /* ---------- Raids ---------- */
@@ -7405,7 +7420,7 @@ function viewRaids(){
   const lootRaids=RAIDS.map(r=>r[0]).filter(raidHasLoot);
   const lootCard=lootRaids.length?h("section",{class:"card","aria-labelledby":"rl-h",style:"gap:.75rem"},h("h2",{id:"rl-h"},"Raid Loot"),
       lootRaids.map(n=>h("div",{id:"rl-"+n.replace(/\W+/g,"-"),class:"rl-raid"},h("h3",{},n),dungeonLoot(n)))):null;
-  return[raidOpening()||pageHead("onyxia","Raids","Raids posted with Raid Helper in Discord, and who's coming.",null,raidNumbers()),
+  return[raidOpening()||pageHead("raids",null,raidNumbers()),
     raidsCard(),
     raidTabs(tab),
     tab==="ready"?h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
@@ -8070,6 +8085,18 @@ function viewDayRaid(key){const back=h("a",{class:"btn ghost sm cal-back",href:"
   const R=knownRaid(r.name),t=r.logs.length?Math.min(...r.logs.map(x=>x.start)):r.t,going=r.ids.map(memberById).filter(Boolean).map(m=>({m,role:ROLES.includes(m.role)?m.role:"DPS"}));
   const logs=r.logs.length?wclRaidCard(t,true,r.name):null;
   return[raidPage({R,t,g:{going,maybe:[],bench:[],no:[],scribe:String(key).startsWith("w-")?"log":r.logs.length?"both":true},back,logs,art:dgArt(r.name),title:r.name,sub:""})].filter(Boolean)}
+// The picture across the top of a raid night: which raid, its name and when. More lines can go under that.
+const raidHero=({R,t,art,back,title,sub},...more)=>h("div",{class:"rn-hero",style:art?`--art:url(${art})`:null},h("div",{class:"rn-hero-in"},back,
+  (x=>x?h("span",{class:"rr-eyebrow"},x):null)([R[0]&&R[0]!==title?R[0]:"",sub,t<Date.now()-3*36e5?"":untilText(t)].filter(Boolean).join(" · ")),h("h1",{},title),
+  h("p",{class:"rn-when"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)),inPerth()?null:h("span",{class:"small",style:"color:var(--sec)"}," your time ("+ownClockIn(t,"Australia/Perth")+" Perth)")),more));
+// A first visit to the raids: the top of the page, drawn from the Raid Helper events alone while everyone else is still coming.
+function viewRaidFirst(){const[,p,id]=location.hash.slice(1).split("/");
+  if(!p)return raidOpening(true);if(p!=="rh")return null;
+  const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);if(!e)return null;
+  const R=rhRaid(e),art=rhArt(e)||(R?dgArt(R[0]):"");
+  return h("div",{class:"rn-page"},h("section",{class:"card rn-card"},raidHero({R:R||[e.title,0],t:e.start*1000,art,back:h("span",{class:"btn ghost sm cal-back"},"‹ Back to raids"),title:e.title,sub:e.leader?"led by "+e.leader:""},
+    // The place of the line or button that comes with the rest.
+    e.start*1000>Date.now()&&rhUrlOf(e)?h("span",{class:"btn",style:"width:fit-content;visibility:hidden"},"Sign up"):h("p",{class:"small",style:"margin:0"},"\u00a0"))))}
 function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=pic||(R&&R[0]?dgArt(R[0]):""),want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
   // Who's coming, in the Raid Sign-ups look: the N/size counter with role slots, then each role's list, Maybe, Bench and the class mix.
   const size=R[1]||10,have={},inn=[],over=[];for(const r of ROLES)have[r]=0;
@@ -8086,13 +8113,11 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
     return h("div",{class:"rsu-g",style:"--rc:"+ROLE_COL[r]},h("h3",{},ic(r),r==="DPS"?"DPS":r+"s",h("span",{class:"small ter"}," "+l.length+(tl.want[r]&&!done?" of "+tl.want[r]:""))),
       l.length?h("ul",{class:"rsu-list"},l.map(row)):h("p",{class:"small ter",style:"margin:0"},"Nobody yet"))});
   const extra=(lbl,sub,l)=>l.length?h("div",{class:"rsu-g"},h("h3",{},lbl,h("span",{class:"small ter"}," "+sub)),h("ul",{class:"rsu-list"},l.map(row))):null;
-  return h("div",{class:"rn-page"+(done?" rn-done":"")},h("section",{class:"card rn-card"},h("div",{class:"rn-hero",style:art?`--art:url(${art})`:null},h("div",{class:"rn-hero-in"},back,
-      (x=>x?h("span",{class:"rr-eyebrow"},x):null)([R[0]&&R[0]!==title?R[0]:"",sub,over3?"":untilText(t)].filter(Boolean).join(" · ")),h("h1",{},title),
-      h("p",{class:"rn-when"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)),inPerth()?null:h("span",{class:"small",style:"color:var(--sec)"}," your time ("+ownClockIn(t,"Australia/Perth")+" Perth)")),
+  return h("div",{class:"rn-page"+(done?" rn-done":"")},h("section",{class:"card rn-card"},raidHero({R,t,art,back,title,sub},
       note&&!done?h("p",{class:"rn-note"},note):null,
       // Before the night, Who's Coming right below has the numbers.
       done?h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},g.going.length+(g.going.length===1?" guildie":" guildies")),nightDown?" · "+nightDown+" of "+Math.max(nightDown,nb.total)+(nb.total===1?" boss":" bosses")+" down":""):null,
-      acts)),
+      acts),
     logs||null,
     h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},g.scribe?"Who Came":done?"Who Signed Up":"Who's Coming"),
       done?null:h("div",{class:"rsu-fill"},h("p",{class:"rsu-fill-n"},h("b",{},inn.length+"/"+size),
@@ -8215,17 +8240,19 @@ function livingArt(k){const sm=matchMedia("(max-width:760px)").matches,src=`art/
   else requestAnimationFrame(()=>{if(liveV.src&&liveV.isConnected)liveV.play().catch(()=>{})});
   return liveV}
 const raidUp=()=>((S.raidHelper||{}).events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).sort((a,b)=>a.start-b.start)[0];
-function raidOpening(){
+function raidOpening(first){
   const e=raidUp();if(!e)return null;
   const t=e.start*1000,R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),L=R&&LIVING[R[0]],k=L&&L[0],art=k?`art/living/${k}.webp`:rhArt(e);if(!art)return null;
   const d=Math.round((t-Date.now())/864e5),until=startsIn(t)||"In "+d+" days";
-  return h("div",{class:"page-head rx",style:`--art:url(${art})`+(k?`;--art-sm:url(art/living/${k}-sm.webp);--pos:${L[1]};--pos-sm:${L[2]}`:"")},h("div",{class:"rx-pic","aria-hidden":"true"},k?livingArt(k):null),
+  return h("div",{class:"page-head rx",style:`--art:url(${art})`+(k?`;--art-sm:url(art/living/${k}-sm.webp);--pos:${L[1]};--pos-sm:${L[2]}`:"")},h("div",{class:"rx-pic","aria-hidden":"true"},k&&!first?livingArt(k):null),
     h("h1",{},h("img",{src:"logo.svg",alt:"",width:"32",height:"32"}),"Raids"),
     h("section",{class:"rx-next","aria-labelledby":"rx-h"},h("p",{class:"rx-when"},until),h("h2",{id:"rx-h"},h("a",{href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true}},e.title)),
       h("p",{class:"rx-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)+(inPerth()?"":" your time"),h("i",{}," · "),h("span",{style:"white-space:nowrap"},g.going.length+(R&&R[1]?" of "+R[1]:"")+" signed up")),
       R?h("p",{class:"cal-roles rx-roles"},ROLES.filter(r=>R[2][r]).map(r=>{const n=g.going.filter(x=>x.role===r).length;return h("span",{class:"cal-role"+(n<R[2][r]?" short":" ok"),title:n+" of "+R[2][r]+" "+(r==="DPS"?"DPS":r.toLowerCase()+"s")},ic(r),h("b",{},n+"/"+R[2][r]))})):null,
       h("div",{class:"rx-acts"},u?h("a",{class:"btn primary",href:u,target:"_blank",rel:"noopener"},"Sign up in Discord ↗"):null,h("a",{class:"btn",href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true}},"Who's coming"))),
-    raidNumbers())}
+    // The moving picture waits for the live page too: it's big, and would hold up the rest of the guild.
+    // Not counted yet: their place is kept, so the words above don't move when the numbers land.
+    first?h("p",{class:"ph-figs",style:"visibility:hidden"},["Raids run","Bosses down","Raiders"].map(x=>h("span",{},h("b",{},"0")," "+x))):raidNumbers())}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
   const ppl=new Set(past.flatMap(r=>r.ids)),kills=wclReports().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
   const bs=RAIDS.map(([n])=>wclBosses(n)),down=bs.reduce((n,b)=>n+b.down,0),total=bs.reduce((n,b)=>n+b.total,0);
@@ -8682,7 +8709,7 @@ function viewScribe(){const m=me(),can=isOfficer()||isScribe(),asked=m&&(S.scrib
     h("div",{},h("button",{type:"button",class:"btn sm ghost",disabled:busy,onclick:()=>askScribe(m,true)},"Cancel"))];
   else third=[h("p",{},"Want your own notes to go straight to the site? Ask once, and when an officer says yes you can set it up here."),
     h("div",{},h("button",{type:"button",class:"btn",disabled:busy,onclick:()=>askScribe(m)},busy?"Asking…":"Ask to upload as "+nameOf(m)))];
-  return[pageHead("excavation","Join with the Scribe","The Scribe is our guild's own addon. It notes who's on, dungeon runs, drops and recipes, and the site fills itself in from that."),
+  return[pageHead("scribe"),
     h("div",{class:"sj-cols"},h("section",{class:"card sj","aria-label":"How to join"},h("ol",{class:"sj-list"},
       step(1,"Get the addon",h("p",{},"In the CurseForge app, search for ",h("b",{},"Blood and Tears Scribe")," and press Install."),
         h("div",{},h("a",{class:"btn primary",href:SCRIBE_CF,target:"_blank",rel:"noopener"},"Get it on CurseForge"))),
@@ -8799,6 +8826,12 @@ async function copyCharLink(m){const u=charLinkUrl(m);try{await navigator.clipbo
 // An address that leads nowhere: what happened, and the way back.
 const lostPage=(art,title,text,href,label)=>h("section",{class:"lost",style:`--art:url("art/dungeons/${art}.webp")`},h("img",{src:"logo.svg",alt:"",width:"64",height:"64"}),h("h1",{},title),h("p",{},text),h("a",{class:"btn primary",href},label));
 const viewLost=()=>[lostPage("shapers","You took a wrong turn","There's no page at this address. The link may be old, or missing a letter.","#roster","Back to the Roster")];
+const chBleed=m=>{const rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),ban=bannerOf(m);if(!real&&!ban)return null;const bg=heroBg(m);
+  return h("div",{class:"ch-bleed"+(real?" me":""),"aria-hidden":"true",style:`--cc:${CLASSES[m.cls]||"#bfaea9"};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:${real?`url("${heroPic(m)}")`:"none"};--bl-lg:${real?`url("${charPic(m,"render")}")`:"none"}`},h("b"))};
+// A first visit straight to someone's page: their picture and name, while everything it's compared with is still coming.
+function viewCharFirst(m){const bleed=chBleed(m);if(!bleed)return null;const main=document.querySelector("#app main");main.classList.add("ch-page");if(CLASSES[m.cls])main.style.setProperty("--pcc",CLASSES[m.cls]);
+  return[bleed,h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("span",{class:"btn ghost sm cal-back back-link"},"‹ Back to roster")),
+    h("div",{class:"ch-hero"},h("div",{style:"display:flex;flex-direction:column;gap:.25rem;min-width:0"},h("div",{class:"ch-h1"},h("h1",{},h("span",{class:"ch-nm"},nameOf(m)))),h("p",{class:"sub ch-sub"},m.cls?classIcon(m.cls):null,[classLine(m),roleText(m)].filter(Boolean).join(" · "))))))]}
 function viewChar(coll,id){
   const m=coll==="alts"?altById(id):memberById(id);
   if(!m)return[lostPage("lordaeron","Nobody here by that name","They may have left the guild, or asked to be taken off the site.","#roster","Back to the Roster")];
@@ -8844,8 +8877,7 @@ function viewChar(coll,id){
   // Full-bleed profile: their armory render on their class hall, across the top of the page behind the name.
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   // A banner they picked (Dress up your page) replaces the class hall, and shows even without an armory render.
-  const bleed=(()=>{const rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),ban=bannerOf(m);if(!real&&!ban)return null;const bg=heroBg(m);
-    return h("div",{class:"ch-bleed"+(real?" me":""),"aria-hidden":"true",style:`--cc:${cc};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:${real?`url("${heroPic(m)}")`:"none"};--bl-lg:${real?`url("${charPic(m,"render")}")`:"none"}`},h("b"))})();
+  const bleed=chBleed(m);
   const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"btn ghost sm cal-back back-link"},"‹ Back to roster"),mineSwitch(m)),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
@@ -9930,6 +9962,7 @@ function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
 // Live, each page's own part of this script is a separate file (tools/minify/split.mjs swaps the line below). Until a page's
 // part is here, what's on the screen stays up. A part that's gone means the site has been updated since: start again.
 const partReady=()=>true;
+const partIn=async()=>{};
 const partWait=p=>{const at=location.hash;partGo(p.then(()=>{if(location.hash===at)render()}))};
 const partGo=p=>p.catch(e=>{console.warn("Part",e);let t=0;try{t=+sessionStorage.getItem("bt-part")||0;sessionStorage.setItem("bt-part",Date.now())}catch(_){}
   if(navigator.onLine&&Date.now()-t>3e4)location.reload();else toast("Couldn't load that. Check your internet, then try again.")});
@@ -10039,13 +10072,16 @@ const GUILD_DOCS={officers:d=>S.officers=d,roster:d=>S.guildRoster=d,info:d=>S.g
   rhArt:d=>S.rhArt=d||{},discordLinks:d=>S.discordLinks=d||{},wcl:d=>S.wcl=d,scribe:d=>S.scribe=d,streaks:d=>S.streaks=d,titles:d=>S.titlesDoc=d,recaps:d=>S.recapWeeks=d&&d.weeks||{},records:d=>S.recDays=d&&d.days||{},
   firsts:d=>{d=d||{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true}},docSeen=new Set();
 const guildDoc=(name,failed)=>S.unsub.push(onSnapshot(doc(db,"guild",name),snap=>{const d=snap.exists()?snap.data():null;if(d)docSeen.add(name);GUILD_DOCS[name](d);schedule()},failed||(()=>{})));
-async function firstLook(once){try{const{look,docs,notes,full,whole,one}=window.btEarly||btAsk(firebaseConfig.projectId,await S.user.getIdToken(),location.hash.slice(1).split("?")[0]);
+// Puts the finished top of a page into the first screen, in place of its plain banner.
+function skelTop(l){const m=document.querySelector("#app main");for(const x of m.querySelectorAll(".page-head,.ch-bleed,.rn-page"))x.remove();m.prepend(...[l].flat());for(const x of m.querySelectorAll(".sk-rows"))x.style.visibility=""}
+async function firstLook(once){try{const{look,top,docs,notes,full,whole,one}=window.btEarly||btAsk(firebaseConfig.projectId,await S.user.getIdToken(),location.hash.slice(1).split("?")[0]);
     const clean=x=>{const m={id:x.name.split("/").pop(),...restDoc(x)};if(m.profs)for(const p in CLASS_SKILLS)delete m.profs[p];return m};
     // What's already live is newer than this copy, so only the gaps are filled.
-    const small=Promise.all([docs,notes]).then(l=>{for(const{found:f}of l.flat())if(f){const k=f.name.split("/").pop();if(!docSeen.has(k)&&GUILD_DOCS[k])GUILD_DOCS[k](restDoc(f))}}).catch(()=>{});
-    // The big picture at the top is asked for now, not once everyone's in.
-    if(one)Promise.all([one,thumbsIn]).then(([x])=>{if(!x)return;const m=clean(x),rd=m.armory&&m.armory.render;warm(heroBg(m));if(safePic(rd)&&!/\/shadow\//.test(rd))warm(smallScreen()?heroPic(m):charPic(m,"render"))}).catch(()=>{});
-    if(location.hash==="#raids")small.then(()=>{const e=raidUp(),R=e&&rhRaid(e),L=R&&LIVING[R[0]];if(L)warm(`art/living/${L[0]}${smallScreen()?"-sm":""}.webp`)}).catch(()=>{});
+    const put=l=>{for(const{found:f}of l.flat())if(f){const k=f.name.split("/").pop();if(!docSeen.has(k)&&GUILD_DOCS[k])GUILD_DOCS[k](restDoc(f))}},small=Promise.all([docs,notes,top||[]]).then(put).catch(()=>{});
+    // The top of the page is drawn as soon as its own part is in, above the empty rows, and stays put when the rest lands.
+    const at=location.hash,first=draw=>partIn(route().page).then(()=>{const a=$("#app"),n=a.classList.contains("skel")&&location.hash===at&&draw();if(n)skelTop(n)});
+    if(top)top.then(l=>{put(l);return first(viewRaidFirst)}).catch(()=>{});
+    if(one)Promise.all([one,thumbsIn]).then(([x])=>x&&first(()=>viewCharFirst(clean(x)))).catch(()=>{});
     if(look)await Promise.all([look,small]).then(([rows])=>{if(S.loaded||S.slim)return;const list=rows.map(clean);if(!list.length)return;
       S.members=list;S.slim=true;schedule()}).catch(()=>{});
     const[all,own]=await Promise.all([full,one,small]);if(S.loaded||!all.length)return;

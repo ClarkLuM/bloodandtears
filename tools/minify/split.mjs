@@ -10,7 +10,7 @@ import fs from "node:fs";import path from "node:path";import {createHash} from "
 import * as acorn from "acorn";import {minify} from "terser";
 const dir=process.argv[2],file=path.join(dir,"index.html"),out=path.join(dir,"js"),quiet=!process.argv.includes("--list");
 // Which file each page's view is in. Small pages share one.
-const PARTS={roster:["viewRoster"],raids:["viewRaids"],char:["viewChar"],records:["viewRecords"],professions:["viewProfessions"],lfg:["viewLfg"],
+const PARTS={roster:["viewRoster"],raids:["viewRaids","viewRaidFirst"],char:["viewChar","viewCharFirst"],records:["viewRecords"],professions:["viewProfessions"],lfg:["viewLfg"],
   small:["viewStyle","viewScribe","viewDiscord","viewLost","viewActivity"]};
 // Functions that open a pop-up and give nothing back, so whoever calls them never notices they arrive a moment later.
 const POPUPS=["openPrivacy","openLink","openEdit","openSearch","openAsks","openAutoUpload","openFeedback","openGuild","openWhatsNew"];
@@ -71,10 +71,11 @@ const bodies=Object.fromEntries(parts.map(k=>[k,pieces.filter(p=>home.get(p)===k
 const wants=(k,from)=>{const s=new Set();for(const p of bodies[k])for(const u of p.uses)if(of.has(u)&&home.get(of.get(u))===from&&!(doors.has(u)&&doors.get(u)!==k))s.add(u);return s};
 const stubs=new Set(doors.keys()),handOut=new Set();for(const k of parts){for(const u of wants(k,"app"))handOut.add(u);
   for(const p of bodies[k])for(const u of p.uses)if(stubs.has(u)&&doors.get(u)!==k)handOut.add(u)}
-app=app.replace("const partReady=()=>true;",`const PARTS=${JSON.stringify(Object.fromEntries(Object.entries(PARTS).flatMap(([k,l])=>l.map(f=>[f.slice(4).toLowerCase(),k]))))},PART={};
+app=app.replace("const partIn=async()=>{};","").replace("const partReady=()=>true;",`const PARTS=${JSON.stringify(Object.fromEntries(Object.entries(PARTS).flatMap(([k,l])=>l.map(f=>[f.slice(4).toLowerCase(),k]))))},PART={};
 const loadPart=k=>PART[k]||(PART[k]=import(new URL(window.btJs[k],document.baseURI)).then(m=>PART[k].ready=m,e=>{PART[k]=null;throw e}));
 const partOf=page=>PARTS[page]||"roster";
 const partReady=page=>{const k=partOf(page);if(PART[k]&&PART[k].ready){if(S.loaded&&!restAsked){restAsked=true;fbReady.then(()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(restOfSite),3000),()=>{})}return true}partWait(loadPart(k));return false};
+const partIn=page=>loadPart(partOf(page));
 let restAsked=false;const restOfSite=async()=>{for(const k in window.btJs)try{await loadPart(k)}catch(e){}};loadPart(partOf(route().page)).catch(()=>{});\n`);
 if(!app.includes("loadPart"))throw new Error("partReady isn't in the page any more");
 app+="\n"+[...doors].map(([f,k])=>k==="popups"?`function ${f}(...a){partGo(loadPart("popups").then(m=>m.${f}(...a)))}`:`function ${f}(...a){return PART.${k}.ready.${f}(...a)}`).join("\n")+`\nexport{${[...handOut].sort().join(",")}};`;

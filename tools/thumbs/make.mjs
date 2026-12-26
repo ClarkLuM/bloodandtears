@@ -13,13 +13,16 @@ import { mkdir, writeFile } from "node:fs/promises";
 
 const OUT = process.argv[2] || "../../public/thumbs";
 const pic = u => typeof u === "string" && /^https:\/\/render\.worldofwarcraft\.com\/[\w\/.-]+$/.test(u) && !/\/shadow\//.test(u) ? u : "";
+// What's behind them on their page (b), so a first visit can show it straight away: the banner they picked, or their class hall.
+const CLASSES = ["warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid"];
+const backdrop = m => { const c = String(m.cls || "").toLowerCase(); return /^[a-z-]+$/.test(m.banner || "") ? "dungeons/" + m.banner : CLASSES.includes(c) ? "halls/class-" + c : undefined; };
 initializeApp({ projectId: "loot-goblins-roster" });
 const db = getFirestore();
 await mkdir(OUT, { recursive: true });
 const jobs = [];
 for (const coll of ["members", "alts"]) {
   const snap = await db.collection(coll).get();
-  for (const d of snap.docs) { const m = d.data(), a = m.armory || {}, r = pic(a.render); if (r && a.updated) jobs.push({ coll, id: d.id, r, u: a.updated, race: m.race, gender: a.gender || m.gender }); }
+  for (const d of snap.docs) { const m = d.data(), a = m.armory || {}, r = pic(a.render); if (r && a.updated) jobs.push({ coll, id: d.id, r, u: a.updated, race: m.race, gender: a.gender || m.gender, b: backdrop(m) }); }
 }
 const index = {};
 let ok = 0, bytesIn = 0, bytesOut = 0;
@@ -34,7 +37,7 @@ async function one(j) {
     let p; // without one, the Roster shows their square portrait
     try { const face = await facePic(buf, small, j.race, j.gender); if (face) { p = `${j.coll}-${j.id}-face.webp`; await writeFile(`${OUT}/${p}`, face); } }
     catch (e) { console.warn("no face picture", j.coll, j.id, e.message); }
-    index[`${j.coll}/${j.id}`] = { f, r: j.r, u: j.u, p };
+    index[`${j.coll}/${j.id}`] = { f, r: j.r, u: j.u, p, b: j.b };
     ok++; bytesIn += buf.length; bytesOut += small.length;
   } catch (e) { console.warn("skipped", j.coll, j.id, e.message); }
 }
