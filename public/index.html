@@ -2538,6 +2538,8 @@ main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10r
 @media (prefers-reduced-motion:reduce){.sb-tab{transition:none}}
 .sb-book{position:relative;z-index:1}
 .sb-page{padding:.875rem .875rem 1.75rem;container-type:inline-size}
+/* A class with few abilities in every school (rogues) gets a smaller book in the middle of the page, one column to a page. */
+.sb-bookwrap.slim{width:100%;max-width:39rem;margin-inline:auto}.slim .sb-page>.sb-grid{grid-template-columns:minmax(0,1fr);gap:.375rem;padding:0 .5rem}
 @container (max-width:24rem){.sb-grid{grid-template-columns:minmax(0,1fr)!important}}.sb-book.multi .sb-page{min-height:18rem}
 .sb-pg-h{display:flex;align-items:center;justify-content:center;gap:.625rem;font:400 var(--fs-h3)/1.2 var(--display);color:var(--c-pp-4);text-align:center;margin:0 0 .875rem}
 .sb-pg-h::before,.sb-pg-h::after{content:"";flex:1;height:7px;background:radial-gradient(circle at calc(100% - 3.5px) 50%,#a8803f 2.5px,transparent 3px),linear-gradient(90deg,transparent,rgb(138 101 52/.7)) 0 50%/calc(100% - 10px) 1px no-repeat}
@@ -3932,6 +3934,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-26","A spellbook that fits","Rogues don't have many abilities, so on computers their spellbook is now a smaller book that looks full. The screen also stays still when you change its tabs.","#roster"],
   ["2026-12-26","The passport is a real book","Your Dungeon Passport now has a cover that opens, a page about you, and pages that bend as you turn them. Drag one with your finger or mouse. New clears are stamped down as you watch.","#roster"],
   ["2026-12-26","Raid bosses, stamped off","Character pages now show each raid with a wax seal on every boss you've killed, in the colour of your best parse. Tap a boss for your numbers.","#roster"],
   ["2026-12-26","Your passport, closer to the top","The Dungeon Passport now sits right under the gear on every character page, open on phones too. Its stamps show on the Dungeons page for each one you've cleared, and pages turn without the flicker.","#lfg"],
@@ -9126,7 +9129,10 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
         onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}},list.map(lv)),n)};
   const page=(pl,i)=>isTr?trPage(pl,i):pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
     :h("div",{class:"pp-page sb-page"},h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
-  return h("div",{class:"sb-bookwrap"},
+  // Sized by the whole class, not the open tab, so the book and its tabs never change width under the mouse. The text stays in
+  // the tooltip: Clark didn't want it printed in the book (26 Dec 2026).
+  const slim=!one&&groups.every(g=>g[1].length<=12);
+  return h("div",{class:"sb-bookwrap"+(slim?" slim":"")},
     tabs.length>1?h("div",{class:"sb-tabs",role:"group","aria-label":"Schools and trainer"},tabs.map(([nm,gl])=>{const ic=SB_BIG(nm===TR?"inv_misc_book_09":SB_ICON[m.cls+" "+nm]||(gl&&gl[0]||[])[3]);
       return h("button",{type:"button",class:"sb-tab","aria-pressed":String(nm===cur[0]),"aria-label":nm+(gl?", "+gl.length+" abilities":""),title:gl?nm+": "+gl.length+" abilities":tr.upLv.length?"Trainer: more at level "+tr.upLv[0]:"Trainer",
         onclick:()=>{const d=tabs.findIndex(g=>g[0]===nm)-tabs.indexOf(cur);if(d)turnLeaf(".sb-book",d,()=>setUi({sbTab:{...(S.ui.sbTab||{}),[m.id]:nm},sbSel:""},true))}},ic?h("img",{src:ic,alt:""}):h("i"),h("span",{},SB_SHORT[nm]||nm))})):null,
