@@ -1410,7 +1410,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .wl-parse-line{display:flex;align-items:center;flex-wrap:wrap;gap:.125rem}.wl-parse-line .parse{font-size:var(--fs-body-sm);margin-left:0}.wl-fast{display:grid;gap:.375rem}.wl-kt-raid{margin:.5rem 0 0;font-size:var(--fs-body-sm);font-weight:700;color:var(--accent-text);border-bottom:1px solid var(--b-sub);padding-bottom:.25rem}.wl-kt-raid:first-of-type{margin-top:0}.wl-kt li{align-items:center}.wl-kt-b{display:flex;flex-direction:column;min-width:0;flex:1}.wl-kt-t{white-space:nowrap}.kt-spark{flex:none;width:72px;height:22px;color:var(--sec)}.kt-spark.up{color:#5fbf6a}.kt-spark.down{color:#d9775f}.kt-spark svg{display:block;overflow:visible}.wl-fast h3{margin:0}.wl-list,.wl-mine{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
 .wl-boss{display:grid;gap:.375rem;padding:.625rem .75rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}
 .wl-top{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.wl-mine li{display:flex;justify-content:space-between;gap:.75rem;font-size:var(--fs-body-sm);border-bottom:1px solid var(--b-sub);padding-bottom:.375rem}
-.rn-page{max-width:56rem;margin:0 auto;width:100%}.rn-card{padding:0;overflow:hidden;gap:0}
+.rn-page{width:100%}.rn-card{padding:0;overflow:hidden;gap:0}
 .rn-who{display:flex;flex-direction:column;gap:.75rem;padding:1rem 1.25rem 1.25rem}.rn-who h2{margin:0}
 .rn-who .rsu-g{background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg);padding:.625rem .75rem}
 .rn-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--b-sub);background:linear-gradient(90deg,var(--raised) 20%,color-mix(in srgb,var(--raised) 35%,transparent)),var(--art,radial-gradient(90% 140% at 85% 10%,color-mix(in srgb,var(--gilt) 26%,transparent),transparent 60%),linear-gradient(135deg,#5a1a12,#160b0a)) center 35%/cover}
@@ -3334,6 +3334,19 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 /* Raids: taller progress pictures, and a raid night opens on a banner like every other page. */
 @media (min-width:761px){.rp-t{min-height:12rem}.rp-t b{font-size:1.625rem}}
 .rn-page{margin-top:-2rem}main .rn-page>section.card.rn-card{overflow:visible;border:0!important;padding:0!important}
+/* As wide as every other page, and lined up with it. */
+.rn-page :is(.rn-hero-in,.rn-logs,.rn-who){padding-inline:0}
+/* A small night: who came, standing in the raid's picture. */
+.rn-few .rn-logs{border-bottom:0}
+/* --fh is the picture's height. In every armory picture the character stands between a fifth and five sixths of the way down. */
+/* The pictures have wide empty edges, so those are cut off rather than making the page scroll sideways. */
+.rn-cast{--fh:30rem;list-style:none;margin:0 -1rem;padding:0 1rem;overflow-x:clip;display:flex;gap:.25rem;justify-content:center;min-width:0}.rn-cast:has(li:nth-child(4)){--fh:23rem}
+.rn-cast li{position:relative;flex:0 1 15rem;min-width:0;height:calc(var(--fh)*.64 + 3.25rem);display:flex;align-items:flex-end;justify-content:center}
+.rn-cast img{position:absolute;left:50%;bottom:calc(3.25rem - var(--fh)*.17);height:var(--fh);width:auto;max-width:none;transform:translateX(-48%);filter:drop-shadow(0 10px 14px rgb(0 0 0/.55));pointer-events:none}
+.rn-cast-n{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:var(--fs-body);text-shadow:0 1px 6px var(--base)}
+.rn-cast-n a{text-align:center;justify-content:center}.rn-cast-n .small{display:inline-flex;align-items:center;gap:.25rem;color:var(--sec)}
+@media (min-width:901px){.rn-few .rn-hero{padding-block:.5rem 0;display:grid;grid-template-columns:minmax(0,24rem) minmax(0,1fr);gap:1.5rem;align-items:center}.rn-cast{justify-content:space-evenly}}
+@media (max-width:900px){.rn-cast{--fh:22rem}.rn-cast:has(li:nth-child(3)){--fh:14rem}.rn-cast:has(li:nth-child(4)){--fh:11rem}.rn-cast:has(li:nth-child(4)) .small{display:none}.rn-cast-n{font-size:var(--fs-body-sm)}.rn-cast-n .small{font-size:var(--fs-micro)}}
 .rn-hero{isolation:isolate;overflow:visible;border:0;background:none;padding:1.25rem 0 1.5rem}
 .rn-hero::after{content:"";position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -1.5rem;pointer-events:none;background:linear-gradient(90deg,var(--base) 12%,color-mix(in srgb,var(--base) 55%,transparent) 48%,color-mix(in srgb,var(--base) 12%,transparent) 78%,color-mix(in srgb,var(--base) 45%,transparent)),var(--art,none) center 35%/cover;-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
 /* Professions: who can craft it, by face. */
@@ -4436,7 +4449,9 @@ function lvUps(){
     else if(seen[tr.dataset.id]!==+tr.dataset.lv){draw(tr,0);lvIO.observe(tr)}}}
 // At most once a frame, and only for the page's own scrolling, so it doesn't slow phones down.
 const toolsStuck=()=>{const y=menuH()+1;for(const t of document.querySelectorAll(".r-tools-wrap,.ch-jump")){const on=t.getBoundingClientRect().top<=y;if(on!==t.classList.contains("stuck"))t.classList.toggle("stuck",on)}};
-let stuckT=0;addEventListener("scroll",()=>{stuckT=stuckT||requestAnimationFrame(()=>{stuckT=0;toolsStuck()})},{passive:true});
+let stuckT=0;addEventListener("scroll",()=>{stuckT=stuckT||requestAnimationFrame(()=>{stuckT=0;toolsStuck();if(S.tabSpy)S.tabSpy()})},{passive:true});
+// Scrolling by hand lets go of the tab that was pressed on a character page.
+for(const t of["wheel","touchmove","pointerdown","keydown"])addEventListener(t,()=>{S.tabPin=null},{passive:true,capture:true});
 const pinBtn=m=>h("button",{type:"button",class:"r-pin"+(isPinned(m)?" on":""),"aria-pressed":String(isPinned(m)),"aria-label":(isPinned(m)?"Unpin ":"Pin ")+nameOf(m),title:isPinned(m)?"Pinned to the top (this device)":"Pin to the top",
   onclick:e=>{e.stopPropagation();togglePin(m)}},(()=>{const i=h("span",{"aria-hidden":"true"});i.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';return i})());
 // On in the last hour (from the guild scribe or the armory).
@@ -6847,10 +6862,11 @@ function viewActivity(){return viewHistory()}
 const PODIUM=["hk","gear","speed","dungeons","epics"];
 const PODIUM_QUIP={hk:"Leaves a trail of grey names behind.",gear:"Dressed to kill. Literally.",speed:"Levels like it's a second job.",dungeons:"Has seen the inside of everything.",epics:"Purple is a lifestyle."};
 function podiumCard(){
-  const held=PODIUM.map(k=>titleList().find(x=>x.k===k)).filter(x=>x&&x.holder);
-  // A tie leaves a step empty: the next held title fills it, someone new first, so there are always three when there can be.
-  if(held.length<3){const on=new Set(held.map(x=>x.holder[0].id)),more=titleList().filter(x=>x.holder&&!held.includes(x));
-    for(const x of[...more.filter(x=>!on.has(x.holder[0].id)),...more]){if(held.length>=3)break;if(!held.includes(x))held.push(x)}}
+  // One step each, however many titles they hold (Clark, 26 Dec 2026: Iron Judgment stood on all three). Everyone keeps
+  // their first one below, Speed Demon before the rest, and other held titles fill the steps up to three.
+  const held=[],on=new Set(),all=titleList().filter(x=>x.holder),add=x=>{if(x&&!on.has(x.holder[0].id)){on.add(x.holder[0].id);held.push(x)}};
+  for(const k of["speed",...PODIUM])add(all.find(x=>x.k===k));
+  for(const x of all){if(held.length>=3)break;add(x)}
   if(held.length<2)return hallOfTitles();
   const hot=hallOfTitles(true);
   // Laid out like a real podium: 1 in the middle, 2 on its left, 3 on its right, then 4 and 5 on the outside.
@@ -6861,7 +6877,7 @@ function podiumCard(){
   // Rises on the renders in the first moment after you arrive (the page redraws as data lands), not on later redraws.
   if(podiumCard.t==null)podiumCard.t=performance.now();const rise=performance.now()-podiumCard.t<700;
   return h("section",{class:"card ap ap-n"+row.length+(rise?" rise":""),"aria-labelledby":"ap-h"},
-    h("div",{class:"ap-head"},h("div",{},h("h2",{id:"ap-h"},"The Podium"),h("p",{class:"small ter",style:"margin:.125rem 0 0"},"The guild's title holders. Speed Demon resets every week.")),
+    h("div",{class:"ap-head"},h("div",{},h("h2",{id:"ap-h"},"The Podium"),h("p",{class:"small ter",style:"margin:.125rem 0 0"},"The guild's title holders, one spot each. Speed Demon resets every week.")),
       h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(!!S.ui.apAll),"aria-controls":"ap-all",onclick:()=>{if(!S.ui.apAll)openAnim("apAll");setUi({apAll:!S.ui.apAll},true)}},S.ui.apAll?"Hide the other titles":"Every title ("+hot.held+" of "+hot.total+" held)")),
     h("div",{class:"ap-stage"},h("div",{class:"ap-light","aria-hidden":"true"}),
     h("div",{class:"ap-row"},row.map(x=>{const m=x.holder[0],fr=frameFor(x.k),f=fr?fr.f:["#bfaea9","#312625","#e0d4d0","#1a1312"],isTop=x===top,src=pic(m),rg=reignOf(x.k,m.id),pl=rank(x);
@@ -8086,15 +8102,20 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
     return h("div",{class:"rsu-g",style:"--rc:"+ROLE_COL[r]},h("h3",{},ic(r),r==="DPS"?"DPS":r+"s",h("span",{class:"small ter"}," "+l.length+(tl.want[r]&&!done?" of "+tl.want[r]:""))),
       l.length?h("ul",{class:"rsu-list"},l.map(row)):h("p",{class:"small ter",style:"margin:0"},"Nobody yet"))});
   const extra=(lbl,sub,l)=>l.length?h("div",{class:"rsu-g"},h("h3",{},lbl,h("span",{class:"small ter"}," "+sub)),h("ul",{class:"rsu-list"},l.map(row))):null;
-  return h("div",{class:"rn-page"+(done?" rn-done":"")},h("section",{class:"card rn-card"},h("div",{class:"rn-hero",style:art?`--art:url(${art})`:null},h("div",{class:"rn-hero-in"},back,
+  // A handful of guildies on a finished night stand in the raid's picture instead of a list of one or two under it.
+  const cast=done&&inn.length&&inn.length<6&&![over,g.maybe,g.bench,g.no].some(l=>l.length)&&inn.every(x=>x.m.id&&(renderPic(x.m)||genericFg(x.m)))
+    ?h("ul",{class:"rn-cast","aria-label":g.scribe?"Who came":"Who signed up"},inn.map(x=>{const m=x.m,src=safePic((m.armory||{}).render)?renderPic(m):genericFg(m);
+      return h("li",{style:"--cc:"+(CLASSES[m.cls]||"#bfaea9")},fadeImg({src,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}),
+        h("span",{class:"rn-cast-n"},charLink(m),h("span",{class:"small"},ic(x.role),[specOf(m),m.cls].filter(Boolean).join(" "))))})):null;
+  return h("div",{class:"rn-page"+(done?" rn-done":"")+(cast?" rn-few":"")},h("section",{class:"card rn-card"},h("div",{class:"rn-hero",style:art?`--art:url(${art})`:null},h("div",{class:"rn-hero-in"},back,
       (x=>x?h("span",{class:"rr-eyebrow"},x):null)([R[0]&&R[0]!==title?R[0]:"",sub,over3?"":untilText(t)].filter(Boolean).join(" · ")),h("h1",{},title),
       h("p",{class:"rn-when"},h("b",{},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)),inPerth()?null:h("span",{class:"small",style:"color:var(--sec)"}," your time ("+ownClockIn(t,"Australia/Perth")+" Perth)")),
       note&&!done?h("p",{class:"rn-note"},note):null,
       // Before the night, Who's Coming right below has the numbers.
       done?h("p",{class:"small",style:"margin:0;color:var(--sec)"},h("b",{},g.going.length+(g.going.length===1?" guildie":" guildies")),nightDown?" · "+nightDown+" of "+Math.max(nightDown,nb.total)+(nb.total===1?" boss":" bosses")+" down":""):null,
-      acts)),
+      acts),cast),
     logs||null,
-    h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},g.scribe?"Who Came":done?"Who Signed Up":"Who's Coming"),
+    cast?(logs?null:h("p",{class:"small ter",style:"margin:0"},"No log for this night, so there are no boss numbers.")):h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},g.scribe?"Who Came":done?"Who Signed Up":"Who's Coming"),
       done?null:h("div",{class:"rsu-fill"},h("p",{class:"rsu-fill-n"},h("b",{},inn.length+"/"+size),
         h("span",{class:"small"},(inn.length?"going":"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":""))),fillBar(tl)),
       !done&&classGap(g)?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Classes: "),classGap(g)):null,
@@ -8920,13 +8941,19 @@ function viewChar(coll,id){
   const order=nav=>{const pos=b=>{const el=C[b.dataset.k],r=el&&el.getBoundingClientRect();return r&&r.height?r.top+scrollY:Infinity};
     const btns=[...nav.querySelectorAll("button")],p=new Map(btns.map((b,i)=>[b,[pos(b),i]]));
     btns.sort((a,b)=>p.get(a)[0]-p.get(b)[0]||p.get(a)[1]-p.get(b)[1]);nav.append(...btns)};
-  const spy=nav=>{order(nav);if(viewChar.io)viewChar.io.disconnect();if(!window.IntersectionObserver)return;const btns=[...nav.querySelectorAll("button")];
-    // Nothing is lit while you're above the first section.
-    const inView=new Set();const io=new IntersectionObserver(es=>{for(const e of es){const k=e.target.id.slice(4);inView.delete(k);if(e.isIntersecting)inView.add(k)}
-      const cur=[...inView].pop();for(const b of btns){const on=b.dataset.k===cur;b.toggleAttribute("aria-current",on);if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:glide()})}
-      if(!cur&&scrollY<200)nav.scrollTo({left:0})},{rootMargin:"-25% 0px -65% 0px"});
-    for(const[k]of jumps)if(C[k])io.observe(C[k]);viewChar.io=io};
-  const goTo=(k,smooth)=>{const el=document.getElementById("sec-"+k);if(el&&el.openFold)el.openFold();if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
+  const spy=nav=>{order(nav);const btns=[...nav.querySelectorAll("button")];
+// Lit: the section a third of the way down the screen. On computers two sit there side by side, so it's the one
+    // taking up the most of the screen. A tab you press stays lit until you scroll yourself, since a section in the
+    // narrow column, or a short one at the foot of the page, wouldn't win. Nothing is lit above the first section.
+    let was;S.tabSpy=()=>{if(!nav.isConnected){S.tabSpy=null;return}
+      const y=innerHeight*.3,top=nav.getBoundingClientRect().bottom;let cur=S.tabPin&&S.tabPin.id===m.id&&C[S.tabPin.k]?S.tabPin.k:null,most=0;
+      if(!cur)for(const[k]of jumps){const b=C[k].getBoundingClientRect();if(b.top>y||b.bottom<y)continue;
+        const seen=(Math.min(b.bottom,innerHeight)-Math.max(b.top,top))*b.width;if(seen>most){most=seen;cur=k}}
+      if(cur===was)return;was=cur;for(const b of btns){const on=b.dataset.k===cur;b.toggleAttribute("aria-current",on);
+        if(on&&nav.scrollWidth>nav.clientWidth)nav.scrollTo({left:b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2,behavior:glide()})}
+      if(!cur&&scrollY<200)nav.scrollTo({left:0})};
+    S.tabSpy()};
+  const goTo=(k,smooth)=>{S.tabPin={id:m.id,k};if(S.tabSpy)S.tabSpy();const el=document.getElementById("sec-"+k);if(el&&el.openFold)el.openFold();if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
   // Computers: once the page is drawn, Professions and then Raid logs move to the narrow column, each only if that
   // brings the two columns closer to the same height (moved back if not).
   requestAnimationFrame(()=>{if(matchMedia("(max-width:900px)").matches)return;const[mc,sc]=cells;if(!mc.isConnected)return;
