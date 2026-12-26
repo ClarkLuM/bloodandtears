@@ -6,6 +6,8 @@
   "dependencies": {
     "acorn": "8.19.0",
     "html-minifier-terser": "7.2.0",
+    "postcss": "8.5.35",
+    "postcss-selector-parser": "7.2.1",
     "terser": "5.36.0"
   }
 }
