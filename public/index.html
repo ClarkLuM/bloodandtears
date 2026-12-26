@@ -8365,8 +8365,10 @@ function levelPoints(m){
   const base=typeof seen==="number"&&seen>=1&&seen<f.lv?seen:f.from!=null?f.from:Math.max(1,f.lv-1);
   pts.push({t:Math.min(start,f.t),lv:base});
   for(const u of ups){const prev=pts[pts.length-1];if(u.from!=null&&u.from>prev.lv)pts.push({t:u.t,lv:u.from,gap:u.from-prev.lv>1});pts.push({t:u.t,lv:u.lv,gap:u.from==null&&u.lv-prev.lv>1&&prev===pts[0]})}
-  const now=+m.level||pts[pts.length-1].lv;if(now>=pts[pts.length-1].lv)pts.push({t:Date.now(),lv:now});
+  const now=+m.level||pts[pts.length-1].lv;if(now>=pts[pts.length-1].lv)pts.push({t:Date.now(),lv:now,now:true});
   return pts}
+// Levels gained since a time. The line always ends on a "right now" point, which isn't a level gained, so it never counts.
+function levelsSince(m,since){const p=levelPoints(m);let n=0;for(let i=1;i<p.length;i++)if(p[i].t>=since&&!p[i].gap&&!p[i].now)n+=Math.max(0,p[i].lv-p[i-1].lv);return n}
 // Levels gained in each Monday-to-Sunday week (Perth time).
 function bestWeek(pts){const wk=t=>{const d=new Date(t+8*36e5);d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.getTime()-8*36e5};
   const g=new Map();for(let i=1;i<pts.length;i++){if(pts[i].gap)continue;const k=wk(pts[i].t),d=pts[i].lv-pts[i-1].lv;if(d>0)g.set(k,(g.get(k)||0)+d)}
@@ -8597,7 +8599,7 @@ function foldCard(el,k,sum){if(!el)return;const h2=el.querySelector("h2");if(!h2
 // The week starts Monday, Perth time: the same week as the kills count and Records' arrows.
 const weekStartMs=()=>Date.parse(weekKey()+"T00:00:00+08:00");
 // This week at a glance, under the headline numbers: only what actually happened, so a quiet week is one short line.
-function charWeek(m){const ws=weekStartMs(),lv=levelPoints(m).filter(p=>p.t>=ws).length,dg=passportOf(m).filter(p=>Date.parse(p.at||"")>=ws).length;
+function charWeek(m){const ws=weekStartMs(),lv=levelsSince(m,ws),dg=passportOf(m).filter(p=>Date.parse(p.at||"")>=ws).length;
   const loot=(Array.isArray(m.journey)?m.journey:[]).filter(j=>/^(Equipped|Got) /.test(j.t||"")&&Date.parse(j.at||"")>=ws&&j.item&&+j.item.q>=3),ep=loot.filter(j=>+j.item.q>=4).length,bl=loot.length-ep,hk=hkWeekOf(m);
   const bits=[lv?["+"+lv,lv===1?"level":"levels"]:null,dg?[String(dg),dg===1?"dungeon":"dungeons"]:null,ep?[String(ep),ep===1?"epic":"epics"]:null,bl?[String(bl),bl===1?"blue":"blues"]:null,hk?["+"+fmtN(hk),hk===1?"kill":"kills"]:null].filter(Boolean);
   return h("div",{class:"wk-strip","aria-label":"This week"},h("span",{class:"wk-eb"},"This week"),
