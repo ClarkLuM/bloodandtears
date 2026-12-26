@@ -4913,6 +4913,9 @@ function watchSeals(){
 function markSeals(m,pass){if(reducedMotion())return;if(!sealSeen){try{sealSeen=JSON.parse(localStorage.getItem(SEAL_KEY)||"{}")}catch(e){sealSeen={}}}
   const l=pass.filter(x=>{const r=sealRun.get(m.id+"|"+x.name);return!r||r.t}).map(x=>DUNGEONS.findIndex(d=>d[0]===x.name)).filter(i=>i>=0);
   if(!sealSeen[m.id])sealFirst.add(m.id);
+  // Never forget one: the page is first drawn before the scribe's clears are in, and dropping those would play them again.
+  for(const i of sealSeen[m.id]||[])if(!l.includes(i)&&![...sealRun].some(([k,r])=>!r.t&&k===m.id+"|"+(DUNGEONS[i]||[])[0]))l.push(i);
+  l.sort((a,b)=>a-b);
   if(JSON.stringify(sealSeen[m.id])!==JSON.stringify(l)){sealSeen[m.id]=l;saveSeals()}}
 function dungeonStamp(n,x,m){
   const d=x&&Date.parse(x.at||""),dt=d?new Date(d+8*36e5):null,big=dt?String(dt.getUTCDate()):"\u2713",mon=dt?dt.toLocaleDateString("en-AU",{month:"short",timeZone:"UTC"}).slice(0,3).toUpperCase():"";
