@@ -4648,7 +4648,9 @@ function turnLeaf(sel,d,draw,done){
   const MS=one?380:520,next=d>0;
   // Where the turning page starts: the right-hand side going on, the left-hand side going back.
   const at=now[one?0:next?1:0],leaf=h("div",{class:"pp-leaf"+(one&&!next?" down":""),"aria-hidden":"true",style:`left:${at.offsetLeft}px;top:${at.offsetTop}px;width:${at.offsetWidth}px;height:${st?next?wasH:high(now):at.offsetHeight}px;--leaf:${MS}ms;transform-origin:${one||next?"0":"100%"} 50%`});
-  bk.classList.add("leafing");
+  // The leaf does the turning, so the short fallback turn comes off the book. Left on, it played again the moment the
+  // leaf landed and "leafing" came off: the flicker after each page (Clark, 26 Dec 2026).
+  bk.classList.remove("turn-next","turn-prev");bk.classList.add("leafing");
   if(st)leaf.append(sheet(next?was:now.map(leafCopy)));
   else if(one)leaf.append(plain(next?was[0]:leafCopy(now[0])));
   else{leaf.append(plain(was[next?1:0]),plain(leafCopy(now[next?0:1])));
