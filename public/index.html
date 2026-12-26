@@ -2426,7 +2426,11 @@ a.back-link{align-self:flex-start;margin:0}
 @media (hover:hover) and (pointer:fine){.rs-raid-c button:hover{background:rgb(255 255 255/.1)}}
 .rs-seal{flex:none;width:2.5rem;height:2.5rem;transform:rotate(var(--rot));filter:drop-shadow(0 2px 2px rgb(0 0 0/.5))}.rs-seal svg{display:block}.rs-seal.none{width:2rem;height:2rem;margin:.25rem;box-sizing:border-box;border:2px dashed rgb(255 255 255/.45);border-radius:50%;filter:none}
 .rs-raid-c li.none{color:rgb(255 255 255/.72)}.rs-raid-c li.none>*{font-weight:400}
-.rs-more{display:flex;flex-wrap:wrap;align-items:baseline;gap:.125rem .75rem;margin:.5rem 0 0;padding-top:.5rem;border-top:1px solid rgb(255 255 255/.2);font-size:var(--fs-caption);line-height:1.4}.rs-more:empty{display:none}.rs-raid-c .rs-more .wl-tr{display:inline;color:inherit!important}
+.rs-more{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1.5rem;margin:.5rem 0 0;padding:.625rem .875rem;border-radius:var(--r-lg,.75rem);background:rgb(0 0 0/.42);box-shadow:inset 0 0 0 1px rgb(255 255 255/.12)}.rs-more:empty{display:none}
+.rs-who{flex:1 1 11rem;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.125rem .75rem;font-size:var(--fs-caption);line-height:1.4;color:rgb(255 255 255/.78)}.rs-who b{flex:0 0 100%;font:400 var(--fs-h5,1.125rem)/1.25 var(--display);color:#fff}
+.rs-raid-c .rs-more .wl-tr{display:inline;color:rgb(255 255 255/.78)!important}.rs-raid-c .rs-more .wl-tr.up{color:#9fd99a!important}
+.rs-figs{display:flex;gap:1.5rem}.rs-figs>span{display:block;font-size:var(--fs-caption);line-height:1.3;color:rgb(255 255 255/.78);white-space:nowrap}.rs-figs b{display:block;font-size:1.375rem;line-height:1.15;font-weight:700;color:var(--pc,#ffd9a0);font-variant-numeric:tabular-nums}
+.rs-rank{display:flex;gap:2px;margin-top:.25rem}.rs-rank i{flex:1;min-width:3px;height:4px;border-radius:1px;background:rgb(255 255 255/.24)}.rs-rank i.me{background:#ffd9a0}
 .rs-raid-c.go .rs-seal svg{animation:rs-press .3s calc(var(--i)*45ms) both}@keyframes rs-press{0%{opacity:0;transform:scale(1.8);animation-timing-function:cubic-bezier(.5,0,.75,0)}55%{opacity:1;transform:scale(.92);animation-timing-function:var(--ease-out)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.rs-raid-c.go .rs-seal svg{animation:none}}
 @media (max-width:640px){.rs-raid-c{padding:.75rem}.rs-raid-c ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -7799,12 +7803,17 @@ const rsLit=new Map();
 function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!x.deaths)return null;
   const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),k=heal?"hps":"dps",avg=x.parses.length?Math.round(x.parses.reduce((a,b)=>a+b,0)/x.parses.length):null,nbs=wclNewBests(x);
   const tile=(v,l,col)=>h("div",{class:"wlc-t"},h("b",{style:col?"color:"+col+";--tc:"+col:null},v),h("span",{},l));
-  const raids=raidStamps(m).map(([raid,l])=>{const down=l.filter(z=>z[1]).length,line=h("p",{class:"rs-more",role:"status"});
+  const raids=raidStamps(m).map(([raid,l])=>{const down=l.filter(z=>z[1]).length,line=h("div",{class:"rs-more",role:"status"});
     // A tap presses the seal again and shows that boss's numbers under the names; another tap puts them away.
-    const show=(b,z,on)=>{line.replaceChildren(...(on?[h("b",{},b),h("span",{},fmtN(z.n)+" "+z.k),z.r?h("span",{},ordinal(z.r)+" of "+z.of+" on the night"):null,z.parse!=null?h("span",{},"best parse "+z.parse):h("span",{},"no parse in the logs"),z.at?h("span",{},"first killed "+dayMonth(z.at)):null,wclTrend(z.h),wclPbChip(nbs.find(n=>n.b===b))].filter(Boolean):[]))};
+    // Name and dates on one side, the figures on the other, with a small row of marks for where they came that night.
+    const fig=(v,l,x,pc)=>h("span",{style:pc?"--pc:"+pc:null},h("b",{},v)," "+l,x);
+    const show=(b,z,on)=>{line.replaceChildren(...(on?[
+      h("div",{class:"rs-who"},h("b",{},b),z.at?h("span",{},"First killed "+dayMonth(z.at)):null,z.parse==null?h("span",{},"No parse in the logs"):null,wclTrend(z.h),wclPbChip(nbs.find(n=>n.b===b))),
+      h("div",{class:"rs-figs"},fig(fmtN(z.n),z.k),z.r?fig(ordinal(z.r),"of "+z.of+" that night",z.of>1&&z.of<=25?h("span",{class:"rs-rank","aria-hidden":"true"},Array.from({length:z.of},(_,i)=>h("i",{class:i+1===z.r?"me":""}))):null):null,
+        z.parse!=null?fig(String(z.parse),"best parse",null,({"#0070ff":"#4aa3ff","#a335ee":"#c07bf5"})[parseCol(z.parse)]||parseCol(z.parse)):null)]:[]))};
     const open=(S.ui.rsBoss||{})[m.id+raid],cur=l.find(z=>z[0]===open&&z[1]);if(cur)show(cur[0],cur[1],true);
     const list=h("ul",{},l.map(([b,z],i)=>h("li",{class:z?"":"none",style:"--i:"+i},z?h("button",{type:"button","aria-expanded":String(b===open),"aria-label":b+", killed, "+(z.parse!=null?"best parse "+z.parse+", ":"")+fmtN(z.n)+" "+z.k,onclick:e=>{const me=e.currentTarget,on=me.getAttribute("aria-expanded")!=="true";
-        for(const q of list.querySelectorAll("button"))q.setAttribute("aria-expanded",String(q===me&&on));S.ui.rsBoss={...(S.ui.rsBoss||{}),[m.id+raid]:on?b:""};show(b,z,on);
+        for(const q of list.querySelectorAll("button"))q.setAttribute("aria-expanded",String(q===me&&on));S.ui.rsBoss={...(S.ui.rsBoss||{}),[m.id+raid]:on?b:""};show(b,z,on);if(on&&line.animate&&!reducedMotion())line.animate([{opacity:0,translate:"0 -4px"},{opacity:1,translate:"0 0"}],{duration:180,easing:"cubic-bezier(.23,1,.32,1)"});
         const sl=me.firstChild;if(on&&sl.animate&&!reducedMotion())sl.animate([{scale:"1.45"},{scale:".92",offset:.55,easing:"ease-out"},{scale:"1"}],{duration:240,easing:"cubic-bezier(.5,0,.75,0)"})}},bossSeal(z,b),h("span",{},b)):h("span",{class:"rs-b"},bossSeal(null,b),h("span",{},b,h("span",{class:"visually-hidden"},", not yet"))))));
     return h("div",{class:"rs-raid-c",style:`--art:url("${dgArt(raid)}")`},h("div",{class:"rs-h"},h("h3",{},raid),h("span",{},down+" of "+l.length+" down")),list,line)});
   const open=S.ui.wlcOpen||{},rival=wclRivalLine(m),chart=wclParseChart(x),grid=wclParseGrid(x),what=[rival?"rival":"",chart?"parse chart":"",grid?"boss by night":""].filter(Boolean).join(", ");
