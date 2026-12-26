@@ -1380,9 +1380,16 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .wl-pb{display:inline-block;font-size:var(--fs-caption);font-weight:700;color:var(--gold-hi,#e8c987);border:1px solid color-mix(in srgb,var(--gold-hi,#e8c987) 50%,transparent);border-radius:var(--r-pill);padding:0 .4375rem;line-height:1.125rem;white-space:nowrap}
 :root[data-theme="light"] .wl-pb{color:#8a5a12;border-color:#c79a4a}
 .wl-rival{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem}.wl-rival-k{font-weight:700;color:var(--accent-text);margin-right:.25rem}
-.mrn{gap:.625rem}.mrn-raid{align-items:baseline}.mrn-raid:not(:first-child){border-top:1px solid var(--sep);padding-top:.625rem;margin-top:.25rem}.mrn-raid h3{margin:0;font-size:var(--fs-body);color:var(--accent-text)}.mrn-nums{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}.mrn-nums>div{display:flex;flex-direction:column}.mrn-nums b{font-size:1.5rem;line-height:1.2;color:var(--accent-text)}.mrn-nums b.mrn-pb{color:var(--gold-hi,#e8c987)}.mrn-nums span{font-size:var(--fs-body-sm);color:var(--sec)}
-:root[data-theme="light"] .mrn-nums b.mrn-pb{color:#8a5a12}:root[data-theme="light"] .mrn-mvp{color:#8a5a12}
-.mrn-mvp{color:var(--gold-hi,#e8c987);font-weight:600}.mrn-list{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}.mrn-list li{display:flex;align-items:center;gap:.5rem;font-size:var(--fs-body-sm)}.mrn-list li>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrn-list .parse{margin-left:0}.mrn-v{min-width:4.75rem;text-align:right}
+/* Your Raid Night: a picture card for each raid, like the ones on character pages, with a wax seal beside every boss. */
+.mrn{gap:.625rem}
+.mrn-r{position:relative;padding:.75rem .875rem .625rem;color:#fff;background:linear-gradient(180deg,rgb(12 8 7/.3),rgb(12 8 7/.8) 4rem,rgb(12 8 7/.88)),var(--art) 50% 35%/cover #1a1211;text-shadow:0 1px 3px rgb(0 0 0/.9)}
+.mrn-h{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem}.mrn-h h3{margin:0;font:400 var(--fs-h4)/1.2 var(--display);color:inherit}.mrn-h a{flex:none;font-size:var(--fs-caption);color:#ffe2a0}
+.mrn-nums{display:flex;gap:1rem;margin:.625rem 0 .5rem}.mrn-nums>div{min-width:0}.mrn-nums b{display:block;font-size:1.5rem;line-height:1.15;color:#ffd9a0;font-variant-numeric:tabular-nums}.mrn-nums span{display:block;font-size:var(--fs-caption);line-height:1.3;color:rgb(255 255 255/.78)}
+.mrn-mvp{color:#8a5a12}
+.mrn-mvp{color:#f0d9ac;font-weight:600}.mrn-note{color:rgb(255 255 255/.78)}
+.mrn-list{list-style:none;margin:0;padding:0}.mrn-list li{display:flex;align-items:center;gap:.625rem;min-height:2.375rem;border-top:1px solid rgb(255 255 255/.1);font-size:var(--fs-body-sm)}.mrn-list .rs-seal{width:2rem;height:2rem}
+.mrn-b{flex:1;min-width:0;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.mrn-list .wl-pb{display:block;width:fit-content;margin:0;color:#f0d9ac}
+.mrn-v{flex:none;text-align:right;font-size:var(--fs-caption);line-height:1.25;color:rgb(255 255 255/.78)}.mrn-v b{display:block;font-size:var(--fs-body-sm);color:#fff;font-variant-numeric:tabular-nums}
 .du{width:100%;max-width:36rem}.du>summary{list-style:none;width:fit-content}.du>summary::-webkit-details-marker{display:none}
 .du-body{display:flex;flex-direction:column;gap:.5rem;margin-top:.5rem;padding:.75rem;border:1px solid var(--b-sub);border-radius:var(--r-lg,10px);background:color-mix(in srgb,var(--sunken) 85%,transparent)}
 .du-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5rem,1fr));gap:.5rem;max-height:16rem;overflow:auto}
@@ -3604,8 +3611,8 @@ main .r-quiet button{border-width:1px 0;border-color:var(--ln2);border-radius:0;
 :is(.rs-cd,.rx-when,.rp-tag){background:rgb(16 10 8/.8);color:#f0d9ac}
 .cal-cd{background:linear-gradient(180deg,#e9c67f,#b98635);color:#251605}
 /* Picture cards */
-main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.rs-hero,.dg-grid>.dg-item.has-art:not(.open)){position:relative;border-radius:4px;border:1px solid var(--ln)}
-main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.rs-hero,.dg-grid>.dg-item.has-art:not(.open))::after{content:"";position:absolute;inset:3px;z-index:3;border:1px solid var(--ln2);border-radius:2px;background:none;box-shadow:none;pointer-events:none}
+main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.rs-hero,.dg-grid>.dg-item.has-art:not(.open)){position:relative;border-radius:4px;border:1px solid var(--ln)}
+main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.rs-hero,.dg-grid>.dg-item.has-art:not(.open))::after{content:"";position:absolute;inset:3px;z-index:3;border:1px solid var(--ln2);border-radius:2px;background:none;box-shadow:none;pointer-events:none}
 /* Coins */
 :root .medal:not(.m0),:root .wk-b.crown{--a:#f7dd94;--b:#c8912f;--c:#7a5215;position:relative;isolation:isolate;border:0;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 70%,var(--b)) 0 4deg,var(--b) 4deg 8deg);box-shadow:0 1px 3px rgb(0 0 0/.5);color:#3a2708;font-family:var(--display);font-weight:400;text-shadow:0 1px 0 rgb(255 255 255/.4)}
 :root .medal:not(.m0)::before,:root .wk-b.crown::before{content:"";position:absolute;inset:8%;z-index:-1;border-radius:50%;background:radial-gradient(circle at 35% 25%,var(--a),var(--b) 75%);box-shadow:0 0 0 1px var(--c),inset 0 -1px 1px rgb(0 0 0/.3),inset 0 1px 1px rgb(255 255 255/.5)}
@@ -7961,33 +7968,49 @@ function myRaidNightData(){const out=[],main=me();if(!main)return null;const min
   return out.length?out.reverse():null}
 // The headline numbers, shared by the card and its picture: [value, label, colour].
 function myRaidNightTiles(d){return[
-  ...(d.avg!=null?[[String(d.avg),"average parse",parseCol(d.avg)],d.place&&d.of>1?[ordinal(d.place),"of "+d.of+(d.heal?" guild healers":" guild damage dealers")]:null]
+  ...(d.avg!=null?[[String(d.avg),"average parse",parseLit(d.avg)],d.place&&d.of>1?[ordinal(d.place),"of "+d.of+(d.heal?" guild healers":" guild dps")]:null]
     :[d.best?[fmtN(d.best),"best "+d.k]:null,d.top?[ordinal(d.top.r),"best finish, of "+d.top.of]:null]),
   [String(d.deaths),d.deaths===1?"death":"deaths"],d.nb.length?[String(d.nb.length),d.nb.length===1?"new best":"new bests","pb"]:null].filter(Boolean)}
+// Blue and purple a step lighter, so they read on the dark pictures.
+const parseLit=p=>({"#0070ff":"#4aa3ff","#a335ee":"#c07bf5"})[parseCol(p)]||parseCol(p);
 const mrnWhen=(t,o)=>new Date(t).toLocaleDateString("en-AU",{weekday:o,day:"numeric",month:"short"});
 function myRaidNight(){const ds=myRaidNightData();if(!ds)return null;const two=ds.length>1,m=ds[0].m;
-  const part=d=>{const link=d.href?h("a",{href:d.href},"The whole raid ›"):null,who=two&&d.m.id!==m.id?" on "+nameOf(d.m):"";
-    return[two?h("div",{class:"spread mrn-raid"},h("h3",{},d.raid+who),link?h("span",{class:"small"},link):null):null,
-      h("div",{class:"mrn-nums"},myRaidNightTiles(d).map(([v,l,c])=>h("div",{},h("b",{class:c==="pb"?"mrn-pb":null,style:c&&c!=="pb"?"color:"+c:null},v),h("span",{},l)))),
-      d.mvp?h("p",{class:"small mrn-mvp",style:"margin:0"},"Raid MVP: best average parse of the "+(two?"raid":"night")):null,
-      h("ul",{class:"mrn-list"},d.bosses.map(e=>{const n=d.nb.find(x=>x.b===e.b);return h("li",{},h("span",{},e.b),wclPbChip(n),e.p!=null?parseTag(e.p):[h("span",{class:"ter"},ordinal(e.r)+" of "+e.of),h("b",{class:"mrn-v"},fmtN(e.v)+" "+d.k)])})),
-      d.avg==null?h("p",{class:"small ter",style:"margin:0"},"Warcraft Logs gave no parses for this log, so these are your numbers from it."):null]};
+  const part=d=>{const who=two&&d.m.id!==m.id?" on "+nameOf(d.m):"",art=dgArt(d.raid);
+    return h("div",{class:"mrn-r",style:art?`--art:url("${art}")`:"--art:none"},
+      h("div",{class:"mrn-h"},h("h3",{},d.raid+who),d.href?h("a",{href:d.href},"The whole raid ›"):null),
+      h("div",{class:"mrn-nums"},myRaidNightTiles(d).map(([v,l,c])=>h("div",{},h("b",{style:c&&c!=="pb"?"color:"+c:null},v),h("span",{},l)))),
+      d.mvp?h("p",{class:"small mrn-mvp",style:"margin:0 0 .5rem"},"Raid MVP: best average parse of the "+(two?"raid":"night")):null,
+      h("ul",{class:"mrn-list"},d.bosses.map(e=>h("li",{},bossSeal({parse:e.p},e.b),
+        h("span",{class:"mrn-b"},e.b,e.p!=null?h("span",{class:"visually-hidden"},", parse "+e.p):null,wclPbChip(d.nb.find(x=>x.b===e.b))),
+        e.v?h("span",{class:"mrn-v"},h("b",{},fmtN(e.v)+" "+d.k),e.r?ordinal(e.r)+" of "+e.of:null):null))),
+      d.avg==null?h("p",{class:"small mrn-note",style:"margin:.375rem 0 0"},"Warcraft Logs gave no parses for this log, so these are your numbers from it."):null)};
   return h("section",{class:"card mrn","aria-labelledby":"mrn-h"},
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"mrn-h"},"Your Raid Night"),copyBtn(()=>copyPng(()=>myRaidNightPng(ds),pngName(m)+"-raid-night","raid night"),"Copy your raid night as a picture for Discord")),
-    h("p",{class:"small ter",style:"margin:0"},two?mrnWhen(ds[0].t,"long")+" · "+ds.length+" raids":[ds[0].raid+" · "+mrnWhen(ds[0].t,"long")+(ds[0].href?" · ":""),ds[0].href?h("a",{href:ds[0].href},"The whole raid ›"):null]),
+    h("p",{class:"small ter",style:"margin:0"},mrnWhen(ds[0].t,"long")+(two?" · "+ds.length+" raids":"")),
     ds.map(part))}
-function myRaidNightPng(ds){const rowH=30,hOf=d=>60+d.bosses.length*rowH+(d.mvp?26:0),gap=44;
-  return pngSheet(ds[0].m,520,104+ds.reduce((t,d)=>t+hOf(d),0)+(ds.length-1)*gap+50,"Raid night",async({x,W,body,disp,top:top0})=>{let top=top0;
-    for(const d of ds){
-    x.textAlign="left";x.fillStyle="#bfaea9";x.font=body(600,13);x.fillText(d.raid+(d.m.id!==ds[0].m.id?" on "+nameOf(d.m):"")+" · "+mrnWhen(d.t,"short"),24,top);
-    const tiles=myRaidNightTiles(d).map(([v,l,c])=>[v,l,c==="pb"?"#e8c987":c||"#efe6e2"]);
-    let tx=24;for(const[v,l,c]of tiles){x.font=disp(26);x.fillStyle=c;x.fillText(v,tx,top+38);const vw=x.measureText(v).width;x.font=body(500,12);x.fillStyle="#8b7b79";x.fillText(l,tx,top+54);tx+=Math.max(vw,x.measureText(l).width)+28}
-    let y=top+60+(d.mvp?26:0);if(d.mvp){x.font=body(700,13);x.fillStyle="#e8c987";x.fillText("Raid MVP: best average parse of the "+(ds.length>1?"raid":"night"),24,top+80)}
-    for(const{b,p,v,r,of}of d.bosses){y+=rowH;x.fillStyle="rgba(212,166,92,.15)";x.fillRect(24,y-20,W-48,1);x.font=body(600,14);x.fillStyle="#efe6e2";x.textAlign="left";x.fillText(b,24,y);
-      const n=d.nb.find(z=>z.b===b);if(n){x.font=body(700,11);x.fillStyle="#e8c987";x.textAlign="right";x.fillText("★ NEW BEST (was "+n.was+")",W-70,y)}
-      x.textAlign="right";x.font=body(800,16);x.fillStyle=p!=null?parseCol(p):"#efe6e2";const val=p!=null?String(p):fmtN(v)+" "+d.k;x.fillText(val,W-24,y);
-      if(p==null){const vw=x.measureText(val).width;x.font=body(500,12);x.fillStyle="#8b7b79";x.fillText(ordinal(r)+" of "+of,W-24-vw-12,y)}x.textAlign="left"}
-    top+=hOf(d)+gap}})}
+// The Copy picture: the same cards, drawn by hand.
+function myRaidNightPng(ds){const rowH=38,gap=12,topOf=d=>104+(d.mvp?24:0),hOf=d=>topOf(d)+d.bosses.length*rowH+8;
+  return pngSheet(ds[0].m,520,96+ds.reduce((t,d)=>t+hOf(d),0)+(ds.length-1)*gap+50,"Raid night",async({x,W,rr,body,disp})=>{let top=96;const X=16,cw=W-32,L=X+16,R=W-32,soft="rgba(255,255,255,.78)",wax=new Path2D(WAX);
+    for(const d of ds){const H=hOf(d),src=dgArt(d.raid),img=src&&await pngLoad1(src);
+      x.save();rr(X,top,cw,H,4);x.clip();x.fillStyle="#1a1211";x.fillRect(X,top,cw,H);
+      if(img){const k=Math.max(cw/img.width,H/img.height),w=img.width*k,hh=img.height*k;x.drawImage(img,X+(cw-w)/2,top+(H-hh)*.35,w,hh)}
+      const g=x.createLinearGradient(0,top,0,top+H);g.addColorStop(0,"rgba(12,8,7,.3)");g.addColorStop(Math.min(1,64/H),"rgba(12,8,7,.8)");g.addColorStop(1,"rgba(12,8,7,.88)");x.fillStyle=g;x.fillRect(X,top,cw,H);x.restore();
+      x.lineWidth=1;x.strokeStyle="rgba(212,166,92,.55)";rr(X,top,cw,H,4);x.stroke();x.strokeStyle="rgba(212,166,92,.28)";rr(X+3,top+3,cw-6,H-6,2);x.stroke();
+      x.textBaseline="alphabetic";x.textAlign="right";x.fillStyle=soft;x.font=body(500,13);const when=mrnWhen(d.t,"short"),ww=x.measureText(when).width;x.fillText(when,R,top+29);
+      x.textAlign="left";x.fillStyle="#fff";x.font=disp(21);x.fillText(pngFit(x,d.raid+(d.m.id!==ds[0].m.id?" on "+nameOf(d.m):""),R-L-ww-16),L,top+30);
+      let tx=L;for(const[v,l,c]of myRaidNightTiles(d)){x.font=body(700,25);x.fillStyle=c&&c!=="pb"?c:"#ffd9a0";x.fillText(v,tx,top+68);const vw=x.measureText(v).width;x.font=body(500,12);x.fillStyle=soft;x.fillText(l,tx,top+85);tx+=Math.max(vw,x.measureText(l).width)+26}
+      if(d.mvp){x.font=body(700,13);x.fillStyle="#f0d9ac";x.fillText("Raid MVP: best average parse of the "+(ds.length>1?"raid":"night"),L,top+109)}
+      let y=top+topOf(d);x.textBaseline="middle";
+      for(const{b,p,v,r,of}of d.bosses){const my=y+rowH/2;x.fillStyle="rgba(255,255,255,.1)";x.fillRect(L,y,R-L,1);
+        x.save();x.translate(L+16,my);x.rotate((ppHash(b)%17-8)*Math.PI/180);x.scale(.32,.32);x.translate(-50,-50);x.fillStyle=waxOf(p);x.fill(wax);x.strokeStyle="rgba(255,255,255,.3)";x.lineWidth=2.5;x.stroke(wax);
+        x.beginPath();x.arc(50,50,34,0,7);x.fillStyle="rgba(0,0,0,.16)";x.fill();x.strokeStyle="rgba(0,0,0,.35)";x.lineWidth=2;x.stroke();
+        if(p!=null){x.textAlign="center";x.textBaseline="alphabetic";x.fillStyle="#fff3e0";x.font=disp(p>=100?33:42);x.fillText(String(p),50,64)}
+        else{x.strokeStyle="#ffe9d0";x.lineWidth=8;x.lineCap=x.lineJoin="round";x.stroke(new Path2D("M33 51l12 12 22-27"))}x.restore();
+        x.textAlign="right";let rx=R;if(v){x.fillStyle="#fff";x.font=body(700,14);const val=fmtN(v)+" "+d.k;x.fillText(val,R,my+1);rx-=Math.max(74,x.measureText(val).width)+12;
+          if(r){x.fillStyle=soft;x.font=body(500,12);const pl=ordinal(r)+" of "+of;x.fillText(pl,rx,my+1);rx-=x.measureText(pl).width+12}}
+        const n=d.nb.find(z=>z.b===b);if(n){x.fillStyle="#f0d9ac";x.font=body(700,11);const t="★ New best (was "+n.was+")";x.fillText(t,rx,my+1);rx-=x.measureText(t).width+12}
+        x.textAlign="left";x.fillStyle="#fff";x.font=body(600,14);x.fillText(pngFit(x,b,rx-L-42),L+42,my+1);y+=rowH}
+      x.textBaseline="alphabetic";top+=H+gap}})}
 // Character page: a row of headline numbers (best and average parse, best damage or healing, deaths), then each boss
 // they've killed with their best that night as a bar against the raid's top, where they placed, and the parse.
 // Which raid each boss is in, and its place in that raid's boss list, from the logs.
@@ -8013,7 +8036,7 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
     const show=(b,z,on)=>{line.replaceChildren(...(on?[
       h("div",{class:"rs-who"},h("b",{},b),z.at?h("span",{},"First killed "+dayMonth(z.at)):null,z.parse==null?h("span",{},"No parse in the logs"):null,wclTrend(z.h),wclPbChip(nbs.find(n=>n.b===b))),
       h("div",{class:"rs-figs"},fig(fmtN(z.n),z.k),z.r?fig(ordinal(z.r),"of "+z.of+" that night",z.of>1&&z.of<=25?h("span",{class:"rs-rank","aria-hidden":"true"},Array.from({length:z.of},(_,i)=>h("i",{class:i+1===z.r?"me":""}))):null):null,
-        z.parse!=null?fig(String(z.parse),"best parse",null,({"#0070ff":"#4aa3ff","#a335ee":"#c07bf5"})[parseCol(z.parse)]||parseCol(z.parse)):null)]:[]))};
+        z.parse!=null?fig(String(z.parse),"best parse",null,parseLit(z.parse)):null)]:[]))};
     const open=(S.ui.rsBoss||{})[m.id+raid],cur=l.find(z=>z[0]===open&&z[1]);if(cur)show(cur[0],cur[1],true);
     const list=h("ul",{},l.map(([b,z],i)=>h("li",{class:z?"":"none",style:"--i:"+i},z?h("button",{type:"button","aria-expanded":String(b===open),onclick:e=>{const me=e.currentTarget,on=me.getAttribute("aria-expanded")!=="true";
         for(const q of list.querySelectorAll("button"))q.setAttribute("aria-expanded",String(q===me&&on));S.ui.rsBoss={...(S.ui.rsBoss||{}),[m.id+raid]:on?b:""};show(b,z,on);if(on&&line.animate&&!reducedMotion())line.animate([{opacity:0,translate:"0 -4px"},{opacity:1,translate:"0 0"}],{duration:180,easing:"cubic-bezier(.23,1,.32,1)"});
