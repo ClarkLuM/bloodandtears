@@ -1329,7 +1329,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rr-foot{display:flex;align-items:center;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem .625rem;border-top:1px solid var(--b-sub);color:var(--sec);margin-top:auto}.rr-foot b{color:var(--text)}
 /* Side by side, a night with few guildies has a taller picture instead of an empty half. */
 .rr-c>.rrc-hero{flex:1 0 auto}.rr-c>.rr-foot{margin-top:0;flex:none}
-.rr-who{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}.rr-hide{align-self:flex-end;margin-top:-.25rem}.rr-mvp{display:flex;align-items:center;gap:.375rem;width:100%}.rr-foot{flex-direction:column;align-items:flex-start;gap:.5rem}
+.rr-who{display:flex;gap:.5rem;align-items:center}.rr-who .crew-f{width:1.75rem;height:1.75rem}.rr-who .crew-f+.crew-f{margin-left:-.25rem}.rr-hide{align-self:flex-end;margin-top:-.25rem}.rr-mvp{display:flex;align-items:center;gap:.375rem;width:100%}.rr-foot{flex-direction:column;align-items:flex-start;gap:.5rem}
 @media (max-width:760px){.rp-tiles,.rr-grid{grid-template-columns:minmax(0,1fr)}.rp-t{min-height:7.5rem}}
 .rrc-hero{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:.15rem;padding:.6rem .75rem;min-height:96px;background:linear-gradient(135deg,#3a1418,#1a0b0d)}
 .rrc-hero.art{background:linear-gradient(to top,rgba(10,4,5,.92) 15%,rgba(10,4,5,.35) 70%),var(--art) center/cover}
@@ -1339,7 +1339,6 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rrc-r{display:grid;grid-template-columns:42px 1fr;gap:.4rem;align-items:start}
 .rrc-rl{display:inline-flex;align-items:center;gap:.25rem;color:var(--rc);font-weight:700;font-size:.8rem;padding-top:.15rem}
 .rrc-who{display:flex;flex-wrap:wrap;gap:.25rem}
-.rrc-p{display:inline-flex;align-items:center;gap:.3rem;font-size:.8rem;padding:.12rem .45rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--cc,#888) 45%,transparent);background:color-mix(in srgb,var(--cc,#888) 12%,transparent)}
 .rrc-late{font-size:.65rem;text-transform:uppercase;letter-spacing:.05em;color:#e0a050;font-weight:700}
 @media (max-width:640px){.rrc{grid-template-columns:1fr}.rrc-hero{min-height:84px}}
 .cl-row.mine{border-color:var(--gold-hi,#f0c674);box-shadow:inset 0 0 0 1px var(--gold-hi,#f0c674)}
@@ -3050,7 +3049,7 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 :root[data-theme="light"] .ft-tag:not(.big){color:#7a4a1c;border-color:#c79a4a}
 :root[data-theme="light"] .rp-tag.gold{background:#f0cf8b;color:#2a1d1a}
 :root[data-theme="light"] .rh-tag{background:#e3e5ff;color:#2f3799;border-color:#7c86ff}
-:root[data-theme="light"] .rrc{background:var(--raised)}:root[data-theme="light"] .rrc-p{color:var(--text)}
+:root[data-theme="light"] .rrc{background:var(--raised)}
 .wl-behind{color:#e98a8a}.wl-ahead{color:#8fc98a}
 /* The gold clasp marks a section with a heading. The numbers strip right under a page banner, and the lone link at the
    foot of Records, go without. */
@@ -3121,7 +3120,7 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
 @media (max-width:640px){.dg-rl{grid-template-columns:minmax(0,1fr);gap:.125rem}.dgl{margin-inline:.75rem}.dg-item.has-art.open .dg-sum{top:1.125rem;right:1.125rem}.dg-item.has-art.open .dg-x{width:2.75rem;height:2.75rem}.dg-detail{padding-inline:1rem}}
 /* Raids: weeks with nothing on are short. */
 @media (min-width:641px){.cal-d.quiet{min-height:2.5rem}}
-.rr-m4{display:none}.wl-best{display:none;margin:0}
+.wl-best{display:none;margin:0}
 :root[data-theme="light"] .wl-pull.k span{color:#3a2410}.rp-pips i.on{background:#e8c987}
 /* A raid night's bosses: one open, the rest a line each. */
 .wl-b{position:relative}.wl-tog{flex:none;border-color:transparent}.wl-head>div:first-child{flex:1;min-width:0}.wl-head>.wl-tog{order:3}
@@ -3176,7 +3175,6 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
   .seg.dg-band{display:flex}.seg.dg-band button{flex:1 1 auto;flex-direction:row;gap:.25rem;padding:.25rem .375rem}
 
   .rp-t{min-height:6rem;padding:.625rem 1rem}
-  .rr-who.long .rrc-p:nth-child(n+5),.rr-m10{display:none}.rr-m4{display:inline}
   .rr-c .rrc-hero{min-height:4.75rem}
   .wl-tog{width:2.75rem;height:2.75rem}.wl-head>.wl-tog{order:0}
   .rsu-groups{gap:.625rem}.rn-who .rsu-g{padding:.5rem .75rem .25rem}
@@ -8098,9 +8096,9 @@ function recentRaids(){const past=pastRaids();if(!past.length)return null;
       return h(r.href?"a":"div",{class:"rrc rr-c",href:r.href},
         h("div",{class:"rrc-hero"+(r.art?" art":""),style:r.art?`--art:url(${r.art})`:null},h("span",{class:"rrc-d"},rdDay(r.day)),h("b",{class:"rrc-n"},r.name),
           h("span",{class:"rrc-c"},h("b",{},r.n),r.n===1?" guildie":" guildies",bs.size?" · "+dn.size+" of "+Math.max(bs.size,wclBosses(r.name).total)+(bs.size===1?" boss":" bosses"):"")),
-        h("div",{class:"rr-foot small"},v?h("span",{class:"rr-mvp"},h("span",{class:"ter"},"MVP "),classIcon(v.m.cls),h("b",{},nameOf(v.m)),parseTag(v.p,"Average parse over "+v.n+" boss kills")):null,
-          (ppl=>ppl.length?h("span",{class:"rr-who"+(ppl.length>5?" long":"")},ppl.slice(0,10).map(m=>h("span",{class:"rrc-p",style:CLASSES[m.cls]?"--cc:"+CLASSES[m.cls]:null},classIcon(m.cls),nameOf(m))),
-            ppl.length>10?h("span",{class:"small ter rr-m10"},"+"+(ppl.length-10)+" more"):null,ppl.length>5?h("span",{class:"small ter rr-m4"},"+"+(ppl.length-4)+" more"):null):null)(r.ids.map(memberById).filter(Boolean)),
+        h("div",{class:"rr-foot small"},v?h("span",{class:"rr-mvp"},h("span",{class:"ter"},"MVP "),crewFace(v.m),h("b",{},nameOf(v.m)),parseTag(v.p,"Average parse over "+v.n+" boss kills")):null,
+          (ppl=>ppl.length?h("span",{class:"rr-who",role:"img","aria-label":"Who came: "+ppl.map(nameOf).join(", ")},h("span",{class:"gfy-fs"},ppl.slice(0,10).map(crewFace)),
+            ppl.length===1?h("b",{},nameOf(ppl[0])):ppl.length>10?h("span",{class:"small ter",title:ppl.slice(10).map(nameOf).join(", ")},"+"+(ppl.length-10)+" more"):null):null)(r.ids.map(memberById).filter(Boolean)),
           isOfficer()&&r.key?h("button",{type:"button",class:"btn ghost sm rr-hide",title:"Officers: take this night off the raid lists (a dungeon run, or a raid that didn't happen)",
             onclick:ev=>{ev.preventDefault();ev.stopPropagation();rdHide(r.key,true,r.name+" on "+rdDay(r.day))}},"Not a raid"):null))})),
     top.length?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Most raids: "),top.map(([m,n],i)=>[i?", ":"",nameOf(m)+" ("+n+")"])):null,
