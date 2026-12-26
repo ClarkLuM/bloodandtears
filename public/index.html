@@ -2418,11 +2418,12 @@ main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10r
 .dg-list .dg-item.has-art:not(.open) .dg-sum{flex:1;display:flex;flex-direction:column;align-items:stretch;gap:.375rem;min-height:0;padding:.625rem .875rem .875rem!important;background:none}
 .dg-list .dg-item.has-art:not(.open) .dg-name{display:flex;flex-direction:column;align-items:flex-start;gap:.125rem;min-height:0;padding:0;text-shadow:none!important}
 .dg-list .dg-item.has-art:not(.open) .dg-name b{font-size:var(--fs-h5,1.0625rem);line-height:1.3;text-shadow:none}
-.dg-list .dg-item:not(.open) :is(.dg-been,.dg-you){position:absolute;top:.5rem;right:.5rem;margin:0;padding:.125rem .5rem;border-radius:var(--r-pill);background:rgb(12 8 7/.82);font-size:var(--fs-micro);color:#a9d6a0}.dg-list .dg-item:not(.open) .dg-you{color:var(--frame-gold,#ffc98a)}
+.dg-stamp{position:absolute;z-index:1;right:.875rem;bottom:.875rem;width:4.5rem;pointer-events:none}.dg-stamp .pstamp{margin:0;transform:rotate(calc(var(--rot,0deg)*1.6));filter:drop-shadow(0 1px 1px rgb(0 0 0/.5)) drop-shadow(0 6px 10px rgb(0 0 0/.4))}
+.dg-list .dg-item:not(.open) .dg-you{position:absolute;top:.5rem;right:.5rem;margin:0;padding:.125rem .5rem;border-radius:var(--r-pill);background:rgb(12 8 7/.82);font-size:var(--fs-micro)}.dg-list .dg-item:not(.open) .dg-you{color:var(--frame-gold,#ffc98a)}
 .dg-list .dg-item:not(.open) .dg-x{display:none}.dg-why{display:flex;align-items:center;gap:.375rem;margin-top:auto;font-size:var(--fs-caption);color:var(--sec)}
 .dg-good{position:absolute;z-index:1;top:.5rem;left:.5rem;padding:.125rem .5rem;border-radius:var(--r-pill);background:#e6c35c;color:#2a1d0c;font-size:var(--fs-micro);font-weight:700}
 .dg-item.open>.dg-good,.dg-item:has(>.dg-good) .dg-you{display:none!important}main .dg-list .dg-grid .dg-item.has-art:not(.open) .dg-name{display:block;width:100%;text-align:left}main .dg-list .dg-grid .dg-item.has-art:not(.open) .dg-name :is(b,.small){display:block}
-@media (max-width:640px){.dg-list .dg-item:not(.open) .dg-been{font-size:0;line-height:1.25rem;padding:0 .375rem;white-space:nowrap}.dg-list .dg-item:not(.open) .dg-been::before{content:"\2713";font-size:var(--fs-caption)}.dg-why .crew-f:nth-child(n+3){display:none}.dg-list .dg-item.has-art:not(.open) .dg-sum{padding:.5rem .625rem .75rem!important}}
+@media (max-width:640px){.dg-stamp{width:2.75rem;right:.5rem;bottom:auto;top:1.75rem}.dg-stamp .ps-ab{display:none}.dg-stamp .ps-face{padding-bottom:7%}.dg-why .crew-f:nth-child(n+3){display:none}.dg-list .dg-item.has-art:not(.open) .dg-sum{padding:.5rem .625rem .75rem!important}}
 /* The spellbook */
 .sb-bookwrap{display:flex;flex-direction:column;gap:.625rem}
 .sb-bookwrap{gap:0}.sb-bookwrap>.pp-nav,.sb-bookwrap>.sb-detail{margin-top:.625rem}
@@ -3834,6 +3835,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-26","Your passport, closer to the top","The Dungeon Passport now sits right under the gear on every character page, open on phones too. Its stamps show on the Dungeons page for each one you've cleared, and pages turn without the flicker.","#lfg"],
   ["2026-12-25","The 60s come first","The Roster now starts with the level 60s, edged in gold, with everyone still levelling underneath. On a computer it's two columns, so there's far less scrolling.","#roster"],
   ["2026-12-25","Professions in pictures","Every profession is now a picture card with its best crafter on the front. Tap one to see everyone who has it. On character pages, the levelling graph and journey have a new look too.","#professions"],
   ["2026-12-25","A new look for opened rows","Tap someone on the Roster and they now stand in their own scene, with their numbers, best gear, professions and talents beside them. Tap a heading to go straight to that part of their page.","#roster"],
@@ -6129,10 +6131,12 @@ function rangeBoard(){
         h("div",{class:"dg-sum",onclick:e=>{if(!e.target.closest("a,button")){if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}}},
           h("button",{type:"button",class:"dg-name","aria-expanded":String(!!open),onclick:()=>{if(!open)openAnim("d:"+o.name);setUi({rangeD:open?"-":o.name},true)}},
             h("b",{},o.name),h("span",{class:"small ter"},"Levels "+o.range),DG_ALLIANCE.includes(o.name)?h("span",{class:"tag",title:"An Alliance-side dungeon. Horde can run it, but it's a trek to get to, and it doesn't count toward the Horde Spelunker achievement or give Legacy points."},"Alliance · no Legacy points"):null,mine?h("span",{class:"dg-you",title:"One of your characters is the right level and hasn't been"},"You need this"):null,
-            been?h("span",{class:"dg-been",title:nameOf(my)+" has this one's stamp"},"✓ Stamped"):null),
+            been?h("span",{class:open?"dg-been":"visually-hidden",title:nameOf(my)+" has this one's stamp"},"✓ Stamped"):null),
           h("span",{class:"dg-x","aria-hidden":"true"}),
           // A reason to open it: whose stamp book still has a gap here.
           open?null:h("span",{class:"dg-why"},o.need.length?h("span",{class:"gfy-fs"},o.need.slice(0,3).map(crewFace)):null,h("span",{},o.need.length?o.need.length+(o.need.length===1?" still needs it":" still need it"):o.ppl.length?o.ppl.length+" in range":"Everyone's been"))),
+        // Your own stamp from the passport, stuck on the card.
+        been&&!open?h("span",{class:"dg-stamp"},dungeonStamp(o.name,passportOf(my).find(p=>p.name===o.name))):null,
         !open&&good.includes(o.name)?h("span",{class:"dg-good"},"Good for you"):null,
         open?dgLoad(o):null,open?(()=>{const d=rangeDetail(o);if(d&&d.classList)d.className+=anim("d:"+o.name);return d})():null)}}
 // How many current characters have a dungeon stamped (by hand or from loot).
@@ -8469,7 +8473,7 @@ function viewChar(coll,id){
           // Only the first shows; the rest are one tap away with the trophies, which list every one of them.
           (()=>{const t=shownTitle(m),all=[t&&t.past?h("a",{class:"title-tag past",href:"#records",title:"Held "+t.t.replace(/^Former /,"")+" before"},h("span",{class:"title-ic","aria-hidden":"true"}),t.t):null,titleTags(m),firstTags(m)]
               .filter(Boolean).flatMap(x=>x.matches("a")?[x]:[...x.querySelectorAll("a")]);
-            return h("div",{class:"ch-badges"},all[0]||null,all.length>1?h("button",{type:"button",class:"ch-more",title:"See all their titles and trophies",onclick:()=>goTo(C.troph?"troph":"ach",true)},"+"+(all.length-1)+" more"):null)})(),
+            return h("div",{class:"ch-badges"},all[0]||null,all.length>1?h("button",{type:"button",class:"ch-more",title:"See all their titles and trophies",onclick:()=>goTo("troph",true)},"+"+(all.length-1)+" more"):null)})(),
           (()=>{const t=seenOf(m),sc=scribeOf(m);return t?h("p",{class:"ch-seen small ter"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Last seen "+ago(t))+(sc&&sc.zone?", in "+sc.zone:"")):null})()))),
     h("div",{class:"row ch-acts"},h("button",{type:"button",class:"btn",onclick:()=>openCard(m)},"Show card"),can||isOfficer()?[moreMenu([
         ["",null,"This character"],
@@ -8496,31 +8500,30 @@ function viewChar(coll,id){
   // Two columns that stack on their own, so a short card never leaves a hole beside a tall one: the wide one holds
   // the character pane, the passport and professions; the narrow one holds the card, talents and journey.
   // On phones (and narrow tablets) the columns dissolve into one long page, and --o sets its order: what people come to
-  // look up first (gear, talents, professions), then the story (levelling, trophies, passport), then the fun extras.
+  // look up first (gear, the passport, talents, professions), then the story (levelling, trophies), then the fun extras.
   const o=(el,n)=>{if(el)el.style.setProperty("--o",n);return el};
-  // Trophies and the Dungeon Passport are one "Achievements" card; Levelling and Journey are one "Their story" card.
+  // The Dungeon Passport sits right under the gear, open on phones too (Clark, 26 Dec 2026: it was too far down); Levelling and Journey are one "Their story" card.
   // The card itself opens from the "Show card" button by their name.
-  // On computers the trophies move into the narrow column, so both columns end near each other. Stats fold under the gear.
+  // On computers the trophies are in the narrow column, so both columns end near each other. Stats fold under the gear.
   const wide=!matchMedia("(max-width:900px)").matches;
   const C={gear:gearCard(m),story:(()=>{const lv=levelCard(m),at60=(+m.level||1)>=60&&lv&&lv.querySelector(".lv-chart"),c=mergeCards(owns(m)?"Your Story":"Their Story","story-h",[at60?null:lv,attendCard(m),journeyCard]);
       // At 60 the climb is history, so its graph is one line at the foot.
       if(at60&&c){const kids=[...lv.childNodes].slice(1),p=levelPoints(m).find(x=>x.lv===60);c.append(h("div",{class:"merged-part"},foldLine("lv","Levelling",p?"60 on "+dayMonth(p.t):"to 60",...kids)))}return c})(),raid:wclCharCard(m),
-    ach:mergeCards("Achievements","ach-h",[wide?null:trophyCard(m),m.isAlt?null:passportCard(m)]),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
+    pass:m.isAlt?null:passportCard(m),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
     tal:talentsCard(m),
-    troph:wide?trophyCard(m):null};
-  // On phones only Gear and Raid logs start open. The rest are one line each, with what's inside, and open on a tap
+    troph:trophyCard(m)};
+  // On phones only Gear, the Passport and Raid logs start open. The rest are one line each, with what's inside, and open on a tap
   // (or from the shortcuts bar), so the page is a few screens instead of nine.
   if(!wide){const profs=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]),tro=m.isAlt?0:trophiesOf(m).filter(x=>x.g!=="Ex").length,trees=(ar.talents||[]).map(x=>+x.points||0);
     foldCard(C.tal,"tal",trees.some(Boolean)?trees.join(" / "):"");foldCard(C.profs,"profs",profs.map(([p,v])=>p+" "+v).join(" · "));
-    foldCard(C.story,"story",jdays.length?"Levels, raids and loot":"");foldCard(C.ach,"ach",[tro?tro+(tro===1?" trophy":" trophies"):"",m.isAlt?"":passportOf(m).length+" of "+DUNGEONS.length+" dungeons"].filter(Boolean).join(" · "));
+    foldCard(C.story,"story",jdays.length?"Levels, raids and loot":"");foldCard(C.troph,"troph",tro?tro+(tro===1?" trophy":" trophies"):"");
     foldCard(C.spells,"spells","Level "+(m.level||1)+" abilities")}
-  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.raid,2),o(C.profs,4),o(C.ach,6)),
+  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.pass,2),o(C.raid,2),o(C.profs,4)),
     h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.story,5),o(C.troph,6)),
     // The spellbook lies open across the page under both columns: in either one it was so tall it left the other empty.
     C.spells?h("div",{class:"col col-wide"},o(C.spells,11)):null];
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
-  if(C.troph)C.troph.id="sec-troph";
-  const jumps=[["gear","Gear"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["ach","Achievements"],["spells","Spellbook"]]
+  const jumps=[["gear","Gear"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["pass","Passport"],["troph","Trophies"],["spells","Spellbook"]]
     .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l]});
   // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
   // The pills follow the page as it's laid out on this screen: top to bottom (two columns on a computer, one on a
