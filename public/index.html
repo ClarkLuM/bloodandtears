@@ -33,10 +33,12 @@ function btAsk(project,token,path){const[page,coll,id]=path.split("/"),rows=!pag
   const post=(p,b)=>get(p,{method:"POST",body:JSON.stringify(b)}),root="projects/"+project+"/databases/(default)/documents/guild/";
   // The small guild documents this page is drawn from, so it's drawn once and doesn't jump as each one lands.
   const docs=post(":batchGet",{documents:["roster","info","officers","raidhelper",...rows?[]:["titles","streaks","firsts",...{raids:["raidhelperPast","rhArt","discordLinks","wcl","scribe"],records:["wcl","records","recaps"],char:["wcl"]}[page]||[]]].map(d=>root+d)});
+  // Dungeon counts lean on the guild scribe's notes. All of them but the zones, which are most of its size: those come with the live connection.
+  const notes=page==="char"||page==="records"?post(":batchGet",{documents:[root+"scribe"],mask:{fieldPaths:["at","by","up","members","stamps","clears","runs","kills","loot","events","raids","days","hours"]}}).catch(()=>[]):[];
   const list=f=>post(":runQuery",{structuredQuery:{from:[{collectionId:"members"}],select:{fields:f.map(fieldPath=>({fieldPath}))}}}).then(l=>l.filter(x=>x.document).map(x=>x.document));
   const whole=id=>get("/members/"+encodeURIComponent(id)),one=page==="char"&&coll==="members"&&id?whole(decodeURIComponent(id)).catch(()=>null):null;
   const look=rows?list(FIELDS):null,full=list([...FIELDS,...MORE]);
-  for(const x of[docs,look,full])if(x)x.catch(()=>{});return{look,docs,full,whole,one}}
+  for(const x of[docs,look,full])if(x)x.catch(()=>{});return{look,docs,notes,full,whole,one}}
 // A first visit signs in and asks for the guild right here, before the rest of the page and Google's scripts have arrived.
 // Signing in is one plain request, and its answer is left where Firebase looks for a signed-in device, so it carries on
 // with that same ID. Anyone who's been before (or has a Firebase sign-in saved) skips this and starts the usual way, and so does a copy run for testing.
@@ -3671,7 +3673,11 @@ const DUNGEONS=[["Ragefire Chasm","13–18"],["Hall of Thanes","13–20"],["Ruin
 let DUNGEON_LOOT={};
 // Asked for once the roster is showing (or the page has finished), so it doesn't hold that up on a slow connection.
 let lootAsked=null;
-const loadLoot=()=>lootAsked||(lootAsked=fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{DUNGEON_LOOT=d||{};if(typeof schedule==="function")schedule()}).catch(()=>{}));
+const loadLoot=()=>lootAsked||(lootAsked=fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{DUNGEON_LOOT=d||{}}).catch(()=>{}).then(()=>{lootIn=true;schedule()}).catch(()=>{}));
+// A dungeon count adds up the character, the scribe's notes and the loot list. Until all three are in it would be too low.
+// If one never comes, the count shows what there is after 12 seconds.
+let lootIn=false,dgLate=false;setTimeout(()=>{if(!dgReady()){dgLate=true;schedule()}},12000);
+const dgReady=()=>dgLate||lootIn&&S.scribe!==undefined,dgSays=m=>dgReady()?String(dgCount(m)):"\u2026";
 addEventListener("load",()=>{if(!(window.btEarly&&window.btEarly.look))loadLoot()},{once:true});
 // The raids opening on 9 December (Blizzard's WoW Forever raid overview): size, the group we aim for, and any attunement.
 const RAIDS=[["Barrow Deeps",10,{Tank:2,Healer:3,DPS:5},""],["Hyjal Summit",20,{Tank:3,Healer:5,DPS:12},""],
@@ -4476,7 +4482,7 @@ function rosterDetail(m){
   const profs=prof.length?sec("rd-profs","profs","Professions",h("ul",{class:"rd-pl"},prof.map(([p,v])=>h("li",{class:+v>=300?"max":""},profIc(p),h("span",{},p),h("b",{},String(+v||0)))))):null;
   const tal=trees.length?sec("rd-tal","tal","Talents",h("p",{class:"rd-tr"},trees.map((t,i)=>h("span",{class:i?"":"on"},!i&&safePic(t.icon)?h("img",{src:safePic(t.icon),alt:"",width:"20",height:"20",referrerpolicy:"no-referrer",onerror:e=>e.target.remove()}):null,t.name+" ",h("b",{},String(t.points)))))):null;
   const l=latelyOf(m),late=l.length?sec("rd-late",null,"Lately",h("ul",{},l.map(([p,t])=>h("li",{},h("span",{},p),h("span",{class:"ter"},agoShort(new Date(t).toISOString())))))):null;
-  const dun=dgCount(m),streak=streakOf(m);
+  const dun=dgReady()?dgCount(m):0,streak=streakOf(m);
   const nums=[a.hk!=null?[fmtN(+a.hk||0),"Kills"]:null,dun?[String(dun),dun===1?"Dungeon":"Dungeons"]:null,streak?[String(streak),"Days running"]:null].filter(Boolean);
   const sc=scribeOf(m),t=seenOf(m),stt=statusOf(m);
   const top=h("div",{class:"rd-top"},nums.length?h("p",{class:"rd-nums"},nums.map(([n,x])=>h("span",{},h("b",{},n),x))):null,
@@ -4727,7 +4733,7 @@ function spelunkers(m,by,can){
 function passportCard(m){
   const pass=passportOf(m),by=new Map(pass.map(x=>[x.name,x])),can=canEdit(m);
   return h("section",{class:"card","aria-labelledby":"pass-h",style:"gap:.75rem"},
-    h("div",{class:"spread"},h("h2",{id:"pass-h"},"Passport"),h("span",{class:"small ter"},dgCount(m)+" of "+DG_TOTAL+" dungeons")),
+    h("div",{class:"spread"},h("h2",{id:"pass-h"},"Passport"),h("span",{class:"small ter"},dgSays(m)+" of "+DG_TOTAL+" dungeons")),
     whereFrom("Dungeons ticked here, clears the guild scribe saw in game, and loot only one dungeon drops. The armory can't see what you've run, so tick any it missed."),
     h("div",{class:"pass-bar"},h("p",{class:can?"small ter":"small ter fn",style:"margin:0;flex:1 1 16rem"},can?"Tap a dungeon when you've cleared it and say who was with you: they get the stamp too. Tap a stamp to change who was there or take it off.":"A stamp for every dungeon "+nameOf(m)+" has cleared."),seg("Passport view",[["book","Book"],["map","Map"]],S.ui.passView==="map"?"map":"book",k=>setUi({passView:k},true))),
     S.ui.passView==="map"?journeyMap(m,pass):passBook(m,by,DG_ORDER.map(([n,r])=>{const x=by.get(n);
@@ -4939,7 +4945,7 @@ function passBook(m,by,stamps,sets){
   sheets.push({cls:"bk-id",kids:passDetails(m,pass,kills,sets)});
   for(let i=0;i<stamps.length;i+=PASS_PER_PAGE)sheets.push({kids:[h("div",{class:"pass-grid"},stamps.slice(i,i+PASS_PER_PAGE))]});
   // An open book shows pages in pairs, so an odd one out gets the crest page at the back.
-  if(sheets.length%2)sheets.push({cls:"pp-back",kids:[h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},dgCount(m)+" of "+DG_TOTAL+" dungeons stamped")]});
+  if(sheets.length%2)sheets.push({cls:"pp-back",kids:[h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},dgSays(m)+" of "+DG_TOTAL+" dungeons stamped")]});
   const step=one?1:2,last=Math.ceil(sheets.length/step)-1,still=reducedMotion();
   const pages=sheets.map((s,i)=>h("div",{class:"pp-page "+(s.cls||"")+(one||i%2?" R":" L")},s.kids,h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014")));
   // Opens at a stamp this device hasn't seen yet, else where they're up to: the first dungeon right for their level that
@@ -8833,7 +8839,7 @@ function viewChar(coll,id){
   const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),ar=m.armory||{};
   const filledN=GEAR_ALL.filter(n=>(m.gear||{})[n]&&m.gear[n].id).length;
   const nums=[["Level",String(m.level||1)],ar.hk!==undefined?["Kills",(+ar.hk||0).toLocaleString("en-AU")]:null,
-    m.isAlt?null:["Dungeons",dgCount(m)+" of "+DG_TOTAL],m.isAlt&&ar.ilvl?["Item level",String(ar.ilvl)]:null,
+    m.isAlt?null:["Dungeons",dgSays(m)+" of "+DG_TOTAL],m.isAlt&&ar.ilvl?["Item level",String(ar.ilvl)]:null,
     m.isAlt?null:["Gear score",fmtN(gearScore(m))]].filter(Boolean);
   // Full-bleed profile: their armory render on their class hall, across the top of the page behind the name.
   // Only when the armory has a real render; otherwise the little card stays as the hero.
@@ -9936,6 +9942,8 @@ function render(){
   // The first screen also gives way to an error, since it has nothing on it to read.
   if(app.classList.contains("shell")){if(configured&&!S.authError&&!(S.user&&(S.loaded||S.slim))&&!(S.error&&app.classList.contains("skel")))return;
     if(!partReady(route().page))return;
+    // Pages with dungeon counts wait a moment more for the last of what's counted, so nobody sees a count that's too low.
+    if((route().page==="char"||route().page==="records")&&!S.error&&!dgReady()){if(!S.dgHold){S.dgHold=performance.now()+2500;setTimeout(render,2550)}if(performance.now()<S.dgHold)return}
     app.classList.remove("shell","skel","other")}
   else if(!partReady(route().page))return;
   {const r=route();if(r.page==="char"&&r.coll==="members"&&!wholeHere(r.id)&&!app.querySelector("main[class*=pg-]"))return;if(r.page==="roster"&&S.ui.rOpen)wholeHere(S.ui.rOpen)}
@@ -10031,10 +10039,10 @@ const GUILD_DOCS={officers:d=>S.officers=d,roster:d=>S.guildRoster=d,info:d=>S.g
   rhArt:d=>S.rhArt=d||{},discordLinks:d=>S.discordLinks=d||{},wcl:d=>S.wcl=d,scribe:d=>S.scribe=d,streaks:d=>S.streaks=d,titles:d=>S.titlesDoc=d,recaps:d=>S.recapWeeks=d&&d.weeks||{},records:d=>S.recDays=d&&d.days||{},
   firsts:d=>{d=d||{};S.firsts=d.list||{};S.milestones=d.milestones||{};S.firstStart=d.start||{};S.firstsReady=true}},docSeen=new Set();
 const guildDoc=(name,failed)=>S.unsub.push(onSnapshot(doc(db,"guild",name),snap=>{const d=snap.exists()?snap.data():null;if(d)docSeen.add(name);GUILD_DOCS[name](d);schedule()},failed||(()=>{})));
-async function firstLook(once){try{const{look,docs,full,whole,one}=window.btEarly||btAsk(firebaseConfig.projectId,await S.user.getIdToken(),location.hash.slice(1).split("?")[0]);
+async function firstLook(once){try{const{look,docs,notes,full,whole,one}=window.btEarly||btAsk(firebaseConfig.projectId,await S.user.getIdToken(),location.hash.slice(1).split("?")[0]);
     const clean=x=>{const m={id:x.name.split("/").pop(),...restDoc(x)};if(m.profs)for(const p in CLASS_SKILLS)delete m.profs[p];return m};
     // What's already live is newer than this copy, so only the gaps are filled.
-    const small=docs.then(l=>{for(const{found:f}of l)if(f){const k=f.name.split("/").pop();if(!docSeen.has(k)&&GUILD_DOCS[k])GUILD_DOCS[k](restDoc(f))}}).catch(()=>{});
+    const small=Promise.all([docs,notes]).then(l=>{for(const{found:f}of l.flat())if(f){const k=f.name.split("/").pop();if(!docSeen.has(k)&&GUILD_DOCS[k])GUILD_DOCS[k](restDoc(f))}}).catch(()=>{});
     // The big picture at the top is asked for now, not once everyone's in.
     if(one)Promise.all([one,thumbsIn]).then(([x])=>{if(!x)return;const m=clean(x),rd=m.armory&&m.armory.render;warm(heroBg(m));if(safePic(rd)&&!/\/shadow\//.test(rd))warm(smallScreen()?heroPic(m):charPic(m,"render"))}).catch(()=>{});
     if(location.hash==="#raids")small.then(()=>{const e=raidUp(),R=e&&rhRaid(e),L=R&&LIVING[R[0]];if(L)warm(`art/living/${L[0]}${smallScreen()?"-sm":""}.webp`)}).catch(()=>{});
