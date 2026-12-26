@@ -1373,7 +1373,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .wl-card{gap:.75rem}.rn-logs{display:flex;flex-direction:column;padding:1rem 1.25rem;border-bottom:1px solid var(--b-sub)}.rn-logs h2{margin:0}
 .wl-b.art{position:relative;isolation:isolate;overflow:hidden}.wl-b.art::before{content:"";position:absolute;inset:0 0 0 35%;background:var(--art) center/cover;opacity:.22;z-index:-1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 70%);mask-image:linear-gradient(90deg,transparent,#000 70%)}
 .wl-range{align-items:center;gap:.5rem}.wl-range .seg{width:auto!important}.wl-range .seg button{flex:none!important;padding-inline:.75rem}.wl-tr{display:block;font-size:var(--fs-caption);font-weight:600}.wl-tr.up{color:var(--success-text,#8fc98a)}.wl-tr.down{color:#e98a8a}.wlc{gap:.75rem}.wlc-tiles{display:flex;gap:1.5rem;flex-wrap:wrap}.wlc-t b{display:block;font-size:1.5rem;line-height:1.1;color:var(--accent-text);font-variant-numeric:tabular-nums}.wlc-t span{font-size:var(--fs-caption);color:var(--sec)}
-.wlc-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.wlc-list li{display:grid;grid-template-columns:minmax(7rem,1.2fr) 2fr auto auto;align-items:center;gap:.625rem;font-size:var(--fs-body-sm)}
+
 .wl-pb{display:inline-block;font-size:var(--fs-caption);font-weight:700;color:var(--gold-hi,#e8c987);border:1px solid color-mix(in srgb,var(--gold-hi,#e8c987) 50%,transparent);border-radius:var(--r-pill);padding:0 .4375rem;line-height:1.125rem;white-space:nowrap}
 :root[data-theme="light"] .wl-pb{color:#8a5a12;border-color:#c79a4a}
 .wl-rival{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem}.wl-rival-k{font-weight:700;color:var(--accent-text);margin-right:.25rem}
@@ -1387,8 +1387,8 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .du-t img{width:100%;height:100%;object-fit:cover;display:block}.du-t.on{border-color:var(--gold-hi,#e8c987)}
 .du-l{position:absolute;left:0;right:0;bottom:0;padding:.125rem .375rem;font-size:var(--fs-caption);color:#f3e2c0;background:linear-gradient(transparent,rgb(0 0 0/.75));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .du-none{display:grid;place-items:center;height:100%;font-size:var(--fs-caption);color:var(--sec)}
-.wlc-b{display:grid;min-width:0}.wlc-bar{height:.5rem;border-radius:999px;background:var(--sunken);overflow:hidden}.wlc-bar i{display:block;height:100%;width:var(--w);background:var(--cc);border-radius:inherit}
-@media (max-width:640px){.wlc-list li{grid-template-columns:1fr auto auto}.wlc-bar{grid-column:1/-1;grid-row:2}}.wl-b{display:grid;gap:.75rem;padding:.875rem 1rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}.wl-b.kill{border-color:color-mix(in srgb,var(--gilt,#c9a45c) 45%,var(--b-sub))}
+
+.wl-b{display:grid;gap:.75rem;padding:.875rem 1rem;background:var(--sunken);border:1px solid var(--b-sub);border-radius:var(--r-lg)}.wl-b.kill{border-color:color-mix(in srgb,var(--gilt,#c9a45c) 45%,var(--b-sub))}
 .wl-head{display:flex;justify-content:space-between;align-items:center;gap:.75rem;flex-wrap:wrap}
 .wl-pick{display:flex;align-items:center;gap:.5rem;font-size:var(--fs-body-sm);font-weight:600;color:var(--accent-text);cursor:pointer;margin-bottom:.25rem;min-height:2rem}.wl-pick input{width:1.125rem;height:1.125rem;accent-color:var(--accent,#d4a65c);margin:0}
 .wl-b.wl-out>:not(.wl-pick){opacity:.4}.wl-b.wl-out .wl-pick{color:var(--sec)}.wl-pick-tip{margin:0;padding:.5rem .75rem;border:1px dashed var(--accent-text);border-radius:var(--r-lg,.75rem)}.wl-head h3{margin:0;font-size:1.125rem}.wl-gold{color:var(--accent-text)}
@@ -2432,6 +2432,86 @@ a.back-link{align-self:flex-start;margin:0}
 /* Bronze corners on both books' covers. */
 .pp-book,.tro-case{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem;
   background:linear-gradient(135deg,var(--bz)) 0 0/50% 50% no-repeat,linear-gradient(225deg,var(--bz)) 100% 0/50% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/50% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/50% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
+/* Raids on character pages: the raid's picture, with a wax seal beside each boss they've killed (bossSeal). */
+.rs-raid-c{position:relative;padding:.875rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);color:#fff;background:linear-gradient(180deg,rgb(12 8 7/.35),rgb(12 8 7/.8) 3.5rem,rgb(12 8 7/.86)),var(--art) 50% 35%/cover #1a1211;text-shadow:0 1px 3px rgb(0 0 0/.9)}
+.rs-h{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;margin-bottom:.5rem}.rs-h h3{margin:0;font:400 var(--fs-h4)/1.2 var(--display);color:inherit}.rs-h span{font-size:var(--fs-caption)}
+.rs-raid-c ul{list-style:none;margin:0 -.375rem;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr));gap:0 .25rem}.rs-raid-c li{min-width:0}
+.rs-raid-c li>*{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.75rem;padding:.125rem .375rem;border:0;border-radius:var(--r-md);background:none;color:inherit;font:600 var(--fs-caption)/1.2 var(--body);text-align:left;text-shadow:inherit}
+.rs-raid-c li>*>span:last-child{min-width:0;overflow-wrap:anywhere}.rs-raid-c button{cursor:pointer}.rs-raid-c button[aria-expanded="true"]{background:rgb(255 255 255/.14)}.rs-raid-c button:focus-visible{outline:2px solid #ffc98a;outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){.rs-raid-c button:hover{background:rgb(255 255 255/.1)}}
+.rs-seal{flex:none;width:2.5rem;height:2.5rem;transform:rotate(var(--rot));filter:drop-shadow(0 2px 2px rgb(0 0 0/.5))}.rs-seal svg{display:block}.rs-seal.none{width:2rem;height:2rem;margin:.25rem;box-sizing:border-box;border:2px dashed rgb(255 255 255/.45);border-radius:50%;filter:none}
+.rs-raid-c li.none{color:rgb(255 255 255/.72)}.rs-raid-c li.none>*{font-weight:400}
+.rs-more{display:flex;flex-wrap:wrap;align-items:baseline;gap:.125rem .75rem;margin:.5rem 0 0;padding-top:.5rem;border-top:1px solid rgb(255 255 255/.2);font-size:var(--fs-caption);line-height:1.4}.rs-more:empty{display:none}.rs-raid-c .rs-more .wl-tr{display:inline;color:inherit!important}
+.rs-raid-c.go .rs-seal svg{animation:rs-press .3s calc(var(--i)*45ms) both}@keyframes rs-press{0%{opacity:0;transform:scale(1.8);animation-timing-function:cubic-bezier(.5,0,.75,0)}55%{opacity:1;transform:scale(.92);animation-timing-function:var(--ease-out)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.rs-raid-c.go .rs-seal svg{animation:none}}
+@media (max-width:640px){.rs-raid-c{padding:.75rem}.rs-raid-c ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* The passport as a real book (passBook): a leather cover that swings open, pages that bend as they turn, and stamps that
+   land with a thump. .bk1 is one page at a time (phones), .bk2 an open spread. */
+.bk{position:relative;overflow-x:clip;margin-inline:-.25rem;padding:.25rem .25rem .5rem}
+.bk .pp-book{position:relative;container-type:normal;perspective:2200px;padding:.625rem;gap:0;background:none;box-shadow:none;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.bk2 .pp-book{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.bk1 .pp-book{grid-template-columns:minmax(0,1fr)}
+.bk-bd,.bk-in{--bz:#7d5a2c 0 .3rem,#c79a55 .3rem .42rem,#8f6733 .42rem 1.35rem,#d9b06a 1.35rem 1.45rem,transparent 1.5rem;position:absolute;box-shadow:0 10px 26px rgb(0 0 0/.4),inset 0 0 0 1px rgb(212 166 92/.25)}
+.bk-bd{inset:0;pointer-events:none}.bk2 .bk-bd.l{right:50%}.bk2 .bk-bd.r{left:50%}
+:is(.bk-bd,.bk-in).l{border-radius:var(--r-xl) 0 0 var(--r-xl);background:linear-gradient(135deg,var(--bz)) 0 0/100% 50% no-repeat,linear-gradient(45deg,var(--bz)) 0 100%/100% 50% no-repeat,linear-gradient(135deg,var(--c-pp-2),var(--c-pp-1))}
+.bk-bd.r{border-radius:0 var(--r-xl) var(--r-xl) 0;background:linear-gradient(225deg,var(--bz)) 100% 0/100% 50% no-repeat,linear-gradient(315deg,var(--bz)) 100% 100%/100% 50% no-repeat,linear-gradient(225deg,var(--c-pp-2),var(--c-pp-1))}
+.bk1 .bk-bd.l{display:none}.bk1 .bk-bd.r{border-radius:var(--r-xl)}
+/* Every page is laid out all the time, in the same place, so the book never changes height as you turn. */
+.bk .pp-page{grid-row:1;grid-column:1;visibility:hidden;animation:none!important}.bk2 .pp-page.R{grid-column:2}.bk .pp-page.on{visibility:visible}
+.bk .pp-page:not(.near) .ps-pic{background-image:none}
+.bk2 .pp-page.L{border-radius:var(--r-md) 0 0 var(--r-md);box-shadow:inset -16px 0 20px -14px rgb(60 30 10/.45),-2px 1px 0 #cdb98f,-4px 2px 0 #a8926a}
+.bk2 .pp-page.R{border-radius:0 var(--r-md) var(--r-md) 0;box-shadow:inset 16px 0 20px -14px rgb(60 30 10/.45),2px 1px 0 #cdb98f,4px 2px 0 #a8926a}
+.bk1 .pp-page{border-radius:var(--r-sm) var(--r-md) var(--r-md) var(--r-sm);box-shadow:inset 14px 0 18px -14px rgb(60 30 10/.4),2px 1px 0 #cdb98f}
+.bk1 .pp-page{padding-inline:.75rem}
+/* The turning page: strips joined edge to edge, each bent a little further than the last (leafOf). */
+.bk-leaf{position:absolute;z-index:4;transform-style:preserve-3d;pointer-events:none}
+.bk-st{position:absolute;top:0;height:100%;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.bk-f{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}.bk-f.b{transform:rotateY(180deg)}
+.bk-f>:first-child{position:absolute!important;top:0;margin:0;visibility:visible!important}.bk-f .pp-page{visibility:visible!important;box-shadow:none!important}
+.bk-f>i{position:absolute;inset:0;background:linear-gradient(90deg,#1d0b03,rgb(29 11 3/0));opacity:0}.bk-f>i.r{background:linear-gradient(270deg,#1d0b03,rgb(29 11 3/0))}
+.bk-cast{position:absolute;z-index:3;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgb(30 12 4/.65),rgb(30 12 4/.1) 75%,transparent)}.bk-cast.l{transform:scaleX(-1)}
+.bk-in{inset:0;overflow:hidden}.bk1 .bk-in.l,.bk1 .bk-in{border-radius:var(--r-xl)}.bk-in>.pp-page{position:absolute!important;inset:.625rem 0 .625rem .625rem;box-shadow:inset -16px 0 20px -14px rgb(60 30 10/.45)!important}
+.bk-paper{background:linear-gradient(90deg,#d9c69f,#efe3c8)}
+/* The cover */
+.bk-cover{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.5rem,3%,1.25rem);padding:1.5rem;border:0;cursor:pointer;color:#e2b76c;font:inherit;text-align:center;overflow:hidden;
+  border-radius:var(--r-sm) var(--r-xl) var(--r-xl) var(--r-sm);
+  background:linear-gradient(90deg,rgb(0 0 0/.5),rgb(255 210 170/.07) 1.1rem,rgb(0 0 0/.34) 1.35rem,transparent 2.4rem),radial-gradient(90% 70% at 60% 30%,#7a1626,#4d0d18 60%,#32080f);box-shadow:0 16px 34px rgb(0 0 0/.5),inset 0 0 0 1px rgb(212 166 92/.22),3px 2px 0 #cdb98f,5px 4px 0 #3b0d15}
+.bk2 .bk-cover{left:50%}
+.bk-cover::before{content:"";position:absolute;inset:0;opacity:.5;mix-blend-mode:overlay;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='turbulence' baseFrequency='.09 .11' numOctaves='4' seed='4'/%3E%3CfeDiffuseLighting surfaceScale='1.6' lighting-color='%23fff'%3E%3CfeDistantLight azimuth='235' elevation='52'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23l)'/%3E%3C/svg%3E")}
+.bk-cover::after{content:"";position:absolute;inset:1.1rem 1.1rem 1.1rem 2.5rem;border:1px solid rgb(226 183 108/.7);outline:1px solid rgb(226 183 108/.35);outline-offset:-5px;border-radius:var(--r-sm);pointer-events:none}
+.bk-cover>*{position:relative;margin-left:1.25rem;background:linear-gradient(115deg,#a8742c,#f6dda0 38%,#c58f3f 55%,#f3d596 80%,#a8742c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgb(0 0 0/.55))}
+.bk-cover>img{width:min(42%,9rem);height:auto;background:none;border-radius:50%}
+.bk-cover>b{font:400 clamp(1.5rem,7cqi,2.25rem)/1.1 "Marcellus SC",var(--display);letter-spacing:.08em}
+.bk-cover>span{font:400 var(--fs-body)/1.3 var(--display);letter-spacing:.06em}.bk-cover>.bk-k{font-size:var(--fs-caption);letter-spacing:.2em;text-transform:uppercase}
+.bk-cover:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.bk:not(.shut)>.pp-book>.bk-cover{display:none}.bk.shut .pp-page{visibility:hidden!important}.bk2.shut .bk-bd.l{visibility:hidden}.bk.shut .bk-bd.r{box-shadow:none}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.bk .pp-book>.bk-cover{transform-origin:0 50%;transition:transform var(--dur-5) var(--ease-out)}.bk .pp-book>.bk-cover:hover{transform:rotateY(-9deg)}}
+/* The details page */
+.bk-id{display:flex;flex-direction:column;gap:.875rem}.bk .bk-id{padding-bottom:1.75rem}
+.bk-id h3{margin:0;font:400 var(--fs-lead)/1.2 "Marcellus SC",var(--display);color:#8c1c2c;letter-spacing:.06em;text-align:center}
+.bk-id-t{display:grid;grid-template-columns:38% minmax(0,1fr);gap:1rem;align-items:start}
+.bk-ph{position:relative;aspect-ratio:4/5;border:4px solid #fffaf0;box-shadow:0 1px 4px rgb(60 30 10/.5);background:#3a2a24 center/cover;display:grid;place-items:end center;overflow:hidden}
+.bk-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bk-ph img.full{object-fit:none;object-position:50% 22%;scale:.9}
+.bk-ph>span{align-self:center;font:400 2rem/1 var(--display);color:#efe3c8}
+.bk-id dl{display:grid;gap:.4375rem;margin:0}.bk-id dt{font-size:var(--fs-eyebrow);line-height:1;letter-spacing:.06em;color:var(--c-pp-7)}.bk-id dd{margin:.125rem 0 0;font:400 var(--fs-body)/1.2 var(--display);color:var(--c-pp-3);overflow-wrap:anywhere}
+.bk-id .two{display:grid;grid-template-columns:1fr 1fr;gap:.4375rem .75rem}
+.bk-seal{position:absolute;z-index:1;right:5%;bottom:12%;width:32%;max-width:8.5rem;opacity:.5;transform:rotate(-14deg);pointer-events:none;mix-blend-mode:multiply;color:#8c1c2c}
+.bk-crew{display:flex;flex-direction:column;gap:.375rem;font-size:var(--fs-small);color:var(--c-pp-6)}.bk-crew .buddies{gap:.375rem}
+.bk-crew .buddy{color:var(--c-pp-3);border-color:rgb(138 101 52/.6);background:rgb(255 250 240/.5)}.bk-crew .buddy b{color:#8c1c2c}
+.bk-crew>span,.bk-sets>span{font-size:var(--fs-small);color:var(--c-pp-6)}
+.bk-sets{display:flex;flex-direction:column;gap:.375rem}.bk .spk{display:flex;flex-direction:column;gap:.5rem}.bk .spk-g,.bk .spk-g.done{padding:0;border:0;background:none;gap:.25rem}.bk .spk-t b{font:400 var(--fs-body)/1.2 var(--display);color:var(--c-pp-3)}
+.bk .spk-g .spk-t .ter{color:var(--c-pp-7)}.bk .spk-g.done .spk-t .ter{color:#2c6b2f}.bk .dg-ach-bar{background:rgb(120 80 40/.2)}.bk .spk-miss{color:var(--c-pp-6)}.bk .spk-miss .linkish{color:#7a1626}
+.bk-mrz{margin:auto 0 0;padding-top:.625rem;border-top:1px solid rgb(120 80 40/.35);font:500 clamp(.5rem,2.75cqi,.8125rem)/1.6 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--c-pp-4);white-space:pre;overflow:hidden}
+.bk .bk-id,.bk .bk-half{container-type:inline-size}
+.bk .pp-nav{margin-top:.625rem}.bk .pp-nav>.small{min-width:8.5rem;text-align:center}
+/* The thump: the stamp drops onto the page, the wax goes on, and dust jumps from under it. */
+.bk .pstamp.wait{opacity:0}
+.bk .pstamp:is(.seal,.thunk){animation:bk-land .3s calc(var(--sd,0s) - var(--el,0s)) both}
+.bk .pstamp:is(.seal,.thunk) .ps-wax,.bk .pstamp:is(.seal,.thunk) .ps-wax svg{animation-delay:calc(var(--sd,0s) + .34s - var(--el,0s))}
+.bk .pstamp:is(.seal,.thunk)::after{content:"";position:absolute;inset:-6%;z-index:-1;border-radius:18%;background:radial-gradient(closest-side,rgb(120 80 40/.55),transparent);animation:bk-dust .5s var(--ease-out) calc(var(--sd,0s) + .15s - var(--el,0s)) both}
+@keyframes bk-land{0%{opacity:0;transform:rotate(calc(var(--rot) - 9deg)) scale(2.1);animation-timing-function:cubic-bezier(.5,0,.9,.4)}35%{opacity:1}58%{transform:rotate(var(--rot)) scale(.94);animation-timing-function:var(--ease-out)}100%{opacity:1;transform:rotate(var(--rot)) scale(1)}}
+@keyframes bk-dust{0%{opacity:0;scale:.8}20%{opacity:1}100%{opacity:0;scale:1.5}}
+@media (max-width:720px){.bk .pp-book{padding:.5rem}.bk-in>.pp-page{inset:.5rem}.bk .pp-nav>.small{min-width:6.5rem}}
+@media (prefers-reduced-motion:reduce){.bk .pstamp,.bk .pstamp::after,.bk .pstamp .ps-wax,.bk .pstamp .ps-wax svg{animation:none!important}}
 /* Next Raid, the feed and Discord on the Roster: each says where a tap goes. */
 main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10rem;padding:1rem}
 .rs-foot{display:flex;align-items:center;gap:.625rem;margin-top:.5rem}.rs-see{margin-left:auto;font-size:var(--fs-body-sm);font-weight:700;color:#ffe2a0;white-space:nowrap}
@@ -2484,11 +2564,7 @@ main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10r
 .sb-e-ic{flex:none;width:2.5rem;height:2.5rem;border-radius:var(--r-sm);overflow:hidden;background:var(--c-sb-1);box-shadow:0 0 0 1px #2c1a0c,0 0 0 3px #b58a4a,0 0 0 4px #6e4c22,0 3px 6px rgb(60 30 10/.45)}
 .sb-e-ic img{width:108%;height:108%;margin:-4%;display:block}
 .sb-e-t{display:flex;flex-direction:column;min-width:0}.sb-e-t b{font:400 1rem/1.25 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-e-t span{font-size:var(--fs-caption);color:var(--c-sb-6);line-height:1.25}
-/* A school with few abilities: one to a line, with what it does. Both pages keep the same rows, so they line up, and the book stands as tall as a full one. */
-.sb-page .sb-grid.few{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n),minmax(3.75rem,1fr));min-height:min(19.5rem,var(--n)*5rem);gap:0}
-.few .sb-e-t{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.5rem;align-items:baseline;flex:1}.few .sb-e+.sb-e{border-top:1px solid rgb(138 101 52/.22);border-radius:0}
-.few .sb-e-t .sb-say{grid-column:1/-1;margin-top:.125rem;color:var(--c-sb-2);line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.sb-e-t span.sb-new{color:var(--c-sb-4);font-weight:600}
+.sb-e-t span{font-size:var(--fs-caption);color:var(--c-sb-6);line-height:1.25}.sb-e-t span.sb-new{color:var(--c-sb-4);font-weight:600}
 .sb-tr .sb-lvs.rb-scroll{max-height:24rem;gap:.625rem;scrollbar-color:var(--c-sb-8) transparent}.sb-tr .sb-lv{display:flex;flex-direction:column;gap:.25rem}
 .sb-tr .sb-lvn{font:600 var(--fs-caption) var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--c-sb-5);border-bottom:1px solid rgb(107 74 42/.25);padding-bottom:.125rem}
 .sb-tr-note{margin:1rem .5rem;color:var(--c-sb-3);font-size:var(--fs-body-sm);text-align:center}
@@ -2976,8 +3052,7 @@ main .card.folded::before,main section.card.folded::after{content:none!important
 /* Gear: the weapons read as one line, "sword · dagger · bow". */
 .gs-wnames .gs-name{display:inline}
 /* Raid logs on a character page: every bar starts and stops at the same place, with or without a parse. */
-.wlc-list li{grid-template-columns:minmax(7rem,1.2fr) 2fr 4.75rem 2.125rem}.wlc-list li>.wl-v{text-align:right;white-space:nowrap}.wlc-list li>.parse{margin-left:0}
-@media (max-width:640px){.wlc-list li{grid-template-columns:minmax(0,1fr) 4.75rem 2.125rem}}
+
 /* Recent raids: names start right under the picture, so cards in a row line up. */
 .rr-c .rr-foot{margin-top:0}
 /* Purple and blue parses are easier to read on the dark panels. */
@@ -3897,7 +3972,8 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-26","Fuller spellbooks","Classes with only a few abilities to a school, like rogues, now get a full book: each ability on its own line with what it does. The screen also stays still when you change tabs.","#roster"],
+  ["2026-12-26","The passport is a real book","Your Dungeon Passport now has a cover that opens, a page about you, and pages that bend as you turn them. Drag one with your finger or mouse. New clears are stamped down as you watch.","#roster"],
+  ["2026-12-26","Raid bosses, stamped off","Character pages now show each raid with a wax seal on every boss you've killed, in the colour of your best parse. Tap a boss for your numbers.","#roster"],
   ["2026-12-26","Your passport, closer to the top","The Dungeon Passport now sits right under the gear on every character page, open on phones too. Its stamps show on the Dungeons page for each one you've cleared, and pages turn without the flicker.","#lfg"],
   ["2026-12-26","The menu comes with you","On computers the menu stays at the top as you scroll, and the Next Raid and Guild Feed stay beside the roster. Records is shorter: top threes first, with the rest one tap away.","#records"],
   ["2026-12-25","The 60s come first","The Roster now starts with the level 60s, edged in gold, with everyone still levelling underneath. On a computer it's two columns, so there's far less scrolling.","#roster"],
@@ -4322,7 +4398,7 @@ function rosterDetail(m){
   const profs=prof.length?sec("rd-profs","profs","Professions",h("ul",{class:"rd-pl"},prof.map(([p,v])=>h("li",{class:+v>=300?"max":""},profIc(p),h("span",{},p),h("b",{},String(+v||0)))))):null;
   const tal=trees.length?sec("rd-tal","tal","Talents",h("p",{class:"rd-tr"},trees.map((t,i)=>h("span",{class:i?"":"on"},!i&&safePic(t.icon)?h("img",{src:safePic(t.icon),alt:"",width:"20",height:"20",referrerpolicy:"no-referrer",onerror:e=>e.target.remove()}):null,t.name+" ",h("b",{},String(t.points)))))):null;
   const l=latelyOf(m),late=l.length?sec("rd-late",null,"Lately",h("ul",{},l.map(([p,t])=>h("li",{},h("span",{},p),h("span",{class:"ter"},agoShort(new Date(t).toISOString())))))):null;
-  const dun=passportOf(m).length,streak=streakOf(m);
+  const dun=dgCount(m),streak=streakOf(m);
   const nums=[a.hk!=null?[fmtN(+a.hk||0),"Kills"]:null,dun?[String(dun),dun===1?"Dungeon":"Dungeons"]:null,streak?[String(streak),"Days running"]:null].filter(Boolean);
   const sc=scribeOf(m),t=seenOf(m),stt=statusOf(m);
   const top=h("div",{class:"rd-top"},nums.length?h("p",{class:"rd-nums"},nums.map(([n,x])=>h("span",{},h("b",{},n),x))):null,
@@ -4573,27 +4649,22 @@ function spelunkers(m,by,can){
 function passportCard(m){
   const pass=passportOf(m),by=new Map(pass.map(x=>[x.name,x])),can=canEdit(m);
   return h("section",{class:"card","aria-labelledby":"pass-h",style:"gap:.75rem"},
-    h("div",{class:"spread"},h("h2",{id:"pass-h"},"Dungeon Passport"),h("span",{class:"small ter"},pass.length+" of "+DUNGEONS.length+" cleared")),
-    h("p",{class:can?"small ter":"small ter fn",style:"margin:0"},can?"Tap a dungeon when you've cleared it and say who was with you: they get the stamp too. Tap a stamp to change who was there or take it off.":"A stamp for every dungeon "+nameOf(m)+" has cleared."),
-    (()=>{const c=crewOf(m),bud=c.filter(x=>x.n>=BUDDY_AT),rest=bud.length?[]:c.slice(0,3);
-      return c.length?h("div",{class:"crew-line small"},
-        bud.length?h("div",{class:"buddies"},bud.slice(0,4).map(x=>h("a",{class:"buddy",href:`#char/members/${x.m.id}`,title:"Dungeon buddies: "+x.n+" dungeons together"},crewFace(x.m),h("span",{},nameOf(x.m).split(/\s+/)[0]),h("b",{},x.n)))):null,
-        rest.length?h("p",{style:"margin:0"},h("span",{class:"ter"},"Runs most with "),rest.map((x,i)=>[i?", ":"",h("a",{href:`#char/members/${x.m.id}`},nameOf(x.m)),h("span",{class:"ter"}," \u00d7"+x.n)])):null):null})(),
+    h("div",{class:"spread"},h("h2",{id:"pass-h"},"Passport"),h("span",{class:"small ter"},dgCount(m)+" of "+DG_TOTAL+" dungeons")),
     whereFrom("Dungeons ticked here, clears the guild scribe saw in game, and loot only one dungeon drops. The armory can't see what you've run, so tick any it missed."),
-    h("div",{class:"pass-bar"},spelunkers(m,by,can),seg("Passport view",[["book","Book"],["map","Map"]],S.ui.passView==="map"?"map":"book",k=>setUi({passView:k},true))),
-    S.ui.passView==="map"?journeyMap(m,pass):passBook(m,by,DUNGEONS.map(([n,r])=>{const x=by.get(n),mine=!!(m.cleared&&m.cleared[n]);
+    h("div",{class:"pass-bar"},h("p",{class:can?"small ter":"small ter fn",style:"margin:0;flex:1 1 16rem"},can?"Tap a dungeon when you've cleared it and say who was with you: they get the stamp too. Tap a stamp to change who was there or take it off.":"A stamp for every dungeon "+nameOf(m)+" has cleared."),seg("Passport view",[["book","Book"],["map","Map"]],S.ui.passView==="map"?"map":"book",k=>setUi({passView:k},true))),
+    S.ui.passView==="map"?journeyMap(m,pass):passBook(m,by,DG_ORDER.map(([n,r])=>{const x=by.get(n);
       // A dungeon stamped from loot looks like any other stamp; the line under it says which item did it.
       const loot=x&&x.via==="loot",cls="pass-st"+(x?" on":""),tip=loot?n+": stamped automatically, from "+x.item+" ("+x.boss+")":n;
       const crew=x?crewAt(m,n):[];
       const kids=[dungeonStamp(n,x,m),h("b",{},n),
-        loot?h("small",{},"Looted: ",itemRef(x.item,x.itemRef)):x?null:h("small",{},"Levels "+r),
+        loot?h("small",{},"Looted: ",itemRef(x.item,x.itemRef)):x&&!DG_ALLIANCE.includes(n)?null:h("small",{},DG_ALLIANCE.includes(n)?"Alliance side, not counted":"Levels "+r),
         crew.length?h("span",{class:"pass-crew","aria-label":"With "+crew.map(c=>nameOf(c.m)).join(", ")},crew.slice(0,3).map(c=>crewFace(c.m)),crew.length>3?h("i",{},"+"+(crew.length-3)):null):null];
       return can&&!loot?h("button",{type:"button",class:cls,"aria-pressed":String(!!x),title:x?n+": who was there?":"Stamp "+n,onclick:()=>{
           if(x)return runDialog(m,n,false);
           justStamped=[n,Date.now()];const c={...(m.cleared||{}),[n]:nowIso()};write(updateDoc(charRef(m),{cleared:c,updatedAt:nowIso()}));m.cleared=c;
           // Let the seal land before the pop-up asks who was there.
           if(reducedMotion())runDialog(m,n,true);else setTimeout(()=>{if(location.hash.includes(m.id)&&!$("#dlg").open)runDialog(m,n,true)},900)}},...kids)
-        :h("div",{class:cls,title:tip},...kids)})),markSeals(m,pass))}
+        :h("div",{class:cls,title:tip,onclick:x?pressAgain:null},...kids)}),spelunkers(m,by,can)),markSeals(m,pass))}
 /* ---------- Swipes ---------- */
 // Horizontal swipe on touch and pen (a mouse keeps clicking and selecting as usual). The element follows the finger,
 // damped, and past the first or last page it rubber-bands. Let go fast or far enough and it turns; otherwise it
@@ -4692,11 +4763,7 @@ function journeyMap(m,pass){
   return h("div",{class:"jm-wrap"},done.length?map:h("p",{class:"empty"},"Stamps show up here, numbered in the order they were cleared."),
     done.length?h("ol",{class:"jm-list small"},done.map(x=>h("li",{},h("b",{},x.i),h("span",{},x.name),h("span",{class:"ter"},dayMonth(x.at))))):null)}
 const jmDrawn=new Map();
-// The passport as a little book: cream pages in a leather cover, 9 stamps to a page, two pages side by side when
-// there's room. Each clear is a postage stamp of the dungeon, tilted by its name so it always sits the same way.
-const PASS_PER_PAGE=9;
-let justStamped=null;
-// Turning a page of the passport or the spellbook. The book is redrawn with its new pages, and a loose page is laid over
+// Turning a page of the spellbook. The book is redrawn with its new pages, and a loose page is laid over
 // it: the old page on the front, the new one on its back. It swings across the spine and is thrown away when it lands.
 // On a phone, where there's one page, the old one lifts off (or the previous one comes back down). Books whose pages are
 // stacked, phones with reduced motion, and older browsers keep the short fade.
@@ -4735,30 +4802,132 @@ function litTrophies(){const c=document.querySelector(".tro-case[data-m]");if(!c
   [...c.querySelectorAll(".now .tro-art")].forEach((a,i)=>a.style.setProperty("--gd",(.15+i*.09-(t?(Date.now()-t)/1000:0)).toFixed(2)+"s"));
   if(t){if(Date.now()-t<2500)c.classList.add("lit");return}
   const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();if(!c.isConnected)return;troLit.set(id,Date.now());c.classList.add("lit")},{threshold:.5});io.observe(c)}
-// Like a real book it shows one spread at a time (one page on a phone) and you turn the pages. It opens where you're
-// up to: the page with the first dungeon right for your level that isn't stamped yet. The book always has an even
-// number of pages; a spare last page gets the guild crest and a tally, like the back page of a passport.
+/* ---------- The passport as a real book ---------- */
+// Leather cover, a details page, then the dungeon stamps. Every page is in the book all the
+// time and turning only shows and hides them, so nothing is redrawn and the height never jumps. Where each person's
+// passport is open to is kept for the visit; a redraw part-way through a turn (new data arriving) carries on with it.
+const PASS_PER_PAGE=9;
+let justStamped=null;
+const bkAt=new Map();let bkRun=null,bkIO=null;
 const ppOne=matchMedia("(max-width:720px)");ppOne.addEventListener("change",()=>{if(typeof schedule==="function")schedule()});
-function passBook(m,by,stamps){
-  const pages=[];for(let i=0;i<stamps.length;i+=PASS_PER_PAGE)pages.push(stamps.slice(i,i+PASS_PER_PAGE));
-  if(pages.length%2)pages.push(null);
-  const one=ppOne.matches,step=one?1:2,lv=+m.level||1;
-  const want=DUNGEONS.findIndex(([n,r])=>{const[lo,hi]=String(r).split(/[–-]/).map(Number);return !by.has(n)&&lv>=lo-3&&lv<=(hi||lo)});
-  const last=DUNGEONS.map(d=>by.has(d[0])).lastIndexOf(true);
-  const st=S.ui.passPg&&S.ui.passPg.id===m.id?S.ui.passPg:null;
-  let at=st?st.p:Math.floor(Math.max(0,want>=0?want:last)/PASS_PER_PAGE);
-  at=Math.max(0,Math.min(pages.length-1,at));at-=at%step;
-  const turn=st&&st.dir&&Date.now()-st.t<600?" turn-"+st.dir:"";
-  const go=(d)=>{const p=at+d*step;if(p<0||p>=pages.length)return;S.ui.passPg={id:m.id,p,dir:d>0?"next":"prev",t:Date.now()};turnLeaf(".pp-wrap>.pp-book",d,render,()=>{S.ui.passPg.dir=null})};
-  const page=(l,i)=>l?h("div",{class:"pp-page"},h("div",{class:"pass-grid"},l),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
-    :h("div",{class:"pp-page pp-back"},h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},by.size+" of "+DUNGEONS.length+" stamped"),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
-  const shown=pages.slice(at,at+step);
-  const label=one?"Page "+(at+1)+" of "+pages.length:"Pages "+(at+1)+"\u2013"+(at+2)+" of "+pages.length;
-  return h("div",{class:"pp-wrap"},
-    h("div",{class:"pp-book"+(one?" one":"")+turn,...swipeProps(()=>go(-1),()=>go(1),{canPrev:at>0,canNext:at+step<pages.length})},shown.map((l,i)=>page(l,at+i))),
-    h("div",{class:"pp-nav"},h("button",{type:"button",class:"btn sm ghost",disabled:at===0||null,"aria-label":"Back a page",onclick:()=>go(-1)},"\u2039 Back"),
-      h("span",{class:"small ter",role:"status"},label),
-      h("button",{type:"button",class:"btn sm ghost",disabled:at+step>=pages.length||null,"aria-label":"Turn the page",onclick:()=>go(1)},"Turn \u203a")))}
+// Raid bosses with their best kill: [raid, [[boss, kill or null]]], in the logs' own order. Only raids
+// where they have a kill.
+function raidStamps(m){
+  const x=wclOf(m),has=(x&&x.bosses)||{},where=wclBossRaids(),lists=new Map();
+  for(const r of wclReports()){const R=knownRaid(r.zone);if(R&&(r.bosses||[]).length&&!lists.has(R[0]))lists.set(R[0],r.bosses)}
+  return RAIDS.map(([raid])=>{
+    const got=Object.keys(has).filter(b=>(where.get(b)||{}).raid===raid&&(has[b].dps||has[b].hps)),all=[...new Set([...(lists.get(raid)||[]),...got])];
+    return[raid,all.map(b=>{const v=has[b];if(!v||!(v.dps||v.hps))return[b,null];
+      const k=(v.hps||0)>(v.dps||0)?"hps":"dps",at=Math.min(...["dpsH","hpsH"].flatMap(q=>(v[q]||[]).map(e=>+e.t)));
+      return[b,{at:isFinite(at)?new Date(at).toISOString():"",parse:v.parse??null,n:v[k],k,r:v[k+"R"],of:v[k+"Of"],h:v[k+"H"]}]})]}).filter(([,l])=>l.some(([,k])=>k))}
+// Someone else's stamp, or one that can't be changed: a tap presses it down again, just for the fun of it.
+const pressAgain=e=>{const s=e.currentTarget.querySelector(".pstamp");if(!s||reducedMotion())return;s.classList.remove("seal","thunk");s.style.setProperty("--el","0s");s.style.setProperty("--sd","0s");void s.offsetWidth;s.classList.add("thunk");bookJolt(s,.17)};
+// The book jumps a hair as a stamp hits it.
+function bookJolt(el,delay){const bk=el.closest(".pp-book");if(!bk||!bk.animate||reducedMotion())return;
+  bk.animate([{translate:"0 0",rotate:"0deg"},{translate:"0 3px",rotate:"-.18deg",offset:.25},{translate:"0 -1px",rotate:".08deg",offset:.6},{translate:"0 0",rotate:"0deg"}],{duration:220,delay:delay*1000,easing:"ease-out"})}
+function passDetails(m,pass,bosses,sets){
+  const cc=CLASSES[m.cls]||"#bfaea9",face=rowFig(m),src=face||renderPic(m),bg=genericBg(m),c=crewOf(m),bud=c.filter(x=>x.n>=BUDDY_AT),show=(bud.length?bud:c).slice(0,4);
+  const first=pass.map(x=>x.at).filter(t=>Date.parse(t||"")).sort()[0],dt=(l,v)=>v?h("div",{},h("dt",{},l),h("dd",{},v)):null;
+  const z=s=>String(s||"").normalize("NFD").replace(/[^A-Za-z0-9]+/g,"<").toUpperCase(),pad=s=>(s+"<".repeat(36)).slice(0,36);
+  const ink=h("span",{class:"bk-seal","aria-hidden":"true"});
+  ink.innerHTML=`<svg viewBox="0 0 120 120" fill="none" stroke="currentColor"><circle cx="60" cy="60" r="56" stroke-width="3"/><circle cx="60" cy="60" r="39" stroke-width="1.5"/><path id="bk-arc" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" stroke="none"/><g fill="currentColor" stroke="none" font-family="Marcellus,Georgia,serif" text-anchor="middle"><text font-size="12" letter-spacing="2.2"><textPath href="#bk-arc" startOffset="25%">BLOOD AND TEARS</textPath></text><text x="60" y="58" font-size="16">HORDE</text><text x="60" y="74" font-size="11">LEVEL ${+m.level||1}</text></g></svg>`;
+  return[h("h3",{},"Horde passport"),
+    h("div",{class:"bk-id-t"},h("div",{class:"bk-ph",style:bg?`background-image:url("${bg}")`:`background:${cc}`,"aria-hidden":"true"},src?h("img",{class:face?"":"full",src,alt:"",referrerpolicy:"no-referrer",loading:"lazy",onerror:e=>e.target.remove()}):h("span",{},nameOf(m)[0])),
+      h("dl",{},dt("Name",nameOf(m)),h("div",{class:"two"},dt("Race",m.race),dt("Class",m.cls),dt("Level",String(m.level||1)),dt("First stamp",first?dayMonth(first):"")),dt("Stamps",dgCounted(pass).length+" dungeons"+(bosses?", "+bosses+(bosses===1?" raid boss":" raid bosses"):"")))),
+    ink,
+    show.length?h("div",{class:"bk-crew"},h("span",{},bud.length?"Dungeon buddies":"Runs most with"),h("div",{class:"buddies"},show.map(x=>h("a",{class:"buddy",href:`#char/members/${x.m.id}`,title:x.n+" dungeons together"},crewFace(x.m),h("span",{},nameOf(x.m).split(/\s+/)[0]),h("b",{},x.n))))):null,
+    h("div",{class:"bk-sets"},h("span",{},"Spelunker sets"),sets),
+    h("p",{class:"bk-mrz","aria-hidden":"true"},pad("P<BNT"+z(nameOf(m)))+"\n"+pad(z(m.race)+"<"+z(m.cls)+"<<"+String(m.level||1).padStart(2,"0")+"<<"+String(dgCounted(pass).length).padStart(2,"0")+"H"))]}
+// A turning page, seen from the spine: strips joined edge to edge so the paper bends, the front page on one side and the
+// back page on the other. at(p) puts it anywhere from lying on the right (0) to lying on the left (1).
+function leafOf(front,back,box,n,dir){
+  const W=box.width,w=W/n,H=box.height,el=h("div",{class:"bk-leaf","aria-hidden":"true",style:`left:${box.left}px;top:${box.top}px;width:${W}px;height:${H}px`}),strips=[];
+  let into=el;
+  for(let i=0;i<n;i++){
+    const put=(src,x)=>{const c=i<n-1?src.cloneNode(true):src;c.style.cssText+=`;left:${-x}px;width:${W}px;height:${H}px`;return c};
+    // Each strip runs a little under the next, so no light shows through the joins.
+    const ov=i<n-1?1.5:0,a=h("div",{class:"bk-f"},put(front,i*w),h("i"),h("i",{class:"r"})),b=h("div",{class:"bk-f b"},put(back,W-(i+1)*w-ov),h("i"),h("i",{class:"r"}));
+    const s=h("div",{class:"bk-st",style:`left:${i?w:0}px;width:${w+ov}px`},a,b);into.append(s);into=s;strips.push([s,[...a.children].slice(1),[...b.children].slice(1)])}
+  // Each strip is shaded from one edge to the other, matching its neighbours where they meet, so the bend looks smooth.
+  const dark=a=>{const c=Math.cos(a*Math.PI/180);return[.42*(1-Math.max(0,c)),.34*(1-Math.max(0,-c))]};
+  const at=p=>{const t=-180*p,bend=n>1?58*Math.sin(Math.PI*p)*dir:0,A=strips.map((_,i)=>Math.max(-180,Math.min(0,t-bend*.35+(n>1?i*bend/(n-1):0))));
+    strips.forEach(([s,fa,fb],i)=>{const a=A[i],l=dark((a+(A[i-1]??a))/2),r=dark((a+(A[i+1]??a))/2);s.style.transform=`rotateY(${(a-(A[i-1]||0)).toFixed(2)}deg)`;
+      // Seen from behind, left and right swap.
+      fa[0].style.opacity=l[0].toFixed(3);fa[1].style.opacity=r[0].toFixed(3);fb[1].style.opacity=l[1].toFixed(3);fb[0].style.opacity=r[1].toFixed(3)})};
+  return{el,at}}
+function passBook(m,by,stamps,sets){
+  const one=ppOne.matches,pass=[...by.values()],sheets=[];
+  const kills=raidStamps(m).reduce((t,[,l])=>t+l.filter(x=>x[1]).length,0);
+  sheets.push({cls:"bk-id",kids:passDetails(m,pass,kills,sets)});
+  for(let i=0;i<stamps.length;i+=PASS_PER_PAGE)sheets.push({kids:[h("div",{class:"pass-grid"},stamps.slice(i,i+PASS_PER_PAGE))]});
+  // An open book shows pages in pairs, so an odd one out gets the crest page at the back.
+  if(sheets.length%2)sheets.push({cls:"pp-back",kids:[h("img",{src:"logo.svg",alt:"",width:"88",height:"88"}),h("b",{},"Blood and Tears"),h("span",{},dgCount(m)+" of "+DG_TOTAL+" dungeons stamped")]});
+  const step=one?1:2,last=Math.ceil(sheets.length/step)-1,still=reducedMotion();
+  const pages=sheets.map((s,i)=>h("div",{class:"pp-page "+(s.cls||"")+(one||i%2?" R":" L")},s.kids,h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014")));
+  // Opens at a stamp this device hasn't seen yet, else where they're up to: the first dungeon right for their level that
+  // isn't stamped, else their last one.
+  const start=()=>{const fresh=sheets.findIndex((s,i)=>pages[i].querySelector(".pstamp.wait"));if(fresh>=0)return Math.floor(fresh/step);
+    const lv=+m.level||1,want=DG_ORDER.findIndex(([n,r])=>{const[lo,hi]=String(r).split(/[\u2013-]/).map(Number);return !by.has(n)&&!DG_ALLIANCE.includes(n)&&lv>=lo-3&&lv<=(hi||lo)}),done=DG_ORDER.map(d=>by.has(d[0])).lastIndexOf(true);
+    return Math.floor((1+Math.floor(Math.max(0,want>=0?want:done)/PASS_PER_PAGE))/step)};
+  // Where it's open to, in pages, so turning a phone sideways keeps your place. -1 is shut.
+  let cur=bkAt.has(m.id)?bkAt.get(m.id):still?start()*step:-1;cur=cur<0?-1:Math.min(last,Math.floor(cur/step));
+  const cover=h("button",{type:"button",class:"bk-cover","aria-label":"Open "+nameOf(m)+"'s passport",onclick:()=>go(start())},h("span",{class:"bk-k"},"Blood and Tears"),h("img",{src:"logo.svg",alt:"",width:"140",height:"140"}),h("b",{},"Passport"),h("span",{},nameOf(m)));
+  const book=h("div",{class:"pp-book"},h("div",{class:"bk-bd l","aria-hidden":"true"}),h("div",{class:"bk-bd r","aria-hidden":"true"}),pages,cover);
+  const prev=h("button",{type:"button",class:"btn sm ghost",onclick:()=>go(cur-1)}),next=h("button",{type:"button",class:"btn sm ghost",onclick:()=>go(cur<0?start():cur+1)}),label=h("span",{class:"small ter",role:"status"});
+  const box=h("div",{class:"bk "+(one?"bk1":"bk2")},book,h("div",{class:"pp-nav"},prev,label,next));
+  const slide=p=>one?"":`translateX(${(-25*(1-p)).toFixed(2)}%)`;
+  // What lies flat: the left page of one opening and the right page of another (the same one unless a page is turning).
+  const lay=(l,r,shut)=>{box.classList.toggle("shut",shut);
+    pages.forEach((p,i)=>{const s=Math.floor(i/step),R=one||i%2,on=R?s===r:s===l;p.classList.toggle("on",on);p.inert=!on;if(Math.abs(s-Math.max(0,r))<=1||Math.abs(s-l)<=1)p.classList.add("near")})};
+  const words=(cur)=>{const a=cur*step+1,b=a+step-1;label.textContent=cur<0?"Closed":one?"Page "+a+" of "+sheets.length:"Pages "+a+"\u2013"+b+" of "+sheets.length;
+    prev.textContent=cur===0?"Close":"\u2039 Back";prev.disabled=cur<0;prev.setAttribute("aria-label",cur===0?"Close the passport":"Back a page");
+    next.textContent=cur<0?"Open":"Turn \u203a";next.disabled=cur>=last;next.setAttribute("aria-label",cur<0?"Open the passport":"Turn the page");};
+  const settle=()=>{lay(cur,cur,cur<0);book.style.transform=slide(cur<0?0:1);words(cur)};
+  let turn=null;
+  // Lay out a turn between two openings and hand back something that can be dragged, played on, or put back.
+  const makeTurn=(from,to)=>{
+    const lo=Math.min(from,to),hi=Math.max(from,to),dir=to>from?1:-1,shut=lo<0;
+    const pg=(s,R)=>pages[one?s:s*2+(R?1:0)],copy=p=>{const c=p.cloneNode(true);c.classList.remove("on");c.classList.add("near");c.inert=true;for(const x of c.querySelectorAll("[id]"))x.removeAttribute("id");for(const x of c.querySelectorAll(".pstamp"))x.classList.remove("seal","thunk");return c};
+    for(const s of[lo,hi])if(s>=0)for(const R of[0,1]){const p=pg(s,R);if(p)p.classList.add("near")}
+    const r=pg(hi,1),bw=book.offsetWidth,bh=book.offsetHeight;let front,back,at,n;
+    if(shut){n=1;front=cover.cloneNode(true);front.className="bk-cover";front.removeAttribute("aria-label");front.tabIndex=-1;front.style.cssText="inset:auto;transform:none";back=h("div",{class:"bk-in l"},one?h("div",{class:"pp-page bk-paper"}):copy(pg(hi,0)));back.style.cssText="inset:auto";
+      at=one?{left:0,top:0,width:bw,height:bh}:{left:bw/2,top:0,width:bw/2,height:bh}}
+    else{n=one?5:7;front=copy(pg(lo,1));back=one?h("div",{class:"pp-page bk-paper"}):copy(pg(hi,0));at={left:r.offsetLeft,top:r.offsetTop,width:r.offsetWidth,height:r.offsetHeight}}
+    const leaf=leafOf(front,back,at,n,dir),cast=(R,p)=>p?h("div",{class:"bk-cast"+(R?"":" l"),"aria-hidden":"true",style:`left:${p.offsetLeft}px;top:${p.offsetTop}px;width:${p.offsetWidth}px;height:${p.offsetHeight}px`}):null;
+    const cr=cast(1,r),cl=one||shut?null:cast(0,pg(lo,0));
+    lay(one?-9:lo,hi,false);if(shut)box.querySelector(".bk-bd.l").style.visibility="hidden";
+    book.append(...[cr,cl,leaf.el].filter(Boolean));
+    const t={from,to,dir,p:dir>0?0:1,set(p){t.p=p;leaf.at(p);const s=Math.sin(Math.PI*p);cr.style.opacity=p<.62?(.75*s).toFixed(3):(.75*s*Math.max(0,(1-p)/.38)).toFixed(3);if(cl)cl.style.opacity=p>.38?(.6*s).toFixed(3):0;if(shut)book.style.transform=slide(p)},
+      end(where){leaf.el.remove();cr.remove();if(cl)cl.remove();box.querySelector(".bk-bd.l").style.visibility="";turn=null;bkRun=null;cur=where;bkAt.set(m.id,cur<0?-1:cur*step);settle();watchSeals()},
+      play(done,ms,t0=performance.now()){const p0=t.p,p1=done===(dir>0)?1:0,ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,out=k=>1-Math.pow(1-k,3),f=t.held?out:ease;
+        if(done){bkRun={id:m.id,from,to,t0,ms,one};words(to)}
+        const tick=now=>{if(turn!==t||t.stop)return;if(!book.isConnected)return;const k=Math.min(1,Math.max(0,(now-t0)/ms));t.set(p0+(p1-p0)*f(k));if(k<1)requestAnimationFrame(tick);else t.end(done?to:from)};requestAnimationFrame(tick)}};
+    t.set(t.p);turn=t;return t};
+  const msOf=(a,b)=>a<0||b<0?900:one?560:720;
+  const go=to=>{to=Math.max(-1,Math.min(last,to));if(turn){const t=turn;t.stop=true;t.end(t.to)}if(to===cur)return;
+    if(still||!book.isConnected||!book.offsetWidth){cur=to;bkAt.set(m.id,cur<0?-1:cur*step);settle();watchSeals();return}
+    bkAt.set(m.id,to<0?-1:to*step);makeTurn(cur,to).play(true,msOf(cur,to))};
+  // Take hold of a page and turn it by hand (finger or mouse). Let go past a third of the way, or with a flick, and it
+  // falls the rest of the way; otherwise it drops back.
+  let g=null;
+  book.addEventListener("pointerdown",e=>{if(still||g||turn||cur<0||e.button)return;g={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp}});
+  book.addEventListener("pointermove",e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+    if(!g.turn){if(Math.hypot(dx,dy)<10)return;const to=cur+(dx<0?1:-1);if(Math.abs(dx)<Math.abs(dy)*1.2||to>last){g=null;return}
+      try{book.setPointerCapture(g.id)}catch(_){}g.turn=makeTurn(cur,to);g.turn.held=true}
+    const D=book.offsetWidth*(one?.9:.8),d=Math.max(0,Math.min(1,(g.turn.dir>0?-dx:dx)/D));g.d=d;g.turn.set(g.turn.dir>0?d:1-d)});
+  const drop=e=>{if(!g||e.pointerId!==g.id)return;const{turn:t,d=0,x,t:t0}=g;g=null;if(!t)return;
+    const v=Math.abs(e.clientX-x)/Math.max(1,e.timeStamp-t0),yes=e.type==="pointerup"&&(d>.33||v>.45&&d>.05);if(yes)bkAt.set(m.id,t.to<0?-1:t.to*step);t.play(yes,Math.max(180,(yes?1-d:d)*520));
+    // The tap that ends a drag isn't a tap on a stamp.
+    const no=c=>{c.stopPropagation();c.preventDefault()};book.addEventListener("click",no,{capture:true,once:true});setTimeout(()=>book.removeEventListener("click",no,true),60)};
+  book.addEventListener("pointerup",drop);book.addEventListener("pointercancel",drop);
+  const run=bkRun&&bkRun.id===m.id&&bkRun.one===one&&performance.now()-bkRun.t0<bkRun.ms&&bkRun.to<=last&&bkRun.from<=last?bkRun:null;
+  if(run)cur=run.from;settle();
+  requestAnimationFrame(()=>{if(!book.isConnected)return;if(run){makeTurn(run.from,run.to).play(true,run.ms,run.t0);return}
+    if(bkIO)bkIO.disconnect();if(cur>=0||bkAt.has(m.id))return;
+    // The first time it's on screen, it opens itself. After that it stays how you left it.
+    if(!window.IntersectionObserver)return go(start());
+    bkIO=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;bkIO.disconnect();setTimeout(()=>{if(book.isConnected&&cur<0&&!turn&&!bkAt.has(m.id))go(start())},450)},{threshold:.45});bkIO.observe(book)});
+  return box}
 const ppHash=n=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))>>>0;return x};
 // Which part of the loading screen the stamp shows (across, in %). Wings that share a picture each get their own part of it.
 const PS_POS={"Scarlet Monastery: Graveyard":22,"Scarlet Monastery: Library":78,"Scarlet Monastery: Armory":22,"Scarlet Monastery: Cathedral":64,"Dire Maul: East":15,"Dire Maul: West":50,"Dire Maul: North":85,
@@ -4766,28 +4935,34 @@ const PS_POS={"Scarlet Monastery: Graveyard":22,"Scarlet Monastery: Library":78,
 const WAX=(()=>{let d="";for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,r=45+2.2*Math.sin(a*5+1)+1.6*Math.sin(a*8);d+=(i?"L":"M")+(50+r*Math.cos(a)).toFixed(1)+" "+(50+r*Math.sin(a)).toFixed(1)}return d+"z"})();
 // Clears this device hasn't seen on someone's passport yet (the scribe or an officer added them): their seals are pressed
 // on when the passport scrolls into view. The first look at a passport only does it for the last two days' clears.
-const SEAL_KEY="bt-seals";let sealSeen=null;const sealRun=new Map();
+const SEAL_KEY="bt-seals";let sealSeen=null;const sealRun=new Map(),sealFirst=new Set();
 const saveSeals=()=>{try{localStorage.setItem(SEAL_KEY,JSON.stringify(sealSeen))}catch(e){}};
 function sealState(m,n,x){
   if(!m||reducedMotion()||!window.IntersectionObserver)return null;
   if(!sealSeen){try{sealSeen=JSON.parse(localStorage.getItem(SEAL_KEY)||"{}")}catch(e){sealSeen={}}}
   const k=m.id+"|"+n,run=sealRun.get(k);if(run)return run;
   const i=DUNGEONS.findIndex(d=>d[0]===n),had=sealSeen[m.id];if(had&&had.includes(i))return null;
-  if(!had&&!(Date.parse(x.at||"")>Date.now()-2*864e5))return null;
+  // On a first look the scribe's clears arrive a moment after the rest, so that whole visit goes by the date.
+  // The preview copy reaches back further, so there's a stamp to watch land.
+  if((!had||sealFirst.has(m.id))&&!(Date.parse(x.at||"")>Date.now()-(IS_PREVIEW?12:2)*864e5))return null;
   const r={t:0};sealRun.set(k,r);return r}
 // Runs after each redraw: remembers what's stamped, and presses the new seals once the page of the book is on screen.
 let sealObs=null;
 function watchSeals(){
   if(sealObs){sealObs.disconnect();sealObs=null}
-  const wait=[...document.querySelectorAll(".pstamp.wait")];if(!wait.length)return;
+  const wait=[...document.querySelectorAll(".bk:not(.shut) .pp-page.on .pstamp.wait")];if(!wait.length)return;
   sealObs=new IntersectionObserver((es,o)=>{let k=0;for(const e of es)if(e.isIntersecting){const el=e.target,run=sealRun.get(el.dataset.seal);o.unobserve(el);if(!run)continue;
     const[id,n]=el.dataset.seal.split("|"),i=DUNGEONS.findIndex(d=>d[0]===n);
-    run.t=Date.now();run.d=.25+.14*k++;el.style.setProperty("--sd",run.d+"s");el.classList.remove("wait");el.classList.add("seal");
+    run.t=Date.now();run.d=.25+.3*k++;bookJolt(el,run.d+.17);el.style.setProperty("--sd",run.d+"s");el.classList.remove("wait");el.classList.add("seal");
     const l=sealSeen[id]||(sealSeen[id]=[]);if(!l.includes(i))l.push(i);saveSeals()}},{threshold:.6});
   for(const el of wait)sealObs.observe(el)}
 // Everything already on the passport counts as seen, apart from seals still waiting to be pressed.
 function markSeals(m,pass){if(reducedMotion())return;if(!sealSeen){try{sealSeen=JSON.parse(localStorage.getItem(SEAL_KEY)||"{}")}catch(e){sealSeen={}}}
   const l=pass.filter(x=>{const r=sealRun.get(m.id+"|"+x.name);return!r||r.t}).map(x=>DUNGEONS.findIndex(d=>d[0]===x.name)).filter(i=>i>=0);
+  if(!sealSeen[m.id])sealFirst.add(m.id);
+  // Never forget one: the page is first drawn before the scribe's clears are in, and dropping those would play them again.
+  for(const i of sealSeen[m.id]||[])if(!l.includes(i)&&![...sealRun].some(([k,r])=>!r.t&&k===m.id+"|"+(DUNGEONS[i]||[])[0]))l.push(i);
+  l.sort((a,b)=>a-b);
   if(JSON.stringify(sealSeen[m.id])!==JSON.stringify(l)){sealSeen[m.id]=l;saveSeals()}}
 function dungeonStamp(n,x,m){
   const d=x&&Date.parse(x.at||""),dt=d?new Date(d+8*36e5):null,big=dt?String(dt.getUTCDate()):"\u2713",mon=dt?dt.toLocaleDateString("en-AU",{month:"short",timeZone:"UTC"}).slice(0,3).toUpperCase():"";
@@ -4795,7 +4970,7 @@ function dungeonStamp(n,x,m){
   if(wax)wax.innerHTML=`<svg viewBox="0 0 100 100"><path d="${WAX}" fill="#9c1526"/><path d="${WAX}" fill="none" stroke="#c9414c" stroke-width="2.5" stroke-opacity=".7" transform="translate(-1 -1.5)"/><circle cx="50" cy="50" r="34" fill="#861020" stroke="#5e0a16" stroke-width="2"/>`+
     `<g fill="#ffe9d0" text-anchor="middle"><text x="50" y="${mon?52:63}" font-family="Marcellus,Georgia,serif" font-size="${mon?30:38}">${big}</text><text x="50" y="69" font-family="Figtree,sans-serif" font-weight="700" font-size="15" letter-spacing=".5">${mon}</text></g></svg>`;
   const now=Date.now(),just=x&&justStamped&&justStamped[0]===n&&now-justStamped[1]<2500,run=x&&!just?sealState(m,n,x):null;
-  const cls=just?" thunk":!run?"":!run.t?" wait":now-run.t<1500?" seal":"",el=just?now-justStamped[1]:run&&run.t?now-run.t:0;
+  const cls=just?" thunk":!run?"":!run.t?" wait":now-run.t<3500?" seal":"",el=just?now-justStamped[1]:run&&run.t?now-run.t:0;
   return h("span",{class:"pstamp"+cls,"data-seal":run&&!run.t?m.id+"|"+n:null,"aria-hidden":"true",style:`${el?`--el:${el/1000}s;`:""}${run&&run.t?`--sd:${run.d}s;`:""}--rot:${ppHash(n)%7-3}deg;--art:url("${dgArt(n,1)}");--pos:${PS_POS[n]??50}%`},
     h("span",{class:"ps-face"},h("span",{class:"ps-pic"}),h("span",{class:"ps-ab"},dungAbbr(n))),wax)}
 
@@ -5392,7 +5567,7 @@ function cardData(m){
     :profs.slice(0,3).map(([p,v])=>({label:p,icon:p.slice(0,2),col:"#6b5d4b",val:String(v),pct:Math.max(4,Math.min(100,+v/300*100))}));
   // Small numbers along the bottom, like the strip under a trading card's moves.
   const a=m.armory||{},mini=[a.ilvl?["Item lvl",String(a.ilvl)]:null,a.hk!==undefined?["Kills",(+a.hk||0).toLocaleString("en-AU")]:null,
-    ["Dungeons",String(passportOf(m).length)]].filter(Boolean);
+    ["Dungeons",String(dgCount(m))]].filter(Boolean);
   const all=[...S.members,...S.alts].sort((a,b)=>String(a.createdAt||"").localeCompare(String(b.createdAt||""))||String(a.id).localeCompare(String(b.id)));
   const no=Math.max(1,all.findIndex(x=>x.id===m.id)+1),num=String(no).padStart(2,"0")+"/"+String(Math.max(all.length,no)).padStart(2,"0");
   const rarity=TIER_MARK[tier[1]]||"○";
@@ -5518,14 +5693,14 @@ function cardBack(m){
         :h("p",{class:"lg-none"},"None yet.")),
       held.length?sec("Hall of Firsts",h("p",{class:"lg-none lg-clip",style:"color:#e6bc77",title:held.join(" · ")},held.join(" · "))):null);
   const passPane=h("div",{class:"lg-pane",hidden:!onPass},
-      h("div",{class:"lg-pgrid"},DUNGEONS.map(([n])=>h("span",{class:"lg-pstamp"+(got.has(n)?"":" off"),title:n+(got.has(n)?", cleared":"")},dungAbbr(n)))),
-      h("p",{class:"lg-none",style:"padding:.375rem .75rem 0"},pass.length?"Cleared "+pass.length+" of "+DUNGEONS.length+".":"No stamps yet. They're added on the character's page."));
+      h("div",{class:"lg-pgrid"},DG_ORDER.filter(([n])=>got.has(n)||!DG_ALLIANCE.includes(n)).map(([n])=>h("span",{class:"lg-pstamp"+(got.has(n)?"":" off"),title:n+(got.has(n)?", cleared":"")},dungAbbr(n)))),
+      h("p",{class:"lg-none",style:"padding:.375rem .75rem 0"},pass.length?"Cleared "+dgCount(m)+" of "+DG_TOTAL+".":"No stamps yet. They're added on the character's page."));
   const tab=(k,label)=>h("button",{type:"button",class:"lg-tab",role:"tab","aria-selected":String((k==="pass")===onPass),onclick:e=>{e.stopPropagation();
     backTab.set(m.id,k);statsPane.hidden=k==="pass";passPane.hidden=k!=="pass";for(const b of e.currentTarget.parentElement.children)b.setAttribute("aria-selected",String(b===e.currentTarget))}},label);
   return h("div",{class:"lg-card lg-back"+(shine?" foil":""),style:`background:linear-gradient(135deg,${f[0]},${f[1]} 35%,${f[2]} 55%,${f[3]});--gem:${d.cc};--rim:${f[2]}`+(shine?`;--shine:${shine}`:"")},
     h("div",{class:"lg-card-in"},
       h("div",{class:"lg-hd"},h("b",{},d.name),h("span",{class:"lg-lv lg-lv-b",style:`border-color:${edge};color:${edge}`,title:"Level "+d.lv},String(d.lv))),
-      h("div",{class:"lg-tabs",role:"tablist","aria-label":"Card back"},tab("stats","Stats"),tab("pass","Passport "+pass.length+"/"+DUNGEONS.length)),
+      h("div",{class:"lg-tabs",role:"tablist","aria-label":"Card back"},tab("stats","Stats"),tab("pass","Passport "+dgCount(m)+"/"+DG_TOTAL)),
       statsPane,passPane,
       h("div",{class:"lg-ft"},h("span",{},"Tap to flip"),h("span",{style:`color:${edge}`},(d.first?"1st ed · ":"")+d.rarity+" "+d.num))))}
 // Front and back together. Click, tap, Enter or Space flips it; which cards are flipped (and which tab the back is on)
@@ -6193,7 +6368,7 @@ function rangeBoard(){
     h("div",{class:"dg-grid"},opts.map((o,i)=>{const el=dgRow(o);if(i<wide)el.classList.add("dg-w");return el})),
     other.length?h("details",{class:"dg-other",open:other.some(o=>x&&o.name===x.name)||null},h("summary",{},"Alliance-side dungeons ("+other.length+")"),h("div",{class:"dg-grid"},other.map(o=>dgRow(o)))):null);
   // Tag only the dungeons one of your characters is the right level for and hasn't done yet.
-  function dgRow(o){const open=x&&o.name===x.name,mine=o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
+  function dgRow(o){const open=x&&o.name===x.name,mine=!DG_ALLIANCE.includes(o.name)&&o.ppl.some(m=>isMine(m)&&!passportOf(m).some(p=>p.name===o.name));
       const art=dgArt(o.name),been=!mine&&has(o.name);
       return h("div",{class:"dg-item"+(open?" open":"")+(mine?" need":"")+(art?" has-art":""),"data-dg":o.name,style:"--o:0"+(art?`;--art:url("${art}");--art-sm:url("${dgArt(o.name,1)}")`:"")},
         art?h("span",{class:"dg-art","aria-hidden":"true"}):null,
@@ -6212,6 +6387,10 @@ function rangeBoard(){
 // The game's Spelunker achievements (legacy points). Master is everything not in the first two.
 // Hall of Thanes and The Stockade are Alliance-side, so they don't count for us; the board folds them away at the bottom.
 const DG_ALLIANCE=["Hall of Thanes","The Stockade"];
+// The full set is the Horde's 33 (Clark, 26 Dec 2026). An Alliance one still gets its stamp, at the back of the passport,
+// but isn't counted anywhere.
+const DG_TOTAL=DUNGEONS.length-DG_ALLIANCE.length,DG_ORDER=[...DUNGEONS.filter(d=>!DG_ALLIANCE.includes(d[0])),...DUNGEONS.filter(d=>DG_ALLIANCE.includes(d[0]))];
+const dgCounted=l=>l.filter(x=>!DG_ALLIANCE.includes(x.name)),dgCount=m=>dgCounted(passportOf(m)).length;
 // Each dungeon's loading screen (public/art/dungeons): the classic ones from the Warcraft Wiki with the frame and logo
 // cropped off, WoW Forever's new ones from Conquest Capped. Wings of one place share a picture.
 const DG_ART={"Ragefire Chasm":"ragefire","Hall of Thanes":"thanes","Ruins of Lordaeron":"lordaeron","Wailing Caverns":"wailing","The Deadmines":"deadmines",
@@ -6450,7 +6629,7 @@ const lootPts=m=>Object.values(m.gear||{}).reduce((t,g)=>t+(g&&g.id?Math.max(0,+
 const REC_BOARDS=[
   ["hk","Honourable kills",m=>m.armory&&m.armory.hk!=null?+m.armory.hk||0:null,v=>v.toLocaleString("en-AU")+(v===1?" kill":" kills")],
   ["level","Highest level",m=>+m.level||1,v=>"Level "+v],
-  ["dungeons","Dungeons stamped",m=>passportOf(m).length,v=>v+" of "+DUNGEONS.length],
+  ["dungeons","Dungeons stamped",dgCount,v=>v+" of "+DG_TOTAL],
   ["gear","Best geared",m=>gearScore(m)||null,v=>fmtN(v)+" gear score"]];
 const profBoard=p=>[p,p,m=>m.profs&&+m.profs[p]>0?+m.profs[p]:null,v=>v+" / 300"];
 // [[member,value,place]] best first; anyone with no number for it is left off.
@@ -6887,7 +7066,7 @@ const daysOn=m=>{const t=Date.parse(m.createdAt||"");return t?Math.max(1,Math.fl
 function titleSpecs(){
   const pl=(n,w)=>n.toLocaleString("en-AU")+" "+w+(n===1?"":"s");
   const out=[["hk","Most Wanted","Most honourable kills",REC_BOARDS[0][2],v=>pl(v,"kill"),"Guild"],
-    ["dungeons","Dungeon Crawler","Most dungeons stamped",REC_BOARDS[2][2],v=>v+" of "+DUNGEONS.length,"Guild"],
+    ["dungeons","Dungeon Crawler","Most dungeons stamped",REC_BOARDS[2][2],v=>v+" of "+DG_TOTAL,"Guild"],
     ["gear","Best Dressed","Best gear score: item level, weighted by quality",REC_BOARDS[3][2],v=>fmtN(v)+" gear score","Guild"],
     ["epics","Collector","Most epics on",m=>epicsOf(m)||null,v=>pl(v,"epic"),"Guild"],
     ["speed","Speed Demon","Most levels gained this week",m=>weekGained(m)||null,v=>"+"+pl(v,"level"),"Guild"],
@@ -7644,32 +7823,38 @@ function myRaidNightPng(ds){const rowH=30,hOf=d=>60+d.bosses.length*rowH+(d.mvp?
 // Which raid each boss is in, and its place in that raid's boss list, from the logs.
 function wclBossRaids(){const m=new Map();for(const r of wclReports()){const R=knownRaid(r.zone),k=R?R[0]:r.zone||"Other";
     for(const f of r.fights||[])if(!m.has(f.boss)){const i=(r.bosses||[]).indexOf(f.boss);m.set(f.boss,{raid:k,i:i<0?99:i})}}return m}
-// Character page Raid logs (Clark, 21 Dec 2026: it got too long): headline numbers and rival, their three best logs,
-// then each raid as a fold-out with every boss in it, and the boss-by-night grid folded away too.
+// Character page raids (Clark, 26 Dec 2026): each raid's picture with every boss on it, stamped off with a wax seal once
+// they've killed it. The seal is the colour of their best parse with the number in it, or a tick when the logs have none.
+// Tap a boss for the rest of its numbers; the rival, parse chart and boss-by-night grid fold away underneath.
+// Wax a shade deeper than the site's parse colours, so the number reads on it.
+const waxOf=p=>p==null?"#9c1526":p>=100?"#a5812f":p>=99?"#b8407f":p>=95?"#b85a04":p>=75?"#7a2ab4":p>=50?"#1457b4":p>=25?"#2c7d1f":"#6c6762";
+function bossSeal(k,b){const e=h("span",{class:"rs-seal"+(k?"":" none"),"aria-hidden":"true",style:`--rot:${ppHash(b)%17-8}deg`});
+  if(k)e.innerHTML=`<svg viewBox="0 0 100 100"><path d="${WAX}" fill="${waxOf(k.parse)}"/><path d="${WAX}" fill="none" stroke="#fff" stroke-width="2.5" stroke-opacity=".3" transform="translate(-1 -1.5)"/><circle cx="50" cy="50" r="34" fill="rgb(0 0 0/.16)" stroke="rgb(0 0 0/.35)" stroke-width="2"/>`+
+    (k.parse!=null?`<text x="50" y="64" text-anchor="middle" fill="#fff3e0" font-family="Marcellus,Georgia,serif" font-size="${k.parse>=100?33:42}">${+k.parse}</text>`:`<path d="M33 51l12 12 22-27" fill="none" stroke="#ffe9d0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`)+`</svg>`;
+  return e}
+const rsLit=new Map();
 function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!x.deaths)return null;
-  const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),k=heal?"hps":"dps",rows=Object.entries(x.bosses).filter(([,v])=>v[k]);
-  const avg=x.parses.length?Math.round(x.parses.reduce((a,b)=>a+b,0)/x.parses.length):null,cc=CLASSES[m.cls]||"#bfaea9";
-  const tile=(v,l,col)=>h("div",{class:"wlc-t"},h("b",{style:col?"color:"+col+";--tc:"+col:null},v),h("span",{},l)),nbs=wclNewBests(x),where=wclBossRaids();
-  const row=([b,v])=>h("li",{style:`--w:${Math.max(4,Math.round(v[k]/(v[k+"Top"]||v[k])*100))}%;--cc:${cc}`},
-      h("span",{class:"wlc-b"},h("b",{},b," ",wclPbChip(nbs.find(n=>n.b===b))),h("span",{class:"small ter"},ordinal(v[k+"R"])+" of "+v[k+"Of"]+" on the night",wclTrend(v[k+"H"]))),
-      h("span",{class:"wlc-bar"},h("i",{})),h("span",{class:"wl-v"},fmtN(v[k]),h("small",{}," "+k)),parseTag(v.parse));
-  const best=rows.slice().sort((a,b)=>(b[1].parse??-1)-(a[1].parse??-1)||b[1][k]-a[1][k]).slice(0,3);
-  const raids=new Map();for(const e of rows){const w=where.get(e[0]),r=w?w.raid:"Other";(raids.get(r)||raids.set(r,[]).get(r)).push(e)}
-  const ri=n=>{const i=RAIDS.findIndex(r=>r[0]===n);return i<0?99:i},bi=b=>(where.get(b)||{i:99}).i;
-  const open=S.ui.wlcOpen||{},fold=(key,sum,body)=>h("details",{class:"wlc-fold",open:!!open[key],ontoggle:e=>{if(e.target.open!==!!open[key])setUi({wlcOpen:{...open,[key]:e.target.open}})}},h("summary",{},sum),body);
-  const grid=wclParseGrid(x),chart=wclParseChart(x);
-  return h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raid Logs"),
+  const heal=x.hps&&(!x.dps||x.hps.v>x.dps.v),k=heal?"hps":"dps",avg=x.parses.length?Math.round(x.parses.reduce((a,b)=>a+b,0)/x.parses.length):null,nbs=wclNewBests(x);
+  const tile=(v,l,col)=>h("div",{class:"wlc-t"},h("b",{style:col?"color:"+col+";--tc:"+col:null},v),h("span",{},l));
+  const raids=raidStamps(m).map(([raid,l])=>{const down=l.filter(z=>z[1]).length,line=h("p",{class:"rs-more",role:"status"});
+    // A tap presses the seal again and shows that boss's numbers under the names; another tap puts them away.
+    const show=(b,z,on)=>{line.replaceChildren(...(on?[h("b",{},b),h("span",{},fmtN(z.n)+" "+z.k),z.r?h("span",{},ordinal(z.r)+" of "+z.of+" on the night"):null,z.parse!=null?h("span",{},"best parse "+z.parse):h("span",{},"no parse in the logs"),z.at?h("span",{},"first killed "+dayMonth(z.at)):null,wclTrend(z.h),wclPbChip(nbs.find(n=>n.b===b))].filter(Boolean):[]))};
+    const open=(S.ui.rsBoss||{})[m.id+raid],cur=l.find(z=>z[0]===open&&z[1]);if(cur)show(cur[0],cur[1],true);
+    const list=h("ul",{},l.map(([b,z],i)=>h("li",{class:z?"":"none",style:"--i:"+i},z?h("button",{type:"button","aria-expanded":String(b===open),"aria-label":b+", killed, "+(z.parse!=null?"best parse "+z.parse+", ":"")+fmtN(z.n)+" "+z.k,onclick:e=>{const me=e.currentTarget,on=me.getAttribute("aria-expanded")!=="true";
+        for(const q of list.querySelectorAll("button"))q.setAttribute("aria-expanded",String(q===me&&on));S.ui.rsBoss={...(S.ui.rsBoss||{}),[m.id+raid]:on?b:""};show(b,z,on);
+        const sl=me.firstChild;if(on&&sl.animate&&!reducedMotion())sl.animate([{scale:"1.45"},{scale:".92",offset:.55,easing:"ease-out"},{scale:"1"}],{duration:240,easing:"cubic-bezier(.5,0,.75,0)"})}},bossSeal(z,b),h("span",{},b)):h("span",{class:"rs-b"},bossSeal(null,b),h("span",{},b,h("span",{class:"visually-hidden"},", not yet"))))));
+    return h("div",{class:"rs-raid-c",style:`--art:url("${dgArt(raid)}")`},h("div",{class:"rs-h"},h("h3",{},raid),h("span",{},down+" of "+l.length+" down")),list,line)});
+  const open=S.ui.wlcOpen||{},rival=wclRivalLine(m),chart=wclParseChart(x),grid=wclParseGrid(x),what=[rival?"rival":"",chart?"parse chart":"",grid?"boss by night":""].filter(Boolean).join(", ");
+  const box=h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raids"),
     h("div",{class:"wlc-tiles"},x.parse!=null?tile(String(x.parse),"best parse",parseCol(x.parse)):null,avg!=null&&x.parses.length>1?tile(String(avg),"average parse",parseCol(avg)):null,
       x[k]?tile(fmtN(x[k].v),"best "+k):null,tile(String(x.deaths),x.deaths===1?"death":"deaths")),
-    wclRivalLine(m),
-    best.length?h("div",{class:"wlc-sec"},h("h3",{class:"gt-eb"},best.length===1?"Best log":"Best logs"),h("ul",{class:"wlc-list"},best.map(row))):null,
-    // Everything else in one fold: each raid's bosses, the parse chart and the boss grid.
-    rows.length>best.length||chart||grid?fold("all",[h("span",{class:"wlc-fold-n"},"All raids"),h("span",{class:"small ter"},rows.length+(rows.length===1?" boss":" bosses"))],
-      h("div",{class:"wlc-all"},[...raids.entries()].sort((a,b)=>ri(a[0])-ri(b[0])).map(([r,l])=>{const top=Math.max(...l.map(([,v])=>v.parse??-1));
-          return h("div",{class:"wlc-sec"},h("h3",{class:"gt-eb wlc-r"},r,top>=0?parseTag(top,"Their best parse in "+r):null),
-            h("ul",{class:"wlc-list"},l.sort((a,b)=>bi(a[0])-bi(b[0])||a[0].localeCompare(b[0])).map(row)))}),
-        chart,grid)):null,
-    h("p",{class:"small ter fn",style:"margin:0"},"Their best kill of each boss from the guild's Warcraft Logs. The bar is against the top "+(heal?"healer":"damage")+" that night."))}
+    raids,
+    what?h("details",{class:"wlc-fold",open:!!open.all,ontoggle:e=>{if(e.target.open!==!!open.all)setUi({wlcOpen:{...open,all:e.target.open}})}},h("summary",{},h("span",{class:"wlc-fold-n"},"All the numbers"),h("span",{class:"small ter"},what)),h("div",{class:"wlc-all"},rival,chart,grid)):null,
+    h("p",{class:"small ter fn",style:"margin:0"},"Every boss they've killed in the guild's Warcraft Logs. The number on a seal is their best parse, in its parse colour; a tick means the logs gave no parse. Tap a boss for more."));
+  // The seals go on one after another the first time they're on screen this visit.
+  if(raids.length&&!rsLit.has(m.id)&&!reducedMotion()&&window.IntersectionObserver)requestAnimationFrame(()=>{if(!box.isConnected)return;
+    const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){io.unobserve(e.target);rsLit.set(m.id,1);e.target.classList.add("go")}},{threshold:.35});for(const c of raids)io.observe(c)});
+  return box}
 // Their parses night by night: each raid night's average parse as a dot in its colour, joined by a line, with faint
 // lines at 50, 75 and 95 (blue, purple, orange). Only once there are two nights to compare; the last ten.
 const wclByNight=x=>{const g=new Map();for(const e of x.ph||[]){const d=perthDay(e.t);(g.get(d)||g.set(d,[]).get(d)).push(e)}return[...g.entries()].sort((a,b)=>a[0]<b[0]?-1:1)};
@@ -8529,7 +8714,7 @@ function viewChar(coll,id){
   const cc=CLASSES[m.cls]||"#bfaea9",av=charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase(),ar=m.armory||{};
   const filledN=GEAR_ALL.filter(n=>(m.gear||{})[n]&&m.gear[n].id).length;
   const nums=[["Level",String(m.level||1)],ar.hk!==undefined?["Kills",(+ar.hk||0).toLocaleString("en-AU")]:null,
-    m.isAlt?null:["Dungeons",passportOf(m).length+" of "+DUNGEONS.length],m.isAlt&&ar.ilvl?["Item level",String(ar.ilvl)]:null,
+    m.isAlt?null:["Dungeons",dgCount(m)+" of "+DG_TOTAL],m.isAlt&&ar.ilvl?["Item level",String(ar.ilvl)]:null,
     m.isAlt?null:["Gear score",fmtN(gearScore(m))]].filter(Boolean);
   // Full-bleed profile: their armory render on their class hall, across the top of the page behind the name.
   // Only when the armory has a real render; otherwise the little card stays as the hero.
@@ -8585,7 +8770,7 @@ function viewChar(coll,id){
   // The card itself opens from the "Show card" button by their name.
   // On computers the trophies are in the narrow column, so both columns end near each other. Stats fold under the gear.
   const wide=!matchMedia("(max-width:900px)").matches;
-  const C={gear:gearCard(m),story:(()=>{const lv=levelCard(m),at60=(+m.level||1)>=60&&lv&&lv.querySelector(".lv-chart"),c=mergeCards(owns(m)?"Your Story":"Their Story","story-h",[at60?null:lv,attendCard(m),journeyCard]);
+  const C={gear:gearCard(m),story:(()=>{const lv=levelCard(m),at60=(+m.level||1)>=60&&lv&&lv.querySelector(".lv-chart"),c=mergeCards(owns(m)?"Your Story":"Their Story","story-h",[at60?null:lv,journeyCard]);
       // At 60 the climb is history, so its graph is one line at the foot.
       if(at60&&c){const kids=[...lv.childNodes].slice(1),p=levelPoints(m).find(x=>x.lv===60);c.append(h("div",{class:"merged-part"},foldLine("lv","Levelling",p?"60 on "+dayMonth(p.t):"to 60",...kids)))}return c})(),raid:wclCharCard(m),
     pass:m.isAlt?null:passportCard(m),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
@@ -8678,9 +8863,9 @@ function trophiesOf(m){const out=[],add=(g,l,c,at,href,ic,top,why)=>out.push({g,
   for(const t of titlesEverOf(m))add(now.has(t.k)?"No.1":"Ex",now.has(t.k)?t.t:t.t,now.has(t.k)?"#f0c58c":"#a6948e",t.since,"#records",titleIcon(t.k),"crown",titleWhy(t.k));
   for(const[k,l]of FIRSTS){const f=(S.firsts||{})[k];if(f&&f.id===m.id&&!f.by)add("1st","First to "+l.replace(/^Level/,"level"),"#e6bc77",f.at,"#records",FIRST_ICON[k]||"achievement_level_"+k.slice(2),"star",FIRST_WHY[k]||"The first in the guild to reach level "+k.slice(2)+".")}
   if(+m.level>=60){const p=levelPoints(m).find(x=>x.lv===60);add("60","Level 60","#e0a862",p?new Date(p.t).toISOString():"","","classicon_"+String(m.cls||"").toLowerCase(),"star","Reached level 60, the highest level.")}
-  const pass=passportOf(m).filter(p=>Date.parse(p.at||"")).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)),all=passportOf(m).length;
-  for(const n of[10,20])if(all>=n)add(String(n),n+" dungeons stamped","#7fb6e6",pass[n-1]&&pass[n-1].at,"",n===10?"inv_misc_key_14":"inv_misc_map_01","","Cleared "+n+" different dungeons. "+all+" of "+DUNGEONS.length+" stamped so far.");
-  if(all>=DUNGEONS.length)add("All","Every dungeon stamped","#7fb6e6",pass[pass.length-1]&&pass[pass.length-1].at,"","inv_misc_head_dragon_01","crown","Cleared all "+DUNGEONS.length+" dungeons in the passport.");
+  const pass=dgCounted(passportOf(m)).filter(p=>Date.parse(p.at||"")).sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)),all=dgCount(m);
+  for(const n of[10,20])if(all>=n)add(String(n),n+" dungeons stamped","#7fb6e6",pass[n-1]&&pass[n-1].at,"",n===10?"inv_misc_key_14":"inv_misc_map_01","","Cleared "+n+" different dungeons. "+all+" of "+DG_TOTAL+" stamped so far.");
+  if(all>=DG_TOTAL)add("All","Every dungeon stamped","#7fb6e6",pass[pass.length-1]&&pass[pass.length-1].at,"","inv_misc_head_dragon_01","crown","Cleared all "+DG_TOTAL+" dungeons in the passport.");
   for(const[p,v]of Object.entries(m.profs||{}))if(!CLASS_SKILLS[p]&&+v>=300)add("300","300 "+p,"#ff8000","","",PROF_ICONS[p],"","Reached 300 in "+p+", the highest skill.");
   const ep=Object.values(m.gear||{}).find(g=>g&&g.id&&+g.q>=4);if(ep)add("Epic","Wearing an epic","#b968f5","","",ep.icon||"inv_misc_gem_diamond_02","","Has an epic on"+(ep.name?": "+ep.name:"")+".");
   const j=Date.parse(m.joined||""),mo=j?Math.floor((Date.now()-j)/(30.44*864e5)):0;
@@ -8712,7 +8897,7 @@ const REC_PREV={
   hk:m=>{const a=m.armory||{};if(a.hk==null)return null;return a.hkWeek&&a.hkWeek.wk===weekKey()?+a.hkWeek.base||0:+a.hk||0},
   level:m=>{const ws=weekStartMs(),pts=levelPoints(m);let v=null;for(const p of pts)if(p.t<ws)v=p.lv;
     if(v==null){const after=pts.filter(p=>p.t>=ws);v=after.length?Math.max(1,after[0].lv-1):+m.level||1}return v},
-  dungeons:m=>{const ws=weekStartMs();return passportOf(m).filter(p=>!(Date.parse(p.at||"")>=ws)).length}};
+  dungeons:m=>{const ws=weekStartMs();return dgCounted(passportOf(m)).filter(p=>!(Date.parse(p.at||"")>=ws)).length}};
 const REC_GAP={hk:n=>fmtN(n)+(n===1?" kill":" kills"),level:n=>n+(n===1?" level":" levels"),dungeons:n=>n+(n===1?" dungeon":" dungeons"),gear:n=>fmtN(n)+" gear score"};
 let recMove=null;
 function recMoves(k,rows){const prev=REC_PREV[k];if(!prev)return null;const was=new Map(ranked(prev).map(([m,,pl])=>[m.id,pl])),mv=new Map();
@@ -8780,14 +8965,6 @@ function openCard(m,page){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
-// Raid nights they were at: the guild scribe's note when it has one, else signed up Going (or Late).
-function attendCard(m){const rh=rhPast().filter(e=>rhCame(e).going.some(x=>x.m===m||x.m.id===m.id)).map(e=>{const R=rhRaid(e);return{raid:R?raidKey(R[0]):e.title,at:new Date(e.start*1000).toISOString()}});
-  const all=[...Object.values(S.raidAttendance||{}).filter(a=>a&&(a.ids||[]).includes(m.id)),...rh].sort((a,b)=>a.at<b.at?1:-1);
-  if(!all.length)return null;
-  const day=t=>new Date(t).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
-  return h("section",{class:"card","aria-labelledby":"att-h"},h("h2",{id:"att-h"},"Raid Nights"),
-    h("p",{class:"small",style:"margin:0"},h("b",{},all.length+(all.length===1?" raid night":" raid nights")),
-      " · last was "+(a=>((raidByKey(a.raid)||[a.raid||"Raid"])[0])+", "+day(a.at))(all[0])))}
 function mergeCards(title,id,parts){parts=parts.filter(Boolean);if(!parts.length)return null;
   const box=h("section",{class:"card merged","aria-labelledby":id},h("h2",{id},title));
   for(const el of parts){const sec=h("div",{class:"merged-part "+el.className.replace(/\bcard\b/,"").trim()});
@@ -8952,13 +9129,6 @@ function spellbookCard(m){
     h("p",{class:"small ter fn",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer, so check the Trainer tab if one might have been skipped."))}
 // The spellbook itself, like the one in game: a tab per school down the side, cream pages of icons with their names
 // and ranks, twelve to a page, turned like the passport. Tap one to read it.
-// The short of what an ability does: no reagents, no per-point tables, simple sums worked out, and nothing after a formula Wowhead left in.
-const sbSay=t=>{let s=String(t||"").replace(/^(?:Tools: (?:Thieves' Tools|\w+ Totem)|Reagents: (?:Symbol of (?:Divinity|Kings)|Runes? of (?:Teleportation|Portals)|Shiny Fish Scales|Wild \w+|[A-Z]\w+ [A-Z][a-z]+(?= [A-Z])|\w+)) /,"");
-  s=s.replace(/:? *1 point *:.*$/,".").replace(/\( *([\d.]+(?: *\* *[\d.]+)+) *\)/g,(x,f)=>Math.round(f.split("*").reduce((n,v)=>n*v,1)))
-    // Extras from a talent they may not have, and sums that need their spell or attack power, read fine left out.
-    .replace(/ *\[[^\][/:]+ : (?:and [^\][/]*|[^\][/]*\/ *)\]/g," ").replace(/ *(?:\[[^\][]*\*[^\][]*\]|\([^()]*Power[^()]*\))/g,"").replace(/ for to /g," for ").replace(/ +/g," ").replace(/ ([.%])/g,"$1");
-  if(/[[\]*]|\/ \d/.test(s)){const l=s.match(/[^.]+(?:\.\d[^.]*)*\.?/g)||[];const k=l.findIndex(x=>/[[\]*]|\/ \d/.test(x));s=k>0?l.slice(0,k).join(""):""}
-  return s.trim()};
 const SB_BIG=n=>TAL_ICON(n).replace("/medium/","/large/");
 const SB_SHORT={"Beast Mastery":"Beasts","Beast Training":"Training","Marksmanship":"Marks","Elemental Combat":"Elemental","Feral Combat":"Feral","Shadow Magic":"Shadow"};
 // The icon on each school's tab, the ones the game uses for its talent trees.
@@ -8972,22 +9142,19 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   // The trainer is the last tab: one page for what's coming up, one for what's already unlocked (newest first).
   const TR="Trainer",tabs=tr?[...groups,[TR,null]]:groups;
   // Phones show six to a page (swipe to turn), so the book stays about a screen tall.
-  const tk=(S.ui.sbTab||{})[m.id],cur=tabs.find(g=>g[0]===tk)||tabs[0],isTr=cur[0]===TR,l=isTr?tr.spells:cur[1];
-  // A school with only a few abilities (all of a rogue's) left the book short and half empty as icons alone (Clark,
-  // 26 Dec 2026). Up to twelve, each gets its own line with what it does, shared evenly over two pages.
-  const few=!isTr&&l.length<=12,half=Math.ceil(l.length/2),PER=few&&l.length>6?half:ppOne.matches?6:12;
+  const tk=(S.ui.sbTab||{})[m.id],cur=tabs.find(g=>g[0]===tk)||tabs[0],isTr=cur[0]===TR,l=isTr?tr.spells:cur[1],PER=ppOne.matches?6:12;
   const one=ppOne.matches,step=one?1:2,pages=[];
   if(isTr){pages.push(tr.upLv.length?"up":"done","past")}else
   // A school that fits on one spread shares itself across both pages, so there's no blank page beside it.
-  if(!one&&l.length<=PER*2)pages.push(l.slice(0,half),l.length>1?l.slice(half):null)
+  if(!one&&l.length<=PER*2){const h2=Math.ceil(l.length/2);pages.push(l.slice(0,h2),l.length>1?l.slice(h2):null)}
   else{for(let i=0;i<l.length;i+=PER)pages.push(l.slice(i,i+PER));if(!one&&pages.length%2)pages.push(null)}
   const pk=m.id+"|"+cur[0];let at=Math.max(0,Math.min(pages.length-1,+((S.ui.sbPg||{})[pk])||0));at-=at%step;
   const st=S.ui.sbTurn&&S.ui.sbTurn.k===pk&&Date.now()-S.ui.sbTurn.t<600?" turn-"+S.ui.sbTurn.dir:"";
   const go=dir=>{const p=at+dir*step;if(p<0||p>=pages.length)return;S.ui.sbPg={...(S.ui.sbPg||{}),[pk]:p};S.ui.sbTurn={k:pk,dir:dir>0?"next":"prev",t:Date.now()};turnLeaf(".sb-book",dir,render,()=>{S.ui.sbTurn=null})};
-  const entry=sp=>{const ic=SB_BIG(sp[3]),say=few?sbSay(sp[7]):"",have=info.has(sp[0]),nx=info.next(sp[0]);
+  const entry=sp=>{const ic=SB_BIG(sp[3]),have=info.has(sp[0]),nx=info.next(sp[0]);
     const sub=!have?"Learn at level "+sp[1]:(rk(sp).replace(/ \(max\)| of \d+/,"")||"Level "+sp[1])+(nx?" \u00b7 next at "+nx:"");
     return h("button",{type:"button",class:"sb-e"+(have?"":" later")+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),cur[0],sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
-      h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},sub),few&&say?h("span",{class:"sb-say"},say):null))};
+      h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},sub)))};
   const trEntry=(sp,isNew)=>{const ic=SB_BIG(sp[3]);
     return h("button",{type:"button",class:"sb-e"+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),d.schools[sp[2]]||"",sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
       h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{class:isNew?"sb-new":""},isNew?"New":rk(sp)||(d.schools[sp[2]]||""))))};
@@ -8998,7 +9165,7 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
     return h("div",{class:"pp-page sb-page sb-tr"},h("h3",{class:"sb-pg-h"},back?"Already unlocked":"Coming up"),
       h("div",{class:"sb-lvs rb-scroll"+(list.length<=3?" at-end":""),"data-ks":"sb|"+m.id+"|"+(back?"b":"n"),tabindex:"0","aria-label":back?"Every level back to 1, scrolls":"Every level to 60, scrolls",
         onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}},list.map(lv)),n)};
-  const page=(pl,i)=>isTr?trPage(pl,i):pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"+(few?" few":""),style:few?"--n:"+(one?pages[0].length:half):null},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
+  const page=(pl,i)=>isTr?trPage(pl,i):pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
     :h("div",{class:"pp-page sb-page"},h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
   return h("div",{class:"sb-bookwrap"},
     tabs.length>1?h("div",{class:"sb-tabs",role:"group","aria-label":"Schools and trainer"},tabs.map(([nm,gl])=>{const ic=SB_BIG(nm===TR?"inv_misc_book_09":SB_ICON[m.cls+" "+nm]||(gl&&gl[0]||[])[3]);
