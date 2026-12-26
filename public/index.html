@@ -3529,9 +3529,9 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
   :is(main,dialog) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),select,textarea):not(:disabled,:focus):hover{border-color:color-mix(in srgb,var(--gilt) 75%,transparent)}
   .st-dr:hover{background:var(--subtle)}dialog details>summary:hover{color:var(--accent-text)}.wn-list a:hover,.gs-name:hover{text-decoration-thickness:2px;color:var(--link-hover)}.srch-box:not(:focus-within):hover{border-color:color-mix(in srgb,var(--gilt) 75%,transparent)}}
 .wl-mine .linkish{display:inline-block;padding-block:.125rem}
-/* Animation turned off on the device: nothing moves, anywhere, including anything added later. Each animation still "ends", so what waits for one carries on. */
+/* Animation turned off on the device: nothing moves, anywhere, including anything added later. Each animation still "ends", so what waits for one carries on. (1ms, not less: the deploy's shrinking step breaks .01ms.) */
 @media (prefers-reduced-motion:reduce){
-  *,::before,::after,::backdrop{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  *,::before,::after,::backdrop{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
   :is(.sj-get a,.cal-ev,.sb-tab):hover{transform:none!important}
   /* The card doesn't tilt here, so it gets an edge instead. */
   .lg-flip:hover .lg-card{outline:2px solid var(--gilt);outline-offset:2px}}
