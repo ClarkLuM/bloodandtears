@@ -781,9 +781,6 @@ main:focus{outline:none}
 .dg-other>summary::before{content:"";flex:none;width:.4375rem;height:.4375rem;border-right:2px solid var(--ter);border-bottom:2px solid var(--ter);transform:rotate(-45deg);transition:transform var(--dur-2) cubic-bezier(.23,1,.32,1)}.dg-other[open]>summary::before{transform:rotate(45deg)}
 @media (prefers-reduced-motion:reduce){.dg-other>summary::before{transition:none}}@media (hover:hover) and (pointer:fine){.dg-other>summary:hover{color:var(--text)}}
 /* Feed and history */
-.feed-l{display:flex;justify-content:space-between;align-items:baseline;gap:.75rem;padding:.5rem 0;border-top:1px solid var(--sep)}.feed-l>:first-child{min-width:0}.feed-l>:last-child{white-space:nowrap;flex:none}
-.feed-l.top{background:linear-gradient(90deg,color-mix(in srgb,var(--gilt) 16%,transparent),transparent 75%);box-shadow:inset 3px 0 0 var(--gilt);padding-left:.75rem}
-.feed-now{color:var(--lvl)!important;font-weight:600}
 .hist-mark{display:flex;align-items:center;gap:.75rem;padding:.75rem 0 .5rem;font-size:var(--fs-caption);line-height:1rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text)}
 .hist-mark::before,.hist-mark::after{content:"";flex:1;height:1px;background:var(--accent-b)}
 /* Roster: tools, rows that open, sync states */
@@ -2529,12 +2526,19 @@ a.back-link{align-self:flex-start;margin:0}
 main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10rem;padding:1rem}
 .rs-foot{display:flex;align-items:center;gap:.625rem;margin-top:.5rem}.rs-see{margin-left:auto;font-size:var(--fs-body-sm);font-weight:700;color:#ffe2a0;white-space:nowrap}
 .rs-bar-c{display:flex;flex-direction:column;align-items:flex-end;gap:.125rem}.rs-bar .rs-see{font-size:var(--fs-caption)}
-.feed-l.go{position:relative;align-items:center;gap:.625rem;justify-content:flex-start}.feed-l.go>:first-child{min-width:auto}
-/* The whole-line link sits behind the words, so its highlight can't cover them. */.feed-l.go{isolation:isolate}.feed-go{position:absolute;inset:0 -.5rem;z-index:-1;border-radius:var(--r-md)}.feed-l.go .feed-ch{pointer-events:none}.feed-l.go .crew-f{flex:none;width:2rem;height:2rem;pointer-events:none}.feed-l.go .cls-ic{display:none}
-.feed-t{flex:1;min-width:0}.feed-l>.feed-t{white-space:normal!important;flex:1!important}.feed-t>.small{margin-left:.5rem;white-space:nowrap}.feed-l.go .feed-t{pointer-events:none}.feed-l.go .feed-t a{position:relative;pointer-events:auto}
+/* Guild Feed: one entry per guildie. The whole-entry link sits behind the words, so its highlight can't cover them. */
+.gf-race{position:relative;margin:0;padding:.375rem 0 .75rem 1.25rem;font-size:var(--fs-body-sm);line-height:1.45;color:var(--sec)}.gf-race::before{content:"";position:absolute;left:.1875rem;top:.8125rem;width:.4375rem;height:.4375rem;rotate:45deg;background:var(--gilt)}.gf-race :is(a,b){color:var(--text);font-weight:600}.gf-race .cls-ic{display:none}
+.gf{position:relative;isolation:isolate;display:grid;grid-template-columns:2.75rem minmax(0,1fr);gap:.75rem;padding:.75rem 0;border-top:1px solid var(--ln2)}.gf.top{background:linear-gradient(90deg,color-mix(in srgb,var(--gilt) 14%,transparent),transparent 75%);box-shadow:inset 2px 0 0 var(--gilt);padding-left:.75rem}
+.feed-go{position:absolute;inset:0 -.5rem;z-index:-1;border-radius:var(--r-md)}.gf.go :is(.gf-f,.gf-b){pointer-events:none}.gf.go .gf-b a{position:relative;pointer-events:auto}
+.gf-f{position:relative;width:2.75rem;height:2.75rem}.gf-f>.crew-f{width:2.75rem;height:2.75rem;font-size:var(--fs-caption)}.gf-f>.rs-seal{display:block;width:2.75rem;height:2.75rem}.gf-crest{display:block;width:2.75rem;height:2.75rem}
+.gf-lv{position:absolute;right:-.375rem;bottom:-.375rem;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;border:1px solid var(--gilt);background:var(--plate-in);box-shadow:inset 0 0 0 1px var(--plate-in),inset 0 0 0 2px var(--ln2);color:var(--tab-on);font:400 .8125rem/1 var(--display)}
+.gf-b{display:grid;gap:.25rem;align-content:start;min-width:0;font-size:var(--fs-body-sm);line-height:1.4;color:var(--sec)}.gf-b p{margin:0;overflow-wrap:anywhere}.gf-b b{color:var(--text)}.gf-b p a{color:var(--text)}
+.gf-h{display:flex;align-items:baseline;gap:.5rem}.gf-n{min-width:0;font-size:1rem;font-weight:700;color:color-mix(in srgb,var(--cc) 80%,#fff);text-decoration:none;overflow-wrap:anywhere}:root[data-theme="light"] .gf-n{color:color-mix(in srgb,var(--cc) 30%,var(--c-r-1))}.gf-g{min-width:0;color:var(--text)}
+.gf-t{flex:none;margin-left:auto;font-size:var(--fs-caption);color:var(--ter)}.gf-m{font-size:var(--fs-caption);color:var(--ter);white-space:nowrap}
+.gf-l{list-style:none;margin:.125rem 0 0;padding:0;display:grid;gap:.125rem}.gf-it{display:flex;align-items:center;flex-wrap:wrap;gap:0 .75rem}.gf-it a{display:flex;min-width:0;padding-block:.125rem;align-items:center;gap:.5rem;font-weight:600;line-height:1.25}.gf-it .item-ic{flex:none;width:1.5rem;height:1.5rem;margin:0}
 .feed-ch{flex:none;margin-left:auto;font-size:1.25rem;line-height:1;color:var(--ter)}
 .dc-line{display:flex;align-items:center;gap:.5rem;padding:.75rem 0;border-top:1px solid var(--sep);color:var(--text);text-decoration:none;font-size:var(--fs-body-sm)}
-@media (hover:hover) and (pointer:fine){.feed-go:hover{background:var(--subtle)}.feed-l.go:hover .feed-ch,.dc-line:hover .feed-ch{color:var(--text)}.rs-hero:hover .rs-see{text-decoration:underline}}
+@media (hover:hover) and (pointer:fine){.feed-go:hover{background:var(--subtle)}.gf-n:hover{text-decoration:underline}.dc-line:hover .feed-ch{color:var(--text)}.rs-hero:hover .rs-see{text-decoration:underline}}
 /* Dungeons as picture cards: the art on top, clear of the words, then the name, levels and who still needs it. */
 .dg-list .dg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}@media (min-width:760px){.dg-list .dg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}}@media (min-width:1100px){.dg-list .dg-grid{grid-template-columns:repeat(12,minmax(0,1fr))}.dg-list .dg-grid>.dg-item{grid-column:span 3}.dg-list .dg-grid>.dg-item.dg-w{grid-column:span 4}}
 .dg-list .dg-grid{grid-auto-flow:dense}.dg-list .dg-grid>.dg-item.open{grid-column:1/-1}
@@ -3384,7 +3388,7 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 @media (max-width:900px){.page-head.ph-art:has(.ph-figs){flex-wrap:wrap}.ph-figs::before{inset:-1rem 0}.ph-figs{flex:1 1 100%}.ph-figs>span{align-items:flex-start;padding:0 1rem}.ph-figs>span:first-child{padding-left:0}}
 @media (max-width:640px){.ph-figs{justify-content:space-between}.ph-figs>span{padding:0 .75rem}.ph-figs b{font-size:1.5rem;line-height:1.875rem}}
 /* Names in the feed: a taller tap area without moving the text. */
-.feed-l a{padding-block:.3125rem}.foot-links{align-items:center}
+.gf-b p a,.gf-n{padding-block:.3125rem}.foot-links{align-items:center}
 /* ---------- Cleaner pages (24 Dec 2026, Clark: clean up first) ---------- */
 @media (pointer:coarse){.ch-more{min-height:2.25rem;margin-block:-.25rem}a.gs-name{border-block:.25rem solid transparent;margin-block:-.25rem}}
 @media (hover:hover) and (pointer:fine){button.wl-pull:hover{border-color:var(--text);filter:brightness(1.2)}:is(.sync-link,.foot-link):hover{color:var(--text)}button.linkish:hover{text-decoration:underline;text-underline-offset:3px}.qt-q:hover{border-color:var(--sec);background:var(--raised)}}
@@ -6124,7 +6128,8 @@ function feedItems(from=0){const old=at=>from&&!(Date.parse(at||"")>=from);
   for(const g of kb.values()){if(old(g.at))continue;const ms=g.ids.map(memberById).filter(Boolean);if(!ms.length)continue;
     const shown=ms.slice(0,3),more=ms.length-shown.length,names=shown.flatMap((x,i)=>[i?(i===shown.length-1&&!more?" and ":", "):"",who(x)]);
     const bl=g.bosses.length>3?[...g.bosses.slice(0,2),(g.bosses.length-2)+" more"]:g.bosses;
-    push(g.at,[...names,more?" and "+more+" more":""," killed ",...bl.flatMap((b,i)=>[i?(i===bl.length-1?" and ":", "):"",h("b",{},b)])," in "+(dgName(g.zone,g.bosses[0])||g.zone)],"dungeon",ms[0])}
+    push(g.at,[...names,more?" and "+more+" more":""," killed ",...bl.flatMap((b,i)=>[i?(i===bl.length-1?" and ":", "):"",h("b",{},b)])," in "+(dgName(g.zone,g.bosses[0])||g.zone)],"dungeon",ms[0]);
+    if(out.length&&out[out.length-1].m===ms[0])out[out.length-1].kill={ms,bosses:g.bosses,zone:dgName(g.zone,g.bosses[0])||g.zone}}
   // Loot the scribe saw drop in dungeons and raids, unless the armory already put the same item in their history.
   for(const l of Array.isArray(sc.loot)?sc.loot:[]){if(old(l.at))continue;const m=memberById(l.id);if(!m||!l.item)continue;
     const nm=String(l.item.name||""),dup=(Array.isArray(m.journey)?m.journey:[]).some(j=>{const x=/^(?:Equipped|Got) (.+)$/.exec(String(j.t||""));return x&&x[1].toLowerCase()===nm.toLowerCase()});
@@ -6276,20 +6281,49 @@ function groupFeed(items,byDay){const out=[],at=new Map();
     else if(g.k==="dungeon")parts=[who," cleared ",...andList(b)];
     else parts=[who," trained ",...andList(b)];
     return{...g,parts,n:b.length}})}
+// Each guildie shows once, with everything they did in the day up to their newest moment under their name: dings as one
+// line (and a coin on the portrait), then what else happened, then their best loot, one item a line. The newest entry gets the most room, so the feed stays short beside the Roster.
 function guildFeed(){
-  // The first few lines leave out ordinary loot (green and below), so a good moment isn't pushed off by a pair of boots.
-  // Show more and Full history have everything. Epics, firsts, titles and 60s wear a gold edge.
-  const more=!!S.ui.feedAll,q=b=>b&&b.className?+((/\bq(\d)/.exec(b.className)||[])[1]||0):0,best=x=>x.k==="loot"?Math.max(0,...(x.bits||[x.bit]).map(q)):0;
-  const top=x=>x.big||x.k==="title"||best(x)>=4||(x.k==="level"&&(x.bits||[x.bit]).some(v=>+v>=60));
-  // The last ten days nearly always hold four good lines; if not, look through everything.
-  const pick=from=>groupFeed(feedItems(from)).filter(x=>x.k!=="loot"||best(x)>=3);
-  let items;if(more)items=groupFeed(feedItems()).slice(0,40);else{items=pick(Date.now()-10*864e5);if(items.length<6)items=pick(0);items=items.slice(0,4)}
+  const q=b=>b&&b.className?+((/\bq(\d)/.exec(b.className)||[])[1]||0):0,bitsOf=x=>x.bits||[x.bit],href=m=>`#char/${m.isAlt?"alts":"members"}/${m.id}`;
+  // Ordinary loot (green and below) stays out; Full history has it. Epics, firsts, titles and 60s wear a gold edge.
+  const top=x=>x.big||x.k==="title"||(x.k==="loot"&&bitsOf(x).some(b=>q(b)>=4))||(x.k==="level"&&bitsOf(x).some(v=>+v>=60));
+  const gather=from=>{const out=[],by=new Map();
+    for(const x of groupFeed(feedItems(from))){if(x.k==="loot"&&!bitsOf(x).some(b=>q(b)>=3))continue;
+      const m=x.m&&x.m.id?x.m:null,e=m&&by.get(m.id);
+      if(e){if(e.t-x.t<=864e5)e.xs.push(x);continue}
+      const n={m,t:x.t,xs:[x]};out.push(n);if(m)by.set(m.id,n)}
+    return out};
+  // The last ten days nearly always hold three good entries; if not, look through everything.
+  let list=gather(Date.now()-10*864e5);if(list.length<3)list=gather(0);list=list.slice(0,3);
+  const cap=parts=>{const l=parts.flat(3).filter(p=>p!=null&&p!=="");if(typeof l[0]==="string"){const t=l[0].replace(/^[:\s]+/,"");l[0]=t.charAt(0).toUpperCase()+t.slice(1)}return l};
+  // The line already starts with their name, which is above it here; the few that don't are kept whole.
+  const note=x=>{const k=x.kill;if(k){const w=k.ms.slice(1),sh=w.slice(0,2),n=k.bosses.length;
+      return[n>1?["Killed "+n+" bosses in ",h("b",{},k.zone)]:["Killed ",h("b",{},k.bosses[0])],w.length?[" with ",andList([...sh.map(charLink),...(w.length>2?[(w.length-2)+" more"]:[])])]:""]}
+    const p=x.parts,named=p[0]&&p[0].classList&&p[0].classList.contains("nt-ic");return cap(named?p.slice(1):p)};
+  const rank=x=>x.big||x.k==="title"?0:x.kill||x.k==="dungeon"||x.k==="pvp"?1:x.k==="prof"?3:2;
+  const lootRow=(a,more)=>{const im=a.querySelector&&a.querySelector(".item-ic");
+    if(im){const sharp=()=>{if(/\/small\//.test(im.src))im.src=im.src.replace("/small/","/medium/")};im.addEventListener("load",sharp);sharp();a.lastChild.textContent=a.lastChild.textContent.replace(/^\[|\]$/g,"")}
+    return h("li",{class:"gf-it"},a,more)};
+  const when=t=>h("span",{class:"gf-t"},agoShort(new Date(t).toISOString()));
+  const row=(e,i)=>{const mostLoot=i?2:3,mostNotes=i?1:2,gold=e.xs.some(top)?" top":"",m=e.m;
+    if(!m){const x=e.xs[0],kill=x.k==="dungeon";
+      return h("div",{class:"gf"+gold},h("span",{class:"gf-f"},kill?bossSeal({parse:null},String(e.t)):h("img",{class:"gf-crest",src:"logo.svg",alt:"",width:"44",height:"44"})),h("div",{class:"gf-b"},h("div",{class:"gf-h"},h("span",{class:"gf-g"},x.parts),when(e.t))))}
+    const lv=e.xs.filter(x=>x.k==="level").flatMap(bitsOf).map(Number),hi=Math.max(...lv),lo=Math.min(...lv);
+    const loot=e.xs.filter(x=>x.k==="loot").flatMap(bitsOf).filter(b=>q(b)>=3).sort((a,b)=>q(b)-q(a));
+    const notes=e.xs.filter(x=>x.k!=="level"&&x.k!=="loot").sort((a,b)=>rank(a)-rank(b)||b.t-a.t);
+    const left=Math.max(0,loot.length-mostLoot)+Math.max(0,notes.length-mostNotes);
+    // The whole entry opens that person's page (an item's own link still opens the item).
+    const more=left?h("span",{class:"gf-m"},"+ "+left+" more"):null;
+    return h("div",{class:"gf go"+gold,style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`},h("a",{class:"feed-go",href:href(m),tabindex:"-1","aria-hidden":"true"}),
+      h("span",{class:"gf-f"},crewFace(m),lv.length?h("span",{class:"gf-lv","aria-hidden":"true"},String(hi)):null),
+      h("div",{class:"gf-b"},h("div",{class:"gf-h"},h("a",{class:"gf-n",href:href(m)},nameOf(m),isMine(m)?" (you)":""),when(e.t)),
+        lv.length?h("p",{},"Dinged ",h("b",{},lo<hi?lo+" to "+hi:String(hi)),hi>=60?"!":""):null,
+        notes.slice(0,mostNotes).map((x,n,l)=>h("p",{},note(x),!loot.length&&n===l.length-1&&more?[" ",more]:null)),
+        loot.length?h("ul",{class:"gf-l"},loot.slice(0,mostLoot).map((a,n,l)=>lootRow(a,n===l.length-1?more:null))):null))};
   const races=raceItems();
-  // The whole line opens that person's page (an item's own link still opens the item).
-  const line=(parts,when,cls,m)=>h("div",{class:"feed-l"+(cls||"")+(m?" go":"")},m?h("a",{class:"feed-go",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,tabindex:"-1","aria-hidden":"true"}):null,m?crewFace(m):null,h("span",{class:"feed-t"},parts,h("span",{class:"small ter"+(cls===" now"?" feed-now":"")},when)),m?h("span",{class:"feed-ch","aria-hidden":"true"},"\u203a"):null);
   return h("section",{class:"card","aria-labelledby":"feed-h",style:"gap:0"},h("h2",{id:"feed-h",style:"margin-bottom:.375rem"},"Guild Feed"),
-    races.map(x=>line(x.parts,"now"," now")),
-    items.length?items.map(x=>line(x.parts,agoShort(new Date(x.t).toISOString()),top(x)?" top":"",x.m)):races.length?null:emptyArt("scroll","Nothing yet. Level up or loot something good and it shows up here."),
+    races.map(x=>h("p",{class:"gf-race"},h("span",{},x.parts))),
+    list.length?list.map(row):races.length?null:emptyArt("scroll","Nothing yet. Level up or loot something good and it shows up here."),
     h("div",{class:"row",style:"margin-top:.5rem"},h("a",{class:"btn ghost sm",href:"#history"},"Full history")))}
 
 /* ---------- Today ---------- */
