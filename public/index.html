@@ -2523,7 +2523,7 @@ main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10r
 .rs-foot{display:flex;align-items:center;gap:.625rem;margin-top:.5rem}.rs-see{margin-left:auto;font-size:var(--fs-body-sm);font-weight:700;color:#ffe2a0;white-space:nowrap}
 .rs-bar-c{display:flex;flex-direction:column;align-items:flex-end;gap:.125rem}.rs-bar .rs-see{font-size:var(--fs-caption)}
 .feed-l.go{position:relative;align-items:center;gap:.625rem;justify-content:flex-start}.feed-l.go>:first-child{min-width:auto}
-.feed-go{position:absolute;inset:0 -.5rem;border-radius:var(--r-md)}.feed-l.go .crew-f{flex:none;width:2rem;height:2rem;pointer-events:none}.feed-l.go .cls-ic{display:none}
+/* The whole-line link sits behind the words, so its highlight can't cover them. */.feed-l.go{isolation:isolate}.feed-go{position:absolute;inset:0 -.5rem;z-index:-1;border-radius:var(--r-md)}.feed-l.go .feed-ch{pointer-events:none}.feed-l.go .crew-f{flex:none;width:2rem;height:2rem;pointer-events:none}.feed-l.go .cls-ic{display:none}
 .feed-t{flex:1;min-width:0}.feed-l>.feed-t{white-space:normal!important;flex:1!important}.feed-t>.small{margin-left:.5rem;white-space:nowrap}.feed-l.go .feed-t{pointer-events:none}.feed-l.go .feed-t a{position:relative;pointer-events:auto}
 .feed-ch{flex:none;margin-left:auto;font-size:1.25rem;line-height:1;color:var(--ter)}
 .dc-line{display:flex;align-items:center;gap:.5rem;padding:.75rem 0;border-top:1px solid var(--sep);color:var(--text);text-decoration:none;font-size:var(--fs-body-sm)}
