@@ -2479,7 +2479,11 @@ main .rs-raid .rs-hero::after{content:none}main .rs-raid .rs-hero{min-height:10r
 .sb-e-ic{flex:none;width:2.5rem;height:2.5rem;border-radius:var(--r-sm);overflow:hidden;background:var(--c-sb-1);box-shadow:0 0 0 1px #2c1a0c,0 0 0 3px #b58a4a,0 0 0 4px #6e4c22,0 3px 6px rgb(60 30 10/.45)}
 .sb-e-ic img{width:108%;height:108%;margin:-4%;display:block}
 .sb-e-t{display:flex;flex-direction:column;min-width:0}.sb-e-t b{font:400 1rem/1.25 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sb-e-t span{font-size:var(--fs-caption);color:var(--c-sb-6);line-height:1.25}.sb-e-t span.sb-new{color:var(--c-sb-4);font-weight:600}
+.sb-e-t span{font-size:var(--fs-caption);color:var(--c-sb-6);line-height:1.25}
+/* A school with few abilities: one to a line, with what it does. Both pages keep the same rows, so they line up, and the book stands as tall as a full one. */
+.sb-page .sb-grid.few{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(var(--n),minmax(3.75rem,1fr));min-height:min(19.5rem,var(--n)*5rem);gap:0}
+.few .sb-e-t{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:.5rem;align-items:baseline;flex:1}.few .sb-e+.sb-e{border-top:1px solid rgb(138 101 52/.22);border-radius:0}
+.few .sb-e-t .sb-say{grid-column:1/-1;margin-top:.125rem;color:var(--c-sb-2);line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.sb-e-t span.sb-new{color:var(--c-sb-4);font-weight:600}
 .sb-tr .sb-lvs.rb-scroll{max-height:24rem;gap:.625rem;scrollbar-color:var(--c-sb-8) transparent}.sb-tr .sb-lv{display:flex;flex-direction:column;gap:.25rem}
 .sb-tr .sb-lvn{font:600 var(--fs-caption) var(--body);letter-spacing:.06em;text-transform:uppercase;color:var(--c-sb-5);border-bottom:1px solid rgb(107 74 42/.25);padding-bottom:.125rem}
 .sb-tr-note{margin:1rem .5rem;color:var(--c-sb-3);font-size:var(--fs-body-sm);text-align:center}
@@ -3873,6 +3877,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-26","Fuller spellbooks","Classes with only a few abilities to a school, like rogues, now get a full book: each ability on its own line with what it does. The screen also stays still when you change tabs.","#roster"],
   ["2026-12-26","Your passport, closer to the top","The Dungeon Passport now sits right under the gear on every character page, open on phones too. Its stamps show on the Dungeons page for each one you've cleared, and pages turn without the flicker.","#lfg"],
   ["2026-12-26","The menu comes with you","On computers the menu stays at the top as you scroll, and the Next Raid and Guild Feed stay beside the roster. Records is shorter: top threes first, with the rest one tap away.","#records"],
   ["2026-12-25","The 60s come first","The Roster now starts with the level 60s, edged in gold, with everyone still levelling underneath. On a computer it's two columns, so there's far less scrolling.","#roster"],
@@ -8596,6 +8601,10 @@ function viewChar(coll,id){
   requestAnimationFrame(()=>{if(matchMedia("(max-width:900px)").matches)return;const[mc,sc]=cells;if(!mc.isConnected)return;
     for(const k of["profs","raid"]){const el=C[k];if(!el||el.parentNode!==mc)continue;const before=Math.abs(mc.offsetHeight-sc.offsetHeight),at=el.nextSibling;
       sc.append(el);if(Math.abs(mc.offsetHeight-sc.offsetHeight)>=before)mc.insertBefore(el,at)}});
+  // The room the spellbook has taken stays taken while you're on this page, so a shorter tab at the foot of it doesn't pull
+  // the screen up.
+  const sbw=C.spells&&C.spells.querySelector(".sb-bookwrap"),sbk=m.id+"|"+innerWidth,sbh=viewChar.sbH&&viewChar.sbH.k===sbk?viewChar.sbH.h:0;
+  if(sbw){if(sbh)sbw.style.minHeight=sbh+"px";requestAnimationFrame(()=>{if(sbw.offsetHeight>sbh)viewChar.sbH={k:sbk,h:sbw.offsetHeight}})}
   if(jumps.length>2){const nav=h("nav",{class:"ch-jump","aria-label":"Jump to"},jumps.map(([k,l])=>h("button",{type:"button","data-k":k,onclick:()=>goTo(k,true)},l)));
     out.push(nav);requestAnimationFrame(()=>{spy(nav);toolsStuck()})}
   // Nothing from the armory yet: say so once, where the gear would be.
@@ -8922,6 +8931,13 @@ function spellbookCard(m){
     h("p",{class:"small ter fn",style:"margin:0"},"Everything their level allows. The armory doesn't say which ranks they've bought from the trainer, so check the Trainer tab if one might have been skipped."))}
 // The spellbook itself, like the one in game: a tab per school down the side, cream pages of icons with their names
 // and ranks, twelve to a page, turned like the passport. Tap one to read it.
+// The short of what an ability does: no reagents, no per-point tables, simple sums worked out, and nothing after a formula Wowhead left in.
+const sbSay=t=>{let s=String(t||"").replace(/^(?:Tools: (?:Thieves' Tools|\w+ Totem)|Reagents: (?:Symbol of (?:Divinity|Kings)|Runes? of (?:Teleportation|Portals)|Shiny Fish Scales|Wild \w+|[A-Z]\w+ [A-Z][a-z]+(?= [A-Z])|\w+)) /,"");
+  s=s.replace(/:? *1 point *:.*$/,".").replace(/\( *([\d.]+(?: *\* *[\d.]+)+) *\)/g,(x,f)=>Math.round(f.split("*").reduce((n,v)=>n*v,1)))
+    // Extras from a talent they may not have, and sums that need their spell or attack power, read fine left out.
+    .replace(/ *\[[^\][/:]+ : (?:and [^\][/]*|[^\][/]*\/ *)\]/g," ").replace(/ *(?:\[[^\][]*\*[^\][]*\]|\([^()]*Power[^()]*\))/g,"").replace(/ for to /g," for ").replace(/ +/g," ").replace(/ ([.%])/g,"$1");
+  if(/[[\]*]|\/ \d/.test(s)){const l=s.match(/[^.]+(?:\.\d[^.]*)*\.?/g)||[];const k=l.findIndex(x=>/[[\]*]|\/ \d/.test(x));s=k>0?l.slice(0,k).join(""):""}
+  return s.trim()};
 const SB_BIG=n=>TAL_ICON(n).replace("/medium/","/large/");
 const SB_SHORT={"Beast Mastery":"Beasts","Beast Training":"Training","Marksmanship":"Marks","Elemental Combat":"Elemental","Feral Combat":"Feral","Shadow Magic":"Shadow"};
 // The icon on each school's tab, the ones the game uses for its talent trees.
@@ -8935,19 +8951,22 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
   // The trainer is the last tab: one page for what's coming up, one for what's already unlocked (newest first).
   const TR="Trainer",tabs=tr?[...groups,[TR,null]]:groups;
   // Phones show six to a page (swipe to turn), so the book stays about a screen tall.
-  const tk=(S.ui.sbTab||{})[m.id],cur=tabs.find(g=>g[0]===tk)||tabs[0],isTr=cur[0]===TR,l=isTr?tr.spells:cur[1],PER=ppOne.matches?6:12;
+  const tk=(S.ui.sbTab||{})[m.id],cur=tabs.find(g=>g[0]===tk)||tabs[0],isTr=cur[0]===TR,l=isTr?tr.spells:cur[1];
+  // A school with only a few abilities (all of a rogue's) left the book short and half empty as icons alone (Clark,
+  // 26 Dec 2026). Up to twelve, each gets its own line with what it does, shared evenly over two pages.
+  const few=!isTr&&l.length<=12,half=Math.ceil(l.length/2),PER=few&&l.length>6?half:ppOne.matches?6:12;
   const one=ppOne.matches,step=one?1:2,pages=[];
   if(isTr){pages.push(tr.upLv.length?"up":"done","past")}else
   // A school that fits on one spread shares itself across both pages, so there's no blank page beside it.
-  if(!one&&l.length<=PER*2){const h2=Math.ceil(l.length/2);pages.push(l.slice(0,h2),l.length>1?l.slice(h2):null)}
+  if(!one&&l.length<=PER*2)pages.push(l.slice(0,half),l.length>1?l.slice(half):null)
   else{for(let i=0;i<l.length;i+=PER)pages.push(l.slice(i,i+PER));if(!one&&pages.length%2)pages.push(null)}
   const pk=m.id+"|"+cur[0];let at=Math.max(0,Math.min(pages.length-1,+((S.ui.sbPg||{})[pk])||0));at-=at%step;
   const st=S.ui.sbTurn&&S.ui.sbTurn.k===pk&&Date.now()-S.ui.sbTurn.t<600?" turn-"+S.ui.sbTurn.dir:"";
   const go=dir=>{const p=at+dir*step;if(p<0||p>=pages.length)return;S.ui.sbPg={...(S.ui.sbPg||{}),[pk]:p};S.ui.sbTurn={k:pk,dir:dir>0?"next":"prev",t:Date.now()};turnLeaf(".sb-book",dir,render,()=>{S.ui.sbTurn=null})};
-  const entry=sp=>{const ic=SB_BIG(sp[3]),have=info.has(sp[0]),nx=info.next(sp[0]);
+  const entry=sp=>{const ic=SB_BIG(sp[3]),say=few?sbSay(sp[7]):"",have=info.has(sp[0]),nx=info.next(sp[0]);
     const sub=!have?"Learn at level "+sp[1]:(rk(sp).replace(/ \(max\)| of \d+/,"")||"Level "+sp[1])+(nx?" \u00b7 next at "+nx:"");
     return h("button",{type:"button",class:"sb-e"+(have?"":" later")+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),cur[0],sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
-      h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},sub)))};
+      h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{},sub),few&&say?h("span",{class:"sb-say"},say):null))};
   const trEntry=(sp,isNew)=>{const ic=SB_BIG(sp[3]);
     return h("button",{type:"button",class:"sb-e"+(sel===sp[8]?" sel":""),"aria-pressed":String(sel===sp[8]),onclick:pick(sp),"data-tip-name":sp[0],"data-tip-rank":[rk(sp),d.schools[sp[2]]||"",sp[6]].filter(Boolean).join(" \u00b7 "),"data-tip-desc":sp[7]||"","data-tip-icon":ic},
       h("span",{class:"sb-e-ic"},ic?h("img",{src:ic,alt:"",loading:"lazy"}):null),h("span",{class:"sb-e-t"},h("b",{},sp[0]),h("span",{class:isNew?"sb-new":""},isNew?"New":rk(sp)||(d.schools[sp[2]]||""))))};
@@ -8958,7 +8977,7 @@ function sbBook(m,d,groups,sel,pick,rk,detail,info,tr){
     return h("div",{class:"pp-page sb-page sb-tr"},h("h3",{class:"sb-pg-h"},back?"Already unlocked":"Coming up"),
       h("div",{class:"sb-lvs rb-scroll"+(list.length<=3?" at-end":""),"data-ks":"sb|"+m.id+"|"+(back?"b":"n"),tabindex:"0","aria-label":back?"Every level back to 1, scrolls":"Every level to 60, scrolls",
         onscroll:e=>{const u=e.currentTarget;u.classList.toggle("at-end",u.scrollTop+u.clientHeight>=u.scrollHeight-4)}},list.map(lv)),n)};
-  const page=(pl,i)=>isTr?trPage(pl,i):pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
+  const page=(pl,i)=>isTr?trPage(pl,i):pl?h("div",{class:"pp-page sb-page"},i===0?h("h3",{class:"sb-pg-h"},cur[0]):null,h("div",{class:"sb-grid"+(few?" few":""),style:few?"--n:"+(one?pages[0].length:half):null},pl.map(entry)),h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"))
     :h("div",{class:"pp-page sb-page"},h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014"));
   return h("div",{class:"sb-bookwrap"},
     tabs.length>1?h("div",{class:"sb-tabs",role:"group","aria-label":"Schools and trainer"},tabs.map(([nm,gl])=>{const ic=SB_BIG(nm===TR?"inv_misc_book_09":SB_ICON[m.cls+" "+nm]||(gl&&gl[0]||[])[3]);
@@ -9622,6 +9641,9 @@ function render(){
   if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn spread",role:"alert"},h("span",{},S.authError),h("button",{class:"btn sm",type:"button",onclick:()=>location.reload()},"Try again"))));return}
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
   const r=route();
+  // The browser tries to hold the button you just pressed still while the page is swapped under it, but it measures halfway
+  // through and nudged the whole screen instead (Clark, 26 Dec 2026). So it leaves the scroll alone until the page has settled.
+  const de=document.documentElement;de.style.overflowAnchor="none";clearTimeout(render.anchor);render.anchor=setTimeout(()=>{de.style.overflowAnchor=""},700);
   keepSiteData();
   countView(r.page);requestAnimationFrame(()=>watchSections(r.page));
   const views={discord:viewDiscord,scribe:viewScribe,roster:viewRoster,lfg:viewLfg,raids:viewRaids,professions:viewProfessions,records:viewRecords,activity:viewActivity,style:viewStyle,lost:viewLost};
