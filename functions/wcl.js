@@ -65,14 +65,14 @@ module.exports = function wcl({ db, REGION, logger }) {
       fights(killType:Encounters){id encounterID name kill startTime endTime fightPercentage}}}}`, { c: code });
     const r = d.reportData.report;
     const fights = (r.fights || []).filter(f => f.encounterID);
-    const one = { v: READ_V, code: r.code, title: String(r.title || "").slice(0, 100), start: +r.startTime, end: +r.endTime, zone: r.zone ? String(r.zone.name || "") : "", bosses: ((r.zone && r.zone.encounters) || []).map(e => String(e.name || "").slice(0, 60)).filter(Boolean), host, fights: [], readAt: Date.now() };
+    const one = { v: READ_V, code: r.code, title: String(r.title || "").slice(0, 100), start: +r.startTime, end: +r.endTime, zone: r.zone ? String(r.zone.name || "") : "", lookedUp: true, bosses: ((r.zone && r.zone.encounters) || []).map(e => String(e.name || "").slice(0, 60)).filter(Boolean), host, fights: [], readAt: Date.now() };
     if (!fights.length) return one;
     // Damage, healing and deaths for every pull, wipes too (the site shows a wipe's numbers when you tap it), in one question.
     const parts = fights.map(f => `d${f.id}:table(dataType:DamageDone,fightIDs:[${f.id}]) h${f.id}:table(dataType:Healing,fightIDs:[${f.id}]) x${f.id}:table(dataType:Deaths,fightIDs:[${f.id}])`).join(" ");
     const t = (await ask(tok, `query($c:String!){reportData{report(code:$c){${parts}}}}`, { c: code })).reportData.report;
     // Parses: each player's Warcraft Logs ranking (0 to 100) on each kill, damage for DPS and tanks, healing for healers.
     // Asked on its own, so a log that isn't ranked still shows everything else.
-    const parse = {};
+    const parse = {}, rankIds = {};
     const kills = fights.filter(f => f.kill).map(f => f.id);
     // What Warcraft Logs said about parses is kept on the report (rankNote), so a log without them can be explained
     // without the server logs (20 Dec 2026). If asking for every kill at once fails, each kill is asked on its own.
@@ -86,7 +86,7 @@ module.exports = function wcl({ db, REGION, logger }) {
       if (typeof o.name === "string" && pct(o) != null) f(o); else for (const k in o) if (k !== "encounter") walk(o[k], f, d + 1); };
     const takeRanks = rk => { let n = 0; for (const fi of (rk && rk.data) || []) {
       const p = parse[fi.fightID] = parse[fi.fightID] || {};
-      walk(fi, c => { p[String(c.name).slice(0, 30)] = Math.floor(+pct(c)); n++; }, 0);
+      walk(fi, c => { p[String(c.name).slice(0, 30)] = Math.floor(+pct(c)); if (+c.id > 0) rankIds[c.name] = +c.id; n++; }, 0);
     } return n; };
     // What one fight's answer holds after the fight details, to see where the players are when none are found.
     const shape = rk => { const f = ((rk && rk.data) || [])[0] || {}; const { fightID, partition, zone, encounter, difficulty, size, kill, duration, ...rest } = f; return JSON.stringify(rest).slice(0, 400); };
@@ -104,41 +104,37 @@ module.exports = function wcl({ db, REGION, logger }) {
       }
     }
     // Warcraft Logs can leave one player out while ranking everyone beside them (Fathersdayis Onsunday, 27 Dec 2026,
-    // though its own page shows their parse). Whoever dealt damage or healed in a ranked kill but has no parse is asked
-    // about again in other ways, filling gaps only, and what came back for them is kept in rankNote.
+    // though its own page shows their parse). Whoever dealt damage or healed in a ranked kill but has no parse is
+    // looked up on their own, filling gaps only, and what came back is kept in rankNote. Asking for the log's rankings
+    // in other ways (metric, timeframe, compare) was tried on 27 Dec 2026 and left them out every time.
     const played = {};
     for (const id of kills) { played[id] = new Map();
       for (const [k, i] of [["d", 0], ["h", 1]]) for (const [n, , v] of rows(t[k + id])) { const o = played[id].get(n) || [0, 0]; o[i] += v; played[id].set(n, o); } }
     const gaps = () => kills.flatMap(id => parse[id] && Object.keys(parse[id]).length ? [...played[id]].filter(([n]) => parse[id][n] == null).map(([n, [d, h]]) => ({ id, n, heals: h > d })) : []);
     const gapNotes = [];
-    // The damage ranking only fills in damage dealers, and the healing one only healers.
-    for (const [way, fits] of [["playerMetric:dps", g => !g.heals], ["playerMetric:hps", g => g.heals], ["timeframe:Today", () => true], ["compare:Parses", () => true]]) {
-      const want = gaps().filter(fits); if (!want.length) continue;
-      try {
-        const rk = await askRanks([...new Set(want.map(g => g.id))], way); let n = 0, seen = "";
-        const look = (o, id, d) => { if (!o || typeof o !== "object" || d > 6) return; if (Array.isArray(o)) { for (const x of o) look(x, id, d + 1); return; }
-          const g = typeof o.name === "string" && want.find(g => g.id === id && g.n === o.name.slice(0, 30));
-          if (g && pct(o) != null) { if (parse[id][g.n] == null) { parse[id][g.n] = Math.floor(+pct(o)); n++; } }
-          else { if (g && !seen) seen = JSON.stringify(o).slice(0, 200); for (const k in o) if (k !== "encounter") look(o[k], id, d + 1); } };
-        for (const fi of (rk && rk.data) || []) look(fi, fi.fightID, 0);
-        gapNotes.push(`${way}: ${n} of ${want.length}` + (seen ? `, said ${seen}` : ""));
-      } catch (e) { gapNotes.push(`${way}: error ${String(e && e.message || e).slice(0, 100)}`); }
-    }
-    // Still missing: does Warcraft Logs have their rankings set to hidden? It keeps those out of what this server can ask for.
-    const still = [...new Set(gaps().map(g => g.n))].slice(0, 5);
+    // How it files them (which "realm", which region) is copied from
+    // someone in the same log who does have a parse, then the character's own list of kills on each boss is searched
+    // for this log. That also tells hidden rankings apart from a character it can't find.
+    const still = [...new Map(gaps().map(g => [g.n, g])).values()].slice(0, 3);
     if (still.length) try {
-      const rp = (await ask(tok, `query($c:String!){reportData{report(code:$c){region{slug} masterData{actors(type:"Player"){name server}}}}}`, { c: code })).reportData.report;
-      for (const n of still) {
-        const a = ((rp.masterData && rp.masterData.actors) || []).find(x => x.name === n), sv = a && a.server;
-        if (!sv || !rp.region) { gapNotes.push(`${n}: no realm on the log`); continue; }
-        const c = (await ask(tok, `query($n:String,$s:String,$r:String){characterData{character(name:$n,serverSlug:$s,serverRegion:$r){id hidden}}}`,
-          // WoW Forever has rulesets ("PvP") instead of realms, so there is no realm to ask with.
-          /^(pvp|pve|rp|rppvp|rp-pvp|normal)$/i.test(sv) ? { n } : { n, s: String(sv).toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-"), r: rp.region.slug })).characterData.character;
-        gapNotes.push(`${n}: ${c ? "hidden " + c.hidden : "no such character on " + sv}`);
+      const near = Object.values(rankIds)[0];
+      if (!near) throw new Error("nobody ranked to compare with");
+      const ex = (await ask(tok, `query($i:Int){characterData{character(id:$i){name hidden server{slug region{slug}}}}}`, { i: near })).characterData.character;
+      const sv = ex && ex.server, v = { s: sv && sv.slug, r: sv && sv.region && sv.region.slug };
+      gapNotes.push(`compared with ${ex ? ex.name + " on " + v.r + "/" + v.s : "nobody (id " + near + " not found)"}`);
+      for (const { n, heals } of still) {
+        const c = (await ask(tok, `query($n:String,$s:String,$r:String){characterData{character(name:$n,serverSlug:$s,serverRegion:$r){id hidden}}}`, { n, ...v })).characterData.character;
+        if (!c || c.hidden) { gapNotes.push(`${n}: ${c ? "rankings hidden" : "no such character"}`); continue; }
+        const ids = [...new Set(gaps().filter(g => g.n === n).map(g => g.id))], bosses = [...new Set(ids.map(id => fights.find(f => f.id === id).encounterID))];
+        const er = (await ask(tok, `query($i:Int){characterData{character(id:$i){${bosses.map(b => `e${b}:encounterRankings(encounterID:${b},metric:${heals ? "hps" : "dps"})`).join(" ")}}}}`, { i: c.id })).characterData.character;
+        let k = 0, all = 0; for (const b of bosses) for (const x of (er["e" + b] && er["e" + b].ranks) || []) { all++;
+          const id = x.report && x.report.code === code && +x.report.fightID;
+          if (ids.includes(id) && pct(x) != null && parse[id][n] == null) { parse[id][n] = Math.floor(+pct(x)); k++; } }
+        gapNotes.push(`${n}: found (id ${c.id}), ${all} ranked kills, ${k} from this log` + (k ? "" : `, said ${JSON.stringify(er).slice(0, 250)}`));
       }
-    } catch (e) { gapNotes.push(`lookup: error ${String(e && e.message || e).slice(0, 100)}`); }
+    } catch (e) { gapNotes.push(`lookup: error ${String(e && e.message || e).slice(0, 200)}`); if (/ said 429 /.test(String(e))) one.lookedUp = false; /* over the hourly limit: next hour */ }
     const ranked = Object.values(parse).filter(p => Object.keys(p).length).length;
-    one.rankNote = kills.length ? (ranked ? `${ranked} of ${kills.length} kills ranked. ` : "No parses. ") + notes.join(" | ").slice(0, 900) + (gapNotes.length ? " Left out: " + gapNotes.join(" | ").slice(0, 900) : "") : "";
+    one.rankNote = kills.length ? (ranked ? `${ranked} of ${kills.length} kills ranked. ` : "No parses. ") + notes.join(" | ").slice(0, 900) + (gapNotes.length ? " Left out: " + gapNotes.join(" | ").slice(0, 1500) : "") : "";
     one.fights = fights.map(f => ({ id: f.id, boss: String(f.name || "").slice(0, 60), kill: !!f.kill, ms: Math.max(0, f.endTime - f.startTime), pct: f.kill ? 0 : Math.round((+f.fightPercentage || 0) * 10) / 10,
       // Wipes keep fewer rows, so a long night of pulls still fits in the one saved document.
       dmg: rows(t["d" + f.id]).slice(0, f.kill ? 40 : 15), heal: rows(t["h" + f.id]).slice(0, f.kill ? 40 : 15),
@@ -189,7 +185,10 @@ module.exports = function wcl({ db, REGION, logger }) {
       const askedAgain = o && addedAt[r.code] && Date.parse(addedAt[r.code]) > (o.readAt || 0);
       // A log read from another address is read once more as soon as WoW Forever's own one answers.
       const better = o && host === WCL.hosts[0] && o.host !== host;
-      if (o && !better && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3 && !(noParses && Date.now() - o.end < 72 * 3600e3) && !askedAgain) { reports.push(o); continue; }
+      // Logs that left someone out before the server could look players up one by one are read once more for it. Only
+      // those: reading every log at once ran into Warcraft Logs' hourly limit (27 Dec 2026).
+      const lookUp = o && !o.lookedUp && / Left out: /.test(o.rankNote || "");
+      if (o && !better && !lookUp && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3 && !(noParses && Date.now() - o.end < 72 * 3600e3) && !askedAgain) { reports.push(o); continue; }
       try {
         const one = await readReport(tok, r.code);
         // Reading a log again never loses parses it already had (it may have gone private since).
