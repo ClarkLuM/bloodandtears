@@ -49,7 +49,7 @@ module.exports = function wcl({ db, REGION, logger }) {
   }
 
   // Bump when readReport stores something new, so reports already saved are read once more.
-  const READ_V = 4;
+  const READ_V = 5;
   const PLAYER = new Set(["Warrior", "Rogue", "Paladin", "Hunter", "Mage", "Warlock", "Priest", "Druid", "Shaman"]);
   // A table's players: [name, class, total], biggest first, pets folded into their owner by Warcraft Logs already.
   const rows = t => ((t && t.data && t.data.entries) || []).filter(e => e && e.name && PLAYER.has(e.type))
@@ -99,8 +99,41 @@ module.exports = function wcl({ db, REGION, logger }) {
         if (n) { notes.push(`${way || "plain"} kill by kill: ${n} parses`); break; }
       }
     }
+    // Warcraft Logs can leave one player out while ranking everyone beside them (Fathersdayis Onsunday, 27 Dec 2026,
+    // though its own page shows their parse). Whoever dealt damage or healed in a ranked kill but has no parse is asked
+    // about again in other ways, filling gaps only, and what came back for them is kept in rankNote.
+    const played = {};
+    for (const id of kills) { played[id] = new Map();
+      for (const [k, i] of [["d", 0], ["h", 1]]) for (const [n, , v] of rows(t[k + id])) { const o = played[id].get(n) || [0, 0]; o[i] += v; played[id].set(n, o); } }
+    const gaps = () => kills.flatMap(id => parse[id] && Object.keys(parse[id]).length ? [...played[id]].filter(([n]) => parse[id][n] == null).map(([n, [d, h]]) => ({ id, n, heals: h > d })) : []);
+    const gapNotes = [];
+    // The damage ranking only fills in damage dealers, and the healing one only healers.
+    for (const [way, fits] of [["playerMetric:dps", g => !g.heals], ["playerMetric:hps", g => g.heals], ["timeframe:Today", () => true], ["compare:Parses", () => true]]) {
+      const want = gaps().filter(fits); if (!want.length) continue;
+      try {
+        const rk = await askRanks([...new Set(want.map(g => g.id))], way); let n = 0, seen = "";
+        const look = (o, id, d) => { if (!o || typeof o !== "object" || d > 6) return; if (Array.isArray(o)) { for (const x of o) look(x, id, d + 1); return; }
+          const g = typeof o.name === "string" && want.find(g => g.id === id && g.n === o.name.slice(0, 30));
+          if (g && pct(o) != null) { if (parse[id][g.n] == null) { parse[id][g.n] = Math.floor(+pct(o)); n++; } }
+          else { if (g && !seen) seen = JSON.stringify(o).slice(0, 200); for (const k in o) if (k !== "encounter") look(o[k], id, d + 1); } };
+        for (const fi of (rk && rk.data) || []) look(fi, fi.fightID, 0);
+        gapNotes.push(`${way}: ${n} of ${want.length}` + (seen ? `, said ${seen}` : ""));
+      } catch (e) { gapNotes.push(`${way}: error ${String(e && e.message || e).slice(0, 100)}`); }
+    }
+    // Still missing: does Warcraft Logs have their rankings set to hidden? It keeps those out of what this server can ask for.
+    const still = [...new Set(gaps().map(g => g.n))].slice(0, 5);
+    if (still.length) try {
+      const rp = (await ask(tok, `query($c:String!){reportData{report(code:$c){region{slug} masterData{actors(type:"Player"){name server}}}}}`, { c: code })).reportData.report;
+      for (const n of still) {
+        const a = ((rp.masterData && rp.masterData.actors) || []).find(x => x.name === n), sv = a && a.server;
+        if (!sv || !rp.region) { gapNotes.push(`${n}: no realm on the log`); continue; }
+        const c = (await ask(tok, `query($n:String,$s:String,$r:String){characterData{character(name:$n,serverSlug:$s,serverRegion:$r){id hidden}}}`,
+          { n, s: String(sv).toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-"), r: rp.region.slug })).characterData.character;
+        gapNotes.push(`${n}: ${c ? "hidden " + c.hidden : "no such character on " + sv}`);
+      }
+    } catch (e) { gapNotes.push(`lookup: error ${String(e && e.message || e).slice(0, 100)}`); }
     const ranked = Object.values(parse).filter(p => Object.keys(p).length).length;
-    one.rankNote = kills.length ? (ranked ? `${ranked} of ${kills.length} kills ranked. ` : "No parses. ") + notes.join(" | ").slice(0, 900) : "";
+    one.rankNote = kills.length ? (ranked ? `${ranked} of ${kills.length} kills ranked. ` : "No parses. ") + notes.join(" | ").slice(0, 900) + (gapNotes.length ? " Left out: " + gapNotes.join(" | ").slice(0, 900) : "") : "";
     one.fights = fights.map(f => ({ id: f.id, boss: String(f.name || "").slice(0, 60), kill: !!f.kill, ms: Math.max(0, f.endTime - f.startTime), pct: f.kill ? 0 : Math.round((+f.fightPercentage || 0) * 10) / 10,
       // Wipes keep fewer rows, so a long night of pulls still fits in the one saved document.
       dmg: rows(t["d" + f.id]).slice(0, f.kill ? 40 : 15), heal: rows(t["h" + f.id]).slice(0, f.kill ? 40 : 15),
@@ -149,7 +182,12 @@ module.exports = function wcl({ db, REGION, logger }) {
       // An officer pasting a log again on the Raids page asks for it to be read again (23 Dec 2026).
       const askedAgain = o && addedAt[r.code] && Date.parse(addedAt[r.code]) > (o.readAt || 0);
       if (o && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3 && !(noParses && Date.now() - o.end < 72 * 3600e3) && !askedAgain) { reports.push(o); continue; }
-      try { reports.push(await readReport(tok, r.code)); } catch (e) { logger.error(`Warcraft Logs report ${r.code}`, String(e).slice(0, 400)); if (o) reports.push(o); }
+      try {
+        const one = await readReport(tok, r.code);
+        // Reading a log again never loses parses it already had (it may have gone private since).
+        for (const f of one.fights) if (f.kill && !f.parse.length) f.parse = ((((o && o.fights) || []).find(x => x.id === f.id)) || {}).parse || [];
+        reports.push(one);
+      } catch (e) { logger.error(`Warcraft Logs report ${r.code}`, String(e).slice(0, 400)); if (o) reports.push(o); }
     }
     reports.sort((a, b) => b.start - a.start);
     if (!reports.length && (old.reports || []).length) throw new Error("Warcraft Logs gave back no logs this time; keeping the ones already saved");
