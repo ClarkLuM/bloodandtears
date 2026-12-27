@@ -7807,9 +7807,18 @@ function bossSpellings(all){const known=new Map(),near=(a,b)=>a.length===b.lengt
   const by=new Map();for(const r of all.slice().sort((a,b)=>b.start-a.start)){const z=zoneKey(r.zone);
     by.set(r,{...r,bosses:r.bosses&&[...new Set(r.bosses.map(b=>fix(z,b)))],fights:(r.fights||[]).map(f=>({...f,boss:fix(z,f.boss)}))})}
   return all.map(r=>by.get(r))}
+// Parses copied by hand from a log's own page, for someone Warcraft Logs leaves out of what it sends the server
+// (Fathersdayis Onsunday, 27 Dec 2026). {log code: {name: {boss: parse}}}. They only fill gaps on kills that person
+// was in: a parse that arrives from Warcraft Logs always wins. Kept here, so the hourly check can't wipe them.
+const WCL_BY_HAND={
+  HKazM43AFPnvjhb7:{"Fathersdayis Onsunday":{Chillhowl:81}}, // 27 Dec 2026, read off the log by Clark
+};
+const wclHand=r=>{const by=WCL_BY_HAND[r.code];if(!by)return r;
+  return{...r,fights:(r.fights||[]).map(f=>{if(!f.kill)return f;const add=Object.entries(by).filter(([n,b])=>b[f.boss]!=null&&!(f.parse||[]).some(x=>x[0]===n)&&[...(f.dmg||[]),...(f.heal||[])].some(x=>x[0]===n)).map(([n,b])=>[n,b[f.boss]]);
+    return add.length?{...f,parse:[...(f.parse||[]),...add]}:f})}};
 let _wrFor=null,_wr=[];
 function wclReports(){if(_wrFor===S.wcl)return _wr;_wrFor=S.wcl;
-  const all=bossSpellings(((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code&&knownRaid(r.zone))),home=new Map(),lists=new Map();
+  const all=bossSpellings(((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code&&knownRaid(r.zone)).map(wclHand)),home=new Map(),lists=new Map();
   for(const r of all){const z=knownRaid(r.zone)[0];if((r.bosses||[]).length&&!lists.has(z))lists.set(z,r.bosses);for(const b of r.bosses||[])if(!home.has(b))home.set(b,z)}
   const raidOf=(r,b)=>(r.bosses||[]).includes(b)?knownRaid(r.zone)[0]:home.get(b)||(/^onyxia$/i.test(b)?"Onyxia's Lair":knownRaid(r.zone)[0]);
   return _wr=logOverlap(all.flatMap(r=>{const by=new Map();for(const f of r.fights||[]){const z=raidOf(r,f.boss);(by.get(z)||by.set(z,[]).get(z)).push(f)}
