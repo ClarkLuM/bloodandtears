@@ -8229,14 +8229,20 @@ function wclBoards(){if(!wclReports().length)return wclStatus();
     wclByClass(rg),wclImproved())}
 // Records: a longer list folded into one line, remembered while you're on the site.
 const recFold=(k,title,sum,body)=>h("details",{class:"wlc-fold rec-fold",open:!!(S.ui.recFolds||{})[k],ontoggle:e=>{S.ui.recFolds={...(S.ui.recFolds||{}),[k]:e.target.open}}},h("summary",{},h("span",{class:"wlc-fold-n"},title),h("span",{class:"small ter"},sum)),body);
-// Records: the best average parse in each class.
-function wclByClass(rg){const best=new Map(),all=ranked(m=>wclAvg(wclOf(m,rg)));for(const[m,v]of all)if(m.cls&&!best.has(m.cls))best.set(m.cls,[m,v]);
+// Records: the best single parse in each class, and the boss it was on. (It was the average until 27 Dec 2026, but
+// under "Best parse" that read as a board that never updated.)
+function wclByClass(rg){const best=new Map(),all=ranked(m=>(wclOf(m,rg)||{}).parse);for(const[m,v]of all)if(m.cls&&!best.has(m.cls))best.set(m.cls,[m,v]);
   if(!best.size)return null;
   // You, when you're not the best of your class: where you sit among your class.
-  const me=all.find(r=>isMine(r[0])&&r[0].cls&&best.get(r[0].cls)[0]!==r[0]),mine=me?all.filter(r=>r[0].cls===me[0].cls):null;
-  return h("div",{class:"wl-fast"},recFold("bc","Best parse by class",best.size+(best.size===1?" class":" classes"),h("ul",{class:"wl-mine"},[...best.entries()].sort((a,b)=>b[1][1]-a[1][1]).map(([c,[m,v]])=>
-    h("li",{},h("span",{class:"wl-who"},crewFace(m),charLink(m)),h("span",{},parseTag(v,"Average parse: "+v),h("span",{class:"small ter"}," "+c)))))),
-    mine?youLine(mine,v=>v+" average parse",me[0].cls+"s"):null)}
+  const me=all.find(r=>isMine(r[0])&&r[0].cls&&best.get(r[0].cls)[0]!==r[0]),mine=me?all.filter(r=>r[0].cls===me[0].cls):null,none=wclNoParse(rg);
+  return h("div",{class:"wl-fast"},recFold("bc","Best parse by class",best.size+(best.size===1?" class":" classes"),h("div",{class:"wl-fast"},h("ul",{class:"wl-mine"},[...best.entries()].sort((a,b)=>b[1][1]-a[1][1]).map(([c,[m,v]])=>{const boss=wclOf(m,rg).parseBoss;
+    return h("li",{},h("span",{class:"wl-who"},crewFace(m),charLink(m)),h("span",{},parseTag(v,"Best parse: "+v+(boss?" on "+boss:"")),h("span",{class:"small ter"}," "+c)))})),
+    none.length?h("p",{class:"small ter",style:"margin:0"},"Warcraft Logs gave no parse for "+none.map(nameOf).join(", ")+", so they can't be placed here."):null)),
+    mine?youLine(mine,v=>v+" best parse",me[0].cls+"s"):null)}
+// Guildies who fought in a boss kill that Warcraft Logs ranked, but who it has never given a parse (27 Dec 2026).
+function wclNoParse(rg){const on=new Set();for(const r of rg==="last"?wclLastNight():wclReports())for(const f of r.fights||[])if(f.kill&&(f.parse||[]).length)
+    for(const x of[...(f.dmg||[]),...(f.heal||[])]){const m=wclMember(r,x[0]);if(m)on.add(m.id)}
+  return recPool().filter(m=>on.has(m.id)&&(wclOf(m,rg)||{}).parse==null)}
 // Records: most improved this week, their average parse from the last seven days against everything before.
 function wclImproved(){const wk=Date.now()-7*864e5,avg=l=>l.reduce((a,e)=>a+e.p,0)/l.length;
   const all=recPool().map(m=>{const x=wclOf(m),ph=(x&&x.ph)||[],nw=ph.filter(e=>e.t>=wk),old=ph.filter(e=>e.t<wk);return nw.length&&old.length?[m,Math.round(avg(nw)-avg(old)),Math.round(avg(nw))]:null})
