@@ -35,7 +35,7 @@ function btAsk(project,token,path){const[page,coll,id]=path.split("/"),rows=!pag
   const small=l=>post(":batchGet",{documents:l.map(d=>root+d)});
   // What the picture at the top of a raid page is drawn from. It comes by itself, ahead of everything else (raidFirst).
   const top=page==="raids"?small(["raidhelper","rhArt",...coll==="rh"?["raidhelperPast"]:[]]):null;
-  const docs=small(["roster","info","officers",...top?[]:["raidhelper"],...rows?[]:["titles","streaks","firsts",...{raids:[...coll==="rh"?[]:["raidhelperPast"],"discordLinks","wcl"],records:["wcl","records","recaps"],char:["wcl"]}[page]||[]]]);
+  const docs=small(["roster","info","officers",...top?[]:["raidhelper"],...rows?[]:["titles","streaks","firsts",...{raids:[...coll==="rh"?[]:["raidhelperPast"],"discordLinks","wcl"],records:["wcl","rhArt","records","recaps"],char:["wcl","rhArt"]}[page]||[]]]);
   // Dungeon counts and raid nights lean on the guild scribe's notes. All of them but the zones, which are most of its size: those come with the live connection.
   const notes=page==="char"||page==="records"||page==="raids"?post(":batchGet",{documents:[root+"scribe"],mask:{fieldPaths:["at","by","up","members","stamps","clears","runs","kills","loot","events","raids","days","hours"]}}).catch(()=>[]):[];
   const list=f=>post(":runQuery",{structuredQuery:{from:[{collectionId:"members"}],select:{fields:f.map(fieldPath=>({fieldPath}))}}}).then(l=>l.filter(x=>x.document).map(x=>x.document));
@@ -1407,6 +1407,8 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .wl-bars li::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:inherit;background:color-mix(in srgb,var(--cc) 22%,transparent);border-left:2px solid var(--cc);z-index:-1}
 .wl-rank{width:1rem;color:var(--sec);font-size:var(--fs-caption);text-align:center}.wl-who{display:flex;align-items:center;gap:.375rem;min-width:0;flex:1}.wl-v{font-weight:700;font-variant-numeric:tabular-nums}.wl-v small{font-weight:400;color:var(--sec)}.parse{display:inline-block;margin-left:.25rem;min-width:1.5rem;text-align:center;font-weight:700;font-size:var(--fs-caption);color:var(--pc);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 14%,transparent);border-radius:var(--r-md);padding:0 .3125rem;line-height:1.125rem}
 
+.padd-line{display:flex;align-items:center;flex-wrap:wrap;gap:.375rem .75rem}
+.padd-list{list-style:none;margin:0;padding:0}.padd-list li+li{border-top:1px solid var(--b-sub)}.padd-list label{display:grid;grid-template-columns:minmax(0,1fr) 5rem;align-items:center;column-gap:1rem;padding:.5rem 0;cursor:pointer}.padd-list input{grid-area:1/2/3/3;width:100%;text-align:center;font-weight:700;appearance:textfield}.padd-list input::-webkit-inner-spin-button{display:none}
 .wl-mvp{display:flex;align-items:center;flex-wrap:wrap;gap:.375rem;margin:0;font-weight:600}.wl-mvp .parse{margin-left:0}
 .wlc-sec{display:grid;gap:.375rem}.wlc-fold{border:1px solid var(--b-sub);border-radius:var(--r-lg,10px);background:color-mix(in srgb,var(--sunken) 70%,transparent)}
 .wlc-fold>summary{display:flex;align-items:center;gap:.5rem;padding:.5rem .75rem;cursor:pointer;list-style:none;font-size:var(--fs-body-sm)}.wlc-fold>summary::-webkit-details-marker{display:none}
@@ -7810,14 +7812,20 @@ function bossSpellings(all){const known=new Map(),near=(a,b)=>a.length===b.lengt
 // Parses copied by hand from a log's own page, for someone Warcraft Logs leaves out of what it sends the server
 // (Fathersdayis Onsunday, 27 Dec 2026). {log code: {name: {boss: parse}}}. They only fill gaps on kills that person
 // was in: a parse that arrives from Warcraft Logs always wins. Kept here, so the hourly check can't wipe them.
+// New ones don't need a code change: officers type them in on the raid's page (openAddParse).
 const WCL_BY_HAND={
   HKazM43AFPnvjhb7:{"Fathersdayis Onsunday":{Chillhowl:81,Amethrax:77,"Elder Tangleclaw":56,"Khalith the Dreadspinner":37,"Well of Sorrow":51,"Del'lynar Songwood":26,"Ravus and Darlissa":72}}, // 27 Dec 2026, from Clark's pictures of the log, matched to each boss by fight length and dps
 };
-const wclHand=r=>{const by=WCL_BY_HAND[r.code];if(!by)return r;
-  return{...r,fights:(r.fights||[]).map(f=>{if(!f.kill)return f;const add=Object.entries(by).filter(([n,b])=>b[f.boss]!=null&&!(f.parse||[]).some(x=>x[0]===n)&&[...(f.dmg||[]),...(f.heal||[])].some(x=>x[0]===n)).map(([n,b])=>[n,b[f.boss]]);
+// The ones officers typed in: guild/rhArt.parses {log code: {name in the log: {pull id: parse, or false once cleared}}}
+// (no rules change). They win over WCL_BY_HAND. A parse that didn't come from Warcraft Logs has true as its third part.
+const wclHand=r=>{const by=WCL_BY_HAND[r.code]||{},own=((S.rhArt||{}).parses||{})[r.code]||{},names=[...new Set([...Object.keys(by),...Object.keys(own)])];if(!names.length)return r;
+  const ok=v=>Number.isInteger(v)&&v>=0&&v<=100,of=(f,n)=>{const v=(own[n]||{})[f.id];return v!==undefined?v:(by[n]||{})[f.boss]};
+  return{...r,fights:(r.fights||[]).map(f=>{if(!f.kill)return f;const add=names.filter(n=>ok(of(f,n))&&!(f.parse||[]).some(x=>x[0]===n)&&[...(f.dmg||[]),...(f.heal||[])].some(x=>x[0]===n)).map(n=>[n,of(f,n),true]);
     return add.length?{...f,parse:[...(f.parse||[]),...add]}:f})}};
-let _wrFor=null,_wr=[];
-function wclReports(){if(_wrFor===S.wcl)return _wr;_wrFor=S.wcl;
+// Whether Warcraft Logs itself gave any parses for a kill, and one list of parses with another's extra people added.
+const wclRanked=f=>(f.parse||[]).some(x=>!x[2]),parseFill=(a,b)=>[...a||[],...(b||[]).filter(x=>!(a||[]).some(y=>y[0]===x[0]))];
+let _wrFor=null,_wrBy=null,_wr=[];
+function wclReports(){if(_wrFor===S.wcl&&_wrBy===S.rhArt)return _wr;_wrFor=S.wcl;_wrBy=S.rhArt;
   const all=bossSpellings(((S.wcl&&S.wcl.reports)||[]).filter(r=>r&&r.code&&knownRaid(r.zone)).map(wclHand)),home=new Map(),lists=new Map();
   for(const r of all){const z=knownRaid(r.zone)[0];if((r.bosses||[]).length&&!lists.has(z))lists.set(z,r.bosses);for(const b of r.bosses||[])if(!home.has(b))home.set(b,z)}
   const raidOf=(r,b)=>(r.bosses||[]).includes(b)?knownRaid(r.zone)[0]:home.get(b)||(/^onyxia$/i.test(b)?"Onyxia's Lair":knownRaid(r.zone)[0]);
@@ -7827,7 +7835,8 @@ function wclReports(){if(_wrFor===S.wcl)return _wr;_wrFor=S.wcl;
 // Two people can log the same raid night (a full log and one started part way, 23 Dec 2026). Where two logs of the
 // same raid overlap in time, each boss is kept from one log only, so nothing counts twice: the log with more pulls of
 // it (the fuller one), ties to the one that shows real names, then to the earlier log. If the kept kill has no parses and the other log's kill does, those
-// parses are borrowed, so a public part-way log can fill in parses for an unlisted full one.
+// parses are borrowed, so a public part-way log can fill in parses for an unlisted full one. Parses officers typed in
+// against either log are always kept.
 function logOverlap(list){const hides=r=>(r.fights||[]).some(f=>(f.dmg||[]).some(x=>wclHidden(x[0]))),out=list.map(r=>({...r,fights:(r.fights||[]).slice()}));
   for(let i=0;i<out.length;i++)for(let j=i+1;j<out.length;j++){const a=out[i],b=out[j];
     if(zoneKey(a.zone)!==zoneKey(b.zone)||!(a.start<(b.end||b.start)&&b.start<(a.end||a.start)))continue;
@@ -7835,7 +7844,7 @@ function logOverlap(list){const hides=r=>(r.fights||[]).some(f=>(f.dmg||[]).some
       const na=a.fights.filter(f=>f.boss===boss).length,nb=b.fights.filter(f=>f.boss===boss).length;
       const ha=hides(a),hb=hides(b),[keep,drop]=na>nb||(na===nb&&(ha!==hb?hb:a.start<=b.start))?[a,b]:[b,a];
       const dk=drop.fights.find(f=>f.boss===boss&&f.kill&&(f.parse||[]).length);
-      if(dk)keep.fights=keep.fights.map(f=>f.boss===boss&&f.kill&&!(f.parse||[]).length?{...f,parse:dk.parse}:f);
+      if(dk)keep.fights=keep.fights.map(f=>f.boss!==boss||!f.kill?f:{...f,parse:wclRanked(f)||!wclRanked(dk)?parseFill(f.parse,dk.parse.filter(x=>x[2])):parseFill(dk.parse,f.parse)});
       drop.fights=drop.fights.filter(f=>f.boss!==boss)}}
   return out}
 // Always WoW Forever's own Warcraft Logs, whichever address the server read it from.
@@ -7852,7 +7861,7 @@ let _wcsM=null,_wcsR=null;
 // The newest raid night's reports (every log that started on the same Perth day as the newest one).
 const wclLastNight=()=>{const l=wclReports();if(!l.length)return[];const d=perthDay(Math.max(...l.map(r=>r.start)));return l.filter(r=>perthDay(r.start)===d)};
 // range "last": only the newest raid night (Records' Last raid switch). Everything else is all time.
-function wclStats(range){const d=S.wcl,rg=range==="last"?"last":"all";if(_wcsFor===d&&_wcsM&&wclSame(_wcsM,wclKey())&&_wcsR===rg&&_wcs)return _wcs;
+function wclStats(range){const d=wclReports(),rg=range==="last"?"last":"all";if(_wcsFor===d&&_wcsM&&wclSame(_wcsM,wclKey())&&_wcsR===rg&&_wcs)return _wcs;
   if(rg==="last"){const keep=[_wcs,_wcsFor,_wcsM,_wcsR];_wcs=null;_wcsR="last";const st=wclStatsOf(wclLastNight());[_wcs,_wcsFor,_wcsM,_wcsR]=keep;return st}
   _wcsFor=d;_wcsM=wclKey();_wcsR="all";return _wcs=wclStatsOf(wclReports())}
 function wclStatsOf(reps){const st=new Map();
@@ -7910,7 +7919,8 @@ const wclAvg=x=>x&&x.parses&&x.parses.length?Math.round(x.parses.reduce((a,b)=>a
 function wclNights(){const g=new Map();for(const r of wclReports()){const d=perthDay(r.start),k=d+"|"+zoneKey(r.zone);(g.get(k)||g.set(k,[d,[]]).get(k))[1].push(r)}
   const at=rs=>Math.min(...rs.map(r=>r.start));return[...g.values()].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:at(a[1])-at(b[1]))}
 // Raid MVP: the guildie with the best average parse over a night's boss kills (more kills wins a tie).
-function wclMvp(rs){const by=new Map();for(const r of rs)for(const f of r.fights||[]){if(!f.kill)continue;
+// A kill with only typed-in parses counts once every guildie in it has one, so a half-filled night can't name an MVP.
+function wclMvp(rs){const by=new Map();for(const r of rs)for(const f of r.fights||[]){if(!f.kill||!wclRanked(f)&&wclGaps(r,f).length)continue;
     for(const[n,p]of f.parse||[]){const m=wclMember(r,n);if(!m)continue;const o=by.get(m.id)||by.set(m.id,{m,s:0,n:0}).get(m.id);o.s+=p;o.n++}}
   // With only one guildie on the parses there is nobody to beat, so no MVP.
   if(by.size<2)return null;
@@ -7974,9 +7984,9 @@ function wclRaidCard(t,inner,raid){const rs=wclFor(t,raid);if(!rs.length)return 
   const bosses=wlBossList(rs),pickOn=!!S.ui.wlPick,nIn=bosses.filter(b=>!wlLeftOut(b.r.code+"|"+b.boss)).length;
   // Guildies only (Clark, 13 Dec 2026): pugs in the log are left off the bars and the first-to-the-floor line.
   const bars=(r,f,list,n,kind)=>{const rows=list.filter(x=>wclMember(r,x[0])).sort((a,b)=>b[2]-a[2]).slice(0,n),max=rows.length?rows[0][2]:1;
-    return h("ol",{class:"wl-bars"},rows.map(([nm,c,v],i)=>{const m=wclMember(r,nm),p=((f.parse||[]).find(x=>x[0]===nm)||[])[1],cc=CLASSES[m?m.cls:c]||"#bfaea9";
+    return h("ol",{class:"wl-bars"},rows.map(([nm,c,v],i)=>{const m=wclMember(r,nm),[,p,byHand]=(f.parse||[]).find(x=>x[0]===nm)||[],cc=CLASSES[m?m.cls:c]||"#bfaea9";
       return h("li",{style:`--w:${Math.max(4,Math.round(v/max*100))}%;--cc:${cc}`},h("span",{class:"wl-rank"},String(i+1)),h("span",{class:"wl-who"},classIcon(m?m.cls:c),m?charLink(m):h("span",{class:"ter"},nm)),
-        h("span",{class:"wl-v"},fmtN(perSec(v,f.ms)),h("small",{}," "+kind)),parseTag(p))}))};
+        h("span",{class:"wl-v"},fmtN(perSec(v,f.ms)),h("small",{}," "+kind)),parseTag(p,byHand?"Parse "+p+", copied from Warcraft Logs by an officer":""))}))};
   // Healers show under Healing only, not again at the foot of Damage with a few dps (same rule as the recap picture).
   const healedMore=(f,x)=>(((f.heal||[]).find(d=>d[0]===x[0])||[])[2]||0)>x[2];
   const lead=Math.max(0,bosses.findIndex(b=>b.pulls.some(f=>f.kill))),wide=!matchMedia("(max-width:640px)").matches&&bosses.length<=5;
@@ -8018,7 +8028,39 @@ function wclRaidCard(t,inner,raid){const rs=wclFor(t,raid);if(!rs.length)return 
     (v=>v&&(pickOn||!nightBest(rs,bosses))?h("p",{class:"wl-mvp"},h("span",{class:"tag gold"},"Raid MVP"),classIcon(v.m.cls),charLink(v.m),parseTag(v.p,"Average parse over "+v.n+" boss kills"),h("span",{class:"small ter"},v.n===1?"on the one kill":"average over "+v.n+" kills")):null)(wclMvp(rs)),
     h("ul",{class:"wl-list"},bosses.map(card)),
     bosses.length>1&&!wide&&!pickOn?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({wlAll:{...(S.ui.wlAll||{}),[allKey]:!unfold},wlOpen:{}},true)},unfold?"Show one at a time":"Show every boss"):null,
-    h("p",{class:"small ter",style:"margin:0"},"From Warcraft Logs, guildies only."+(bosses.some((b,i)=>b.pulls.length>1&&(pickOn||((S.ui.wlOpen||{})[b.r.code+"|"+b.boss]??(unfold||i===lead))))?" Each block is a pull and how much health the boss had left; tap one to see its numbers.":"")+(bosses.some(b=>b.pulls.some(f=>f.kill&&(f.parse||[]).length))?" The coloured number is a parse (kills only).":"")))}
+    h("p",{class:"small ter",style:"margin:0"},"From Warcraft Logs, guildies only."+(bosses.some((b,i)=>b.pulls.length>1&&(pickOn||((S.ui.wlOpen||{})[b.r.code+"|"+b.boss]??(unfold||i===lead))))?" Each block is a pull and how much health the boss had left; tap one to see its numbers.":"")+(bosses.some(b=>b.pulls.some(f=>f.kill&&(f.parse||[]).length))?" The coloured number is a parse (kills only).":"")),
+    pickOn?null:addParseBtn(rs))}
+// Officers can type in a parse Warcraft Logs left out (27 Dec 2026, after Fathersdayis Onsunday's never came): its own
+// page shows the number, but the server isn't sent it. Only guildies, only kills they were in, and only where Warcraft
+// Logs gave nothing: one that arrives later takes over by itself.
+const wclGaps=(r,f,all)=>[...new Set([...(f.dmg||[]),...(f.heal||[])].map(x=>x[0]))].filter(n=>wclMember(r,n)&&!(f.parse||[]).some(x=>x[0]===n&&!(all&&x[2])));
+// Everyone with a gap: [{n: name in the log, m, rows: [{r, f, v: what's typed in so far}]}], most still missing first.
+function parseGaps(rs){const by=new Map();
+  for(const r of rs)for(const f of r.fights||[])if(f.kill)for(const n of wclGaps(r,f,true)){const m=wclMember(r,n),g=by.get(m.id)||by.set(m.id,{m,rows:[]}).get(m.id);
+    g.rows.push({r,f,n,v:((f.parse||[]).find(x=>x[0]===n)||[])[1]})}
+  for(const g of by.values())g.left=g.rows.filter(x=>x.v==null).length;
+  return[...by.values()].sort((a,b)=>b.left-a.left||nameOf(a.m).localeCompare(nameOf(b.m)))}
+function addParseBtn(rs){if(!isOfficer())return null;const l=parseGaps(rs);if(!l.length)return null;const n=l.filter(g=>g.left).length;
+  return h("div",{class:"padd-line"},h("button",{type:"button",class:"btn ghost sm",onclick:()=>openAddParse(rs)},n?"Add missing parses":"Change added parses"),
+    h("span",{class:"small ter"},n?(n===1?nameOf(l[0].m)+" has":n+" guildies have")+" kills with no parse. Officers only.":"Officers only."))}
+function openAddParse(rs){const dlg=$("#dlg"),f=$("#dlgForm"),l=parseGaps(rs);if(dlg.open||!isOfficer()||!l.length)return;
+  // What's typed is kept while you switch between guildies, and Save sends all of it.
+  const typed=new Map(),raid=knownRaid(rs[0].zone),list=h("ul",{class:"padd-list"});
+  const show=g=>list.replaceChildren(...g.rows.map(x=>{const{r,f:k,n}=x,sum=t=>((t||[]).find(y=>y[0]===n)||[])[2]||0,d=sum(k.dmg),hl=sum(k.heal);
+    return h("li",{},h("label",{},h("b",{},k.boss),h("span",{class:"small ter"},mss(k.ms)+" · "+fmtN(perSec(Math.max(d,hl),k.ms))+(hl>d?" hps":" dps")),
+      h("input",{type:"number",min:"0",max:"100",step:"1",inputmode:"numeric",autocomplete:"off",placeholder:"–",value:typed.has(x)?typed.get(x):x.v??"",oninput:e=>typed.set(x,e.target.validity.badInput?"bad":e.target.value.trim())})))}));
+  const who=h("select",{onchange:e=>show(l[+e.target.value])},l.map((g,i)=>h("option",{value:String(i)},nameOf(g.m)+(g.left?" ("+g.left+" missing)":""))));
+  show(l[0]);
+  f.replaceChildren(dlgHero(raid&&DG_ART[raid[0]]||"onyxia","Add Missing Parses",(raid?raid[0]+", ":"")+mrnWhen(rs[0].start,"long")),
+    h("p",{class:"small ter",style:"margin:0"},"For kills Warcraft Logs sent no parse for. Open the ",h("a",{href:wclUrl(rs[0]),target:"_blank",rel:"noopener"},"full log ↗"),", and copy each number across. The time and dps help you match the boss."),
+    h("label",{class:"f"},"Guildie",who),list,
+    h("p",{class:"small ter",style:"margin:0"},"Empty a box to take a parse off. If Warcraft Logs sends the real one later, it takes over."),
+    h("div",{class:"dlg-actions"},h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Cancel"),h("button",{type:"submit",class:"btn primary"},"Save")));
+  f.onsubmit=e=>{e.preventDefault();const out={};let c=0;
+    for(const[x,v]of typed){if(v!==""&&!/^(100|\d{1,2})$/.test(v)){who.value=String(l.findIndex(g=>g.rows.includes(x)));show(l[+who.value]);toast("Parses are whole numbers from 0 to 100. Check "+x.f.boss+".");return}
+      const n=v===""?false:+v;if(n===(x.v??false))continue;((out[x.r.code]||(out[x.r.code]={}))[x.n]||(out[x.r.code][x.n]={}))[x.f.id]=n;c++}
+    if(c)write(setDoc(doc(db,"guild","rhArt"),{parses:out},{merge:true}),c===1?"Parse saved":c+" parses saved");dlg.close()};
+  dlg.showModal()}
 // A picture of the night for Discord: each boss with how it went, and for kills the top guildie damage and healing
 // with parse colours (up to 10 on damage, 6 on healing). Guildies only, like the card.
 // picked: only the bosses left ticked under Choose. Each boss shows the pull its card shows (the kill unless you tapped another).
@@ -8250,7 +8292,7 @@ function wclByClass(rg){const best=new Map(),all=ranked(m=>(wclOf(m,rg)||{}).par
     none.length?h("p",{class:"small ter",style:"margin:0"},"Warcraft Logs gave no parse for "+none.map(nameOf).join(", ")+", so they can't be placed here."):null)),
     mine?youLine(mine,v=>v+" best parse",me[0].cls+"s"):null)}
 // Guildies who fought in a boss kill that Warcraft Logs ranked, but who it has never given a parse (27 Dec 2026).
-function wclNoParse(rg){const on=new Set();for(const r of rg==="last"?wclLastNight():wclReports())for(const f of r.fights||[])if(f.kill&&(f.parse||[]).length)
+function wclNoParse(rg){const on=new Set();for(const r of rg==="last"?wclLastNight():wclReports())for(const f of r.fights||[])if(f.kill&&wclRanked(f))
     for(const x of[...(f.dmg||[]),...(f.heal||[])]){const m=wclMember(r,x[0]);if(m)on.add(m.id)}
   return recPool().filter(m=>on.has(m.id)&&(wclOf(m,rg)||{}).parse==null)}
 // Records: most improved this week, their average parse from the last seven days against everything before.

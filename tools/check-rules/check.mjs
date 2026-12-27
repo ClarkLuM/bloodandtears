@@ -79,6 +79,8 @@ await cant("read feedback", () => getDocs(collection(as("guildie"), "feedback"))
 await cant("read the server's own keys, even as an officer", () => getDoc(doc(as("officer"), "serverKeys", "discord")));
 await cant("read old Discord bot answers", () => getDocs(collection(as("guildie"), "test_raidDiscord")));
 await can("link a Discord person as an officer", () => setDoc(doc(as("officer"), "guild", "discordLinks"), { links: { dabc123: "mine" } }, { merge: true }));
+await can("add a missing parse as an officer", () => setDoc(doc(as("officer"), "guild", "rhArt"), { parses: { abc123: { "Two Words": { 4: 81 } } } }, { merge: true }));
+await cant("add a missing parse as a guildie", () => setDoc(doc(as("guildie"), "guild", "rhArt"), { parses: { abc123: { "Two Words": { 4: 99 } } } }, { merge: true }));
 await cant("read upload keys", () => getDocs(collection(as("officer"), "scribeKeys")));
 await cant("read anything without the site's sign-in", () => getDocs(collection(env.unauthenticatedContext().firestore(), "members")));
 

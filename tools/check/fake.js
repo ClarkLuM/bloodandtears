@@ -74,7 +74,9 @@ export const onSnapshot=(ref,opts,cb,err)=>{if(typeof opts==="function"){err=cb;
  const fire=()=>{const col=store[ref.c]||{};if(ref.id){const d=col[ref.id];cb({exists:()=>!!d,data:()=>d})}else cb({docs:Object.entries(col).map(([id,d])=>({id,data:()=>d})),metadata:{hasPendingWrites:false}})};
  subs.push(fire);setTimeout(fire,0);return()=>{}};
 const put=(ref,d)=>{(store[ref.c]=store[ref.c]||{})[ref.id]=d;window.__log.push(["set",ref.c,ref.id,d]);notify();return Promise.resolve()};
-export const setDoc=(ref,d)=>put(ref,JSON.parse(JSON.stringify(d)));
+// With {merge:true}, maps are merged into what's saved, like Firebase does.
+const deep=(a,b)=>{const o={...(a||{})};for(const[k,v]of Object.entries(b)){if(v==="__DEL__")delete o[k];else o[k]=v&&typeof v==="object"&&!Array.isArray(v)?deep(o[k]&&typeof o[k]==="object"?o[k]:{},v):v}return o};
+export const setDoc=(ref,d,o)=>{d=JSON.parse(JSON.stringify(d));return put(ref,o&&o.merge?deep((store[ref.c]||{})[ref.id],d):d)};
 export const updateDoc=(ref,d)=>{const cur={...(store[ref.c][ref.id]||{})};for(const[k,v]of Object.entries(d)){if(v==="__DEL__")delete cur[k];else cur[k]=v}window.__log.push(["update",ref.c,ref.id,d]);store[ref.c][ref.id]=JSON.parse(JSON.stringify(cur));notify();return Promise.resolve()};
 export const deleteDoc=ref=>{delete store[ref.c][ref.id];window.__log.push(["delete",ref.c,ref.id]);notify();return Promise.resolve()};
 export const addDoc=(ref,d)=>put({c:ref.c,id:"new"+(++n)},JSON.parse(JSON.stringify(d)));
