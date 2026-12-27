@@ -7811,7 +7811,7 @@ function bossSpellings(all){const known=new Map(),near=(a,b)=>a.length===b.lengt
 // (Fathersdayis Onsunday, 27 Dec 2026). {log code: {name: {boss: parse}}}. They only fill gaps on kills that person
 // was in: a parse that arrives from Warcraft Logs always wins. Kept here, so the hourly check can't wipe them.
 const WCL_BY_HAND={
-  HKazM43AFPnvjhb7:{"Fathersdayis Onsunday":{Chillhowl:81}}, // 27 Dec 2026, read off the log by Clark
+  HKazM43AFPnvjhb7:{"Fathersdayis Onsunday":{Chillhowl:81,Amethrax:77,"Elder Tangleclaw":56,"Khalith the Dreadspinner":37,"Well of Sorrow":51,"Del'lynar Songwood":26,"Ravus and Darlissa":72}}, // 27 Dec 2026, from Clark's pictures of the log, matched to each boss by fight length and dps
 };
 const wclHand=r=>{const by=WCL_BY_HAND[r.code];if(!by)return r;
   return{...r,fights:(r.fights||[]).map(f=>{if(!f.kill)return f;const add=Object.entries(by).filter(([n,b])=>b[f.boss]!=null&&!(f.parse||[]).some(x=>x[0]===n)&&[...(f.dmg||[]),...(f.heal||[])].some(x=>x[0]===n)).map(([n,b])=>[n,b[f.boss]]);
