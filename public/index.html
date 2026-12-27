@@ -3635,6 +3635,46 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.rs-hero,.dg-grid>.dg-item.has-art:n
   :is(main,dialog) :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),select,textarea):not(:disabled,:focus):hover{border-color:color-mix(in srgb,var(--gilt) 75%,transparent)}
   .st-dr:hover{background:var(--subtle)}dialog details>summary:hover{color:var(--accent-text)}.wn-list a:hover,.gs-name:hover{text-decoration-thickness:2px;color:var(--link-hover)}.srch-box:not(:focus-within):hover{border-color:color-mix(in srgb,var(--gilt) 75%,transparent)}}
 .wl-mine .linkish{display:inline-block;padding-block:.125rem}
+/* Overlooked spots (27 Dec 2026). A coming raid: everyone going stands in the raid's picture, by role, with an outline for each open place. */
+.mu{position:relative;display:grid;grid-template-columns:2fr 3fr 5fr;gap:1rem .5rem;padding:1rem 1rem .875rem;border:1px solid var(--ln);border-radius:4px;overflow:hidden;color:#f4e9db;--fh:17rem;
+  background:linear-gradient(180deg,rgb(12 8 7/.62),rgb(12 8 7/.28) 35%,rgb(12 8 7/.86) 78%),var(--art,none) 50% 30%/cover #1a1211}
+.mu::after{content:"";position:absolute;inset:3px;border:1px solid var(--ln2);border-radius:2px;pointer-events:none}
+.mu-g{min-width:0;display:flex;flex-direction:column;gap:.5rem}.mu-g h3{display:flex;align-items:center;justify-content:center;gap:.375rem;margin:0;font:400 var(--fs-lead)/1.5rem var(--display);color:#fff4dc;text-shadow:0 1px 4px #000}.mu-g h3 .ic{color:var(--rc)}.mu-g h3 .small{color:#e0d0bb;font-family:var(--body)}
+.mu-g ul{list-style:none;margin:0;padding:0;display:flex;justify-content:center}.mu.big{grid-template-columns:minmax(0,1fr)}.mu.big ul{flex-wrap:wrap;row-gap:.5rem}.mu.big .mu-c{flex:0 0 6.75rem}
+.mu-c{position:relative;flex:0 1 8rem;min-width:0;display:flex;flex-direction:column}
+.mu-f{position:relative;display:block;height:calc(var(--fh)*.66);pointer-events:none}.mu-f>img{position:absolute;left:50%;bottom:calc(var(--fh)*-.17);height:var(--fh);width:auto;max-width:none;transform:translateX(-48%);filter:drop-shadow(0 6px 8px rgb(0 0 0/.6))}
+.mu-s{position:absolute;inset:auto 0 0;height:84%}.mu-s svg{position:absolute;left:50%;bottom:0;height:100%;width:auto;max-width:none;translate:-50% 0;overflow:visible}.mu-s path{fill:rgb(12 8 7/.7);stroke:var(--cc,var(--rc));stroke-width:1.5}
+.mu-c.open .mu-s path{fill:rgb(255 255 255/.05);stroke:color-mix(in srgb,var(--rc) 60%,#fff);stroke-dasharray:4 4}
+.mu-n{position:relative;display:flex;flex-direction:column;align-items:center;gap:.0625rem;padding:.25rem .125rem 0;text-align:center;font-size:var(--fs-body-sm);line-height:1.2;text-shadow:0 1px 3px #000;overflow-wrap:anywhere}
+.mu-n>:is(a,b,span:first-child):first-child{font-weight:600;color:color-mix(in srgb,var(--cc,#fff) 75%,#fff)}.mu-n>a{display:block;text-align:center}.mu-n>a .cls-ic{display:none}.mu-n>a::after{content:"";position:absolute;inset:calc(var(--fh)*-.66) 0 0}.mu-n .small{color:#e0d0bb}.mu-c.me .mu-n>a{color:#ffd98a}.mu-c.open .mu-n b{color:#fff4dc}
+.mu-l{padding:0 .375rem;border:1px solid var(--gilt);border-radius:3px;font-size:var(--fs-caption);color:#ffd98a}
+@media (hover:hover) and (pointer:fine){.mu-c:not(.open):hover .mu-f>img{filter:drop-shadow(0 6px 8px rgb(0 0 0/.6)) brightness(1.15)}}
+@media (max-width:760px){.mu{grid-template-columns:2fr 3fr;padding:.75rem .5rem;--fh:10rem}.mu:not(.big) .mu-g:nth-child(3){grid-column:1/-1}.mu-n,.mu-n .small{font-size:var(--fs-micro)}.mu-n{padding-inline:0;letter-spacing:-.02em;overflow-wrap:break-word}.mu-r{display:none}.mu.big .mu-c{flex-basis:4.25rem}.mu-g h3{font-size:var(--fs-body);gap:.25rem;flex-wrap:wrap}}
+.rn-page:not(.rn-done) .rn-who>.rsu-g{background:none;border:0;border-top:1px solid var(--sep);border-radius:0;padding:.625rem 0 0}.rn-page:not(.rn-done) .rn-who>.rsu-g .rsu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:0 1.5rem}.rn-page:not(.rn-done) .rn-who>.rsu-g .rsu-row{border:0}
+/* Guild History: each guildie once a day */
+.chr-ents{display:flex!important;flex-direction:column}.chr-ppl{column-gap:2.5rem}.chr-ppl>.gf{break-inside:avoid;border-top:0;border-bottom:1px solid var(--ln2)}@media (min-width:1000px){.chr-ppl{columns:2}}
+.gf-more{justify-self:start;padding:.25rem 0;pointer-events:auto;position:relative}.chr-sum{list-style:none;margin:.625rem 0 0;padding:0;display:grid;gap:.125rem;font-size:var(--fs-small);color:var(--sec)}.chr-sum b{display:inline!important;font:600 1em var(--body)!important;color:var(--text)!important}
+@media (max-width:720px){.chr-when{flex-wrap:wrap}.chr-when>div{display:flex;align-items:baseline;gap:.625rem}.chr-sum{display:flex;gap:.75rem;margin:0}}
+/* Records: faces on This Week, Most Improved and Title History */
+.wk-f{position:relative;flex:none;margin-right:.125rem}.wk-f .crew-f{width:2.25rem;height:2.25rem;font-size:var(--fs-micro)}:root .wk-list .wk-f>.wk-b.crown{position:absolute;right:-.375rem;bottom:-.375rem;width:1.25rem;height:1.25rem;min-height:0;margin:0;font-size:.75rem}.wk-t{flex:1;min-width:0}.wk-list li{padding:.4375rem 0}
+.rec-top :is(.wl-who,.th-who,.row)>.crew-f{width:1.75rem;height:1.75rem;font-size:var(--fs-micro)}.wl-who{align-items:center}
+.th-log{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.th-log li{min-width:0;display:flex;align-items:center;gap:.75rem;font-size:var(--fs-body-sm);line-height:1.3}
+.th-fs{flex:none;display:flex;align-items:center}.th-fs .crew-f{width:2.5rem;height:2.5rem;font-size:var(--fs-caption)}.th-fs .crew-f:first-child:not(:only-child){width:1.75rem;height:1.75rem;margin-right:-.625rem;filter:grayscale(.8) brightness(.65)}
+.th-tx{min-width:0;display:grid;gap:.125rem;overflow-wrap:anywhere}.th-tx .cls-ic{display:none}.th-tx .th-t{font-weight:400}
+.th-log li:nth-child(-n+3){flex-direction:column;text-align:center;padding:.875rem .625rem;border:1px solid var(--ln);border-radius:4px;box-shadow:inset 0 0 0 3px var(--base),inset 0 0 0 4px var(--ln2);background:color-mix(in srgb,var(--gilt) 6%,transparent)}
+.th-log li:nth-child(-n+3) .th-fs .crew-f{width:3.5rem;height:3.5rem}.th-log li:nth-child(-n+3) .th-fs .crew-f:first-child:not(:only-child){width:2.5rem;height:2.5rem;margin-right:-.75rem}.th-log li:nth-child(-n+3) .th-t{font-size:var(--fs-lead)}
+@media (max-width:640px){.th-log{grid-template-columns:minmax(0,1fr);gap:.5rem}.th-log li:nth-child(-n+3){flex-direction:row;text-align:left;padding:.75rem}}
+/* An opened dungeon: bosses in order with their drops, faces for who's in range */
+.dgb{display:grid;gap:.625rem;padding-top:.25rem}.dgb h4{margin:0;font:400 var(--fs-lead)/1.5rem var(--display);color:var(--accent-text)}.dgb>.btn{justify-self:start}
+.dgb ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:.5rem}
+.dgb li{display:flex;gap:.75rem;align-items:center;min-width:0;padding:.625rem .75rem;border:1px solid var(--ln2);border-radius:4px;background:color-mix(in srgb,var(--gilt) 5%,transparent)}
+.dgb-n{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--gilt);background:var(--plate-in);box-shadow:inset 0 0 0 1px var(--plate-in),inset 0 0 0 2px var(--ln2);color:var(--tab-on);font:400 1rem/1 var(--display)}
+.dgb-b{min-width:0;display:grid;gap:.25rem}.dgb-b>b{font:400 var(--fs-body)/1.25 var(--display)}.dgb-l{display:flex;flex-wrap:wrap;gap:.25rem;align-items:center}.dgb-l .item-link{display:block;padding:2px;margin:-2px}.dgb-l .item-ic{display:block;width:1.75rem;height:1.75rem;margin:0;border-radius:3px;box-shadow:0 0 0 1.5px currentColor}
+.dg-p .crew-f{width:1.75rem;height:1.75rem;font-size:var(--fs-micro)}.dg-p{gap:.5rem;min-height:2.25rem}.dg-p.away .crew-f{filter:grayscale(.7) brightness(.75)}.dg-ppl{gap:.25rem 1.25rem}.dg-rl{align-items:center}
+@media (min-width:900px){.dg-roles{display:grid;grid-template-columns:1fr 1fr 2fr;gap:1.5rem}.dg-rl{display:flex;flex-direction:column;align-items:flex-start;gap:.375rem}}
+/* Faces in search, and pop-ups that have a picture now */
+.srch-i{width:2rem}.srch-i .crew-f{width:2rem;height:2rem;font-size:var(--fs-micro)}
+#dlgForm>.dlg-hero+.pv{margin-top:-.25rem}#dlgForm>.dlg-hero.wide{padding-top:7rem;background-position:0 0,50% 40%}
 /* Animation turned off on the device: nothing moves, anywhere, including anything added later. Each animation still "ends", so what waits for one carries on. (1ms, not less: the deploy's shrinking step breaks .01ms.) */
 @media (prefers-reduced-motion:reduce){
   *,::before,::after,::backdrop{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
@@ -3970,7 +4010,7 @@ const heroPic=m=>{const now=renderPic(m),full=charPic(m,"render"),t=(THUMBS||{})
   return"thumbs/"+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000)};
 // The top of their page (viewChar), asked for as soon as we know who it is, before the page can be drawn.
 // For several people at once on a phone: the small copy, even if it's from before their last change of gear.
-const quickPic=m=>{const t=(THUMBS||{})[(m.isAlt?"alts/":"members/")+m.id];return smallScreen()&&t&&/^[\w-]+\.webp$/.test(t.f||"")?"thumbs/"+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000):renderPic(m)};
+const quickPic=(m,small=smallScreen())=>{const t=(THUMBS||{})[(m.isAlt?"alts/":"members/")+m.id];return small&&t&&/^[\w-]+\.webp$/.test(t.f||"")?"thumbs/"+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000):renderPic(m)};
 const heroBg=m=>bannerOf(m)||scene(classBg(m)||genericBg(m));
 const warm=u=>{if(u){const i=new Image();i.fetchPriority="high";i.referrerPolicy="no-referrer";i.src=u}};
 const charPic=(m,k)=>{const a=m&&m.armory||{},u=safePic(a[k]);if(!u)return"";const v=Date.parse(a.updated||"")||Date.parse(a.at||"")||0;return v?u+"?v="+Math.floor(v/1000):u};
@@ -4110,6 +4150,9 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-27","See who's standing with you","A coming raid now shows everyone who's signed up standing in the raid's picture, with an outline for each tank, healer and DPS you still need.","#raids","barrow"],
+  ["2026-12-27","Guild History, person by person","Each guildie shows once a day, with their dings, kills and loot under their name. Records and search have faces now too.","#history"],
+  ["2026-12-27","Every boss and its drops","Open a dungeon to see its bosses in order, with what each one drops. Point at an item, or tap it, for its details.","#lfg","deadmines"],
   ["2026-12-26","The level 60s, front and centre","The Roster now opens on everyone at level 60, lined up together. Hit 60 and you're in the picture the next time the site is updated.","#roster"],
   ["2026-12-26","One style, every page","Tabs, buttons and labels now match the passport and spellbook, with a gold line and a diamond on the open tab. Raids gets a wax seal for every boss the guild has killed, and the top three on Records get gold, silver and bronze coins.","#raids"],
   ["2026-12-26","Search and sort Dungeons","Find a dungeon by its name, nickname, level, boss or a drop you're after. Sort the list by level, A to Z, or how many guildies still need it.","#lfg"],
@@ -4185,14 +4228,20 @@ const FIRST_VISIT=(()=>{try{return localStorage.getItem("wnSeen")==null&&localSt
 const wnSeen=()=>{try{let v=localStorage.getItem("wnSeen");if(v==null&&!FIRST_VISIT)return"";if(v==null){v=WN_LATEST;localStorage.setItem("wnSeen",v)}return v}catch(e){return""}};
 const wnFresh=()=>WHATS_NEW.filter(x=>x[0]>wnSeen());
 // The top of a pop-up with a picture: the scene behind its title.
-const dlgHero=(art,title,sub)=>h("div",{class:"dlg-hero",style:`--art:url("art/dungeons/${art}.webp")`},h("h2",{tabindex:"-1"},title),sub?h("p",{},sub):null);
+const dlgHero=(art,title,sub)=>h("div",{class:"dlg-hero",style:`--art:url("art/${/^(halls\/|lineup)/.test(art)?art:"dungeons/"+art}.webp")`},h("h2",{tabindex:"-1"},title),sub?h("p",{},sub):null);
 const WN_ART={roster:"ragefire",char:"barrow",lfg:"blackfathom",raids:"onyxia",records:"spire",professions:"maraudon",history:"lordaeron",scribe:"excavation"};
+// A class's hall, for pop-ups about one character.
+const clsArt=c=>{const k="class-"+String(c||"").toLowerCase();return SCENES.has(k)?"halls/"+k:"barrow"};
+// Each update's picture: its page's own, or a different one when the update above already used it.
+const wnArt=(()=>{const pool=["ragefire","blackfathom","onyxia","spire","maraudon","excavation","lordaeron","barrow","hyjal","deadmines","uldaman","scarlet"],out=new Map();
+  return x=>{if(!out.size){let last=[];for(const y of WHATS_NEW){let a=y[4]||WN_ART[String(y[3]||"").slice(1).split("/")[0]]||"ragefire";
+    if(last.includes(a))a=pool.find((p,i)=>!last.includes(p)&&i>=out.size%pool.length)||pool.find(p=>!last.includes(p));last=[a,...last].slice(0,5);out.set(y,a)}}return out.get(x)}})();
 function openWhatsNew(){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const seen=wnSeen(),fresh=wnFresh().length;
   const fmt=d=>new Date(d+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
   const done=()=>dlg.close();dlg.addEventListener("close",()=>{try{localStorage.setItem("wnSeen",WN_LATEST)}catch(e){}render()},{once:true});
   // The last month, newest five first; the rest wait behind a button.
-  const list=WHATS_NEW.filter(([d])=>Date.now()-Date.parse(d+"T00:00:00+08:00")<30*864e5),item=([d,t,p,href])=>h("li",{},h("span",{class:"wn-pic","aria-hidden":"true",style:`background-image:url("art/dungeons/sm/${WN_ART[String(href||"").slice(1).split("/")[0]]||"ragefire"}.webp")`}),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
-      h("div",{class:"wn-ft"},h("time",{datetime:d},fmt(d)),href?h("a",{href,onclick:()=>done(),"aria-label":"Take a look: "+t},"Take a look →"):null))),ul=h("ul",{class:"wn-list"},list.slice(0,5).map(item));
+  const list=WHATS_NEW.filter(([d])=>Date.now()-Date.parse(d+"T00:00:00+08:00")<30*864e5),item=x=>{const[d,t,p,href]=x;return h("li",{},h("span",{class:"wn-pic","aria-hidden":"true",style:`background-image:url("art/dungeons/sm/${wnArt(x)}.webp")`}),h("div",{},h("b",{},t,d>seen?h("span",{class:"wn-tag"},"New"):null),h("p",{},p),
+      h("div",{class:"wn-ft"},h("time",{datetime:d},fmt(d)),href?h("a",{href,onclick:()=>done(),"aria-label":"Take a look: "+t},"Take a look →"):null)))},ul=h("ul",{class:"wn-list"},list.slice(0,5).map(item));
   const hero=dlgHero("ragefire","What's New",fresh?fresh+" since you last looked":"You're up to date");
   f.replaceChildren(hero,h("div",{class:"wn"},ul,list.length>5?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:e=>{ul.append(...list.slice(5).map(item));e.currentTarget.remove()}},"See all "+list.length):null
     ),h("div",{class:"dlg-actions"},h("span"),h("button",{type:"button",class:"btn primary",onclick:done},"Got it")));
@@ -4335,7 +4384,7 @@ const SRCH_PAGES=[["Roster","#roster"],["Dungeons","#lfg"],["Raids","#raids"],["
 function searchIndex(){
   const out=[],go=(hash,ui)=>()=>{if(ui)Object.assign(S.ui,ui);if(location.hash===hash)render();else location.hash=hash};
   for(const m of [...S.members,...S.alts])if(isMine(m)||memberState(m)!=="former")
-    out.push({t:"Character",l:nameOf(m),sub:"Level "+(m.level||1)+" · "+([m.race,m.cls].filter(Boolean).join(" ")||"Unknown class"),cc:CLASSES[m.cls],cls:m.cls,go:go(`#char/${m.isAlt?"alts":"members"}/${m.id}`)});
+    out.push({t:"Character",l:nameOf(m),sub:"Level "+(m.level||1)+" · "+([m.race,m.cls].filter(Boolean).join(" ")||"Unknown class"),cc:CLASSES[m.cls],cls:m.cls,m,go:go(`#char/${m.isAlt?"alts":"members"}/${m.id}`)});
   for(const[n,r]of DUNGEONS)out.push({t:"Dungeon",l:n,sub:"Levels "+r,go:go("#lfg",{rangeD:n,dgGroup:"All",dgQ:""})});
   for(const[n,size]of RAIDS)out.push({t:"Raid",l:n,sub:size+"-player raid",go:go("#raids")});
   for(const v of Object.values(DUNGEON_LOOT))out.push({t:"Drop",l:v[2],sub:v[0]+" · "+v[1],q:v[5],go:go("#lfg",{rangeD:v[0],dgGroup:"All",dgQ:"",dgLoot:{...(S.ui.dgLoot||{}),[v[0]]:true}})});
@@ -4360,7 +4409,7 @@ function searchNear(idx,q){const a=srchNorm(q).replace(/\s+/g,"");if(a.length<3)
 // The last few things opened from Search on this device, shown before you type.
 const srchPast=()=>{try{const l=JSON.parse(localStorage.getItem("lg-srch")||"[]");return Array.isArray(l)?l:[]}catch(e){return[]}};
 const srchKey=x=>x.t+"|"+x.l;
-const srchIcOf=x=>x.t==="Character"?classIcon(x.cls):navIcon({Raid:"raids",Recipe:"professions",Page:{Roster:"roster",Dungeons:"lfg",Raids:"raids",Cards:"cards",Professions:"professions",Records:"records"}[x.l]||"records"}[x.t]||"lfg");
+const srchIcOf=x=>x.t==="Character"?x.m?crewFace(x.m):classIcon(x.cls):navIcon({Raid:"raids",Recipe:"professions",Page:{Roster:"roster",Dungeons:"lfg",Raids:"raids",Cards:"cards",Professions:"professions",Records:"records"}[x.l]||"records"}[x.t]||"lfg");
 const SRCH_HINT="Try a guildie, a class, a recipe or a boss.";
 function openSearch(){
   const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;loadRecipes();
@@ -5429,12 +5478,13 @@ function guildNumbers(){
   return{top,facts:facts.slice(0,8),cols:[["Classes",classes.map(([a,b])=>[a,b,cc(a)])],["Professions",profs.map(([a,b])=>[a,b,gold])],["Races",races.map(([a,b])=>[a,b,gold])],["Top builds",builds.map(([a,b])=>[a,b,cc(buildCls.get(a))])]].filter(c=>c[1].length)}}
 function openGuildNumbers(){const dlg=$("#dlg"),f=$("#dlgForm"),d=guildNumbers();if(dlg.open||!d)return;
   const col=([t,l])=>{const hi=Math.max(...l.map(x=>x[1]));return h("section",{},h("h3",{},t),l.map(([n,v,c])=>h("div",{class:"gn-r"},h("span",{title:n},n),h("i",{"aria-hidden":"true"},h("s",{style:`width:${Math.round(v/hi*100)}%;background:${c}`})),h("b",{},String(v)))))},[a,b,...rest]=d.cols;
-  f.replaceChildren(h("div",{class:"spread"},h("h2",{style:"margin:0"},"Guild in Numbers")),
+  const hero=dlgHero("lineup","Guild in Numbers","Everyone added up.");hero.classList.add("wide");
+  f.replaceChildren(hero,
     h("div",{class:"gn-top"},d.top.map(([v,l])=>h("div",{},h("b",{},v),h("span",{},l)))),
     h("div",{class:"gn-cols"},a?col(a):null,b?col(b):null,rest.length?h("div",{class:"gn-two"},rest.map(col)):null),
     d.facts.length?h("section",{},h("h3",{},"Did you know?"),h("ul",{class:"gn-f"},d.facts.map(([v,t,g])=>h("li",{},h("b",{},v),h("span",{},t,g?qLink(g):null))))):null,
     h("div",{class:"spread"},h("p",{class:"small ter",style:"margin:0"},"Worked out from the armory, so it keeps itself up to date."),copyBtn(()=>copyPng(()=>guildNumbersPng(d),"blood-and-tears-in-numbers","guild numbers"),"Copy the guild's numbers as a picture for Discord")));
-  f.onsubmit=e=>e.preventDefault();dlg.classList.add("gn-dlg");dlg.addEventListener("close",()=>dlg.classList.remove("gn-dlg"),{once:true});dlg.showModal()}
+  f.onsubmit=e=>e.preventDefault();dlg.classList.add("gn-dlg");dlg.addEventListener("close",()=>dlg.classList.remove("gn-dlg"),{once:true});dlg.showModal();hero.firstChild.focus()}
 function guildNumbersPng(d){const rowH=24,[a,b,...rest]=d.cols,hOf=c=>c?34+c[1].length*rowH:0,restH=rest.reduce((t,c)=>t+hOf(c)+14,-14),colsH=Math.max(hOf(a),hOf(b),restH),fr=Math.ceil(d.facts.length/2),factH=d.facts.length?44+fr*48:0;
   return pngSheet({sheet:{name:"Guild in Numbers",sub:"What Blood and Tears is made of"}},900,104+72+colsH+24+factH+50,"",async({x,W,body,disp,rr,top})=>{
     const cw=(W-48-2*32)/3,wide=rest.length>1?148:130;d.top.forEach(([v,l],i)=>{const X=24+i*(W-48)/4;x.fillStyle="#e8c987";x.font=disp(30);x.fillText(v,X,top+26);x.fillStyle="#bfaea9";x.font=body(500,12);x.fillText(l,X,top+46)});
@@ -6283,18 +6333,13 @@ function groupFeed(items,byDay){const out=[],at=new Map();
     return{...g,parts,n:b.length}})}
 // Each guildie shows once, with everything they did in the day up to their newest moment under their name: dings as one
 // line (and a coin on the portrait), then what else happened, then their best loot, one item a line. The newest entry gets the most room, so the feed stays short beside the Roster.
-function guildFeed(){
-  const q=b=>b&&b.className?+((/\bq(\d)/.exec(b.className)||[])[1]||0):0,bitsOf=x=>x.bits||[x.bit],href=m=>`#char/${m.isAlt?"alts":"members"}/${m.id}`;
-  // Ordinary loot (green and below) stays out; Full history has it. Epics, firsts, titles and 60s wear a gold edge.
+const lootQ=b=>b&&b.className?+((/\bq(\d)/.exec(b.className)||[])[1]||0):0,feedBits=x=>x.bits||[x.bit];
+// One entry: the portrait, then dings, notes and loot under the name. The Guild Feed keeps it short; Guild History shows a
+// whole day (all: every item, with the rest behind a button).
+function feedEntry(e,{mostLoot,mostNotes,when,all,open,toggle}){
+  const q=lootQ,bitsOf=feedBits,href=m=>`#char/${m.isAlt?"alts":"members"}/${m.id}`;
+  // Epics, firsts, titles and 60s wear a gold edge.
   const top=x=>x.big||x.k==="title"||(x.k==="loot"&&bitsOf(x).some(b=>q(b)>=4))||(x.k==="level"&&bitsOf(x).some(v=>+v>=60));
-  const gather=from=>{const out=[],by=new Map();
-    for(const x of groupFeed(feedItems(from))){if(x.k==="loot"&&!bitsOf(x).some(b=>q(b)>=3))continue;
-      const m=x.m&&x.m.id?x.m:null,e=m&&by.get(m.id);
-      if(e){if(e.t-x.t<=864e5)e.xs.push(x);continue}
-      const n={m,t:x.t,xs:[x]};out.push(n);if(m)by.set(m.id,n)}
-    return out};
-  // The last ten days nearly always hold three good entries; if not, look through everything.
-  let list=gather(Date.now()-10*864e5);if(list.length<3)list=gather(0);list=list.slice(0,3);
   const cap=parts=>{const l=parts.flat(3).filter(p=>p!=null&&p!=="");if(typeof l[0]==="string"){const t=l[0].replace(/^[:\s]+/,"");l[0]=t.charAt(0).toUpperCase()+t.slice(1)}return l};
   // The line already starts with their name, which is above it here; the few that don't are kept whole.
   const note=x=>{const k=x.kill;if(k){const w=k.ms.slice(1),sh=w.slice(0,2),n=k.bosses.length;
@@ -6304,26 +6349,39 @@ function guildFeed(){
   const lootRow=(a,more)=>{const im=a.querySelector&&a.querySelector(".item-ic");
     if(im){const sharp=()=>{if(/\/small\//.test(im.src))im.src=im.src.replace("/small/","/medium/")};im.addEventListener("load",sharp);sharp();a.lastChild.textContent=a.lastChild.textContent.replace(/^\[|\]$/g,"")}
     return h("li",{class:"gf-it"},a,more)};
-  const when=t=>h("span",{class:"gf-t"},agoShort(new Date(t).toISOString()));
-  const row=(e,i)=>{const mostLoot=i?2:3,mostNotes=i?1:2,gold=e.xs.some(top)?" top":"",m=e.m;
-    if(!m){const x=e.xs[0],kill=x.k==="dungeon";
-      return h("div",{class:"gf"+gold},h("span",{class:"gf-f"},kill?bossSeal({parse:null},String(e.t)):h("img",{class:"gf-crest",src:"logo.svg",alt:"",width:"44",height:"44"})),h("div",{class:"gf-b"},h("div",{class:"gf-h"},h("span",{class:"gf-g"},x.parts),when(e.t))))}
-    const lv=e.xs.filter(x=>x.k==="level").flatMap(bitsOf).map(Number),hi=Math.max(...lv),lo=Math.min(...lv);
-    const loot=e.xs.filter(x=>x.k==="loot").flatMap(bitsOf).filter(b=>q(b)>=3).sort((a,b)=>q(b)-q(a));
-    const notes=e.xs.filter(x=>x.k!=="level"&&x.k!=="loot").sort((a,b)=>rank(a)-rank(b)||b.t-a.t);
-    const left=Math.max(0,loot.length-mostLoot)+Math.max(0,notes.length-mostNotes);
-    // The whole entry opens that person's page (an item's own link still opens the item).
-    const more=left?h("span",{class:"gf-m"},"+ "+left+" more"):null;
-    return h("div",{class:"gf go"+gold,style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`},h("a",{class:"feed-go",href:href(m),tabindex:"-1","aria-hidden":"true"}),
-      h("span",{class:"gf-f"},crewFace(m),lv.length?h("span",{class:"gf-lv","aria-hidden":"true"},String(hi)):null),
-      h("div",{class:"gf-b"},h("div",{class:"gf-h"},h("a",{class:"gf-n",href:href(m)},nameOf(m),isMine(m)?" (you)":""),when(e.t)),
-        lv.length?h("p",{},"Dinged ",h("b",{},lo<hi?lo+" to "+hi:String(hi)),hi>=60?"!":""):null,
-        notes.slice(0,mostNotes).map((x,n,l)=>h("p",{},note(x),!loot.length&&n===l.length-1&&more?[" ",more]:null)),
-        loot.length?h("ul",{class:"gf-l"},loot.slice(0,mostLoot).map((a,n,l)=>lootRow(a,n===l.length-1?more:null))):null))};
+  const at=h("span",{class:"gf-t"},when(e.t)),gold=e.xs.some(top)?" top":"",m=e.m;
+  if(!m){const x=e.xs[0],kill=x.k==="dungeon";
+    return h("div",{class:"gf"+gold},h("span",{class:"gf-f"},kill?bossSeal({parse:null},String(e.t)):h("img",{class:"gf-crest",src:"logo.svg",alt:"",width:"44",height:"44"})),h("div",{class:"gf-b"},h("div",{class:"gf-h"},h("span",{class:"gf-g"},x.parts),at)))}
+  const lv=e.xs.filter(x=>x.k==="level").flatMap(bitsOf).map(Number),hi=Math.max(...lv),lo=Math.min(...lv);
+  const loot=e.xs.filter(x=>x.k==="loot").flatMap(bitsOf).filter(b=>all||q(b)>=3).sort((a,b)=>q(b)-q(a));
+  // The same item twice is one line with a count.
+  const times=new Map();for(let i=0;i<loot.length;i++){const k=loot[i].textContent||String(loot[i]),f=times.get(k);if(f){f[1]++;loot.splice(i--,1)}else times.set(k,[loot[i],1])}
+  const notes=e.xs.filter(x=>x.k!=="level"&&x.k!=="loot").sort((a,b)=>rank(a)-rank(b)||b.t-a.t);
+  if(open){mostLoot=loot.length;mostNotes=notes.length}
+  const left=Math.max(0,loot.length-mostLoot)+Math.max(0,notes.length-mostNotes);
+  // The whole entry opens that person's page (an item's own link still opens the item).
+  const more=toggle?null:left?h("span",{class:"gf-m"},"+ "+left+" more"):null;
+  return h("div",{class:"gf go"+gold,style:`--cc:${CLASSES[m.cls]||"#bfaea9"}`},h("a",{class:"feed-go",href:href(m),tabindex:"-1","aria-hidden":"true"}),
+    h("span",{class:"gf-f"},crewFace(m),lv.length?h("span",{class:"gf-lv","aria-hidden":"true"},String(hi)):null),
+    h("div",{class:"gf-b"},h("div",{class:"gf-h"},h("a",{class:"gf-n",href:href(m)},nameOf(m),isMine(m)?" (you)":""),at),
+      lv.length?h("p",{},"Dinged ",h("b",{},lo<hi?lo+" to "+hi:String(hi)),hi>=60?"!":""):null,
+      notes.slice(0,mostNotes).map((x,n,l)=>h("p",{},note(x),!loot.length&&n===l.length-1&&more?[" ",more]:null)),
+      loot.length?h("ul",{class:"gf-l"},loot.slice(0,mostLoot).map((a,n,l)=>{const c=(times.get(a.textContent||String(a))||[])[1],mo=n===l.length-1?more:null;return lootRow(a,c>1?[h("span",{class:"gf-m"},"×"+c),mo]:mo)})):null,
+      toggle&&(left||open)?h("button",{type:"button",class:"linkish small gf-more","aria-expanded":String(!!open),onclick:toggle},open?"Show less":"Show "+left+" more",h("span",{class:"visually-hidden"}," from "+nameOf(m))):null))}
+function guildFeed(){
+  const gather=from=>{const out=[],by=new Map();
+    // Ordinary loot (green and below) stays out; Full history has it.
+    for(const x of groupFeed(feedItems(from))){if(x.k==="loot"&&!feedBits(x).some(b=>lootQ(b)>=3))continue;
+      const m=x.m&&x.m.id?x.m:null,e=m&&by.get(m.id);
+      if(e){if(e.t-x.t<=864e5)e.xs.push(x);continue}
+      const n={m,t:x.t,xs:[x]};out.push(n);if(m)by.set(m.id,n)}
+    return out};
+  // The last ten days nearly always hold three good entries; if not, look through everything.
+  let list=gather(Date.now()-10*864e5);if(list.length<3)list=gather(0);list=list.slice(0,3);
   const races=raceItems();
   return h("section",{class:"card","aria-labelledby":"feed-h",style:"gap:0"},h("h2",{id:"feed-h",style:"margin-bottom:.375rem"},"Guild Feed"),
     races.map(x=>h("p",{class:"gf-race"},h("span",{},x.parts))),
-    list.length?list.map(row):races.length?null:emptyArt("scroll","Nothing yet. Level up or loot something good and it shows up here."),
+    list.length?list.map((e,i)=>feedEntry(e,{mostLoot:i?2:3,mostNotes:i?1:2,when:t=>agoShort(new Date(t).toISOString())})):races.length?null:emptyArt("scroll","Nothing yet. Level up or loot something good and it shows up here."),
     h("div",{class:"row",style:"margin-top:.5rem"},h("a",{class:"btn ghost sm",href:"#history"},"Full history")))}
 
 /* ---------- Today ---------- */
@@ -6349,6 +6407,11 @@ function viewHistory(){
   // A line above the first thing that happened before this device's last visit (if it was a while ago).
   let marked=!awhile()||!items.length||items[0].t<=lastHere;
   const mark=x=>{if(marked||x.t>lastHere)return null;marked=true;return h("div",{class:"hist-mark"},"You were last here")};
+  // Each guildie once a day, with everything they did under their name (27 Dec 2026), like the Guild Feed.
+  const people=list=>{const out=[],by=new Map();for(const x of list){const m=x.m&&x.m.id?x.m:null,e=m&&by.get(m.id);if(e){e.xs.push(x);continue}
+    const n={m,t:x.t,xs:[x]};out.push(n);if(m)by.set(m.id,n)}return out};
+  const tally=list=>{const n=k=>list.filter(x=>x.k===k).reduce((t,x)=>t+(x.bits||[1]).length,0),lv=n("level"),lo=n("loot"),bo=list.reduce((t,x)=>t+(x.kill?x.kill.bosses.length:0),0),w=(v,a)=>v?h("li",{},h("b",{},String(v))," "+a+(v===1?"":"s")):null;
+    return h("ul",{class:"chr-sum"},w(lv,"ding"),w(lo,"item"),w(bo,"boss kill"))};
   return[actHead(),
     h("div",{class:"hist-tools"},
       h("label",{class:"hist-q"},h("span",{class:"visually-hidden"},"Find a character"),h("input",{id:"hist-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Find a character",value:S.ui.histQ||"",oninput:e=>setUi({histQ:e.target.value})})),
@@ -6362,9 +6425,12 @@ function viewHistory(){
       const when=list=>{const d=new Date(list[0].t),l=label(list[0].t);return[l==="Today"||l==="Yesterday"?l:d.toLocaleDateString("en-AU",{weekday:"long"}),d.toLocaleDateString("en-AU",{day:"numeric",month:"long"})]};
       const isBig=x=>x.big||(x.k==="level"&&(x.bits||[x.bit]).some(v=>+v>=60));
       return h("div",{class:"chron"},shown.map(([l,list])=>{const[w,dm]=when(list);
-        return h("section",{class:"chr-day","aria-label":w+", "+dm},h("div",{class:"chr-when","aria-hidden":"true"},h("b",{},w),h("span",{},dm)),
-          h("div",{class:"chr-ents"},list.map(x=>[mark(x),isBig(x)?h("div",{class:"chr-big"},eaPic(x.big||"peak"),h("div",{style:"min-width:0"},h("h3",{},x.parts),h("span",{class:"small ter"},time(x.t))))
-            :h("div",{class:"hist-row chr-row"},h("span",{style:"min-width:0"},x.parts),h("span",{class:"small ter",style:"white-space:nowrap"},time(x.t)))])))}),
+        const big=list.filter(isBig),segs=[];
+        for(const e of people(list.filter(x=>!isBig(x)))){const k=mark(e);if(k||!segs.length)segs.push([k,[]]);segs[segs.length-1][1].push(e)}
+        return h("section",{class:"chr-day","aria-label":w+", "+dm},h("div",{class:"chr-when"},h("div",{"aria-hidden":"true"},h("b",{},w),h("span",{},dm)),tally(list)),
+          h("div",{class:"chr-ents"},big.map(x=>h("div",{class:"chr-big"},eaPic(x.big||"peak"),h("div",{style:"min-width:0"},h("h3",{},x.parts),h("span",{class:"small ter"},time(x.t))))),
+            segs.map(([k,l2])=>[k,h("div",{class:"chr-ppl"},l2.map(e=>{const key=l+"|"+(e.m?e.m.id:e.t),open=!!(S.ui.histOpen||{})[key];
+              return feedEntry(e,{all:true,mostLoot:3,mostNotes:4,when:time,open,toggle:()=>setUi({histOpen:{...(S.ui.histOpen||{}),[key]:!open}})})}))])))}),
         days.length>n||n>3?h("div",{class:"chr-more"},days.length>n?h("button",{type:"button",class:"btn ghost",onclick:()=>setUi({histDays:n+7})},"Show earlier days"):null,n>3?h("button",{type:"button",class:"btn ghost",onclick:()=>setUi({histDays:3})},"Show less"):null):null)})()
       :all.length?h("p",{class:"empty"},"Nothing matches. Try another character or show everything."):emptyArt("scroll","Nothing yet. Level up and it starts here.")]}
 
@@ -6430,7 +6496,7 @@ function raceCard(){
   const label=(m,v)=>tab==="week"&&gearMode?"+"+v+(v===1?" loot point":" loot points"):tab==="week"?"+"+v+(v===1?" level":" levels"):"+"+v.toLocaleString("en-AU")+(v===1?" kill":" kills");
   return h("section",{class:"card","aria-labelledby":"race-h"},head,
     rows.length?rows.map(([m,v],i)=>h("div",{style:"display:flex;flex-direction:column;gap:.25rem;padding:.375rem 0"},
-      h("span",{class:"spread",style:"flex-wrap:nowrap"},h("span",{class:"row",style:"gap:.5rem;flex-wrap:nowrap;min-width:0"},h("span",{class:"small ter",style:"width:1.2em"},String(i+1)),classIcon(m.cls),charLink(m)),
+      h("span",{class:"spread",style:"flex-wrap:nowrap"},h("span",{class:"row",style:"gap:.5rem;flex-wrap:nowrap;min-width:0"},h("span",{class:"small ter",style:"width:1.2em"},String(i+1)),crewFace(m),charLink(m)),
         h("span",{class:"small",title:tab==="hk"?pvpRank(+m.armory.rank||0):null,style:"white-space:nowrap;color:"+(i===0?"var(--accent-text)":"var(--sec)")},label(m,v))),
       h("span",{class:"track","aria-hidden":"true"},h("i",{class:i===0?"max":"",style:`width:${Math.max(4,v/top*100).toFixed(0)}%`}))))
     :emptyArt(tab==="week"&&gearMode?"chest":tab==="week"?"hourglass":"swords",tab==="week"&&gearMode?"No new loot this week yet.":tab==="week"?"Nobody's levelled this week yet.":"No honourable kills this week yet. Go gank something."),
@@ -6481,7 +6547,17 @@ function dgLoad(o){const art=dgArt(o.name);if(!art)return null;
     h("div",{class:"dgl-art"},h("div",{class:"dgl-t"},h("span",{class:"dgl-eb"},"Levels "+o.range+(DG_ALLIANCE.includes(o.name)?" · Alliance-side, no Legacy points":"")),h("h3",{},o.name),
       h("span",{class:"dgl-who"},done.length?h("span",{class:"gfy-fs"},done.slice(0,6).map(crewFace)):null,
         h("span",{},done.length?done.length+(done.length===1?" guildie has":" guildies have")+" cleared it":"Nobody in the guild has cleared it yet")))),
-    bosses.length?h("p",{class:"dgl-bosses small"},h("b",{},bosses.length===1?"Boss":bosses.length+" bosses"),bosses.map(b=>h("span",{},b))):null)}
+    dgBosses(o.name,bosses))}
+// The bosses in the order you meet them, each with what it drops. Long dungeons start with the first nine.
+function dgBosses(name,bosses){if(!bosses.length)return null;
+  const loot=new Map();for(const v of Object.values(DUNGEON_LOOT||{}))if(Array.isArray(v)&&v[0]===name&&v[4])(loot.get(v[1])||loot.set(v[1],[]).get(v[1])).push(v);
+  const all=!!(S.ui.dgBoss||{})[name],shown=all||bosses.length<=10?bosses:bosses.slice(0,9);
+  const icon=v=>{const a=qLink({id:v[4],q:v[5],name:v[2]});a.lastChild.replaceWith(h("span",{class:"visually-hidden"},v[2]));const im=a.querySelector(".item-ic");
+    if(im){const sharp=()=>{if(/\/small\//.test(im.src))im.src=im.src.replace("/small/","/medium/")};im.addEventListener("load",sharp);sharp()}return a};
+  return h("div",{class:"dgb"},h("h4",{},bosses.length===1?"The Boss":bosses.length+" Bosses"),
+    h("ol",{},shown.map((b,i)=>{const l=(loot.get(b)||[]).sort((x,y)=>(y[5]||0)-(x[5]||0));
+      return h("li",{},h("span",{class:"dgb-n","aria-hidden":"true"},String(i+1)),h("span",{class:"dgb-b"},h("b",{},b),l.length?h("span",{class:"dgb-l"},l.slice(0,6).map(icon),l.length>6?h("span",{class:"small ter"},"+"+(l.length-6)):null):h("span",{class:"small ter"},"Nothing notable")))})),
+    bosses.length>10?h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({dgBoss:{...(S.ui.dgBoss||{}),[name]:!all}},true)},all?"Show fewer":"Show all "+bosses.length+" bosses"):null)}
 /* ---------- Discord online box ---------- */
 // Uses Discord's public server widget (Server Settings > Widget > Enable Server Widget). No bot or login needed.
 // It shows Discord names, not character names, and leaves out anyone set to invisible.
@@ -6648,7 +6724,7 @@ function rangeDetail(x){
       h("p",{class:"small ter",style:"margin:0"},"Higher level than the dungeon but no stamp yet, so it still counts toward their Spelunker achievement.")]):null,
     dungeonLoot(x.name))}
 const dgPerson=p=>h("a",{class:"dg-p"+(isAway(p)?" away":""),href:`#char/${p.isAlt?"alts":"members"}/${p.id}`,title:isAway(p)?"Not seen in game for over two weeks":seenOf(p)?"Last seen in game "+ago(seenOf(p)):""},
-  classIcon(p.cls),h("span",{class:"dg-pn"},nameOf(p)+(isMine(p)?" (you)":"")),h("span",{class:"dg-pl"},String(p.level||1)));
+  crewFace(p),h("span",{class:"dg-pn"},nameOf(p)+(isMine(p)?" (you)":"")),h("span",{class:"dg-pl"},String(p.level||1)));
 // Who has this dungeon in their passport: stamped by hand, or from loot only its bosses drop.
 function dungeonBeen(name){
   const ppl=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current").map(m=>[m,passportOf(m).find(p=>p.name===name)]).filter(x=>x[1])
@@ -6671,7 +6747,7 @@ function dungeonLoot(name){
   const bosses=[];for(const v of items){let b=bosses.find(x=>x[0]===v[1]);if(!b)bosses.push(b=[v[1],[]]);b[1].push(v[2])}
   const open=(S.ui.dgLoot||{})[name]===true;
   return h("details",{class:"dg-block dg-loot",open:open||null,ontoggle:e=>{if(e.target.open!==((S.ui.dgLoot||{})[name]??open))S.ui.dgLoot={...(S.ui.dgLoot||{}),[name]:e.target.open}}},
-    h("summary",{},h("h3",{class:"dg-h"},"What Drops",h("span",{class:"small ter"},items.length+" items from "+bosses.length+(bosses.length===1?" boss":" bosses")))),
+    h("summary",{},h("h3",{class:"dg-h"},"Every Drop, and Who Has It",h("span",{class:"small ter"},items.length+(items.length===1?" item":" items")))),
     h("div",{class:"dg-bosses"},bosses.map(([b,list])=>h("div",{class:"dg-boss"},h("b",{},b),
       h("ul",{},list.map(it=>{const who=owned.get(it.toLowerCase())||[];
         return h("li",{},itemRef(it),who.length?h("span",{class:"dg-own",title:who.map(nameOf).join(", ")+(who.length===1?" has it":" have it")},"✓ "+who.map(m=>nameOf(m).split(/\s+/)[0]).join(", ")):null)}))))),
@@ -7276,7 +7352,7 @@ function weekCard(){
     h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wk-h"},"This Week"),x?h("span",{class:"small ter"},"Since "+shortDate(x.base.key+"T12:00:00+08:00")):null),
     !x?emptyArt("hourglass","This fills in after the first day: the site saves everyone's numbers once a day and compares."):
     !list.length?emptyArt("hourglass","No big moves "+since+". Somebody go grind."):
-    [h("p",{class:"small ter",style:"margin:0"},"What changed "+since+"."),h("ul",{class:"wk-list"},shown.map(e=>h("li",{},badge(e),h("span",{},e.parts)))),
+    [h("p",{class:"small ter",style:"margin:0"},"What changed "+since+"."),h("ul",{class:"wk-list"},shown.map(e=>h("li",{},e.m?h("span",{class:"wk-f","aria-hidden":"true"},crewFace(e.m),e.kind==="crown"?badge(e):null):null,h("span",{class:"wk-t"},e.parts),e.kind==="crown"?null:badge(e)))),
      list.length>3?h("button",{type:"button",class:"btn ghost sm rec-more","aria-expanded":String(!!open),onclick:()=>setUi({weekAll:!open},true)},open?"Show fewer":"See all "+list.length):null])}
 
 /* ---------- Titles ---------- */
@@ -8158,7 +8234,7 @@ function wclByClass(rg){const best=new Map(),all=ranked(m=>wclAvg(wclOf(m,rg)));
   // You, when you're not the best of your class: where you sit among your class.
   const me=all.find(r=>isMine(r[0])&&r[0].cls&&best.get(r[0].cls)[0]!==r[0]),mine=me?all.filter(r=>r[0].cls===me[0].cls):null;
   return h("div",{class:"wl-fast"},recFold("bc","Best parse by class",best.size+(best.size===1?" class":" classes"),h("ul",{class:"wl-mine"},[...best.entries()].sort((a,b)=>b[1][1]-a[1][1]).map(([c,[m,v]])=>
-    h("li",{},h("span",{class:"wl-who"},classIcon(c),charLink(m)),h("span",{},parseTag(v,"Average parse: "+v),h("span",{class:"small ter"}," "+c)))))),
+    h("li",{},h("span",{class:"wl-who"},crewFace(m),charLink(m)),h("span",{},parseTag(v,"Average parse: "+v),h("span",{class:"small ter"}," "+c)))))),
     mine?youLine(mine,v=>v+" average parse",me[0].cls+"s"):null)}
 // Records: most improved this week, their average parse from the last seven days against everything before.
 function wclImproved(){const wk=Date.now()-7*864e5,avg=l=>l.reduce((a,e)=>a+e.p,0)/l.length;
@@ -8168,7 +8244,7 @@ function wclImproved(){const wk=Date.now()-7*864e5,avg=l=>l.reduce((a,e)=>a+e.p,
   // You, when you're not in the top three: your change this week, up or down.
   const me=all.find(r=>isMine(r[0])&&!rows.includes(r));
   return h("div",{class:"wl-fast"},h("h3",{class:"gt-eb"},"Most improved this week"),h("ul",{class:"wl-mine"},rows.map(([m,d,now])=>
-    h("li",{},h("span",{class:"wl-who"},classIcon(m.cls),charLink(m)),h("span",{},h("span",{class:"wl-tr up",style:"display:inline"},"▲ "+d)," ",parseTag(now,"Average parse this week: "+now))))),
+    h("li",{},h("span",{class:"wl-who"},crewFace(m),charLink(m)),h("span",{},h("span",{class:"wl-tr up",style:"display:inline"},"▲ "+d)," ",parseTag(now,"Average parse this week: "+now))))),
     me?youLine(all,v=>(v>0?"▲ "+v:v<0?"▼ "+(-v):"no change")+" this week"):null)}
 function viewRhEvent(id){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
   const e=[...((S.raidHelper||{}).events||[]),...((S.raidHelperPast||{}).events||[])].find(x=>x.id===id);
@@ -8203,6 +8279,8 @@ function viewRaidFirst(){const[,p,id]=location.hash.slice(1).split("/");
   return h("div",{class:"rn-page"},h("section",{class:"card rn-card"},raidHero({R:R||[e.title,0],t:e.start*1000,art,back:h("span",{class:"btn ghost sm cal-back"},"‹ Back to raids"),title:e.title,sub:e.leader?"led by "+e.leader:""},
     // The place of the line or button that comes with the rest.
     e.start*1000>Date.now()&&rhUrlOf(e)?h("span",{class:"btn",style:"width:fit-content;visibility:hidden"},"Sign up"):h("p",{class:"small",style:"margin:0"},"\u00a0"))))}
+// Someone we have no picture of, or a place nobody has taken yet.
+const muShade=()=>{const e=h("span",{class:"mu-s"});e.innerHTML='<svg viewBox="0 0 60 120"><path d="M30 4c7 0 11 5 11 12 0 6-2 10-5 12 11 2 18 8 19 19l3 25c0 4-6 5-7 1l-5-17v20l-2 38c0 4-10 4-10 0l-3-32h-2l-3 32c0 4-10 4-10 0l-2-38V56l-5 17c-1 4-7 3-7-1l3-25c1-11 8-17 19-19-3-2-5-6-5-12C16 9 23 4 30 4z"/></svg>';return e};
 function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=pic||(R&&R[0]?dgArt(R[0]):""),want=(R&&RAIDS.find(r=>r[0]===R[0])||[])[2]||{};R=R||[title,0];
   // Who's coming, in the Raid Sign-ups look: the N/size counter with role slots, then each role's list, Maybe, Bench and the class mix.
   const size=R[1]||10,have={},inn=[],over=[];for(const r of ROLES)have[r]=0;
@@ -8224,6 +8302,16 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
     ?h("ul",{class:"rn-cast","aria-label":g.scribe?"Who came":"Who signed up"},inn.map(x=>{const m=x.m,src=safePic((m.armory||{}).render)?quickPic(m):genericFg(m);
       return h("li",{style:"--cc:"+(CLASSES[m.cls]||"#bfaea9")},fadeImg({src,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}),
         h("span",{class:"rn-cast-n"},charLink(m),h("span",{class:"small"},ic(x.role),[specOf(m),m.cls].filter(Boolean).join(" "))))})):null;
+  // Before the night, everyone going stands in the raid's picture by role, with an outline for each place still open
+  // (one outline with a count per role in the bigger raids).
+  const figure=x=>{const m=x.m,src=m.discord?"":safePic((m.armory||{}).render)?quickPic(m,true):genericFg(m),mine=!m.discord&&isMine(m);
+    return h("li",{class:"mu-c"+(mine?" me":""),style:"--cc:"+(CLASSES[m.cls]||"#bfaea9")},h("span",{class:"mu-f","aria-hidden":"true"},src?fadeImg({src,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):muShade()),
+      h("span",{class:"mu-n"},ansName(m),h("span",{class:"small"},m.discord?[m.cls,"via Discord"].filter(Boolean).join(", "):[specOf(m)||m.cls,+m.level>=60?null:"level "+(m.level||"?")].filter(Boolean).join(", ")),
+        x.late?h("span",{class:"mu-l"},"Late"):x.reach&&!m.discord?h("span",{class:"small mu-r"},x.reach):null))};
+  const muster=()=>h("div",{class:"mu"+(size>10||inn.length>10?" big":""),style:art?`--art:url(${art})`:null},ROLES.map(r=>{const l=inn.filter(x=>x.role===r),gap=Math.max(0,tl.want[r]-l.length),many=size>10&&gap>1;
+    const cells=l.length+(many?1:gap);if(!cells)return null;const nm=n=>r==="DPS"?"DPS":n===1?r:r+"s";
+    return h("section",{class:"mu-g",style:`--rc:${ROLE_COL[r]};--n:${cells}`},h("h3",{},ic(r),nm(2),h("span",{class:"small"},l.length+(tl.want[r]?" of "+tl.want[r]:""))),
+      h("ul",{},l.map(figure),Array.from({length:many?1:gap},()=>h("li",{class:"mu-c open"},h("span",{class:"mu-f","aria-hidden":"true"},muShade()),h("span",{class:"mu-n"},h("b",{},many?gap+" more":"Open"),h("span",{class:"small"},nm(many?gap:1)))))))}));
   return h("div",{class:"rn-page"+(done?" rn-done":"")+(cast?" rn-few":"")},h("section",{class:"card rn-card"},raidHero({R,t,art,back,title,sub,cast},
       note&&!done?h("p",{class:"rn-note"},note):null,
       // Before the night, Who's Coming right below has the numbers.
@@ -8232,10 +8320,10 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
     logs||null,
     cast?(logs?null:h("p",{class:"small ter",style:"margin:0"},"No log for this night, so there are no boss numbers.")):h("div",{class:"rsu rn-who"},h("h2",{id:"rn-h"},g.scribe?"Who Came":done?"Who Signed Up":"Who's Coming"),
       done?null:h("div",{class:"rsu-fill"},h("p",{class:"rsu-fill-n"},h("b",{},inn.length+"/"+size),
-        h("span",{class:"small"},(inn.length?"going":"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":""))),fillBar(tl)),
+        h("span",{class:"small"},(inn.length?"going":"nobody going yet")+(short.length?" · still need "+short.map(([r,n])=>roleCount(r,n)).join(", "):R[1]?" · the group's full":"")))),
       !done&&classGap(g)?h("p",{class:"small",style:"margin:0"},h("span",{class:"ter"},"Classes: "),classGap(g)):null,
       warn,
-      done&&!g.going.length?h("p",{class:"small ter",style:"margin:0"},"Nobody was recorded that night."):h("div",{class:"rsu-groups"+(done?" tight":"")},groups),
+      done&&!g.going.length?h("p",{class:"small ter",style:"margin:0"},"Nobody was recorded that night."):done?h("div",{class:"rsu-groups tight"},groups):muster(),
       g.scribe?h("p",{class:"small ter",style:"margin:0"},g.scribe==="log"?"From the log, guildies only.":g.scribe==="both"?"From the guild scribe and the log, so it's who was really there.":"From the guild scribe, so it's who was really there."):null,
       extra("Bench",over.length?"(role full) and benched":"",[...over,...g.bench]),extra("Maybe",String(g.maybe.length),g.maybe),
       g.no.length?h("p",{class:"small ter",style:"margin:0"},"Can't make it: "+g.no.map(x=>x.m.char||nameOf(x.m)).join(", ")):null)))}
@@ -9194,11 +9282,15 @@ function titleHistory(){const td=S.titlesDoc;if(!td||!td.holders)return null;
   if(!held.length)return null;
   const who=(p,id)=>{const m=id&&memberById(id);return m?charLink(m):h("b",{},p&&p.name||"Someone")};
   const open=!!S.ui.thAll,recent=log.slice(0,open?log.length:3);
+  // Who has it now, with whoever they took it from fading out behind them. The latest three get a tile; the rest are lines.
+  const face=(p,id)=>{const m=id&&memberById(id)||S.members.find(x=>nameOf(x)===(p&&p.name));return m?crewFace(m):null};
+  const swap=e=>{const was=e.from&&e.from.name;return h("li",{},h("span",{class:"th-fs","aria-hidden":"true"},was?face(e.from,e.from.id):null,face(e.to,e.to.id)),
+    h("span",{class:"th-tx"},h("b",{class:"th-t"},tName(e.k)),h("span",{},who(e.to,e.to.id),was?[" took it from ",who(e.from,e.from.id)]:" claimed it"),h("span",{class:"small ter"},dayMonth(e.at))))};
   return h("section",{class:"card th-card","aria-labelledby":"th-h"},h("div",{class:"spread"},h("h2",{id:"th-h"},"Title History"),h("span",{class:"small ter"},log.length+(log.length===1?" change":" changes")+" of hands")),
-    recent.length?h("ol",{class:"th-log small"},recent.map(e=>h("li",{},who(e.to,e.to.id),e.from&&e.from.name?" took ":" claimed ",h("b",{},tName(e.k)),e.from&&e.from.name?[" from ",who(e.from,e.from.id)]:null,h("span",{class:"ter"}," · "+dayMonth(e.at))))):null,
+    recent.length?h("ol",{class:"th-log"},recent.map(swap)):null,
     log.length>3?h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({thAll:!open},true)},open?"Show fewer":"See all "+log.length):null,
     recFold("th","How long each title's been held",held.length+(held.length===1?" title":" titles"),h("ul",{class:"th-now"},held.map(x=>{const d=Math.floor((Date.now()-Date.parse(x.hd.since||""))/864e5),w=Math.floor(d/7);
-      return h("li",{},h("span",{class:"th-t"},x.t),h("span",{class:"th-who"},classIcon(x.m.cls),charLink(x.m)),
+      return h("li",{},h("span",{class:"th-t"},x.t),h("span",{class:"th-who"},crewFace(x.m),charLink(x.m)),
         h("span",{class:"th-r small ter"},(w>=1?w+(w===1?" week":" weeks"):d>=1?d+(d===1?" day":" days"):"since today")+(x.n>1?" · changed hands "+x.n+" times":"")))}))),
     whereFrom("Most Wanted, Best Dressed and the profession titles are checked by the site a few times a day; the others aren't tracked over time."))}
 /* ---------- Gear ---------- */
@@ -9234,9 +9326,11 @@ function gearRow(m,name,side){const g=(m.gear||{})[name];
 // "Show card": the trading card (with its Copy for Discord, title pick and flavour text) opens in a pop-up from the
 // top of the character page, so it doesn't take a whole block of the page.
 function openCard(m,page){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open)return;const sec=cardSection(m);
-  f.replaceChildren(h("div",{class:"card-dlg"},...sec.childNodes),
+  // Its heading moves up into the picture: the character's class hall.
+  const top=sec.firstChild,hero=dlgHero(clsArt(m.cls),nameOf(m)+"'s Card",top.lastChild.textContent);top.remove();
+  f.replaceChildren(hero,h("div",{class:"card-dlg"},...sec.childNodes),
     h("div",{class:"row",style:"justify-content:flex-end"},page?h("a",{class:"btn ghost",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,onclick:()=>dlg.close()},"Open their page"):null,h("button",{type:"button",class:"btn",title:"A link that shows "+nameOf(m)+"'s card when you paste it in Discord",onclick:()=>copyCharLink(m)},"Copy link")));
-  f.onsubmit=e=>e.preventDefault();dlg.showModal()}
+  f.onsubmit=e=>e.preventDefault();dlg.showModal();hero.firstChild.focus()}
 // Two or more sections shown as one card: each keeps its own content, its heading becomes a small label, and thin
 // lines split them. The first part's id stays on the card for the jump bar.
 function mergeCards(title,id,parts){parts=parts.filter(Boolean);if(!parts.length)return null;
@@ -9354,14 +9448,14 @@ function openTalTrees(m,trees,low){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.op
   const info=h("div",{class:"tt-detail",hidden:true});
   const show=(T,x,t)=>{info.hidden=false;info.replaceChildren(h("div",{class:"row",style:"gap:.625rem;flex-wrap:nowrap;align-items:flex-start"},TAL_ICON(x[4])?h("img",{src:TAL_ICON(x[4]),alt:"",class:"tal-ico"}):null,
     h("div",{style:"min-width:0;display:flex;flex-direction:column;gap:.125rem"},h("b",{},x[0]),h("span",{class:"small ter"},t.name+" · "+T.tipRank(x)),h("span",{class:"small"},T.tipDesc(x)))))};
-  f.replaceChildren(h("div",{class:"tt-all"},
-    h("div",{class:"spread"},h("h2",{style:"margin:0"},nameOf(m)+"'s talents"),h("span",{class:"small ter"},trees.map(x=>x.pts).join(" / "))),
+  const hero=dlgHero(clsArt(m.cls),nameOf(m)+"'s Talents",[specOf(m),m.cls].filter(Boolean).join(" ")+" · "+trees.map(x=>x.pts).join(" / "));
+  f.replaceChildren(hero,h("div",{class:"tt-all"},
     info,
     h("div",{class:"tt-cols"},trees.map(t=>{const T=talTools(t,low);
       return h("div",{class:"tt-col"},h("div",{class:"spread",style:"flex-wrap:nowrap"},h("b",{},t.name),h("span",{class:"small ter"},t.pts+(t.pts===1?" point":" points"))),T.grid("",x=>show(T,x,t)))}))));
   // Clicking outside the window closes it too.
   dlg.onclick=e=>{if(e.target===dlg)dlg.close()};dlg.addEventListener("close",()=>{dlg.onclick=null},{once:true});
-  f.onsubmit=e=>e.preventDefault();dlg.showModal()}
+  f.onsubmit=e=>e.preventDefault();dlg.showModal();hero.firstChild.focus()}
 // The spellbook: every class ability and rank their level allows (public/spellbook.json, from Wowhead's WoW Forever data,
 // built by tools/spellbook/build.py), and what the trainer has for them over the next few levels. Abilities that start
 // as a talent (Mortal Strike, Pyroblast) only show once they have that talent. The armory doesn't say which ranks
@@ -9760,7 +9854,8 @@ function openPrivacy(){
         lines.length?h("ul",{},lines.map(l=>h("li",{},l))):null,
         !go&&lines.length?h("button",{class:"btn danger sm",type:"button",onclick:e=>run(true,e.currentTarget)},"Remove it"):null)}
     catch(x){out.textContent=x&&x.message&&!/internal/i.test(x.message)?x.message:"Couldn't check. Try again in a bit."}finally{b.disabled=false}};
-  f.replaceChildren(h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},"Privacy"),
+  const hero=dlgHero("shapers","Privacy","What the site knows, and how to get off it.");
+  f.replaceChildren(hero,
     h("div",{class:"pv"},
       h("h2",{},"What the site keeps"),
       h("p",{},"Character names, class, race, level, professions, gear, talents, honourable kills and when each character was last seen in game. All of it comes from Blizzard's public armory, the same pages anyone can look up. On top of that: dungeon stamps and flavour text people add themselves."),
@@ -9781,12 +9876,12 @@ function openPrivacy(){
       isOfficer()?[h("h2",{},"Old data (officers)"),h("p",{},"Features that were removed can leave old fields and records behind. Check for them, then remove them if you like."),
         h("button",{class:"btn sm",type:"button",onclick:e=>run(false,e.currentTarget)},"Check for old data"),out]:null),
     );
-  f.onsubmit=e=>e.preventDefault();dlg.showModal()}
+  f.onsubmit=e=>e.preventDefault();dlg.showModal();hero.firstChild.focus()}
 /* ---------- Opting out ---------- */
 // For a player who doesn't want to be on the site. Their character, or an officer, can take it off for good.
 function openOptOut(m){
   const dlg=$("#dlg"),f=$("#dlgForm"),nm=nameOf(m);
-  f.replaceChildren(h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},"Take "+nm+" off the site?"),
+  f.replaceChildren(dlgHero(clsArt(m.cls),"Take "+nm+" off the site?"),
     h("ul",{class:"oo-list"},
       h("li",{},"Their page, card, records and titles are deleted."),
       h("li",{},"Their name comes off the Hall of Firsts, This Week and past weekly recaps."),
@@ -9804,8 +9899,7 @@ function openOptOutList(){
   const dlg=$("#dlg"),f=$("#dlgForm"),l=Object.entries(S.optout||{}).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
   const back=async(key,name,b)=>{if(!fns)return;b.disabled=true;try{await httpsCallable(fns,"optOut")({undo:key});toast(name+" can come back. They'll reappear after the next armory check.");dlg.close()}
     catch(x){b.disabled=false;toast(x&&x.message&&!/internal/i.test(x.message)?x.message:"Couldn't do that. Try again in a bit.")}};
-  f.replaceChildren(h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},"Opted Out"),
-    h("p",{class:"sub"},"These characters are kept off the site. Only officers see this list."),
+  f.replaceChildren(dlgHero("barrow","Opted Out","These characters are kept off the site. Only officers see this list."),
     l.length?h("ul",{class:"oo-off"},l.map(([k,v])=>h("li",{},h("span",{},h("b",{},v.name||k),h("span",{class:"small ter"}," · since "+dayMonth(v.at))),
       h("button",{class:"btn sm",type:"button",onclick:e=>back(k,v.name||k,e.currentTarget)},"Let back in")))):h("p",{class:"empty"},"Nobody has opted out."),
     );
@@ -10124,7 +10218,7 @@ function render(){
   const body=r.page==="char"?viewChar(r.coll,r.id):r.page==="activity"?viewActivity(r.tab):views[r.page]();
   document.documentElement.classList.add("gl-ember");
   // The tab says which page it is, for screen readers and anyone with a few tabs open.
-  const tc=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,tn={lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",scribe:"Join with the Scribe",lost:"Page not found"}[r.page]||(tc?nameOf(tc):"");
+  const tc=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,tn={lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",scribe:"Join with the Scribe",activity:"Guild History",lost:"Page not found"}[r.page]||(tc?nameOf(tc):"");
   document.title=(tn?tn+" · ":"")+"Blood and Tears";
   // A raid night is named after its raid.
   const nt=r.page==="raids"&&[body].flat(3).map(x=>x&&x.querySelector&&(x.matches(".rn-page")?x:x.querySelector(".rn-page"))).find(Boolean),nh=nt&&nt.querySelector("h1");
