@@ -178,14 +178,19 @@ service cloud.firestore {
     }
 
     // Answers given with the Discord raid bot's buttons (functions/raidbot.js), one doc per raid night: a name, class and
-    // role for each, under a scrambled key (no Discord account numbers). Only the server writes them.
+    // role for each, under a scrambled key. The bot is off and the site doesn't need them, so nobody can read them: a
+    // scrambled key can be checked against a Discord account number someone already has.
     match /raidDiscord/{id} {
-      allow read: if signedIn();
+      allow read: if false;
+    }
+    // Secret keys the server makes for itself (serverKeys/discord hides Discord account numbers). Never open this.
+    match /serverKeys/{id} {
+      allow read, write: if false;
+    }
+    match /test_raidDiscord/{id} {
+      allow read: if false;
     }
     // The raid bot's test mode (a test Discord server): shown only on site links with ?raidtest.
-    match /test_raidDiscord/{id} {
-      allow read: if signedIn();
-    }
     match /test_raidPlans/{id} {
       allow read: if signedIn();
     }

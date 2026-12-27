@@ -7742,7 +7742,8 @@ function openRhArt(e){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open||!isOffice
     h("div",{class:"dlg-actions"},cur?h("button",{type:"button",class:"btn ghost",onclick:()=>save(null)},"Use the automatic picture"):h("span"),
       h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Cancel")));
   f.onsubmit=x=>x.preventDefault();dlg.showModal()}
-// Officers can link a Discord person (Raid Helper user id) to a roster character in guild/discordLinks {links:{uid:memberId}}.
+// Officers can link a Discord person (the sign-up's uid, a made-up ID: the server
+// hides the real account number) to a roster character in guild/discordLinks {links:{uid:memberId}}.
 // "none" means "not on the roster" (stops the name guess). Without a link, the Discord name is matched to a character name.
 const rhLinks=()=>((S.discordLinks||{}).links)||{};
 const rhById=id=>[...S.members,...S.alts].find(m=>m.id===id)||null;

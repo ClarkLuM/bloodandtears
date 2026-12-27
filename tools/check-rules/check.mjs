@@ -76,6 +76,9 @@ await cant("remove a character they've just claimed", async () => { await update
 await cant("make themselves an officer", () => setDoc(doc(as("guildie"), "guild", "officers"), { uids: ["guildie"] }));
 await cant("read the opt-out list", () => getDoc(doc(as("guildie"), "guild", "optout")));
 await cant("read feedback", () => getDocs(collection(as("guildie"), "feedback")));
+await cant("read the server's own keys, even as an officer", () => getDoc(doc(as("officer"), "serverKeys", "discord")));
+await cant("read old Discord bot answers", () => getDocs(collection(as("guildie"), "test_raidDiscord")));
+await can("link a Discord person as an officer", () => setDoc(doc(as("officer"), "guild", "discordLinks"), { links: { dabc123: "mine" } }, { merge: true }));
 await cant("read upload keys", () => getDocs(collection(as("officer"), "scribeKeys")));
 await cant("read anything without the site's sign-in", () => getDocs(collection(env.unauthenticatedContext().firestore(), "members")));
 

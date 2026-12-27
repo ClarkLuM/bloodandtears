@@ -1,3 +1,16 @@
+// Raid Helper gives each sign-up's Discord account number. The site only needs to know that it's the same person each
+// time, so they're saved under a made-up ID instead: the same one every time, and impossible to work out without the
+// secret key (serverKeys/discord, made by the server, which the rules let nobody read).
+const RAW_UID = /^\d{5,25}$/;
+const hideUid = (key, uid) => (RAW_UID.test(uid) ? "d" + crypto.createHmac("sha256", key).update(String(uid)).digest("hex").slice(0, 24) : String(uid || ""));
+const hideSignups = (key, events) => (events || []).map(e => ({ ...e, signups: (e.signups || []).map(u => ({ ...u, uid: hideUid(key, u.uid) })) }));
+// Officers' links from a Discord person to a character. One still under a number was saved most recently (by a page
+// that was already open), so it wins over the same person's hidden one.
+const hideLinks = (key, links) => { const l = Object.entries(links || {}), raw = l.filter(([k]) => RAW_UID.test(k));
+  return raw.length ? Object.fromEntries([...l.filter(([k]) => !RAW_UID.test(k)), ...raw.map(([k, v]) => [hideUid(key, k), v])]) : null; };
+// People tagged in an event's description come through as their account number too.
+const noTags = t => String(t || "").replace(/<@!?\d+>/g, "").replace(/ {2,}/g, " ").trim();
+
 // ---------- Raid bot for the guild Discord ----------
 // Works entirely inside Discord, so the Guild Master can run raid nights without ever opening the website:
 //   /raidplan new | edit | cancel   plan a raid night, change it or call it off; /raidplan post puts one already
@@ -121,7 +134,8 @@ const nameKeys = m => [...new Set([m.first, m.char, nameOf(m), String(m.char || 
 const cut = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
 const userOf = i => (i.member && i.member.user) || i.user || {};
 const dname = i => { const u = userOf(i); return String((i.member && i.member.nick) || u.global_name || u.username || "Someone").slice(0, 40); };
-// Discord answers are kept under a scrambled key, so the site never sees Discord account numbers.
+// Discord answers are kept under a scrambled key, so the site never sees Discord account numbers. Anyone can work this
+// one out from a number they already have, so the rules keep raidDiscord closed. Use hideUid before opening it again.
 const keyFor = uid => crypto.createHash("sha256").update("bt-raid:" + uid).digest("hex").slice(0, 20);
 
 // ---------- Days and times ----------
@@ -299,10 +313,20 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
   const out = { postBody, verified, parseDate, parseTime, zonedTime, groupsText, lineUp, charCard, RAIDBOT, COMMANDS };
   if (/^\d{5,25}$/.test(RAIDHELPER.serverId)) {
     const RH_KEY = defineSecret("RAIDHELPER_KEY");
-    // Every 30 minutes: copy upcoming Raid Helper events (title, time, leader, sign-ups) into guild/raidhelper for the site.
     // Every 30 minutes: copy Raid Helper events into guild/raidhelper (upcoming, with every sign-up) and
     // guild/raidhelperPast (the last 90 days, for attendance and raid recaps). Read-only: nothing is ever posted.
+    const discordKey = async () => { const ref = db().doc("serverKeys/discord");
+      return db().runTransaction(async t => { let key = (await t.get(ref)).get("key"); if (!key) { key = crypto.randomBytes(32).toString("hex"); t.set(ref, { key, at: new Date().toISOString() }); } return key; }); };
+    // Swaps any account numbers already saved (sign-ups and officers' links, all at once so they keep matching).
+    const hideSaved = key => db().runTransaction(async t => {
+      const evs = ["guild/raidhelper", "guild/raidhelperPast"].map(p => db().doc(p)), lref = db().doc("guild/discordLinks");
+      const [up, past, ln] = await t.getAll(...evs, lref);
+      for (const d of [up, past]) if ((d.get("events") || []).some(e => (e.signups || []).some(u => RAW_UID.test(u.uid)))) t.update(d.ref, { events: hideSignups(key, d.get("events")) });
+      const links = hideLinks(key, ln.get("links")); if (links) t.update(lref, { links });
+    });
     out.raidHelperSync = onSchedule({ schedule: "every 30 minutes", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 60, secrets: [RH_KEY] }, async () => {
+      // First, so it happens even when Raid Helper can't be reached.
+      const idKey = await discordKey(); await hideSaved(idKey);
       const now = Math.floor(Date.now() / 1000), headers = { authorization: RH_KEY.value().trim(), IncludeSignUps: "true", Page: "1", StartTimeFilter: String(now - 90 * 86400), "user-agent": "BloodAndTearsGuildSite/1.0" };
       let res = null;
       for (const v of ["v3", "v4"]) { res = await fetch(`https://raid-helper.dev/api/${v}/servers/${RAIDHELPER.serverId}/events`, { headers }); if (res.ok) break; }
@@ -324,8 +348,8 @@ module.exports = function raidbot({ db, REGION, SITE, logger }) {
       for (const e of inWowf) { const k = key(e), o = best.get(k), n = x => (Array.isArray(x.signUps) ? x.signUps.length : 0); if (!o || n(e) > n(o)) best.set(k, e); }
       const all = [...best.values()];
       const one = e => ({ id: String(e.id || ""), title: String(e.title || "Raid").slice(0, 100), start: +e.startTime || 0, leader: String(e.leaderName || "").slice(0, 40),
-        channel: String(e.channelId || ""), chName: chName(e).slice(0, 40), desc: String(e.description || "").slice(0, 300),
-        signups: (Array.isArray(e.signUps) ? e.signUps : []).filter(u => u && u.name).slice(0, 80).map(u => ({ name: String(u.name).slice(0, 40), uid: String(u.userId || "").slice(0, 25),
+        channel: String(e.channelId || ""), chName: chName(e).slice(0, 40), desc: noTags(e.description).slice(0, 300),
+        signups: (Array.isArray(e.signUps) ? e.signUps : []).filter(u => u && u.name).slice(0, 80).map(u => ({ name: String(u.name).slice(0, 40), uid: hideUid(idKey, String(u.userId || "").slice(0, 25)),
           cls: String(u.className || "").slice(0, 20), spec: String(u.specName || "").slice(0, 30), status: String(u.status || "").slice(0, 20), pos: +u.position || 0, at: +u.entryTime || 0 })) });
       const upcoming = all.filter(e => +e.startTime > now - 6 * 3600).sort((a, b) => a.startTime - b.startTime).slice(0, 15).map(one);
       const past = all.filter(e => +e.startTime <= now - 3600).sort((a, b) => b.startTime - a.startTime).slice(0, 40).map(one);
