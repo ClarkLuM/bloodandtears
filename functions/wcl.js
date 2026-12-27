@@ -12,8 +12,10 @@
 const WCL = {
   on: true,                       // switched on 13 Dec 2026; needs WCL_CLIENT_ID and WCL_CLIENT_SECRET saved first (README "Warcraft Logs")
   seed: "nZBYPaQmjkWLTrzx",       // the guild's first raid log (Barrow Deeps, 13 Dec 2026)
-  // WoW Forever logs live on titan.warcraftlogs.com. The API is asked there first, then on the main site.
-  hosts: ["https://titan.warcraftlogs.com", "https://www.warcraftlogs.com"],
+  // WoW Forever's own Warcraft Logs is forever.warcraftlogs.com (found 27 Dec 2026). titan answered too, but left
+  // players out of the parses. forever only answers a client that has been opted in at forever.warcraftlogs.com/profile
+  // (it says 401 until then), so the others are still asked after it.
+  hosts: ["https://forever.warcraftlogs.com", "https://titan.warcraftlogs.com", "https://www.warcraftlogs.com"],
   keep: 15,                       // reports kept on the site, newest first
 };
 
@@ -35,7 +37,7 @@ module.exports = function wcl({ db, REGION, logger }) {
     return (await res.json()).access_token;
   }
   // One GraphQL question. Tries each host until one answers without errors.
-  let host = null;
+  let host = null, hostNote = "";
   async function ask(tok, query, variables) {
     const tries = host ? [host] : WCL.hosts;
     let last = "";
@@ -43,7 +45,9 @@ module.exports = function wcl({ db, REGION, logger }) {
       const res = await fetch(h + "/api/v2/client", { method: "POST", headers: { authorization: "Bearer " + tok, "content-type": "application/json" }, body: JSON.stringify({ query, variables }) });
       const j = await res.json().catch(() => null);
       if (res.ok && j && j.data && !j.errors) { host = h; return j.data; }
-      last = `${h} said ${res.status} ${JSON.stringify(j && j.errors || "").slice(0, 300)}`;
+      last = `${h} said ${res.status} ${JSON.stringify(j && (j.errors || j.error || j) || "").slice(0, 300)}`;
+      // Why the first address wouldn't answer is kept on guild/wcl, so a missing opt-in can be seen.
+      if (!host && h === WCL.hosts[0]) hostNote = last;
     }
     throw new Error(last);
   }
@@ -128,7 +132,8 @@ module.exports = function wcl({ db, REGION, logger }) {
         const a = ((rp.masterData && rp.masterData.actors) || []).find(x => x.name === n), sv = a && a.server;
         if (!sv || !rp.region) { gapNotes.push(`${n}: no realm on the log`); continue; }
         const c = (await ask(tok, `query($n:String,$s:String,$r:String){characterData{character(name:$n,serverSlug:$s,serverRegion:$r){id hidden}}}`,
-          { n, s: String(sv).toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-"), r: rp.region.slug })).characterData.character;
+          // WoW Forever has rulesets ("PvP") instead of realms, so there is no realm to ask with.
+          /^(pvp|pve|rp|rppvp|rp-pvp|normal)$/i.test(sv) ? { n } : { n, s: String(sv).toLowerCase().replace(/['’]/g, "").replace(/\s+/g, "-"), r: rp.region.slug })).characterData.character;
         gapNotes.push(`${n}: ${c ? "hidden " + c.hidden : "no such character on " + sv}`);
       }
     } catch (e) { gapNotes.push(`lookup: error ${String(e && e.message || e).slice(0, 100)}`); }
@@ -150,6 +155,7 @@ module.exports = function wcl({ db, REGION, logger }) {
     catch (e) { logger.error("Warcraft Logs", String(e).slice(0, 500)); await ref.set({ error: String(e && e.message || e).slice(0, 500), errorAt: new Date().toISOString() }, { merge: true }); }
   });
   async function sync(ref) {
+    host = null; hostNote = "";   // the server can stay awake between checks: always try the first address again
     const tok = await token();
     const old = (await ref.get()).data() || {};
     // Whose reports to look for: the guild the seed report was logged under, else whoever uploaded it.
@@ -181,7 +187,9 @@ module.exports = function wcl({ db, REGION, logger }) {
       const noParses = o && (o.fights || []).some(f => f.kill) && !(o.fights || []).some(f => f.kill && (f.parse || []).length);
       // An officer pasting a log again on the Raids page asks for it to be read again (23 Dec 2026).
       const askedAgain = o && addedAt[r.code] && Date.parse(addedAt[r.code]) > (o.readAt || 0);
-      if (o && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3 && !(noParses && Date.now() - o.end < 72 * 3600e3) && !askedAgain) { reports.push(o); continue; }
+      // A log read from another address is read once more as soon as WoW Forever's own one answers.
+      const better = o && host === WCL.hosts[0] && o.host !== host;
+      if (o && !better && o.v === READ_V && o.end === +r.endTime && Date.now() - o.end > 6 * 3600e3 && !(noParses && Date.now() - o.end < 72 * 3600e3) && !askedAgain) { reports.push(o); continue; }
       try {
         const one = await readReport(tok, r.code);
         // Reading a log again never loses parses it already had (it may have gone private since).
@@ -191,7 +199,7 @@ module.exports = function wcl({ db, REGION, logger }) {
     }
     reports.sort((a, b) => b.start - a.start);
     if (!reports.length && (old.reports || []).length) throw new Error("Warcraft Logs gave back no logs this time; keeping the ones already saved");
-    await ref.set({ who, host, reports, found: list.length, at: new Date().toISOString(), error: null });
+    await ref.set({ who, host, hostNote, reports, found: list.length, at: new Date().toISOString(), error: null });
     logger.info(`Warcraft Logs: ${reports.length} reports for ${who.name}`);
   }
   return out;

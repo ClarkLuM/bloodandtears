@@ -7829,7 +7829,8 @@ function logOverlap(list){const out=list.map(r=>({...r,fights:(r.fights||[]).sli
       if(dk)keep.fights=keep.fights.map(f=>f.boss===boss&&f.kill&&!(f.parse||[]).length?{...f,parse:dk.parse}:f);
       drop.fights=drop.fights.filter(f=>f.boss!==boss)}}
   return out}
-const wclUrl=r=>(r.host||"https://titan.warcraftlogs.com")+"/reports/"+r.code;
+// Always WoW Forever's own Warcraft Logs, whichever address the server read it from.
+const wclUrl=r=>"https://forever.warcraftlogs.com/reports/"+r.code;
 // A character's in-game name is the log's name: their full site name, their character name, or its first word.
 const wclKeys=m=>[...new Set([nameOf(m),m.char,m.first].filter(Boolean).map(x=>String(x).trim().toLowerCase()))];
 const wclWho=n=>{const k=String(n||"").toLowerCase();return k?[...S.members,...S.alts].find(m=>wclKeys(m).includes(k))||null:null};
