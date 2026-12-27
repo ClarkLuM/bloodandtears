@@ -8438,6 +8438,8 @@ function pastRaids(){const out=[],days=new Set();
   for(const x of wclReports()){const k=knownRaid(x.zone),day=perthDay(x.start);if(!k||days.has(day+"|"+zoneKey(k[0])))continue;
     const key="w-"+day+"-"+zoneKey(k[0]);if(rdHidden(key))continue;days.add(day+"|"+zoneKey(k[0]));
     const logs=wclReports().filter(y=>perthDay(y.start)===day&&zoneKey(y.zone)===zoneKey(k[0])),ids=logIds(logs);
+    // Nobody in it can be told to be a guildie: someone's raid with strangers (Hyjal, 15 Dec 2026).
+    if(!ids.size)continue;
     out.push({t:Math.min(...logs.map(y=>y.start)),day,name:k[0],key,art:dgArt(k[0],true),ids:[...ids],n:ids.size,href:"#raids/day/"+key,logs})}
   return out.sort((a,b)=>b.t-a.t)}
 // The top of Raids: the next raid's own picture, edge to edge, with its name in the calm side of it. Raids in LIVING have a
