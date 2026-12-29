@@ -9628,13 +9628,13 @@ function bisCard(m){
   const row=x=>{const alt=x.t||[],now=x.now;
     return h("li",{},piece(x.i,x.s),h("span",{class:"bis-now"},alt.length?"or "+alt.slice(0,3).map(i=>items[i][0]).join(", ")+". ":"",slot(x)+(now?", now "+now.name+((x.a||[]).includes(+((S.bis.same||{})[now.id]||now.id))?", just as strong by stats":""):", nothing there now")))};
   const lists=groups.flatMap(([z,l])=>{const show=l.slice(0,left);left-=show.length;return show.length?[h("h3",{},z,tab==="raid"?h("span",{},l.length+" to get"):null),h("ul",{class:"bis-l"},show.map(row))]:[]});
-  const n=done(tab),what=!L.raid?"of the "+(m.role==="Tank"?"bear tank":"cat")+" list":tab==="pre"?"of the best gear to get before raiding":"of the best gear from the raids open now";
+  const ours=((S.bis.ours||{})[key]||{})[tab]||[],n=done(tab),what=!L.raid?"of the "+(m.role==="Tank"?"bear tank":"cat")+" list":tab==="pre"?"of the best gear to get before raiding":"of the best gear from the raids open now";
   const el=h("section",{class:"card bis","aria-labelledby":"bis-h"},
     h("div",{class:"spread"},h("h2",{id:"bis-h"},"Best in Slot"),tabs.length>1?seg("Which list",tabs.map(([k,l])=>[k,l,done(k)+"/"+all[k].rows.length]),tab,k=>setUi({bisTab:k,bisSel:null},true)):null),
     h("p",{class:"bis-p"},h("b",{},n+" of "+rows.length),what),strip,detail,
     miss.length?lists:h("p",{class:"bis-p"},"Every piece on this list, done."),
     cap<99?h("div",{},h("button",{type:"button",class:"btn sm",onclick:()=>setUi({bisAll:m.id+tab})},"Show all "+miss.length)):null,
-    whereFrom(spec+" list from WoWSims, "+dayMonth(S.bis.at)+". Tap a slot to see its other good pieces. = means tied for best. A piece counts once the armory has seen it worn."));
+    whereFrom(spec+" list from WoWSims, "+dayMonth(S.bis.at)+(ours.length?", with "+ours.map(i=>items[i][0]).join(" and ")+" as the guild's own pick":"")+". Tap a slot to see its other good pieces. = means tied for best. A piece counts once the armory has seen it worn."));
   el.dataset.sum=n+" of "+rows.length+(tab==="pre"&&L.raid?" pre-raid":tab==="raid"?" raid":"");return el}
 
 /* ---------- Stats and talents (from the armory) ---------- */

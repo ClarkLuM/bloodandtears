@@ -64,6 +64,10 @@ SPECS = {
     "Druid|Feral Bear": ("druid/feralbear/gear_sets/bear.gear.siml", None, two("druid/feralbear/ep.ts", "BearEp")),
 }
 
+# Changes the guild made to WoWSims' lists, kept every time this runs: (class or spec, list, WoWSims' pick, ours).
+# Rogues: Clark, 29 Dec 2026. Mythic Sim ranks Behemoth Bones above Hand of Justice for all three specs.
+OURS = [("Rogue", "pre", 11815, 280065)]
+
 STAT = {}
 for name, num in re.findall(r"^\t(Stat\w+) = (\d+);", re.search(r"^enum Stat \{(.*?)^\}", (W / "proto/common.proto").read_text(), re.S | re.M)[1], re.M): STAT[name] = num
 
@@ -134,7 +138,7 @@ def pool(cls, slot, raid):
         if ks <= {"pvp"} or not raid and source(x["id"])[0]: continue
         yield x["id"]
 
-used, out = set(), {}
+used, out, changed = set(), {}, {}
 for spec, (pre, raid, wts) in SPECS.items():
     cls = spec.split("|")[0]; out[spec] = {}
     for k, path, wt in (("pre", pre, wts and wts[0]), ("raid", raid, wts and wts[1])):
@@ -143,6 +147,10 @@ for spec, (pre, raid, wts) in SPECS.items():
         val = lambda i: sum(w.get(s, 0) * v for s, v in stats(i).items())
         step = w and (w[STAT["StatAttackPower"]] if w.get(STAT["StatAttackPower"]) else w.get(STAT["StatSpellDamage"]) or w[STAT["StatRangedAttackPower"]])
         sets = [IT[i].get("setId") for i in ids if i]; picks = [swap(i) if i else None for i in ids]; rows = []
+        for who, which, old, new in OURS:
+            if k == which and who in (cls, spec):
+                if old not in picks or new in picks: print(f"CHECK: {spec} {k} no longer needs {IT[old]['name']} -> {IT[new]['name']}, see OURS"); continue
+                picks[picks.index(old)] = new; changed.setdefault(spec, {}).setdefault(k, []).append(new)
         for slot, was, i in zip(SLOTS, ids, picks):
             if not i:
                 if was and REPORT: print("  LEFT OUT (Alliance only)", spec, k, slot, IT[was]["name"])
@@ -176,5 +184,5 @@ for x in db["items"]:
     c = first.get(key(x))
     if c and c != x["id"]: same[x["id"]] = c
 day = (W / ".git").exists() and __import__("subprocess").run(["git", "-C", str(W), "log", "-1", "--format=%cs"], capture_output=True, text=True).stdout.strip() or str(date.today())
-OUT.write_text(json.dumps({"from": "WoWSims Forever (MIT licence)", "at": day, "specs": out, "items": items, "same": same}, ensure_ascii=False, separators=(",", ":")))
+OUT.write_text(json.dumps({"from": "WoWSims Forever (MIT licence)", "at": day, "specs": out, "items": items, "same": same, "ours": changed}, ensure_ascii=False, separators=(",", ":")))
 print(OUT, OUT.stat().st_size, "bytes,", len(items), "items,", sum(1 for v in items.values() if not v[2]), "without an icon name")
