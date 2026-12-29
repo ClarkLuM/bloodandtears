@@ -2780,7 +2780,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .ch-cardbtn{align-self:flex-start;margin-top:.375rem}
 .ch-cardrow{gap:.5rem;align-self:flex-start}.ch-cardrow .ch-cardbtn{margin-top:.375rem}
 .gc{display:flex;flex-direction:column;gap:.5rem}.gc-open{display:flex}
-.bis{display:flex;flex-direction:column;gap:1rem}.bis.folded{gap:0}
+.bis{display:flex;flex-direction:column;gap:1rem}.bis-top{align-items:baseline}.gear-body>.bis{padding-top:.75rem}.bis .bis-top h3{margin:0;font-size:1.25rem}.bis-get{display:flex;flex-direction:column;gap:.75rem;padding-top:.25rem}
 .bis-p{margin:0;color:var(--sec);font-size:var(--fs-body)}.bis-p b{font:400 2rem/1 var(--display);color:var(--tab-on);margin-right:.5rem}
 .bis-strip{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:.375rem;margin:0;padding:0;list-style:none}
 .bis-b{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:4px}
@@ -4184,7 +4184,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
   ["2026-12-29","Records within reach","Character pages now show the guild records that person is closest to, like 13 dps off third place on Amethrax, and who's holding the spot.","#roster"],
-  ["2026-12-29","Best in Slot on character pages","See which best pre-raid and raid pieces a level 60 has and what's still to get, with where each one comes from. It's in the tabs on the Gear card. Tap a slot for ties and the next best.","#roster"],
+  ["2026-12-29","Best in Slot on character pages","See which best pre-raid and raid pieces a level 60 has and what's still to get, with where each one comes from. It's right under their gear. Tap a slot for ties and the next best.","#roster"],
   ["2026-12-29","A page for every raid boss","See who was there for the first kill, every try, and everyone's best parse. Open Every boss under Raid Progress, or tap a boss's name on a raid night.","#raids","barrow"],
   ["2026-12-29","Guild kills are guild kills","Raid Progress, Recent Raids, the Raid Logs boards and the Boss down news now only count nights with at least five guildies. Smaller pugs still count on your own page.","#raids"],
   ["2026-12-27","See who's standing with you","A coming raid now shows everyone who's signed up standing in the raid's picture, by role, with how many you still need.","#raids","barrow"],
@@ -5235,7 +5235,7 @@ function secMark(kind,key){if(!S.user||IS_PREVIEW||!key)return;const day=perthDa
   if(secSeen.d!==day)secSeen={d:day,k:[]};const id=kind+"-"+key;if(secSeen.k.includes(id))return;secSeen.k.push(id);
   try{localStorage.setItem("bt-sec",JSON.stringify(secSeen))}catch(e){}
   setDoc(doc(db,"views",day+"_"+id),{n:increment(1)},{merge:true}).catch(()=>{})}
-const secKey=el=>{const c=el&&el.closest&&el.closest("main section.card,main aside.card,main .reach,main .rs-bar");if(!c||!secPage)return"";
+const secKey=el=>{const c=el&&el.closest&&el.closest("main section.card,main aside.card,main .reach,main .rs-bar,main .bis");if(!c||!secPage)return"";
   // A card without a heading of its own, or headed with someone's name, says what it's called.
   if(c.dataset.sec)return secPage+"-"+c.dataset.sec;
   // The heading's own words only: the "?" tip beside it (hoistNotes) isn't part of the card's name (19 Dec 2026).
@@ -5245,7 +5245,7 @@ function watchSections(page){secPage=SEC_PAGES[page]?page:"";if(!secPage||!windo
   // Redraws replace the cards, so the watcher starts over on the new ones; the card's name is taken when it comes on screen.
   if(!secObs)secObs=new IntersectionObserver(es=>{for(const e of es){const el=e.target;clearTimeout(el._secT);
     if(e.isIntersecting){const k=secKey(el);el._secT=setTimeout(()=>secMark("s",k),1000)}}},{threshold:.4});
-  secObs.disconnect();for(const c of document.querySelectorAll("main section.card,main aside.card,main .reach,main .rs-bar"))secObs.observe(c)}
+  secObs.disconnect();for(const c of document.querySelectorAll("main section.card,main aside.card,main .reach,main .rs-bar,main .bis"))secObs.observe(c)}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("button,a,summary,input,select,label");if(t)secMark("t",secKey(t))},true);
 let viewsLoad=0;
 function loadViews(){if(viewsLoad&&Date.now()-viewsLoad<10*60e3)return;viewsLoad=Date.now();
@@ -9494,14 +9494,8 @@ function gearCard(m){
   const q=n=>worn.filter(k=>+gear[k].q===n).length,ep=worn.filter(k=>+gear[k].q>=4).length,bl=q(3),gr=q(2),il=(m.armory||{}).ilvl;
   const sum=[il?[il,"item level"]:null,ep?[ep,ep===1?"epic":"epics",4]:null,bl?[bl,bl===1?"blue":"blues",3]:null,gr?[gr,gr===1?"green":"greens",2]:null,[GEAR_ALL.length-filled,GEAR_ALL.length-filled===1?"empty slot":"empty slots"]].filter(Boolean);
   const weps=GEAR_BOTTOM.filter(n=>gear[n]&&gear[n].id);
-  // Level 60s get their Best in Slot lists as tabs. Every page opens on what they're wearing; the tab is kept for this person only.
-  const bis=bisPart(m),pick=S.ui.gearTab,tab=bis&&pick&&pick.id===m.id&&bis.tabs.some(t=>t[0]===pick.k)?pick.k:"on",on=tab==="on";
-  // Site Use keeps counting the lists as their own card.
-  const card=(...kids)=>h("section",{class:"card gear-card","aria-labelledby":"gear-h",style:"gap:.75rem","data-sec":on?null:"best-in-slot"},...kids);
-  const views=bis?seg("Gear and best in slot",[["on","Wearing"],...bis.tabs.map(([k,l,n])=>[k,smallScreen()?l.replace("Best pre-raid","Pre-raid").replace("Best from raids","Raids"):l,n])],tab,k=>setUi({gearTab:{id:m.id,k},bisSel:null},true)):null;
-  if(!on)return card(h("div",{class:"spread"},h("h2",{id:"gear-h"},"Gear")),views,bis.body(tab));
-  return card(
-    h("div",{class:"spread"},h("h2",{id:"gear-h"},"Gear"),h("span",{class:"row",style:"gap:.75rem"},filled?copyBtn(()=>copyPng(()=>gearPng(m),pngName(m)+"-gear","gear"),"Copy "+nameOf(m)+"'s gear as a picture for Discord"):null)),views,
+  return h("section",{class:"card gear-card","aria-labelledby":"gear-h",style:"gap:.75rem"},
+    h("div",{class:"spread"},h("h2",{id:"gear-h"},"Gear"),h("span",{class:"row",style:"gap:.75rem"},filled?copyBtn(()=>copyPng(()=>gearPng(m),pngName(m)+"-gear","gear"),"Copy "+nameOf(m)+"'s gear as a picture for Discord"):null)),
     whereFrom("Blizzard's armory, checked a few times a day; changes usually show within a day. Gear score is item level weighted by quality (a two-hander counts twice)."),
     filled?h("div",{class:"gs-sum"},sum.map(([n,l,qn])=>h("span",{class:qn?"gs-q":null,style:qn?`--q:var(--q${qn})`:null},h("b",{},String(n)),l))):null,
     h("div",{class:"gear-body"},h("div",{class:"doll",style:`--glow:${glow}`+(bg?`;background:linear-gradient(180deg,rgb(15 10 9 / .15),rgb(15 10 9 / .72)),url(${bg}) center/cover,#0f0a09`:"")},
@@ -9511,7 +9505,7 @@ function gearCard(m){
       // Weapons sit side by side under the character, touching, as in game; their names go underneath.
       h("div",{class:"doll-weps"},h("div",{class:"doll-row"},GEAR_BOTTOM.map(n=>gearSlot(m,n))),
         weps.length?h("div",{class:"gs-wnames"},weps.flatMap((n,i)=>[i?h("span",{class:"ter"}," · "):null,h("a",{class:"gs-name",href:whItemUrl(gear[n].id),target:"_blank",rel:"noopener",tabindex:"-1",style:`color:var(--q${Math.max(0,Math.min(6,+gear[n].q||1))})`},gear[n].name)])):null)),
-    gearCompare(m),statsFold(m)))}
+    bisPart(m),gearCompare(m),statsFold(m)))}
 // "Compare with mine": on someone else's page, their gear next to one of your characters', slot by slot, with a small
 // arrow on whichever piece is better (item level weighted by quality, the same sum as gear score).
 function gearCompare(m){
@@ -9572,19 +9566,20 @@ function bisRows(m,list){const same=S.bis.same||{},gear=m.gear||{},canon=id=>+(s
   for(const x of rows){const pair=GEAR_ALL.filter(n=>kind({s:n})===kind(x)&&gear[n]&&gear[n].id),free=pair.filter(n=>!shown.has(canon(gear[n].id)));
     const n=free.includes(x.s)?x.s:free[0]||(pair.length===1&&kind(x)!=="Weapon"?pair[0]:null);if(n&&!x.got){x.now=gear[n];shown.add(canon(gear[n].id))}}
   return{rows,worn}}
-// Two more views of the Gear card (Clark, 29 Dec 2026: one section, not two): {tabs:[[key,label,count]], tab, body}, or null.
+// The foot of the Gear card, under what they're wearing: the pre-raid list first, and the raid one a tap away (Clark, 29 Dec 2026:
+// he wants to see it along with the gear, not behind a tab). Site Use still counts it as a card of its own.
+const bisBox=(tabs,...kids)=>h("div",{class:"bis",role:"group","aria-labelledby":"bis-h","data-sec":"best-in-slot"},h("div",{class:"spread bis-top"},h("h3",{id:"bis-h"},"Best in Slot"),tabs),...kids);
 function bisPart(m){
   if((+m.level||1)<60||!specOf(m))return null;
   const key=bisSpec(m),[cls,sp]=key.split("|"),spec=specOf(m).replace(" Combat","");
-  if(BIS_HEAL.includes(key)){return{tabs:[["pre","Best in slot"]],body:()=>h("div",{class:"bis"},
+  if(BIS_HEAL.includes(key))return bisBox(null,
       h("p",{class:"bis-p"},"There's no finished list for healers to tick off here yet. Wowhead and Mythic Sim have their picks for a "+spec+" "+cls+"."),
-      h("div",{},h("a",{class:"btn",target:"_blank",rel:"noopener",href:`https://www.wowhead.com/forever/guide/classes/${cls.toLowerCase()}/${sp.toLowerCase()}/bis-gear`},"Open Wowhead's guide")," ",h("a",{class:"btn",target:"_blank",rel:"noopener",href:bisSim(key)},"Mythic Sim's list")))}}
+      h("div",{},h("a",{class:"btn",target:"_blank",rel:"noopener",href:`https://www.wowhead.com/forever/guide/classes/${cls.toLowerCase()}/${sp.toLowerCase()}/bis-gear`},"Open Wowhead's guide")," ",h("a",{class:"btn",target:"_blank",rel:"noopener",href:bisSim(key)},"Mythic Sim's list")));
   loadBis();const ready=bisState==="ok"&&(!S.part||S.part.had.has(m.id)||m.isAlt);
-  if(!ready)return{tabs:[["pre","Best pre-raid"],["raid","Best from raids"]],body:()=>h("div",{class:"bis"},h("p",{class:"small ter",style:"margin:0"},bisState==="failed"?"Couldn't load the lists. Refresh to try again.":"Loading…"))};
+  if(!ready)return bisBox(null,h("p",{class:"small ter",style:"margin:0"},bisState==="failed"?"Couldn't load the lists. Refresh to try again.":"Loading…"));
   const L=S.bis.specs[key];if(!L)return null;
-  const tabs=[["pre",L.raid?"Best pre-raid":"Best in slot"],["raid",L.pre?"Best from raids":"Best in slot"]].filter(([k])=>L[k]);
+  const tabs=[["pre","Pre-raid"],["raid","Raid"]].filter(([k])=>L[k]),pick=S.ui.gearTab,tab=pick&&pick.id===m.id&&L[pick.k]?pick.k:tabs[0][0];
   const all=Object.fromEntries(tabs.map(([k])=>[k,bisRows(m,L[k])])),done=k=>all[k].rows.filter(x=>x.got).length;
-  return{tabs:tabs.map(([k,l])=>[k,l,done(k)+"/"+all[k].rows.length]),body:tab=>{
   const{rows,worn}=all[tab],items=S.bis.items,sel=S.ui.bisSel&&S.ui.bisSel.id===m.id&&S.ui.bisSel.tab===tab?rows.find(x=>x.s===S.ui.bisSel.s):null;
   const slot=x=>/Finger|Trinket/.test(x.s)?x.s.replace("Finger","Ring"):x.s;
   const piece=(id,s)=>{const it=items[id];return h("div",{class:"bis-o",style:bisQ(it[1])},bisIcon(id,it,s),h("div",{},
@@ -9606,11 +9601,12 @@ function bisPart(m){
     return h("li",{},piece(x.i,x.s),h("span",{class:"bis-now"},alt.length?"or "+alt.slice(0,3).map(i=>items[i][0]).join(", ")+". ":"",slot(x)+(now?", now "+now.name+((x.a||[]).includes(+((S.bis.same||{})[now.id]||now.id))?", just as strong by stats":""):", nothing there now")))};
   const lists=groups.flatMap(([z,l])=>{const show=l.slice(0,left);left-=show.length;return show.length?[h("h3",{},z,tab==="raid"?h("span",{},l.length+" to get"):null),h("ul",{class:"bis-l"},show.map(row))]:[]});
   const ours=((S.bis.ours||{})[key]||{})[tab]||[],n=done(tab),what=!L.raid?"of the "+(m.role==="Tank"?"bear tank":"cat")+" list":tab==="pre"?"of the best gear to get before raiding":"of the best gear from the raids open now";
-  return h("div",{class:"bis"},
+  // On phones the pieces still to get are one line until opened, so the page under the gear stays short.
+  const more=cap<99?h("div",{},h("button",{type:"button",class:"btn sm",onclick:()=>setUi({bisAll:m.id+tab})},"Show all "+miss.length)):null;
+  return bisBox(tabs.length>1?seg("Which list",tabs.map(([k,l])=>[k,l,done(k)+"/"+all[k].rows.length]),tab,k=>setUi({gearTab:{id:m.id,k},bisSel:null},true)):null,
     h("p",{class:"bis-p"},h("b",{},n+" of "+rows.length),what),strip,detail,
-    miss.length?lists:h("p",{class:"bis-p"},"Every piece on this list, done."),
-    cap<99?h("div",{},h("button",{type:"button",class:"btn sm",onclick:()=>setUi({bisAll:m.id+tab})},"Show all "+miss.length)):null,
-    whereFrom(spec+" list from WoWSims, "+dayMonth(S.bis.at)+(ours.length?", with "+ours.map(i=>items[i][0]).join(" and ")+" as the guild's own pick":"")+". Tap a slot to see other good pieces for it. = means tied for best. A piece counts once the armory has seen it worn."))}}}
+    !miss.length?h("p",{class:"bis-p"},"Every piece on this list, done."):smallScreen()?foldLine("bisGet","Still to get",miss.length+(miss.length===1?" piece":" pieces"),h("div",{class:"bis-get"},tab==="pre"?lists.slice(1):lists,more)):[lists,more],
+    whereFrom(spec+" list from WoWSims, "+dayMonth(S.bis.at)+(ours.length?", with "+ours.map(i=>items[i][0]).join(" and ")+" as the guild's own pick":"")+". Tap a slot to see other good pieces for it. = means tied for best. A piece counts once the armory has seen it worn."))}
 
 /* ---------- Stats and talents (from the armory) ---------- */
 const STAT_GROUPS=[["Base",[["health","Health"],["mana","Mana"],["energy","Energy"],["rage","Rage"],["focus","Focus"],["strength","Strength"],["agility","Agility"],["stamina","Stamina"],["intellect","Intellect"],["spirit","Spirit"]]],
