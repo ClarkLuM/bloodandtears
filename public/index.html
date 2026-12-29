@@ -3678,6 +3678,36 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.rs-hero,.dg-grid>.dg-item.has-art:n
 /* Faces in search, and pop-ups that have a picture now */
 .srch-i{width:2rem}.srch-i .crew-f{width:2rem;height:2rem;font-size:var(--fs-micro)}
 #dlgForm>.dlg-hero+.pv{margin-top:-.25rem}#dlgForm>.dlg-hero.wide{padding-top:7rem;background-position:0 0,50% 40%}
+/* A page for each raid boss (29 Dec 2026): who was there for the first kill, every try, best parses, the raid's other bosses */
+.bp .rn-hero{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:1rem;align-items:end;padding-bottom:1.5rem}.bp .rn-hero.solo{grid-template-columns:minmax(0,1fr)}
+.bp .rn-hero-in{align-self:center}.bp .rn-hero h1{font-size:clamp(2.25rem,5vw,3.5rem);line-height:1.1}
+.bp .rn-cast.rn-cast{--fh:22rem;margin:0}.bp .rn-cast li{flex:1 1 0}.bp .rn-cast.rn-cast.two{--fh:16rem;flex-wrap:wrap;row-gap:.5rem}.bp .rn-cast.two li{flex:0 0 calc(100%/var(--n) - .25rem);height:calc(var(--fh)*.64 + 2.5rem)}.bp .rn-cast.two img{bottom:calc(2.5rem - var(--fh)*.17)}.bp .rn-cast.two .rn-cast-n{font-size:var(--fs-body-sm)}
+.bp-lab{margin:0 0 -.5rem;text-align:center;color:var(--tab-on);font:400 1.125rem/1.4 "Marcellus SC",var(--display)}.bp-more{margin:.25rem 0 0;text-align:center}.bp-lab{text-shadow:0 1px 6px var(--base)}:root[data-theme="light"] .bp-lab{color:var(--text)}:is(.bp-o,.rp-all) .rs-seal.none{border-color:color-mix(in srgb,var(--text) 45%,transparent)}.bp-o li{max-width:11rem}
+.bp-figs{display:flex;gap:2.5rem;margin:1.25rem 0 0;padding:0;list-style:none}.bp-figs b{display:block;font:400 2.25rem/1.1 var(--display);color:var(--tab-on)}.bp-figs span{color:var(--sec);font-size:var(--fs-body-sm)}
+.bp>section{margin-top:2.25rem}.bp h2{margin:0;font:400 1.5rem/1.3 "Marcellus SC",var(--display);letter-spacing:.035em}.bp-sub{margin:.125rem 0 0;color:var(--sec);font-size:var(--fs-body)}
+.bp-t{display:flex;gap:1.75rem;margin-top:1.25rem}.bp-n{flex:var(--k) 1 0;min-width:0;border-top:1px solid var(--ln);padding-top:.625rem}.bp-n h3{margin:0 0 .75rem;font:600 var(--fs-body)/1.3 var(--body)}.bp-t+.btn{margin-top:.75rem}
+.bp-c{display:flex;gap:.75rem;margin:0;padding:0;list-style:none}.bp-c li{flex:1;min-width:0;max-width:8.5rem;text-align:center}.bp-c small{display:block;font-size:var(--fs-body-sm);color:var(--sec)}.bp-c small.bst{color:var(--tab-on);font-weight:600}
+.bp-b{position:relative;height:11rem;background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:3px;margin-bottom:.5rem}.bp-b i{position:absolute;inset:auto 0 0;height:var(--v);background:#a3253a;border-radius:3px 3px 0 0}.k .bp-b i{background:linear-gradient(#c79a55,#7d5a2a);border-radius:3px}
+.bp-b em{position:absolute;left:0;right:0;bottom:calc(var(--v) + .375rem);font:600 var(--fs-body)/1.2 var(--body);color:var(--text)}.hi .bp-b em{bottom:auto;top:calc(100% - var(--v) + .5rem);color:#fff}.bp-b .rs-seal{position:absolute;left:50%;top:1rem;width:3.5rem;height:3.5rem;margin-left:-1.75rem}.bp-k{display:none}
+.bp-p{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1.25rem .5rem;margin:1.5rem 0 0;padding:0;list-style:none}.bp-p li{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}.bp-p a{text-align:center;justify-content:center}.bp-p small{color:var(--sec);font-size:var(--fs-body-sm);margin-top:.125rem}
+.bp-f{position:relative;margin-bottom:1.5rem}.bp-f .crew-f{display:grid;width:5.5rem;height:5.5rem;font-size:1.25rem;box-shadow:0 0 0 3px var(--pc),0 0 26px -2px color-mix(in srgb,var(--pc) 75%,transparent)}.bp-f .rs-seal{position:absolute;left:50%;bottom:-1.125rem;width:3.25rem;height:3.25rem;margin-left:-1.625rem}
+.bp-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem;margin:1rem 0 0;padding:0;list-style:none}.bp-o a{display:flex;flex-direction:column;align-items:center;gap:.375rem;height:100%;padding:.625rem .25rem;border:1px solid transparent;border-radius:4px;text-align:center;font-size:var(--fs-body-sm);line-height:1.25;color:var(--sec);text-decoration:none}
+.bp-o a[aria-current]{border-color:var(--gilt);color:var(--text);font-weight:600;background:var(--plate)}@media (hover:hover) and (pointer:fine){.bp-o a:hover{color:var(--text);border-color:var(--ln)}.bp-o a[aria-current]:hover{border-color:var(--gilt)}}
+/* Lots of tries, and every phone: one line per try instead of columns. */
+.bp-t.long{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:1rem 2rem}
+.long .bp-c{flex-direction:column;gap:.375rem}.long .bp-c li{max-width:none;display:grid;grid-template-columns:3.25rem minmax(0,1fr) 2.75rem;align-items:center;text-align:left}.long .bp-c small{grid-row:1;font-size:.875rem}.long .bp-c small:last-child{grid-column:3;text-align:right}
+.long .bp-b{grid-column:2;grid-row:1;height:2rem;margin:0}.long .bp-b i{inset:0 auto 0 0;width:var(--v);height:auto;border-radius:3px}.long .k .bp-b i{background:linear-gradient(90deg,#7d5a2a,#b78a48)}
+.long .bp-b em{left:calc(var(--v) + .5rem);right:auto;bottom:auto;top:.4375rem;font-size:.875rem}.long .hi .bp-b em{left:auto;right:calc(100% - var(--v) + .5rem);top:.4375rem}
+.long .bp-b .rs-seal{left:auto;right:.25rem;top:-.125rem;width:2.25rem;height:2.25rem;margin:0}.long .bp-k{display:block;position:absolute;left:.625rem;top:.4375rem;font:600 .875rem/1.2 var(--body);color:#fff}.long .bp-bw{display:none}
+@media (max-width:900px){.bp .rn-hero{display:block;padding-bottom:0}.bp .rn-cast.rn-cast{--fh:17rem}.bp-lab{margin-top:1.25rem}.bp-p{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:640px){.bp>section{margin-top:2rem}
+  .bp-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:1rem;border-block:1px solid var(--ln);padding:.75rem 0}.bp-figs li{text-align:center}.bp-figs li+li{border-left:1px solid var(--ln)}.bp-figs b{font-size:1.875rem}
+  .bp .rn-cast.rn-cast,.bp .rn-cast.rn-cast.two{--fh:15.5rem;flex-wrap:wrap;gap:.25rem 0;margin:.25rem 0 0;padding:0}.bp .rn-cast li,.bp .rn-cast.two li{flex:0 0 33.33%;height:calc(var(--fh)*.64 + 2.25rem)}.bp .rn-cast img,.bp .rn-cast.two img{bottom:calc(2.25rem - var(--fh)*.17)}.bp .rn-cast .rn-cast-n{font-size:.8125rem;line-height:1.2;min-height:2rem}
+  .bp-n h3{margin-bottom:.5rem}.bp-p{gap:1.25rem .25rem;font-size:.8125rem}.bp-p li{line-height:1.2}.bp-f .crew-f{width:4.25rem;height:4.25rem}.bp-f .rs-seal{width:2.75rem;height:2.75rem;margin-left:-1.375rem}
+  .bp-o{grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}.bp-o a{font-size:.8125rem;min-height:5.5rem}}
+/* Boss names that open their page */
+.boss-a{color:inherit;text-decoration:none}@media (hover:hover) and (pointer:fine){.boss-a:hover{text-decoration:underline;text-underline-offset:3px}}
+.rp-all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;padding-top:.5rem}.rp-all h3{margin:0 0 .25rem}.rp-all ul{list-style:none;margin:0;padding:0}.rp-all a{display:flex;align-items:center;gap:.5rem;min-height:2.5rem}.rp-all .rs-seal{width:1.75rem;height:1.75rem}.rp-all .rs-seal.none{width:1.375rem;height:1.375rem;margin:.1875rem}@media (max-width:760px){.rp-all{grid-template-columns:minmax(0,1fr)}.rp-all a{min-height:2.75rem}}
 /* Animation turned off on the device: nothing moves, anywhere, including anything added later. Each animation still "ends", so what waits for one carries on. (1ms, not less: the deploy's shrinking step breaks .01ms.) */
 @media (prefers-reduced-motion:reduce){
   *,::before,::after,::backdrop{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
@@ -4160,6 +4190,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-29","A page for every raid boss","See who was there for the first kill, every try, and everyone's best parse. Open Every boss under Raid Progress, or tap a boss's name on a raid night.","#raids","barrow"],
   ["2026-12-29","Guild kills are guild kills","Raid Progress, Recent Raids, the Raid Logs boards and the Boss down news now only count nights with at least five guildies. Smaller pugs still count on your own page.","#raids"],
   ["2026-12-27","See who's standing with you","A coming raid now shows everyone who's signed up standing in the raid's picture, by role, with how many you still need.","#raids","barrow"],
   ["2026-12-27","Guild History, person by person","Each guildie shows once a day, with their dings, kills and loot under their name. Records and search have faces now too.","#history"],
@@ -7569,7 +7600,7 @@ const RD_TABS=[["firsts","Progress"],["loot","Loot"]];
 function raidTabs(tab){const tabs=RD_TABS.filter(([k])=>k!=="loot"||RAIDS.some(r=>raidHasLoot(r[0])));if(tabs.length<2)return null;
   return h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Raids"},tabs.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===tab),"aria-pressed":String(k===tab),onclick:()=>setUi({rdTab:k})},l)))}
 function viewRaids(){
-  {const nm=location.hash.match(/^#raids\/night\/([\w-]+)/);if(nm)return viewRaidNight(nm[1]);const rm=location.hash.match(/^#raids\/rh\/(\w+)/);if(rm)return viewRhEvent(rm[1]);const dm=location.hash.match(/^#raids\/day\/([\w-]+)/);if(dm)return viewDayRaid(dm[1]);S.fromRaids=false}
+  {const nm=location.hash.match(/^#raids\/night\/([\w-]+)/);if(nm)return viewRaidNight(nm[1]);const rm=location.hash.match(/^#raids\/rh\/(\w+)/);if(rm)return viewRhEvent(rm[1]);const dm=location.hash.match(/^#raids\/day\/([\w-]+)/);if(dm)return viewDayRaid(dm[1]);const bm=location.hash.match(/^#raids\/boss\/(\w+)/);if(bm)return viewBoss(bm[1]);S.fromRaids=false}
   {const hm=location.hash.match(/^#raids\/(signup|times|ready|firsts|loot)/);if(hm&&S.rdTabHash!==location.hash){S.rdTabHash=location.hash;S.ui.rdTab=hm[1]}}
   const tab=RD_TABS.some(([k])=>k===S.ui.rdTab)?S.ui.rdTab:"firsts";
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
@@ -7901,6 +7932,47 @@ function wclGuild(){const k=[wclReports(),...wclKey()];if(_wgM&&wclSame(_wgM,k))
   const notes=scribeRaids();_wgM=k;
   return _wg=wclNights().filter(([d,rs])=>{const ids=logIds(rs);for(const n of notes)if(n.day===d&&zoneKey(n.zone)===zoneKey(rs[0].zone))for(const id of n.ids||[])ids.add(id);
     return ids.size>=GUILD_NIGHT}).flatMap(x=>x[1])}
+// A page for each raid boss, #raids/boss/<name> (29 Dec 2026, Clark picked it from a sample picture): the first kill and who was
+// there, every try, everyone's best parse on it, and the raid's other bosses. Guild nights and guildies only.
+const bossHref=b=>"#raids/boss/"+zoneKey(b);
+const bossLink=b=>h("a",{class:"boss-a",href:bossHref(b),onclick:()=>{S.fromRaids=route().page==="raids"&&!location.hash.includes("/")}},b);
+// Every boss the logs know, by raid: [[raid, [bosses in the logs' order]]]. The longest list wins, as a part log can name fewer.
+function raidBosses(){return RAIDS.map(([raid])=>{let l=[];const more=new Set();for(const r of wclReports())if(zoneKey(r.zone)===zoneKey(raid)){if((r.bosses||[]).length>l.length)l=r.bosses;for(const b of r.bosses||[])more.add(b)}
+  return[raid,[...new Set([...l,...more])]]}).filter(x=>x[1].length)}
+function bossTries(raid,boss){return wclGuild().filter(r=>zoneKey(r.zone)===zoneKey(raid)).flatMap(r=>(r.fights||[]).filter(f=>f.boss===boss).map(f=>({f,r,d:perthDay(r.start)}))).sort((a,b)=>a.r.start-b.r.start||a.f.id-b.f.id)}
+const NTH=["","first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth"];
+function viewBoss(key){const back=h("a",{class:"btn ghost sm cal-back",href:"#raids",onclick:e=>{if(S.fromRaids){e.preventDefault();history.back()}}},"‹ Back to raids");
+  const at=raidBosses().map(([z,l])=>[z,l,l.find(b=>zoneKey(b)===key)]).find(x=>x[2]);
+  if(!at)return[S.scribe!==undefined&&S.wcl!==undefined?lostPage("onyxia","No boss by that name","The logs don't have a raid boss called that.","#raids","See all raids"):h("p",{class:"note",role:"status"},"Loading…")];
+  const[raid,bosses,boss]=at,tries=bossTries(raid,boss),kills=tries.filter(x=>x.f.kill),first=kills[0],timed=kills.filter(x=>x.f.ms),best=timed.slice().sort((a,b)=>a.f.ms-b.f.ms)[0];
+  const there=x=>[...new Set([...(x.f.dmg||[]),...(x.f.heal||[])].map(y=>wclMember(x.r,y[0])).filter(Boolean))];
+  const day=(t,o)=>new Date(t).toLocaleDateString("en-AU",{timeZone:"Australia/Perth",...o}).replace(",","");
+  const crew=first?there(first):[],closest=Math.min(...tries.map(x=>x.f.kill?0:x.f.pct??100)),n1=first?tries.indexOf(first)+1:0,SHOW=12;
+  const fig=(v,l)=>h("li",{},h("b",{},String(v)),h("span",{},l)),pl=(n,a,b)=>n===1?a:b;
+  const hero=h("div",{class:"rn-hero"+(crew.length?"":" solo"),style:`--art:url(${dgArt(raid)})`},h("div",{class:"rn-hero-in"},back,h("span",{class:"rr-eyebrow"},raid),h("h1",{},boss),
+      h("p",{class:"rn-when"},first?h("span",{},"First killed ",h("b",{},day(first.r.start,{weekday:"long",day:"numeric",month:"long"})),", on the "+(NTH[n1]||ordinal(n1))+" try"):tries.length?"Not killed yet":"The guild hasn't tried this one yet"),
+      tries.length?h("ul",{class:"bp-figs"},first?best&&fig(mss(best.f.ms),"best time"):fig(Math.round(closest)+"%","left, closest try"),fig(tries.length,pl(tries.length,"try","tries")),fig(kills.length,pl(kills.length,"kill","kills"))):null),
+    crew.length?h("div",{},h("p",{class:"bp-lab"},"There for the first kill"),h("ul",{class:"rn-cast"+(crew.length>6?" two":""),style:"--n:"+Math.ceil(Math.min(crew.length,SHOW)/2)},crew.slice(0,SHOW).map(m=>{const src=safePic((m.armory||{}).render)?quickPic(m):genericFg(m);
+        return h("li",{},src?h("img",{src,alt:"",onerror:e=>e.target.remove()}):null,h("span",{class:"rn-cast-n"},charLink(m)))})),
+      crew.length>SHOW?h("p",{class:"small bp-more"},"and "+crew.slice(SHOW).map(nameOf).join(", ")):null):null);
+  // Up to nine tries stand side by side on a computer. More than that, and on phones, each try is a line.
+  const days=[...new Set(tries.map(x=>x.d))],cut=tries.length>24&&days.length>3&&!(S.ui.bossAll||{})[key],long=smallScreen()||tries.length>9,faster=first&&best&&best!==first&&first.f.ms?first.f.ms-best.f.ms:0,secs=Math.round(faster/1000);
+  const one=x=>{const f=x.f,left=f.pct??100,b=x===best&&timed.length>1;
+    return h("li",{class:(f.kill?"k":left<32?"hi":"")||null,style:"--v:"+(f.kill?100:Math.max(2,100-left))+"%"},h("div",{class:"bp-b"},h("i",{}),f.kill?[h("b",{class:"bp-k"},b?"Killed, best time":"Killed"),bossSeal({parse:null},boss+f.id)]:h("em",{},Math.round(left)+"% left")),
+      h("small",{},"Try "+(tries.indexOf(x)+1)),h("small",{class:b?"bst":null},mss(f.ms),b?h("span",{class:"bp-bw"},", best"):null))};
+  const every=tries.length?h("section",{"aria-labelledby":"bp-t"},h("h2",{id:"bp-t"},"Every Try"),
+    h("p",{class:"bp-sub"},"The fuller the bar, the closer we got."+(secs>0?" The best time was "+(secs<60?secs+pl(secs," second"," seconds"):mss(faster))+" quicker than the first kill.":"")),
+    h("div",{class:"bp-t"+(long?" long":"")},(cut?days.slice(-3):days).map(d=>{const l=tries.filter(x=>x.d===d);return h("div",{class:"bp-n",style:"--k:"+Math.max(l.length,1.4)},h("h3",{},day(l[0].r.start,{weekday:"short",day:"numeric",month:"short"})),h("ol",{class:"bp-c"},l.map(one)))})),
+    cut?h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({bossAll:{...(S.ui.bossAll||{}),[key]:true}})},"Show all "+tries.length+" tries"):null):null;
+  // Everyone who has killed it, with the best parse the logs gave them (or an officer typed in). No parse: a plain seal.
+  const by=new Map();for(const x of kills){for(const m of there(x)){const o=by.get(m.id)||by.set(m.id,{m,n:0,p:null}).get(m.id);o.n++}
+    for(const[n,p]of x.f.parse||[]){const m=wclMember(x.r,n),o=m&&by.get(m.id);if(o&&(o.p==null||p>o.p))o.p=p}}
+  const ppl=[...by.values()].sort((a,b)=>(b.p??-1)-(a.p??-1)||b.n-a.n||nameOf(a.m).localeCompare(nameOf(b.m))),parsed=ppl.some(o=>o.p!=null);
+  const parses=ppl.length?h("section",{"aria-labelledby":"bp-p"},h("h2",{id:"bp-p"},parsed?"Best Parses":"Who Has Killed It"),h("p",{class:"bp-sub"},parsed?"Everyone who has killed "+boss+", with their best parse on it.":"The logs have no parses for "+boss+" yet."),
+    h("ul",{class:"bp-p"},ppl.map(o=>h("li",{style:"--pc:"+(o.p==null?"var(--ter)":parseCol(o.p))},h("span",{class:"bp-f"},crewFace(o.m),bossSeal({parse:o.p},nameOf(o.m))),charLink(o.m),o.p==null?null:h("span",{class:"visually-hidden"},"parse "+o.p+", "),h("small",{},o.n+pl(o.n," kill"," kills")))))):null;
+  const down=new Set(wclGuild().filter(r=>zoneKey(r.zone)===zoneKey(raid)).flatMap(r=>(r.fights||[]).filter(f=>f.kill).map(f=>f.boss)));
+  const rest=bosses.length>1?h("section",{"aria-labelledby":"bp-o"},h("h2",{id:"bp-o"},raid+" Bosses"),h("ul",{class:"bp-o"},bosses.map(b=>h("li",{},h("a",{href:bossHref(b),"aria-current":b===boss?"page":null,onclick:()=>{S.fromRaids=false}},bossSeal(down.has(b)?{parse:null}:null,b),h("span",{},b,down.has(b)?h("span",{class:"visually-hidden"},", killed"):null)))))):null;
+  return[h("div",{class:"rn-page bp"},hero,every,parses,rest)]}
 // How far the guild has got in a raid, from the logs: bosses killed, out of the raid's bosses when the logs list them.
 // Going in isn't clearing it (Clark, 13 Dec 2026): it only counts as cleared once every boss is down.
 // Only guild nights count: a pug one guildie went to isn't the guild killing the boss (Clark, 29 Dec 2026).
@@ -8032,7 +8104,7 @@ function wclRaidCard(t,inner,raid){const rs=wclFor(t,raid);if(!rs.length)return 
     return h("li",{class:"wl-b"+(isOpen?"":" shut")+(kill?" kill":"")+(art?" art":"")+(pickOn&&out?" wl-out":""),style:art?`--art:url("${art}")`:null},
       pickOn?h("label",{class:"wl-pick"},h("input",{type:"checkbox",checked:!out,onchange:e=>setUi({wlOut:{...(S.ui.wlOut||{}),[bk]:!e.target.checked}},true)}),
         h("span",{},out?"Left out of the picture":"In the picture"+(wipe?" (pull "+pullNo(b.r,f)+", the wipe)":""))):null,
-      h("div",{class:"wl-head"},h("div",{},h("h3",{},b.boss),h("p",{class:"small",style:"margin:0"},kill?[h("b",{class:"wl-gold"},"Killed in "+mss(kill.ms)),b.pulls.length>1?" on pull "+pullNo(b.r,kill):" first try"]:[h("b",{},"Not killed"),", best try "+Math.round(Math.min(...b.pulls.map(f=>f.pct||100)))+"% left"],
+      h("div",{class:"wl-head"},h("div",{},h("h3",{},bossLink(b.boss)),h("p",{class:"small",style:"margin:0"},kill?[h("b",{class:"wl-gold"},"Killed in "+mss(kill.ms)),b.pulls.length>1?" on pull "+pullNo(b.r,kill):" first try"]:[h("b",{},"Not killed"),", best try "+Math.round(Math.min(...b.pulls.map(f=>f.pct||100)))+"% left"],
           deaths?" · "+deaths+(deaths===1?" guildie death":" guildie deaths"):null),
           bd||bh?h("p",{class:"small ter wl-best"},[bd&&nameOf(wclMember(b.r,bd[0]))+" "+fmtN(perSec(bd[2],f.ms))+" dps",bh&&nameOf(wclMember(b.r,bh[0]))+" "+fmtN(perSec(bh[2],f.ms))+" hps"].filter(Boolean).join(" · ")):null),
         pickOn||wide?null:h("button",{type:"button",class:"cm-tog wl-tog","aria-expanded":String(isOpen),"aria-label":(isOpen?"Hide ":"Show ")+b.boss+"'s numbers",onclick:()=>setUi({wlOpen:{...(S.ui.wlOpen||{}),[bk]:!isOpen}},true)}),
@@ -8303,7 +8375,7 @@ function wclBoards(){if(!wclGuild().length)return wclStatus();
     h("p",{class:"small ter fn",style:"margin:0"},"From the guild's Warcraft Logs, nights with at least "+GUILD_NIGHT+" guildies. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")+(rg==="all"?" Titles go by all time.":"")),
     // One line each until opened, so the page isn't a wall of lists (26 Dec 2026).
     wclFastest().length?recFold("fk","Fastest kills",wclFastest().length+(wclFastest().length===1?" boss":" bosses"),h("div",{class:"wl-fast"},wclFastestByRaid().map(([raid,list])=>[h("h3",{class:"wl-kt-raid"},raid),h("ul",{class:"wl-mine wl-kt"},list.map(([b,x])=>{const tr=wclKillTimes(b),gain=tr.length>1?tr[0][1]-tr[tr.length-1][1]:0;
-        return h("li",{},h("span",{class:"wl-kt-b"},h("span",{},b),tr.length>1?h("span",{class:"small ter"},tr.length+" nights"+(Math.abs(gain)>=1000?" · "+mss(Math.abs(gain))+(gain>0?" faster":" slower"):"")):null),
+        return h("li",{},h("span",{class:"wl-kt-b"},h("span",{},bossLink(b)),tr.length>1?h("span",{class:"small ter"},tr.length+" nights"+(Math.abs(gain)>=1000?" · "+mss(Math.abs(gain))+(gain>0?" faster":" slower"):"")):null),
           killSpark(tr),h("span",{class:"wl-kt-t"},h("b",{},mss(x.ms))," ",h("a",{class:"ter small",href:wclUrl(x.r),target:"_blank",rel:"noopener"},new Date(x.r.start).toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" ↗")))}))]),
       wclFastest().some(([b])=>wclKillTimes(b).length>1)?h("p",{class:"small ter fn",style:"margin:0"},"The line is the guild's kill time each raid night. Going up means getting faster."):null)):null,
     wclByClass(rg),wclImproved())}
@@ -8566,6 +8638,8 @@ function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=guildRaid
       return h(f&&f.href?"a":"div",{class:"rp-t"+(f?"":" todo"),href:f&&f.href||null,style:art?`--art:url("${art}")`:null},tag,h("b",{},name),
         b.total?h("span",{class:"rp-seals"+(b.total>10?" many":b.total===1?" one":""),role:"img","aria-label":b.down+" of "+b.total+" bosses down"},Array.from({length:b.total},(_,i)=>bossSeal(i<b.down?{}:null,name+i))):null,
         h("span",{class:"rp-s"},line))})),
+    (l=>l.length?recFold("bosses","Every boss",l.reduce((t,x)=>t+x[1].length,0)+" bosses",h("div",{class:"rp-all"},l.map(([raid,bs])=>{const dn=new Set(wclGuild().filter(r=>zoneKey(r.zone)===zoneKey(raid)).flatMap(r=>(r.fights||[]).filter(f=>f.kill).map(f=>f.boss)));
+      return h("div",{},h("h3",{class:"wl-kt-raid"},raid),h("ul",{},bs.map(b=>{const a=bossLink(b);a.prepend(bossSeal(dn.has(b)?{parse:null}:null,b));return h("li",{},a)})))}))):null)(raidBosses()),
     all.length||wclReports().length?h("p",{class:"small ter fn",style:"margin:0"},"From the guild scribe's raid notes and Warcraft Logs. Each boss the guild has killed gets a wax seal; Cleared means every boss is down. A night counts for the guild with at least "+GUILD_NIGHT+" guildies there; smaller groups still count on your own page."):null)}
 function recentRaids(){const past=guildRaids();if(!past.length)return isOfficer()&&pastRaids().length?rdAddLog():null;
   const more=!!S.ui.rrAll,list=past.slice(0,more?12:3);
