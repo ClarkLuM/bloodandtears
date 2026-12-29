@@ -3667,6 +3667,13 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
 /* Records: "See all" as a link, All time or Last raid as two words, and the folded lists as one block (29 Dec 2026) */
 .rec-all{flex:none;margin-left:auto;font-weight:500;font-size:var(--fs-caption);color:var(--accent-text)!important;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.rec-gap{display:flex;align-items:center;gap:.75rem}
 .wl-when{display:flex;gap:.875rem}.wl-when button{font-size:var(--fs-body-sm);font-weight:500;color:var(--sec)}.wl-when button[aria-pressed="true"]{color:var(--accent-text);font-weight:600}
+/* Raid Logs on the Raids page: the board on the left, the folded lists beside it. Records' row of links, and a character page's two halves (29 Dec 2026). */
+.rl-side{display:flex;flex-direction:column;gap:.75rem;min-width:0}#raid-logs{scroll-margin-top:calc(var(--menu-h,0px) + 1rem)}
+@media (min-width:901px){.rl-boards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem 2rem;align-content:start}.rl-boards>*{grid-column:1}.rl-boards>.spread:first-child{grid-column:1/-1}.rl-boards>.rl-side{grid-column:2;grid-row:2/span 7}}
+.rec-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.5rem}@media (max-width:900px){.rec-doors{grid-template-columns:minmax(0,1fr)}main .rec-doors .rec-craft+.rec-craft{border-top:0}}
+.rs-raids{display:grid;gap:.75rem}@media (min-width:901px){.rs-raids{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}}
+@media (max-width:900px){.ch-half{order:var(--o)}}
+.ch-half{grid-column:1/-1;display:flex;align-items:center;gap:1rem;margin-top:1.25rem}main .ch-half h2{margin:0;color:var(--text);font:400 1.75rem/1.2 var(--display)}.ch-half::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gilt),transparent)}
 .rec-folds{display:flex;flex-direction:column}.rec-folds>.wlc-fold+.wlc-fold{border-top:0}.wl-latest{align-self:flex-start}
 /* An opened dungeon: bosses in order with their drops, faces for who's in range */
 .dgb{display:grid;gap:.625rem;padding-top:.25rem}.dgb h4{margin:0;font:400 var(--fs-lead)/1.5rem var(--display);color:var(--accent-text)}.dgb>.btn{justify-self:start}
@@ -4191,6 +4198,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-29","Everything in its place","Raid Logs moved to the Raids page. Records has links to Professions and Guild History at the top. Character pages lead with gear, talents, professions and raids, with the passport, trophies, story and Spellbook together below.","#raids/logs"],
   ["2026-12-29","A tidier site","Records and character pages are shorter and calmer, the raid calendar fills the page, and the Spellbook is a small closed book until you open it.","#records"],
   ["2026-12-29","Records within reach","Character pages now show the guild records that person is closest to, like 13 dps off third place on Amethrax.","#roster"],
   ["2026-12-29","Best in Slot on character pages","See which best pre-raid and raid pieces a level 60 has and what's still to get, with where each one comes from. It's right under their gear. Tap a slot for ties and the next best.","#roster"],
@@ -4420,13 +4428,14 @@ const NAV_IC={
   cards:'<rect x="6.5" y="3" width="10" height="13.5" rx="1.5" transform="rotate(8 11.5 9.75)"/><rect x="3.5" y="4" width="10" height="13.5" rx="1.5" transform="rotate(-6 8.5 10.75)"/>',
   professions:'<path d="M3 17 11 9"/><path d="M10 4.5 15.5 10l2-2-5.5-5.5z"/><path d="M12 6.5l-2.5 2.5"/>',
   records:'<path d="M6 3h8v4a4 4 0 0 1-8 0z"/><path d="M6 4.5H3.5a2.5 2.5 0 0 0 2.6 3M14 4.5h2.5a2.5 2.5 0 0 1-2.6 3"/><path d="M10 11v3.5M6.5 17.5h7l-.6-3h-5.8z"/>',
+  history:'<circle cx="10" cy="10" r="7"/><path d="M10 5.75V10l3 1.75"/>',
   raids:'<path d="M3.5 3.5 13 13"/><path d="M16.5 3.5 7 13"/><path d="M11 15l4-4M9 15l-4-4"/><path d="M14.5 14.5l2 2M5.5 14.5l-2 2"/>'};
 // One slim row that opens a page with no tab of its own.
-const pageRow=(k,lead,rest)=>h("a",{class:"rec-craft",href:"#"+k},h("span",{class:"rec-craft-i","aria-hidden":"true"},navIcon(k)),h("span",{class:"rec-craft-t"},h("b",{},lead)," "+rest),h("span",{class:"rec-craft-go","aria-hidden":"true"},"›"));
+const pageRow=(k,lead,rest,hash)=>h("a",{class:"rec-craft",href:"#"+(hash||k),onclick:()=>{S.rdJump=null}},h("span",{class:"rec-craft-i","aria-hidden":"true"},navIcon(k)),h("span",{class:"rec-craft-t"},h("b",{},lead)," "+rest),h("span",{class:"rec-craft-go","aria-hidden":"true"},"›"));
 const navIcon=k=>{const x=h("span",{class:"nb-ic","aria-hidden":"true"});x.innerHTML=`<svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${NAV_IC[k]||""}</svg>`;return x};
 const chatIcon=()=>{const x=h("span",{class:"dc-ic","aria-hidden":"true"});x.innerHTML='<svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.5 4.5h13v9h-7l-4 3v-3h-2z"/></svg>';return x};
 const srchIcon=()=>{const x=h("span",{class:"srch-ic","aria-hidden":"true"});x.innerHTML='<svg viewBox="0 0 20 20" width="16" height="16"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m13 13 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';return x};
-const SRCH_PAGES=[["Roster","#roster"],["Dungeons","#lfg"],["Raids","#raids"],["Cards","#roster/cards"],["Professions","#professions"],["Records","#records"],["Guild History","#history"]];
+const SRCH_PAGES=[["Roster","#roster"],["Dungeons","#lfg"],["Raids","#raids"],["Raid Logs","#raids/logs"],["Cards","#roster/cards"],["Professions","#professions"],["Records","#records"],["Guild History","#history"]];
 function searchIndex(){
   const out=[],go=(hash,ui)=>()=>{if(ui)Object.assign(S.ui,ui);if(location.hash===hash)render();else location.hash=hash};
   for(const m of [...S.members,...S.alts])if(isMine(m)||memberState(m)!=="former")
@@ -5235,7 +5244,7 @@ const secSlug=t=>String(t||"").toLowerCase().replace(/'s\b/g,"").replace(/[^a-z0
 // add it here to hide it sooner, and take it out again if a card with that name comes back.
 const SEC_OLD={
   roster:{"card-of-the-week":"","records-leaders":"","guild-makeup":"","on-discord":"","raids":"","our-guild":"","claim-your-character":"claim-banner","in-the-guild-find-yourself":"claim-banner"},
-  lfg:{"good-for-you-now":""},raids:{"raid-firsts":""},records:{"raid-recaps":"","best-duos":"","every-title":""},
+  lfg:{"good-for-you-now":""},raids:{"raid-firsts":""},records:{"raid-logs":"","raid-recaps":"","best-duos":"","every-title":""},
   activity:{"guild-growth":"","where-the-guild-plays":"","when-the-guild-plays":"","the-last-seven-days":""},
   char:{"trophy-shelf":"trophies","raid-logs":"raids","achievements":"","stats":"","dungeon-buddies":"","my-characters":""}};
 let secSeen=null,secObs=null,secPage="";
@@ -7099,18 +7108,13 @@ const stayInView=c=>{c.style.cssText="position:sticky;align-self:start;top:"+Mat
 const recOne=matchMedia("(max-width:960px)");recOne.addEventListener("change",()=>{if(typeof schedule==="function")schedule()});
 function viewRecords(){
   return[pageHead("records"),
-    // The way in to Professions, which has no tab of its own.
-    pageRow("professions","Need something made?","Find a crafter."),
-    // The Leaderboards first with This Week under them (left on a computer, first on a phone); the Podium tops the right column,
-    // then Our Guild and Title history. Raid nights are on the Raids page only (Raid Recaps went on 29 Dec 2026: Recent Raids says the same).
-    // The page order matches what you see, so keyboards and screen readers go the same way.
-    // Leaderboards get pressed the most (card counts, 19 Dec 2026), so they lead the page and the Podium heads the right column.
+    // The ways in to Professions and Guild History, which have no tab of their own, and to Raid Logs, which moved to Raids (29 Dec 2026).
+    h("nav",{class:"rec-doors","aria-label":"More pages"},pageRow("professions","Professions","Find a crafter."),pageRow("history","Guild History","Every ding, kill and drop."),pageRow("raids","Raid Logs","Now on Raids.","raids/logs")),
+    // The Leaderboards first, then This Week and Title history (left on a computer); the Podium tops the right column, with Our Guild
+    // under it. Raid nights and Raid Logs are on the Raids page only. The page order matches what you see, so keyboards and
+    // screen readers go the same way. Leaderboards get pressed the most (card counts, 19 Dec 2026), so they lead the page.
     // In one column (phones), the Podium goes above them: it's the part worth seeing first, and it sat a long scroll down (29 Dec 2026).
-    // Computers: once drawn, This Week moves above Title history in the right column, only if that evens the columns.
-    (()=>{const one=recOne.matches,race=raceCard(),left=h("div",{class:"rec-left"},one?podiumCard():null,recBoards(),wclBoards(),race),right=h("div",{class:"rec-right"},one?null:podiumCard(),ourGuild(),titleHistory());
-      if(race)beforePaint(()=>{if(recOne.matches||!left.isConnected||race.parentNode!==left)return;
-        const before=Math.abs(left.offsetHeight-right.offsetHeight),at=right.querySelector(":scope>.th-card");
-        right.insertBefore(race,at);if(Math.abs(left.offsetHeight-right.offsetHeight)>=before)left.append(race)});
+    (()=>{const one=recOne.matches,race=raceCard(),left=h("div",{class:"rec-left"},one?podiumCard():null,recBoards(),race,one?null:titleHistory()),right=h("div",{class:"rec-right"},one?null:podiumCard(),ourGuild(),one?titleHistory():null);
       // Whatever's left over: the shorter column stays in view while the longer one scrolls, so there's no empty stretch.
       beforePaint(()=>{if(!left.isConnected||recOne.matches)return;
         const c=left.offsetHeight<right.offsetHeight?left:right;stayInView(c)});
@@ -7569,7 +7573,7 @@ function raidTabs(tab){const tabs=RD_TABS.filter(([k])=>k!=="loot"||RAIDS.some(r
   return h("nav",{class:"seg rd-tabs",role:"tablist","aria-label":"Raids"},tabs.map(([k,l])=>h("button",{type:"button",role:"tab","aria-selected":String(k===tab),"aria-pressed":String(k===tab),onclick:()=>setUi({rdTab:k})},l)))}
 function viewRaids(){
   {const nm=location.hash.match(/^#raids\/night\/([\w-]+)/);if(nm)return viewRaidNight(nm[1]);const rm=location.hash.match(/^#raids\/rh\/(\w+)/);if(rm)return viewRhEvent(rm[1]);const dm=location.hash.match(/^#raids\/day\/([\w-]+)/);if(dm)return viewDayRaid(dm[1]);const bm=location.hash.match(/^#raids\/boss\/(\w+)/);if(bm)return viewBoss(bm[1]);S.fromRaids=false}
-  {const hm=location.hash.match(/^#raids\/(signup|times|ready|firsts|loot)/);if(hm&&S.rdTabHash!==location.hash){S.rdTabHash=location.hash;S.ui.rdTab=hm[1]}}
+  {const hm=location.hash.match(/^#raids\/(signup|times|ready|firsts|loot|logs)/);if(hm&&S.rdTabHash!==location.hash){S.rdTabHash=location.hash;S.ui.rdTab=hm[1]==="logs"?"firsts":hm[1]}}
   const tab=RD_TABS.some(([k])=>k===S.ui.rdTab)?S.ui.rdTab:"firsts";
   const chars=[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
   const ord=m=>ROLES.indexOf(m.role||"DPS");
@@ -7609,7 +7613,7 @@ function viewRaids(){
     tab==="ready"?h("section",{class:"card","aria-labelledby":"rdr-h",style:"gap:.75rem"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"rdr-h"},"Who's Ready"),h("span",{class:"small ter"},sixty.length+" at 60 · "+close.length+" on the way")),full||!short?table:short,
       short?h("button",{type:"button",class:"btn ghost sm",style:"align-self:flex-start",onclick:()=>setUi({rdFull:!full})},full?"Show less":"Show details (gear, attuned, last seen)"):null,
       full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. Once the armory sees someone wearing it, they're marked attuned for good, even after they take it off. A blank cell just means it hasn't been seen on them yet."):null):null,
-    tab==="firsts"?[raidProgress(),recentRaids()]:null,
+    tab==="firsts"?[raidProgress(),wclBoards(),recentRaids()]:null,
     tab==="loot"?lootCard:null,
     raidJump()]}
 // The next planned raid night, first thing on the page: when, who's going, and your answer.
@@ -7908,7 +7912,7 @@ function wclGuild(){const k=[wclReports(),...wclKey()];if(_wgM&&wclSame(_wgM,k))
 // A page for each raid boss, #raids/boss/<name> (29 Dec 2026, Clark picked it from a sample picture): the first kill and who was
 // there, every try, everyone's best parse on it, and the raid's other bosses. Guild nights and guildies only.
 const bossHref=b=>"#raids/boss/"+zoneKey(b);
-const bossLink=b=>h("a",{class:"boss-a",href:bossHref(b),onclick:()=>{S.fromRaids=route().page==="raids"&&!location.hash.includes("/")}},b);
+const bossLink=b=>h("a",{class:"boss-a",href:bossHref(b),onclick:()=>{S.fromRaids=/^#raids(\/logs)?$/.test(location.hash)}},b);
 // Every boss the logs know, by raid: [[raid, [bosses in the logs' order]]]. The longest list wins, as a part log can name fewer.
 function raidBosses(){return RAIDS.map(([raid])=>{let l=[];const more=new Set();for(const r of wclReports())if(zoneKey(r.zone)===zoneKey(raid)){if((r.bosses||[]).length>l.length)l=r.bosses;for(const b of r.bosses||[])more.add(b)}
   return[raid,[...new Set([...l,...more])]]}).filter(x=>x[1].length)}
@@ -8296,7 +8300,7 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
   const box=h("section",{class:"card wlc","aria-labelledby":"wlc-h"},h("h2",{id:"wlc-h"},"Raids"),
     h("div",{class:"wlc-tiles"},x.parse!=null?tile(String(x.parse),"best parse",parseCol(x.parse)):null,avg!=null&&x.parses.length>1?tile(String(avg),"average parse",parseCol(avg)):null,
       x[k]?tile(fmtN(x[k].v),"best "+k):null,tile(String(x.deaths),x.deaths===1?"death":"deaths")),
-    raids,
+    h("div",{class:"rs-raids"},raids),
     what?h("details",{class:"wlc-fold",open:!!open.all,ontoggle:e=>{if(e.target.open!==!!open.all)setUi({wlcOpen:{...open,all:e.target.open}})}},h("summary",{},h("span",{class:"wlc-fold-n"},"All the numbers"),h("span",{class:"small ter"},what)),h("div",{class:"wlc-all"},rival,chart,grid)):null,
     h("p",{class:"small ter fn",style:"margin:0"},"Every boss they've killed in the guild's Warcraft Logs. The number on a seal is their best parse, in its parse colour; a tick means the logs gave no parse. Tap a boss for more."));
   // The seals go on one after another the first time they're on screen this visit.
@@ -8338,24 +8342,24 @@ function wclStatus(){if(!isOfficer())return null;const d=S.wcl,when=t=>t?new Dat
   const msg=!d?"The server hasn't checked Warcraft Logs yet. It checks every hour."
     :d.error&&(!d.at||d.errorAt>d.at)?"Last check ("+when(d.errorAt)+") went wrong: "+d.error
     :"Checked "+when(d.at)+(d.who?" · following "+(d.who.guild?"guild ":"")+d.who.name:"")+" · "+all.length+(all.length===1?" log":" logs")+(zones.length?" ("+zones.join(", ")+")":"")+", none from the guild's raids yet.";
-  return h("section",{class:"card rec-card"},h("h2",{},"Raid Logs"),h("p",{class:"small",style:"margin:0"},h("span",{class:"tag"},"Officers"),"  "+msg))}
+  return h("section",{class:"card rec-card",id:"raid-logs"},h("h2",{},"Raid Logs"),h("p",{class:"small",style:"margin:0"},h("span",{class:"tag"},"Officers"),"  "+msg))}
 function wclBoards(){if(!wclGuild().length)return wclStatus();
   const k=WCL_BOARDS.some(b=>b[0]===S.ui.wclBoard)?S.ui.wclBoard:"dps",rg=S.ui.wclRange==="last"?"last":"all",[,,title0,get,fmt]=WCL_BOARDS.find(b=>b[0]===k),rows=ranked(m=>get(m,rg)),last=wclGuild().reduce((a,b)=>b.start>a.start?b:a);
   const night=wclLastNight(),nightDay=night.length?new Date(night[0].start).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}):"",title=rg==="last"?title0.replace(/^Best |^Most /,m=>m)+" · "+nightDay:title0;
-  return h("section",{class:"card rec-card lb","aria-labelledby":"wlb-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wlb-h"},"Raid Logs"),
+  return h("section",{class:"card rec-card lb rl-boards",id:"raid-logs","aria-labelledby":"wlb-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wlb-h"},"Raid Logs"),
       h("div",{class:"wl-when",role:"group","aria-label":"When"},[["all","All time"],["last","Last raid"]].map(([v,l])=>h("button",{type:"button",class:"linkish","aria-pressed":String(rg===v),onclick:()=>setUi({wclRange:v},true)},l)))),
     seg("Board",WCL_BOARDS.map(b=>[b[0],b[1]]),k,v=>setUi({wclBoard:v},true)),
     h("p",{class:rg==="last"?"lb-title small ter":"visually-hidden"},title),youLine(rows,fmt,null,3),
     rows.length?recList("wcl-"+rg+k,rows,fmt,3,rows.length,rows[0][1],k==="dps"||k==="hps"):emptyArt("podium",rg==="last"?(k==="first"?"No guildie was first to die that night.":k==="deaths"?"No guildie died that night.":"No guildie numbers from that night."):"Nobody on this board yet."),
     h("p",{class:"small ter fn",style:"margin:0"},"From the guild's Warcraft Logs, nights with at least "+GUILD_NIGHT+" guildies. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")+(rg==="all"?" Titles go by all time.":"")),
     // One line each until opened, so the page isn't a wall of lists (26 Dec 2026).
-    h("div",{class:"rec-folds"},wclFastest().length?recFold("fk","Fastest kills",wclFastest().length+(wclFastest().length===1?" boss":" bosses"),h("div",{class:"wl-fast"},wclFastestByRaid().map(([raid,list])=>[h("h3",{class:"wl-kt-raid"},raid),h("ul",{class:"wl-mine wl-kt"},list.map(([b,x])=>{const tr=wclKillTimes(b),gain=tr.length>1?tr[0][1]-tr[tr.length-1][1]:0;
+    h("div",{class:"rl-side"},h("div",{class:"rec-folds"},wclFastest().length?recFold("fk","Fastest kills",wclFastest().length+(wclFastest().length===1?" boss":" bosses"),h("div",{class:"wl-fast"},wclFastestByRaid().map(([raid,list])=>[h("h3",{class:"wl-kt-raid"},raid),h("ul",{class:"wl-mine wl-kt"},list.map(([b,x])=>{const tr=wclKillTimes(b),gain=tr.length>1?tr[0][1]-tr[tr.length-1][1]:0;
         return h("li",{},h("span",{class:"wl-kt-b"},h("span",{},bossLink(b)),tr.length>1?h("span",{class:"small ter"},tr.length+" nights"+(Math.abs(gain)>=1000?" · "+mss(Math.abs(gain))+(gain>0?" faster":" slower"):"")):null),
           killSpark(tr),h("span",{class:"wl-kt-t"},h("b",{},mss(x.ms))," ",h("a",{class:"ter small",href:wclUrl(x.r),target:"_blank",rel:"noopener"},new Date(x.r.start).toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" ↗")))}))]),
       wclFastest().some(([b])=>wclKillTimes(b).length>1)?h("p",{class:"small ter fn",style:"margin:0"},"The line is the guild's kill time each raid night. Going up means getting faster."):null)):null,
     wclByClass(rg),wclImproved()),
-    h("a",{class:"small wl-latest",href:wclUrl(last),target:"_blank",rel:"noopener"},"Latest log ↗"))}
-// Records: a longer list folded into one line, remembered while you're on the site.
+    h("a",{class:"small wl-latest",href:wclUrl(last),target:"_blank",rel:"noopener"},"Latest log ↗")))}
+// Records and Raids: a longer list folded into one line, remembered while you're on the site.
 const recFold=(k,title,sum,body)=>h("details",{class:"wlc-fold rec-fold",open:!!(S.ui.recFolds||{})[k],ontoggle:e=>{S.ui.recFolds={...(S.ui.recFolds||{}),[k]:e.target.open}}},h("summary",{},h("span",{class:"wlc-fold-n"},title),h("span",{class:"small ter"},sum)),body);
 // Records: the best single parse in each class, and the boss it was on. (It was the average until 27 Dec 2026, but
 // under "Best parse" that read as a board that never updated.)
@@ -9006,9 +9010,9 @@ function plansCard(){
       h("button",{type:"button",class:"btn primary",onclick:addPlan},"Add raid night"))):null;
   // Every raid night now shows in the top card's tabs (with Copy and Remove for officers), so this is just the planning form.
   return form}
-// Links from Discord (#raids/signup, #raids/times, #raids/night/<id>) scroll to their part of the page once it's there.
-function raidJump(){const m=location.hash.match(/^#raids\/(signup|times|night)(?:\/([\w-]+))?/);if(!m||S.rdJump===location.hash)return null;
-  setTimeout(()=>{if(S.rdJump===location.hash)return;const el=document.getElementById(m[1]==="night"?"rp-"+m[2]:"raids-h");
+// Links from Discord (#raids/signup, #raids/times, #raids/night/<id>), and #raids/logs, scroll to their part of the page once it's there.
+function raidJump(){const m=location.hash.match(/^#raids\/(signup|times|night|logs)(?:\/([\w-]+))?/);if(!m||S.rdJump===location.hash)return null;
+  setTimeout(()=>{if(S.rdJump===location.hash)return;const el=document.getElementById(m[1]==="night"?"rp-"+m[2]:m[1]==="logs"?"raid-logs":"raids-h");
     if(el){S.rdJump=location.hash;el.scrollIntoView({behavior:glide(),block:"start"})}},250);return null}
 /* ---------- Linking Discord ---------- */
 // The raid bot's "Link my character" button in Discord opens #discord/<one-time code>. This device's character
@@ -9260,14 +9264,12 @@ function viewChar(coll,id){
   // Their figures, over the foot of the picture: the same gold numbers as the guild's on the Roster, with this week beside them.
   out.push(h("div",{class:"ch-line"},h("section",{class:"ch-figs","aria-label":"At a glance"},nums.map(([l,v])=>h("div",{},h("b",{},v),h("span",{},l)))),m.isAlt?null:charWeek(m)));
   out.push(armoryMore(m,can||!!S.user),reachLine(m));
-  // Two columns that stack on their own, so a short card never leaves a hole beside a tall one: the wide one holds
-  // the character pane, the passport and professions; the narrow one holds the card, talents and journey.
-  // On phones (and narrow tablets) the columns dissolve into one long page, and --o sets its order: what people come to
-  // look up first (gear, the passport, talents, professions), then the story (levelling, trophies), then the fun extras.
+  // Two columns that stack on their own, so a short card never leaves a hole beside a tall one.
+  // On phones (and narrow tablets) the columns dissolve into one long page, and --o sets its order.
   const o=(el,n)=>{if(el)el.style.setProperty("--o",n);return el};
-  // The Dungeon Passport sits right under the gear, open on phones too (Clark, 26 Dec 2026: it was too far down); Levelling and Journey are one "Their story" card.
+  // The Dungeon Passport leads the lower half, open on phones too; Levelling and Journey are one "Their story" card.
   // The card itself opens from the "Show card" button by their name.
-  // On computers the trophies are in the narrow column, so both columns end near each other. Stats fold under the gear.
+  // Stats fold under the gear.
   const wide=!matchMedia("(max-width:900px)").matches;
   const C={gear:gearCard(m),story:(()=>{const lv=levelCard(m),at60=(+m.level||1)>=60&&lv&&lv.querySelector(".lv-chart"),c=mergeCards(owns(m)?"Your Story":"Their Story","story-h",[at60?null:lv,journeyCard]);
       // At 60 the climb is history, so its graph is one line at the foot.
@@ -9280,17 +9282,24 @@ function viewChar(coll,id){
   if(!wide){const profs=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]),tro=m.isAlt?0:trophiesOf(m).filter(x=>x.g!=="Ex").length,trees=(ar.talents||[]).map(x=>+x.points||0);
     foldCard(C.tal,"tal",trees.some(Boolean)?trees.join(" / "):"");foldCard(C.profs,"profs",profs.map(([p,v])=>p+" "+v).join(" · "));
     foldCard(C.story,"story",jdays.length?"Levels, raids and loot":"");foldCard(C.troph,"troph",tro?tro+(tro===1?" trophy":" trophies"):"")}
-  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.pass,2),o(C.raid,2),o(C.profs,4)),
-    h("div",{class:"col col-side"},o(C.tal,3),o(C.story,5),o(C.troph,6)),
-    h("div",{class:"col col-wide"})];
+  // Two halves (Clark, 29 Dec 2026): what people look up (gear, talents, professions, raids) on top, and the rest under "More about".
+  // On computers the lower half fills its wide column first, so someone without a passport (an alt) has no hole there.
+  const low=[["pass",7],["story",8],["troph",9]].filter(([k])=>C[k]).map(([k,n])=>o(C[k],n)),first=low.shift();
+  if(C.pass&&wide)low.reverse();
+  // No gear yet: professions take its place beside the talents.
+  const bare=wide&&!C.gear&&C.tal;
+  const cells=[h("div",{class:"col col-main"},o(C.gear,1),bare?o(C.profs,3):null),h("div",{class:"col col-side"},o(C.tal,2),bare?null:o(C.profs,3)),
+    h("div",{class:"col col-wide"},o(C.raid,4)),
+    first||C.spells?h("div",{class:"ch-half",style:"--o:6"},h("h2",{},"More about "+nameOf(m).split(" ")[0])):null,
+    h("div",{class:"col col-main"},first),h("div",{class:"col col-side"},low),h("div",{class:"col col-wide"})];
   // The spellbook starts as a small closed book (Clark, 29 Dec 2026: he liked it closed better than gone). On computers it sits
-  // at the foot of the narrow column, and opens across the page under both.
-  if(C.spells){o(C.spells,11);const put=on=>cells[on||!wide?2:1].append(C.spells);
+  // at the foot of the lower half's narrow column, and opens across the page under both.
+  if(C.spells){o(C.spells,11);const put=on=>cells[on||!wide||!first?6:5].append(C.spells);
     foldCard(C.spells,"spells",(C.spells.querySelector(".spread .small")||{}).textContent||"",put);
     C.spells.classList.add("bk-shut");C.spells.querySelector(".ch-fold").prepend(h("span",{class:"bk-cov","aria-hidden":"true"}));
     C.spells.querySelector(".ch-less").textContent="Close the book";put(!!(S.ui.chOpen||{}).spells)}
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
-  const jumps=[["gear","Gear"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["pass","Passport"],["troph","Trophies"],["spells","Spellbook"]]
+  const jumps=[["gear","Gear"],["tal","Talents"],["profs","Professions"],["raid","Raids"],["pass","Passport"],["story","Story"],["troph","Trophies"],["spells","Spellbook"]]
     .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l]});
   // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
   // The pills follow the page as it's laid out on this screen: top to bottom (two columns on a computer, one on a
@@ -9311,14 +9320,6 @@ function viewChar(coll,id){
       if(!cur&&scrollY<200)nav.scrollTo({left:0})};
     S.tabSpy()};
   const goTo=(k,smooth)=>{S.tabPin={id:m.id,k};if(S.tabSpy)S.tabSpy();const el=document.getElementById("sec-"+k);if(el&&el.openFold)el.openFold();if(el)el.scrollIntoView({behavior:smooth&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto",block:"start"})};
-  // Computers: once the page is drawn, Professions and then Raid logs move to the narrow column, each only if that
-  // brings the two columns closer to the same height (moved back if not).
-  requestAnimationFrame(()=>{if(matchMedia("(max-width:900px)").matches)return;const[mc,sc]=cells;if(!mc.isConnected)return;
-    // An open spellbook counts as if it were closed, so opening it never moves the other cards.
-    const gap=()=>Math.abs(mc.offsetHeight-sc.offsetHeight-(C.spells&&C.spells.parentNode!==sc?110:0));
-    for(const k of["profs","raid"]){const el=C[k];if(!el||el.parentNode!==mc)continue;const before=gap(),at=el.nextSibling;
-      sc.append(el);if(gap()>=before)mc.insertBefore(el,at)}
-    if(C.spells&&C.spells.parentNode===sc)sc.append(C.spells)});
   // The room the spellbook has taken stays taken while you're on this page, so a shorter tab at the foot of it doesn't pull
   // the screen up.
   const sbw=C.spells&&C.spells.querySelector(".sb-bookwrap"),sbk=m.id+"|"+innerWidth,sbh=viewChar.sbH&&viewChar.sbH.k===sbk?viewChar.sbH.h:0;
@@ -9358,7 +9359,7 @@ function reachList(m){const mine=wclBd(m),heal=wclHealer(mine),k=heal?"hps":"dps
     const up=me[2]>3?rows[2]:rows.filter(r=>r[1]>v).pop(),gap=up[1]-v,r=gap/near(up[1]);if(r<=1)out.push({r,gap,unit:unit(gap),place:up[2],who:rows.filter(x=>x[1]===up[1]),v:up[1],mine:v,on,...go})};
   const tenth=v=>v/10,ps=()=>k,s=(a,b)=>n=>n===1?a:b;
   if(mine){for(const b of Object.keys(mine.bosses))add(x=>{const w=wclBd(x);return w&&wclHealer(w)===heal&&w.bosses[b]&&w.bosses[b][k]||null},tenth,ps,"on "+b,{href:bossHref(b)});
-    add(x=>WCL_BOARDS[heal?1:0][3](x,"all"),tenth,ps,"for best "+k+" on any boss",{ui:{wclBoard:k,wclRange:"all"}})}
+    add(x=>WCL_BOARDS[heal?1:0][3](x,"all"),tenth,ps,"for best "+k+" on any boss",{href:"#raids/logs",ui:{wclBoard:k,wclRange:"all"}})}
   const rec=n=>REC_BOARDS.find(b=>b[0]===n)[2];
   add(rec("hk"),tenth,s("kill","kills"),"for honourable kills",{ui:{recBoard:"hk"}});
   add(rec("dungeons"),()=>2,s("dungeon","dungeons"),"for dungeons stamped",{ui:{recBoard:"dungeons"}});
@@ -9371,7 +9372,7 @@ function reachLine(m){if(m.isAlt||memberState(m)==="former")return null;
   // The logs can land after the page does, so a level 60's line keeps its room until they're in.
   const wait=S.wcl===undefined&&(+m.level||1)>=60,l=wait?[]:reachList(m).slice(0,smallScreen()?2:3);if(!l.length&&!wait)return null;
   return h("section",{class:"reach"+(wait?" wait":""),"aria-labelledby":wait?null:"reach-h"},wait?null:[h("h2",{class:"wk-eb",id:"reach-h"},"Records within reach"),
-    h("ul",{},l.map(x=>h("li",{},h("a",{title:reachWho(m,x),href:x.href||"#records",onclick:()=>{if(x.ui)Object.assign(S.ui,x.ui);S.fromRaids=false}},
+    h("ul",{},l.map(x=>h("li",{},h("a",{title:reachWho(m,x),href:x.href||"#records",onclick:()=>{if(x.ui)Object.assign(S.ui,x.ui);S.fromRaids=false;S.rdJump=null}},
       h("span",{},h("b",{},fmtN(x.gap)+" "+x.unit)," off "+reachPlace(x.place)+" "+x.on)))))])}
 // The trophy shelf: everything they've earned in one row of seals: titles (now and before), Hall of Firsts entries,
 // level 60, dungeon milestones, 300 in a profession, an epic, and their time in the guild.
