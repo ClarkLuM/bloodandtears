@@ -576,7 +576,7 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
   .ap-v{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;padding:.125rem .5rem}}
 @media (prefers-reduced-motion:reduce){.ap-card{transition:none}}
 /* Records (19 Dec 2026): the Podium sits in the right column beside the Leaderboards, so on computers it shows the top three; the rest are in Every title. */
-@media (min-width:761px){.rec-right .ap-p.rk4,.rec-right .ap-p.rk5{display:none}.rec-right .ap-row{grid-auto-columns:minmax(0,14rem)}}
+@media (min-width:761px){.rec-top .ap-p.rk4,.rec-top .ap-p.rk5{display:none}.rec-top .ap-row{grid-auto-columns:minmax(0,14rem)}}
 .wf{font-size:var(--fs-caption);line-height:1.125rem;color:var(--ter)}.wf>summary{cursor:pointer;width:fit-content;list-style:none;display:inline-flex;align-items:center;gap:.25rem;min-height:1.5rem;color:var(--sec)}
 .qt{display:inline-block;margin-left:.5rem;vertical-align:.125rem}
 .qt-q{display:inline-grid;place-items:center;width:1.125rem;height:1.125rem;padding:0;border-radius:50%;border:1px solid var(--sep);background:transparent;color:var(--ter);font:700 var(--fs-micro)/1 var(--body);cursor:pointer}
@@ -611,6 +611,7 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .ch-card.tilt::after{opacity:1}
 .ch-card-art{position:relative;display:block;height:11rem;border-radius:var(--r-lg);overflow:hidden;background:var(--frame-sunken) center/cover}
 .ch-card-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform:scale(1.35)}
+.ch-card-art .ch-card-ini img.cls-face{position:static;transform:none}
 .ch-card-art img.ch-card-face{transform:none;object-position:50% 30%}
 .ch-card-ini{position:absolute;inset:0;display:grid;place-items:center;font:600 var(--fs-display-s)/1 var(--display);color:var(--sec)}
 .ch-card-lv{position:absolute;top:.5rem;right:.5rem;min-width:1.75rem;height:1.75rem;padding:0 .25rem;border-radius:var(--r-pill);display:grid;place-items:center;font-weight:700;font-size:var(--fs-small);color:var(--c-ch-2);background:linear-gradient(135deg,var(--t2),var(--t1));box-shadow:0 0 0 2px var(--c-ch-1)}
@@ -2893,7 +2894,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 /* No armory picture: the class crest in the ring instead of initials. */
 .cls-face{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
 .r-av .cls-face{border-radius:50%;transform:scale(1.08)}
-.ch-card-ini .cls-face{width:4.5rem;height:4.5rem;border-radius:50%;box-shadow:0 0 0 2px var(--cc),0 0 24px color-mix(in srgb,var(--cc) 45%,transparent)}
+.ch-card-art .ch-card-ini .cls-face{width:4.5rem;height:4.5rem;border-radius:50%;box-shadow:0 0 0 2px var(--cc),0 0 24px color-mix(in srgb,var(--cc) 45%,transparent)}
 /* Empty gear slot whose in-game slot picture can't load: a faint diamond, not a squeezed word (the slot's name is
    already written beside it). */
 .gslot.empty>span{font-size:0;width:.5rem;height:.5rem;border:1px solid currentColor;transform:rotate(45deg);opacity:.6}
@@ -3980,7 +3981,13 @@ const seenOf=m=>{const a=m&&m.armory&&m.armory.updated||"",b=(scribeOf(m)||{}).l
 // Blizzard's generic race (and class) pictures, for characters whose own picture is missing or won't load.
 const raceSlug=r=>String(r||"").toLowerCase().replace(/[^a-z]/g,"");
 const genderOf=m=>String(m&&(m.armory&&m.armory.gender||m.gender)||"male").toLowerCase()==="female"?"female":"male";
-const genericFg=m=>safePic(m.armory&&m.armory.fallbackFg)||(m.race?safePic(`https://render.worldofwarcraft.com/shadow/profile-raw/${raceSlug(m.race)}-${genderOf(m)}.png`):"");
+// Someone the armory hasn't drawn yet (it starts at level 10) gets a stand-in: their race's outline, lit in gold.
+// Made by tools/stand-in; head is the close-up the Roster rows use.
+const STAND=new Set(["orc","troll","tauren","undead","skyborne"]);
+// Only the armory knows if a character is male or female, so the women it hasn't seen yet are listed here (Frangi Pani, from Clark).
+const STAND_F=new Set(["Fn80GsUcXyDeeF9aAq4B"]);
+const standIn=(m,head)=>{const r=raceSlug(m&&m.race).replace(/^windshaper/,""),a=m&&m.armory||{};return STAND.has(r)?`art/stand/${r}-${!a.gender&&STAND_F.has(m.id)?"female":genderOf(m)}${head?"-face":""}.webp`:""};
+const genericFg=m=>standIn(m)||safePic(m.armory&&m.armory.fallbackFg)||(m.race?safePic(`https://render.worldofwarcraft.com/shadow/profile-raw/${raceSlug(m.race)}-${genderOf(m)}.png`):"");
 // The class hall from the armory: a scene with nobody standing in it. Used behind the character page.
 const CLASS_BG=new Set(["warrior","paladin","hunter","rogue","priest","shaman","mage","warlock","druid"]);
 const classBg=m=>{const c=raceSlug(m.cls||"");return CLASS_BG.has(c)?`https://render.worldofwarcraft.com/profile-backgrounds/v2/armory_bg_class_${c}.jpg`:""};
@@ -3989,7 +3996,8 @@ const classBg=m=>{const c=raceSlug(m.cls||"");return CLASS_BG.has(c)?`https://re
 const SCENES=new Set(["class-warrior","class-paladin","class-hunter","class-rogue","class-priest","class-shaman","class-mage","class-warlock","class-druid","race-tauren","race-troll","race-orc","race-undead","race-skyborne"]);
 const smallScreen=()=>matchMedia("(max-width:760px)").matches;
 const scene=(u,small=smallScreen())=>{const x=/armory_bg_((?:class|race)_[a-z]+)\.jpg/.exec(u||""),n=x&&x[1].replace("_","-");return n&&SCENES.has(n)?`art/halls/${n}${small?"-sm":""}.webp`:u};
-const genericBg=m=>safePic(m.armory&&m.armory.fallbackBg)||(m.race&&m.cls?safePic(`https://render.worldofwarcraft.com/shadow/profile-background/${raceSlug(m.cls)}-${raceSlug(m.race)}-${genderOf(m)}.jpg`):"");
+// With no armory yet, the empty class hall: Blizzard's own backdrop has a black figure in it, which would show behind the stand-in.
+const genericBg=m=>safePic(m.armory&&m.armory.fallbackBg)||scene(classBg(m))||(m.race&&m.cls?safePic(`https://render.worldofwarcraft.com/shadow/profile-background/${raceSlug(m.cls)}-${raceSlug(m.race)}-${genderOf(m)}.jpg`):"");
 // If a picture fails to load, try the generic one, then give up quietly.
 const picFallback=alt=>e=>{const im=e.target;if(alt&&im.src!==alt&&!im.dataset.fb){im.dataset.fb="1";im.src=alt}else im.remove()};
 // Small copies of the armory pictures, made at each deploy (tools/thumbs): about 50 KB instead of 470 KB. A copy is
@@ -4152,6 +4160,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-29","Guild kills are guild kills","Raid Progress and the Boss down news now only count nights with at least five guildies. Pugs still show under Recent Raids and on your own page.","#raids"],
   ["2026-12-27","See who's standing with you","A coming raid now shows everyone who's signed up standing in the raid's picture, by role, with how many you still need.","#raids","barrow"],
   ["2026-12-27","Guild History, person by person","Each guildie shows once a day, with their dings, kills and loot under their name. Records and search have faces now too.","#history"],
   ["2026-12-27","Every boss and its drops","Open a dungeon to see its bosses in order, with what each one drops. Point at an item, or tap it, for its details.","#lfg","deadmines"],
@@ -4611,9 +4620,9 @@ function rosterDetail(m){
 const HOVER=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){return false}})();
 // The character for a Roster row: a head-and-shoulders picture the deploy cuts out of their armory picture, with the
 // face in the middle (tools/thumbs/face.mjs). Anyone without one keeps their square portrait. One that's a little behind
-// their latest gear is fine at this size.
+// their latest gear is fine at this size. Not on the armory at all: the stand-in for their race.
 function rowFig(m){const t=THUMBS&&THUMBS[(m.isAlt?"alts/":"members/")+m.id];
-  return t&&/^[\w-]+\.webp$/.test(t.p||"")?"thumbs/"+t.p+"?v="+(Math.floor((Date.parse(t.u)||0)/1000)):""}
+  return t&&/^[\w-]+\.webp$/.test(t.p||"")?"thumbs/"+t.p+"?v="+(Math.floor((Date.parse(t.u)||0)/1000)):charPic(m,"avatar")||charPic(m,"render")?"":standIn(m,true)}
 // Their armory backdrop goes by race, so four small copies cover the guild (the armory's own are about 500 KB each).
 // Each row shows a different part of it, always the same part for the same person.
 function viewRoster(){
@@ -5060,10 +5069,14 @@ function passBook(m,by,stamps,sets){
   const step=one?1:2,last=Math.ceil(sheets.length/step)-1,still=reducedMotion();
   const pages=sheets.map((s,i)=>h("div",{class:"pp-page "+(s.cls||"")+(one||i%2?" R":" L")},s.kids,h("span",{class:"pp-n","aria-hidden":"true"},"\u2014 "+(i+1)+" \u2014")));
   // Opens at a stamp this device hasn't seen yet, else where they're up to: the first dungeon right for their level that
-  // isn't stamped, else their last one.
+  // isn't stamped, else their fullest pages.
   const start=()=>{const fresh=sheets.findIndex((s,i)=>pages[i].querySelector(".pstamp.wait"));if(fresh>=0)return Math.floor(fresh/step);
-    const lv=+m.level||1,want=DG_ORDER.findIndex(([n,r])=>{const[lo,hi]=String(r).split(/[\u2013-]/).map(Number);return !by.has(n)&&!DG_ALLIANCE.includes(n)&&lv>=lo-3&&lv<=(hi||lo)}),done=DG_ORDER.map(d=>by.has(d[0])).lastIndexOf(true);
-    return Math.floor((1+Math.floor(Math.max(0,want>=0?want:done)/PASS_PER_PAGE))/step)};
+    const lv=+m.level||1,want=DG_ORDER.findIndex(([n,r])=>{const[lo,hi]=String(r).split(/[\u2013-]/).map(Number);return !by.has(n)&&!DG_ALLIANCE.includes(n)&&lv>=lo-3&&lv<=(hi||lo)}),at=i=>Math.floor((1+Math.floor(i/PASS_PER_PAGE))/step);
+    if(want>=0)return at(want);
+    // Nothing left for their level: the opening with the most stamps on it (the later one if it's a tie). The very last
+    // dungeon used to win, which on a finished passport is the half-empty end of the book.
+    const n=new Map();DG_ORDER.forEach(([d],i)=>{if(by.has(d))n.set(at(i),(n.get(at(i))||0)+1)});
+    return[...n].sort((a,b)=>b[1]-a[1]||b[0]-a[0]).map(x=>x[0])[0]??at(0)};
   // Where it's open to, in pages, so turning a phone sideways keeps your place. -1 is shut.
   let cur=bkAt.has(m.id)?bkAt.get(m.id):still?start()*step:-1;cur=cur<0?-1:Math.min(last,Math.floor(cur/step));
   const cover=h("button",{type:"button",class:"bk-cover","aria-label":"Open "+nameOf(m)+"'s passport",onclick:()=>go(start())},h("span",{class:"bk-k"},"Blood and Tears"),h("img",{src:"logo.svg",alt:"",width:"140",height:"140"}),h("b",{},"Passport"),h("span",{},nameOf(m)));
@@ -7083,6 +7096,8 @@ const menuMq=matchMedia("(min-width:1000px) and (min-height:500px)"),menuH=()=>{
 // Runs once the redraw is on the page but before it's shown, so nothing jumps for a frame each time new data arrives.
 const beforePaint=f=>queueMicrotask(f);
 const stayInView=c=>{c.style.cssText="position:sticky;align-self:start;top:"+Math.min(menuH()+16,innerHeight-c.offsetHeight-24)+"px"};
+// Records in one column, drawn again when the screen crosses that width.
+const recOne=matchMedia("(max-width:960px)");recOne.addEventListener("change",()=>{if(typeof schedule==="function")schedule()});
 function viewRecords(){
   return[pageHead("records"),
     // The way in to Professions, which has no tab of its own.
@@ -7091,13 +7106,14 @@ function viewRecords(){
     // then Raid Recaps, Title history and the page links.
     // The page order matches what you see, so keyboards and screen readers go the same way.
     // Leaderboards get pressed the most (card counts, 19 Dec 2026), so they lead the page and the Podium heads the right column.
+    // In one column (phones), the Podium goes above them: it's the part worth seeing first, and it sat a long scroll down (29 Dec 2026).
     // Computers: once drawn, This Week moves under Raid Recaps in the right column, only if that evens the columns.
-    (()=>{const race=raceCard(),left=h("div",{class:"rec-left"},recBoards(),wclBoards(),race),right=h("div",{class:"rec-right"},podiumCard(),ourGuild(),raidRecaps(),titleHistory());
-      if(race)beforePaint(()=>{if(matchMedia("(max-width:960px)").matches||!left.isConnected||race.parentNode!==left)return;
+    (()=>{const one=recOne.matches,race=raceCard(),left=h("div",{class:"rec-left"},one?podiumCard():null,recBoards(),wclBoards(),race),right=h("div",{class:"rec-right"},one?null:podiumCard(),ourGuild(),raidRecaps(),titleHistory());
+      if(race)beforePaint(()=>{if(recOne.matches||!left.isConnected||race.parentNode!==left)return;
         const before=Math.abs(left.offsetHeight-right.offsetHeight),rc=right.querySelector(":scope>.rrc-card"),at=rc?rc.nextSibling:right.firstChild;
         right.insertBefore(race,at);if(Math.abs(left.offsetHeight-right.offsetHeight)>=before)left.append(race)});
       // Whatever's left over: the shorter column stays in view while the longer one scrolls, so there's no empty stretch.
-      beforePaint(()=>{if(!left.isConnected||matchMedia("(max-width:960px)").matches)return;
+      beforePaint(()=>{if(!left.isConnected||recOne.matches)return;
         const c=left.offsetHeight<right.offsetHeight?left:right;stayInView(c)});
       return h("div",{class:"rec-top rec-a"},left,right)})(),
     h("p",{class:"small ter"},"Current guild members only. Numbers are from each character's last sync.")]}
@@ -7878,10 +7894,20 @@ function wclStatsOf(reps){const st=new Map();
         // Every kill, for "getting better": their number each time, oldest first once sorted.
         (b[kind+"H"]||(b[kind+"H"]=[])).push({t:r.start,v:ps})})}}
   return st}
+// A raid night is the guild's when at least this many guildies were there, going by its logs and the scribe's note
+// together. Smaller nights still show under Recent Raids and on each person's own page.
+const GUILD_NIGHT=5;
+let _wg=null,_wgM=null;
+function wclGuild(){const k=[wclReports(),...wclKey()];if(_wgM&&wclSame(_wgM,k))return _wg;
+  const notes=scribeRaids();_wgM=k;
+  return _wg=wclNights().filter(([d,rs])=>{const ids=logIds(rs);for(const n of notes)if(n.day===d&&zoneKey(n.zone)===zoneKey(rs[0].zone))for(const id of n.ids||[])ids.add(id);
+    return ids.size>=GUILD_NIGHT}).flatMap(x=>x[1])}
 // How far the guild has got in a raid, from the logs: bosses killed, out of the raid's bosses when the logs list them.
 // Going in isn't clearing it (Clark, 13 Dec 2026): it only counts as cleared once every boss is down.
-function wclBosses(raid){const rs=wclReports().filter(r=>zoneKey(r.zone)===zoneKey(raid)),down=new Set(),all=new Set();
-  for(const r of rs){for(const b of r.bosses||[])all.add(b);for(const f of r.fights||[])if(f.kill)down.add(f.boss)}
+// Only guild nights count: a pug one guildie went to isn't the guild killing the boss (Clark, 29 Dec 2026).
+function wclBosses(raid){const here=r=>zoneKey(r.zone)===zoneKey(raid),down=new Set(),all=new Set();
+  for(const r of wclReports().filter(here))for(const b of r.bosses||[])all.add(b);
+  for(const r of wclGuild().filter(here))for(const f of r.fights||[])if(f.kill)down.add(f.boss)
   return{down:down.size,total:all.size,cleared:all.size>0&&[...all].every(b=>down.has(b))}}
 // Warcraft Logs' parse colours: grey, green, blue, purple, orange, pink at 99, gold at 100.
 const parseCol=p=>p>=100?"#e5cc80":p>=99?"#e268a8":p>=95?"#ff8000":p>=75?"#a335ee":p>=50?"#0070ff":p>=25?"#1eff00":"#9d9d9d";
@@ -7889,7 +7915,7 @@ const parseTag=(p,title)=>p==null?null:h("span",{class:"parse",style:"--pc:"+par
 // Pull number for a fight: how many times that boss had been pulled in the log, this one included.
 const pullNo=(r,f)=>(r.fights||[]).filter(x=>x.boss===f.boss&&x.id<=f.id).length;
 // A boss's kill time each raid night (the quickest that night), oldest first: [[Perth day, ms]].
-function wclKillTimes(boss){const by=new Map();for(const r of wclReports())for(const f of r.fights||[])if(f.kill&&f.ms&&f.boss===boss){const d=perthDay(r.start);if(!by.has(d)||f.ms<by.get(d))by.set(d,f.ms)}
+function wclKillTimes(boss){const by=new Map();for(const r of wclGuild())for(const f of r.fights||[])if(f.kill&&f.ms&&f.boss===boss){const d=perthDay(r.start);if(!by.has(d)||f.ms<by.get(d))by.set(d,f.ms)}
   return[...by.entries()].sort((a,b)=>a[0]<b[0]?-1:1)}
 // A small line of kill times, the last eight nights. Faster sits higher, so a line going up is the guild getting quicker.
 function killSpark(tr){tr=tr.slice(-8);if(tr.length<2)return h("span",{class:"kt-spark"});const W=72,H=22,lo=Math.min(...tr.map(x=>x[1])),hi=Math.max(...tr.map(x=>x[1])),sp=Math.max(1,hi-lo);
@@ -7898,17 +7924,18 @@ function killSpark(tr){tr=tr.slice(-8);if(tr.length<2)return h("span",{class:"kt
   box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true"><polyline fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round" points="'+tr.map(([,ms],i)=>X(i).toFixed(1)+","+Y(ms).toFixed(1)).join(" ")+'"/>'+
     tr.map(([d,ms],i)=>'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(ms).toFixed(1)+'" r="'+(i===tr.length-1?2.75:1.75)+'" fill="currentColor"><title>'+day(d)+': '+mss(ms)+'</title></circle>').join("")+'</svg>';
   return box}
-// The fastest kill of each boss across every log.
-function wclFastest(){const best=new Map();for(const r of wclReports())for(const f of r.fights||[])if(f.kill&&f.ms&&(!best.has(f.boss)||f.ms<best.get(f.boss).ms))best.set(f.boss,{ms:f.ms,r,f});
+// The fastest kill of each boss across every guild night.
+function wclFastest(){const best=new Map();for(const r of wclGuild())for(const f of r.fights||[])if(f.kill&&f.ms&&(!best.has(f.boss)||f.ms<best.get(f.boss).ms))best.set(f.boss,{ms:f.ms,r,f});
   return[...best.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
 // Fastest kills split by raid (Clark, 21 Dec 2026): raids in RAIDS order, bosses in the order the logs list them.
 function wclFastestByRaid(){const g=new Map();for(const e of wclFastest()){const R=knownRaid(e[1].r.zone),k=R?R[0]:e[1].r.zone||"Other";(g.get(k)||g.set(k,[]).get(k)).push(e)}
   const ri=k=>{const i=RAIDS.findIndex(r=>r[0]===k);return i<0?99:i},bi=([b,x])=>{const i=(x.r.bosses||[]).indexOf(b);return i<0?99:i};
   return[...g.entries()].sort((a,b)=>ri(a[0])-ri(b[0])).map(([k,l])=>[k,l.sort((a,b)=>bi(a)-bi(b)||a[0].localeCompare(b[0]))])}
-// Raid moments for the news strip and the Guild Feed: each boss's first kill, and any guildie's parse of 95 or more.
-function wclEvents(){const out=[],firstKill=new Map();
+// Raid moments for the news strip and the Guild Feed: the guild's first kill of each boss, and any
+// guildie's parse of 95 or more (pugs too).
+function wclEvents(){const out=[],firstKill=new Map(),guild=new Set(wclGuild());
   for(const r of wclReports().slice().sort((a,b)=>a.start-b.start))for(const f of r.fights||[]){if(!f.kill)continue;
-    if(!firstKill.has(f.boss)){firstKill.set(f.boss,1);out.push({t:r.end||r.start,k:"first",boss:f.boss,r})}
+    if(guild.has(r)&&!firstKill.has(f.boss)){firstKill.set(f.boss,1);out.push({t:r.end||r.start,k:"first",boss:f.boss,r})}
     for(const[n,p]of f.parse||[]){const m=wclMember(r,n);if(m&&p>=95)out.push({t:r.end||r.start,k:"parse",boss:f.boss,m,p,r})}}
   for(const[,rs]of wclNights()){const v=wclMvp(rs);if(v)out.push({t:Math.max(...rs.map(r=>r.end||r.start)),k:"mvp",m:v.m,p:v.p,n:v.n,r:rs[0]})}
   return out}
@@ -8513,18 +8540,18 @@ function raidOpening(first){
     // Not counted yet: their place is kept, so the words above don't move when the numbers land.
     first?h("p",{class:"ph-figs",style:"visibility:hidden"},["Raids run","Bosses down","Raiders"].map(x=>h("span",{},h("b",{},"0")," "+x))):raidNumbers())}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
-  const ppl=new Set(past.flatMap(r=>r.ids)),kills=wclReports().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
+  const ppl=new Set(past.flatMap(r=>r.ids)),runs=past.filter(r=>r.n>=GUILD_NIGHT).length,kills=wclGuild().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
   const bs=RAIDS.map(([n])=>wclBosses(n)),down=bs.reduce((n,b)=>n+b.down,0),total=bs.reduce((n,b)=>n+b.total,0);
   const cell=(v,l,t)=>h("span",{title:t||null},h("b",{},String(v))," "+l);
   return h("p",{class:"ph-figs",role:"group","aria-label":"The guild's raiding so far"},
-    cell(past.length,past.length===1?"Raid run":"Raids run"),
+    cell(runs,runs===1?"Raid run":"Raids run","Raids with at least "+GUILD_NIGHT+" guildies"),
     cell(down+(total>down?" of "+total:""),"Bosses down","Different raid bosses the guild has killed, from Warcraft Logs"),
     cell(ppl.size,ppl.size===1?"Raider":"Raiders","Guildies who've been on at least one raid"),
     cell(kills,kills===1?"Boss kill":"Boss kills","Every boss kill in the guild's logs, repeats included"))}
-function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids();
+function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids().filter(r=>r.n>=GUILD_NIGHT);
   const firstIn=name=>past.filter(r=>zoneKey(r.name)===zoneKey(name)).sort((a,b)=>a.t-b.t)[0];
   // The night the last boss of a raid first went down (when every boss in its logs had been killed by then).
-  const clearDay=name=>{const rs=wclReports().filter(r=>zoneKey(r.zone)===zoneKey(name)).sort((a,b)=>a.start-b.start),all=new Set(),down=new Set();
+  const clearDay=name=>{const rs=wclGuild().filter(r=>zoneKey(r.zone)===zoneKey(name)).sort((a,b)=>a.start-b.start),all=new Set(),down=new Set();
     for(const r of rs)for(const b of r.bosses||[])all.add(b);
     for(const r of rs){for(const f of r.fights||[])if(f.kill)down.add(f.boss);if(all.size&&[...all].every(b=>down.has(b)))return perthDay(r.start)}return null};
   const started=RAIDS.filter(([n])=>firstIn(n)).length;
@@ -8536,7 +8563,7 @@ function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids
       return h(f&&f.href?"a":"div",{class:"rp-t"+(f?"":" todo"),href:f&&f.href||null,style:art?`--art:url("${art}")`:null},tag,h("b",{},name),
         b.total?h("span",{class:"rp-seals"+(b.total>10?" many":b.total===1?" one":""),role:"img","aria-label":b.down+" of "+b.total+" bosses down"},Array.from({length:b.total},(_,i)=>bossSeal(i<b.down?{}:null,name+i))):null,
         h("span",{class:"rp-s"},line))})),
-    all.length||wclReports().length?h("p",{class:"small ter fn",style:"margin:0"},"From the guild scribe's raid notes and Warcraft Logs. Each boss the guild has killed gets a wax seal; Cleared means every boss is down."):null)}
+    all.length||wclReports().length?h("p",{class:"small ter fn",style:"margin:0"},"From the guild scribe's raid notes and Warcraft Logs. Each boss the guild has killed gets a wax seal; Cleared means every boss is down. A night counts for the guild with at least "+GUILD_NIGHT+" guildies there; smaller groups still count on your own page."):null)}
 function recentRaids(){const past=pastRaids();if(!past.length)return null;
   const more=!!S.ui.rrAll,list=past.slice(0,more?12:3);
   const att=new Map();for(const r of past)for(const id of r.ids)att.set(id,(att.get(id)||0)+1);
@@ -9140,7 +9167,7 @@ function viewChar(coll,id){
   const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"btn ghost sm cal-back back-link"},"‹ Back to roster"),mineSwitch(m)),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
-        (()=>{const t=tierOf(+m.level||1),bg=scene(genericBg(m)),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?heroPic(m):"";
+        (()=>{const t=tierOf(+m.level||1),bg=scene(genericBg(m)),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?heroPic(m):av?"":standIn(m);
           const c=h("span",{class:"ch-card",style:`--cc:${cc};--t1:${t[2][0]};--t2:${t[2][1]}`,"aria-hidden":"true"},
             h("span",{class:"ch-card-art",style:bg?`background-image:url("${bg}")`:""},src?fadeImg({src,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))})
               :av?fadeImg({class:"ch-card-face",src:av,alt:"",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(h("span",{class:"ch-card-ini"},classFace(m,ini)))}):h("span",{class:"ch-card-ini"},classFace(m,ini))),
