@@ -9,7 +9,9 @@ stat is worth), plain items also get:
   next  the best of the rest, in order
 Where other pieces score clearly higher than the pick, the list's authors were weighing the whole set (hit caps and so on), so
 the weights can't call a tie there. Those slots get "also" (just as strong by stats) instead of ties, and nothing at all when it's most of the pool.
-Trinkets, weapons, items with a special effect and picks worn for a set bonus get neither: stats alone can't judge them.
+Trinkets, weapons, items with a special effect and picks worn for a set bonus can't be judged by stats alone, so those slots get
+"o" instead: the four best other pieces by plain stats and weapon damage, leaving out effects, set bonuses and weapon speed.
+Specs without published weights get "u" in every slot: four good pieces in NO order, found with a similar spec's weights (LIKE).
 The guild is Horde, so Alliance-only picks are swapped for the Horde copy with the same stats, or left out.
 """
 import json, re, sys
@@ -29,8 +31,8 @@ RAIDS = {"The Barrow Deeps": "Barrow Deeps", "Hyjal Summit": "Hyjal Summit", "On
 PROF = {1: "Alchemy", 2: "Blacksmithing", 3: "Enchanting", 4: "Engineering", 5: "Herbalism", 7: "Jewelcrafting", 8: "Leatherworking", 9: "Mining", 10: "Skinning", 11: "Tailoring"}
 SLOTS = ["Head", "Neck", "Shoulder", "Back", "Chest", "Wrist", "Hands", "Waist", "Legs", "Feet", "Finger 1", "Finger 2", "Trinket 1", "Trinket 2", "Main hand", "Off hand", "Ranged"]
 KEYS = ["head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "finger1", "finger2", "trinket1", "trinket2", "main_hand", "off_hand", "ranged"]
-TYPE = {"Head": 1, "Neck": 2, "Shoulder": 3, "Back": 4, "Chest": 5, "Wrist": 6, "Hands": 7, "Waist": 8, "Legs": 9, "Feet": 10, "Finger 1": 11, "Finger 2": 11, "Ranged": 14}
-CLASS = {"Warrior": (1, 4, {1, 2, 3, 4}), "Paladin": (2, 4, set()), "Hunter": (3, 3, set()), "Rogue": (4, 2, {1, 2, 3, 4}), "Priest": (5, 1, {5}),
+TYPE = {"Head": 1, "Neck": 2, "Shoulder": 3, "Back": 4, "Chest": 5, "Wrist": 6, "Hands": 7, "Waist": 8, "Legs": 9, "Feet": 10, "Finger 1": 11, "Finger 2": 11, "Trinket 1": 12, "Trinket 2": 12, "Ranged": 14}
+CLASS = {"Warrior": (1, 4, {1, 2, 3, 4}), "Paladin": (2, 4, set()), "Hunter": (3, 3, {1, 2, 3}), "Rogue": (4, 2, {1, 2, 3, 4}), "Priest": (5, 1, {5}),
          "Shaman": (7, 3, set()), "Mage": (8, 1, {5}), "Warlock": (9, 1, {5}), "Druid": (11, 2, set())}
 
 # spec: (pre-raid set, raid set, stat weights as (file, constant) for each)
@@ -68,13 +70,24 @@ SPECS = {
 # Rogues: Clark, 29 Dec 2026. Mythic Sim ranks Behemoth Bones above Hand of Justice for all three specs.
 OURS = [("Rogue", "pre", 11815, 280065)]
 
+# Specs WoWSims has no weights for: whose to borrow for finding good pieces, and the damage school that counts for them too.
+SCHOOLS = ["StatArcaneDamage", "StatFireDamage", "StatFrostDamage", "StatHolyDamage", "StatNatureDamage", "StatShadowDamage"]
+LIKE = {"Mage|Arcane": ("Shaman|Elemental", "StatArcaneDamage"), "Mage|Fire": ("Shaman|Elemental", "StatFireDamage"), "Mage|Frost": ("Shaman|Elemental", "StatFrostDamage"),
+        "Warlock|Affliction": ("Priest|Shadow", "StatShadowDamage"), "Warlock|Demonology": ("Priest|Shadow", "StatShadowDamage"), "Warlock|Destruction": ("Priest|Shadow", "StatShadowDamage"),
+        "Paladin|Protection": ("Warrior|Protection", None)}
+
+# Idols, librams and totems have no stats, only an effect on one ability, so the others that suit each spec are picked by hand, in no order.
+RELICS = {"Paladin|Protection": [279247, 272435, 272434, 22401], "Paladin|Retribution": [272435, 272434, 249442, 22401], "Shaman|Elemental": [272433, 22395], "Shaman|Enhancement": [272433, 22395],
+          "Druid|Balance": [23197, 249441], "Druid|Feral Cat": [22397], "Druid|Feral Bear": [279251, 272428]}
+
 STAT = {}
 for name, num in re.findall(r"^\t(Stat\w+) = (\d+);", re.search(r"^enum Stat \{(.*?)^\}", (W / "proto/common.proto").read_text(), re.S | re.M)[1], re.M): STAT[name] = num
 
 def weights(ref):
     f, const = ref; t = (G / f).read_text(); i = re.search(r"^(?:export )?const " + const + r"\b", t, re.M).start()
     body = t[i:t.index("\n)", i)]
-    w = {STAT[k]: float(v) for k, v in re.findall(r"\[Stat\.(\w+)\]: (-?[\d.]+)", body)}
+    w = {k: float(v) for k, v in re.findall(r"\[PseudoStat\.PseudoStat(MainHandDps|OffHandDps|RangedDps)\]: (-?[\d.]+)", body)}
+    w |= {STAT[k]: float(v) for k, v in re.findall(r"\[Stat\.(\w+)\]: (-?[\d.]+)", body)}
     assert len(w) > 5, ref
     return w
 
@@ -127,16 +140,33 @@ def source(i):
     if k == "rep": return "", {5: "Friendly", 6: "Honored", 7: "Revered", 8: "Exalted"}.get(v["repLevel"], "Reputation") + " with " + re.sub("^The ", "the ", FACTION.get(v["repFactionId"], "a faction"))
     return "", "PvP reward"
 
-def pool(cls, slot, raid):
+# Weapon types each class with stat weights can use: 1 axe, 2 dagger, 3 fist, 4 mace, 6 polearm, 8 staff, 9 sword (5 is a held off hand, 7 a shield).
+ARMS = {"Warrior": {1, 2, 3, 4, 6, 8, 9}, "Paladin": {1, 4, 6, 9}, "Hunter": {1, 2, 3, 6, 8, 9}, "Rogue": {1, 2, 3, 4, 9}, "Priest": {2, 4, 8}, "Mage": {2, 8, 9}, "Warlock": {2, 8, 9}, "Shaman": {1, 2, 3, 4, 8}, "Druid": {2, 3, 4, 8}}
+def options(spec, slot, pick, raid):
+    """Anything that could go in the slot instead, special effects and all."""
+    cls = spec.split("|")[0]; p = IT[pick]; hand = slot in ("Main hand", "Off hand")
+    for x in db["items"] if hand else pool(cls, slot, raid, True):
+        if not hand: yield x; continue
+        if x.get("type") != 13 or x["phase"] != 1 or x["quality"] < 2 or x.get("reqLvl", 0) > 60 or not x.get("sources") or not horde(x["id"]) or x.get("randomSuffixOptions"): continue
+        if x.get("classAllowlist") and CLASS[cls][0] not in x["classAllowlist"] or not raid and source(x["id"])[0]: continue
+        if {next(iter(s)) for s in x["sources"] if side(s) != 1} <= {"pvp"}: continue
+        t, h = x.get("weaponType"), x.get("handType")
+        if p.get("weaponType") in (5, 7):
+            if t != p["weaponType"]: continue
+        elif t not in ARMS[cls] or spec == "Rogue|Assassination" and t != 2: continue
+        elif (h == 4) != (p.get("handType") == 4) or slot == "Main hand" and h == 3 or slot == "Off hand" and h == 1: continue
+        yield x
+
+def pool(cls, slot, raid, effects=False):
     cid, armor, ranged = CLASS[cls]
     for x in db["items"]:
-        if x.get("type") != TYPE[slot] or x["phase"] != 1 or x["quality"] < 2 or x.get("reqLvl", 0) > 60 or x.get("itemEffects") or not x.get("sources") or not horde(x["id"]): continue
+        if x.get("type") != TYPE[slot] or x["phase"] != 1 or x["quality"] < 2 or x.get("reqLvl", 0) > 60 or x.get("itemEffects") and not effects or not x.get("sources") or not horde(x["id"]): continue
         if x.get("randomSuffixOptions") or x.get("classAllowlist") and cid not in x["classAllowlist"]: continue
         if slot == "Ranged" and x.get("rangedWeaponType") not in ranged: continue
-        if slot not in ("Neck", "Back", "Finger 1", "Finger 2", "Ranged") and x.get("armorType", 0) > armor: continue
+        if slot not in ("Neck", "Back", "Finger 1", "Finger 2", "Trinket 1", "Trinket 2", "Ranged") and x.get("armorType", 0) > armor: continue
         ks = {next(iter(s)) for s in x["sources"] if side(s) != 1}
         if ks <= {"pvp"} or not raid and source(x["id"])[0]: continue
-        yield x["id"]
+        yield x if effects else x["id"]
 
 used, out, changed = set(), {}, {}
 for spec, (pre, raid, wts) in SPECS.items():
@@ -157,7 +187,7 @@ for spec, (pre, raid, wts) in SPECS.items():
                 continue
             if i != was and REPORT: print("  swapped", spec, k, IT[was]["name"], "->", IT[i]["name"])
             row = {"s": slot, "i": i}; x = IT[i]
-            if w and slot in TYPE and not x.get("itemEffects") and sets.count(x.get("setId") or -1) < 2 and not (slot == "Ranged" and not CLASS[cls][2]):
+            if w and slot in TYPE and "Trinket" not in slot and not x.get("itemEffects") and sets.count(x.get("setId") or -1) < 2 and not (slot == "Ranged" and (cls == "Hunter" or not CLASS[cls][2])):
                 rest, seen = [], {x["name"]}
                 for c in sorted((c for c in pool(cls, slot, k == "raid") if c not in picks), key=lambda c: (-val(c), c)):
                     if IT[c]["name"] not in seen and val(c) > 0: rest.append(c); seen.add(IT[c]["name"])
@@ -169,7 +199,21 @@ for spec, (pre, raid, wts) in SPECS.items():
                 if also: row["a"] = also
                 if ties: row["t"] = ties
                 if nxt: row["n"] = nxt
-            rows.append(row); used.update([i], row.get("t", []), row.get("n", []), row.get("a", []))
+            if not {"a", "t", "n"} & row.keys():
+                ww = w or weights(SPECS[LIKE[spec][0]][2][k == "raid"])
+                if not w and LIKE[spec][1]:
+                    ww = {q: v for q, v in ww.items() if q not in map(STAT.get, SCHOOLS)}; ww[STAT[LIKE[spec][1]]] = ww[STAT["StatSpellDamage"]]
+                # A tank paladin's weapon is for spell damage, which warriors have no use for.
+                if spec == "Paladin|Protection" and slot == "Main hand": ww = {STAT["StatSpellDamage"]: 1, STAT["StatStamina"]: .5}
+                dps = ww.get({"Off hand": "OffHandDps", "Main hand": "MainHandDps", "Ranged": "RangedDps"}.get(slot), 0) * (cls == "Hunter" or slot != "Ranged")
+                val2 = lambda y: sum(ww.get(q, 0) * v for q, v in stats(y["id"]).items()) + dps * y["scalingOptions"]["0"].get("unroundedDps", 0)
+                best, names = [], {IT[c]["name"] for c in picks if c}
+                for y in sorted(options(spec, slot, i, k == "raid"), key=lambda y: (-val2(y), y["id"])):
+                    if y["name"] not in names and val2(y) > 0: best.append(y["id"]); names.add(y["name"])
+                if best: row["o" if w else "u"] = best[:4] if w else sorted(best[:4], key=lambda c: IT[c]["name"])
+                if slot == "Ranged" and spec in RELICS: row["u"] = [c for c in RELICS[spec] if c != i]
+                if REPORT: print(f"  {spec} {k} {slot}: {x['name']} | {'options' if w else 'unranked'} {[(IT[c]['name'], round(val2(IT[c]))) for c in best[:4]]} (pick {round(val2(x))})")
+            rows.append(row); used.update([i], row.get("t", []), row.get("n", []), row.get("a", []), row.get("o", []), row.get("u", []))
         out[spec][k] = rows
 
 ICONS = json.loads((Path(__file__).parent / "icons.json").read_text())  # names WoWSims hasn't got yet, from Wowhead's item tooltips

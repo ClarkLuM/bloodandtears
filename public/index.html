@@ -9573,13 +9573,18 @@ function statsFold(m){const box=statsBox(m);if(!box)return null;
 
 /* ---------- Best in Slot (level 60s) ---------- */
 // WoWSims' pre-raid and raid lists for each spec (public/bis.json, built by tools/bis/build.py), ticked off against what
-// this character wears or has ever been seen wearing. t = tied with the pick, a = just as strong going by stats alone, n = next best.
+// this character wears or has ever been seen wearing. t = tied with the pick, a = just as strong going by stats alone, n = next best,
+// o = good options by stats for slots where effects or set bonuses matter too (weapons, trinkets, set pieces), u = good options in no order.
 let bisState="";
 function loadBis(){if(bisState)return;bisState="loading";
   fetch("bis.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{S.bis=d;bisState="ok";schedule()}).catch(()=>{bisState="failed";schedule()})}
 // WoWSims has no finished healer lists, so healers get a link to Wowhead's guide instead.
 const BIS_HEAL=["Priest|Holy","Priest|Discipline","Paladin|Holy","Druid|Restoration","Shaman|Restoration"];
 const bisSpec=m=>{const s=specOf(m);return m.cls+"|"+(m.cls==="Druid"&&/^Feral/.test(s)?(m.role==="Tank"?"Feral Bear":"Feral Cat"):s)};
+// Each spec's own page on Mythic Sim, which runs the fights and shows how close the runners-up are. Only a link: its terms don't
+// allow copying the lists.
+const BIS_SIM={"Warrior|Fury":"warrior","Hunter|Beast Mastery":"hunter","Hunter|Survival":"survival-hunter-melee","Druid|Feral Cat":"feral-druid","Druid|Feral Bear":"feral-bear-druid"};
+const bisSim=key=>"https://mythicsim.com/wow-forever/bis/"+(BIS_SIM[key]||key.toLowerCase().split("|").reverse().join("-"));
 const bisQ=q=>"--qc:var(--q"+Math.max(1,Math.min(5,+q||1))+")";
 function bisIcon(id,it,s){const src=it[2]?WH_ICON(it[2],"large"):(iconSrc(id)||wornIcon(id)).replace("/small/","/large/");
   const img=h("img",{src:src||WH_ICON("inventoryslot_"+SLOT_ICON[slotBase(s)]),alt:"",loading:"lazy",decoding:"async"});
@@ -9601,9 +9606,9 @@ function bisCard(m){
   if((+m.level||1)<60||!specOf(m))return null;
   const key=bisSpec(m),[cls,sp]=key.split("|"),spec=specOf(m).replace(" Combat","");
   if(BIS_HEAL.includes(key)){const el=h("section",{class:"card bis","aria-labelledby":"bis-h"},h("h2",{id:"bis-h"},"Best in Slot"),
-      h("p",{class:"bis-p"},"There's no finished list for healers to tick off here yet. Wowhead's guide has its picks for a "+spec+" "+cls+"."),
-      h("div",{},h("a",{class:"btn",target:"_blank",rel:"noopener",href:`https://www.wowhead.com/forever/guide/classes/${cls.toLowerCase()}/${sp.toLowerCase()}/bis-gear`},"Open Wowhead's guide")));
-    el.dataset.sum="Wowhead's guide";return el}
+      h("p",{class:"bis-p"},"There's no finished list for healers to tick off here yet. Wowhead and Mythic Sim have their picks for a "+spec+" "+cls+"."),
+      h("div",{},h("a",{class:"btn",target:"_blank",rel:"noopener",href:`https://www.wowhead.com/forever/guide/classes/${cls.toLowerCase()}/${sp.toLowerCase()}/bis-gear`},"Open Wowhead's guide")," ",h("a",{class:"btn",target:"_blank",rel:"noopener",href:bisSim(key)},"Mythic Sim's list")));
+    el.dataset.sum="Guides for healers";return el}
   loadBis();const ready=bisState==="ok"&&(!S.part||S.part.had.has(m.id)||m.isAlt);
   if(!ready)return h("section",{class:"card bis","aria-labelledby":"bis-h"},h("h2",{id:"bis-h"},"Best in Slot"),h("p",{class:"small ter",style:"margin:0"},bisState==="failed"?"Couldn't load the lists. Refresh to try again.":"Loading…"));
   const L=S.bis.specs[key];if(!L)return null;
@@ -9619,8 +9624,9 @@ function bisCard(m){
       bisIcon(id,it,x.s),x.tied?h("span",{class:"bis-tie","aria-hidden":"true"},"="):null))}));
   const part=(t,ids)=>ids&&ids.length?[h("h4",{},t),h("div",{class:"bis-g"},ids.map(i=>piece(i,sel.s)))]:null;
   const detail=sel?h("div",{class:"bis-d","aria-live":"polite"},h("h3",{},slot(sel)),
-    part(sel.t?"Tied for best":"Best",[sel.i,...(sel.t||[])]),part("Just as strong by stats",sel.a),part("Next best, in order",sel.n),
-    sel.t||sel.a||sel.n?null:h("p",{class:"small ter",style:"margin:.75rem 0 0"},"Only the list's pick here: its effect or set bonus, or this spec's list, can't be compared by stats alone.")):null;
+    part(sel.t?"Tied for best":"Best",[sel.i,...(sel.t||[])]),part("Just as strong by stats",sel.a),part("Next best, in order",sel.n),part("Good options by stats",sel.o),part("Other good options, in no order",sel.u),
+    h("p",{class:"small ter",style:"margin:.875rem 0 0"},sel.o?"Special effects and set bonuses aren't counted in the options. ":sel.t||sel.a||sel.n?"":sel.u?(sel.s==="Ranged"&&/Paladin|Shaman|Druid/.test(cls)?"These change one ability each, so they can't be ranked. ":"WoWSims hasn't published what each stat is worth for this spec, so these are found with a similar spec's and can't be ranked. "):"",
+      h("a",{href:bisSim(key),target:"_blank",rel:"noopener"},"See the runners-up on Mythic Sim"))):null;
   const miss=rows.filter(x=>!x.got),groups=[];
   for(const x of miss){const z=tab==="raid"?items[x.i][4]||"Outside raids":"Still to get";let g=groups.find(y=>y[0]===z);if(!g)groups.push(g=[z,[]]);g[1].push(x)}
   if(tab==="raid")groups.sort((a,b)=>(a[0]==="Outside raids")-(b[0]==="Outside raids")||b[1].length-a[1].length);
@@ -9634,7 +9640,7 @@ function bisCard(m){
     h("p",{class:"bis-p"},h("b",{},n+" of "+rows.length),what),strip,detail,
     miss.length?lists:h("p",{class:"bis-p"},"Every piece on this list, done."),
     cap<99?h("div",{},h("button",{type:"button",class:"btn sm",onclick:()=>setUi({bisAll:m.id+tab})},"Show all "+miss.length)):null,
-    whereFrom(spec+" list from WoWSims, "+dayMonth(S.bis.at)+(ours.length?", with "+ours.map(i=>items[i][0]).join(" and ")+" as the guild's own pick":"")+". Tap a slot to see its other good pieces. = means tied for best. A piece counts once the armory has seen it worn."));
+    whereFrom(spec+" list from WoWSims, "+dayMonth(S.bis.at)+(ours.length?", with "+ours.map(i=>items[i][0]).join(" and ")+" as the guild's own pick":"")+". Tap a slot to see other good pieces for it. = means tied for best. A piece counts once the armory has seen it worn."));
   el.dataset.sum=n+" of "+rows.length+(tab==="pre"&&L.raid?" pre-raid":tab==="raid"?" raid":"");return el}
 
 /* ---------- Stats and talents (from the armory) ---------- */
