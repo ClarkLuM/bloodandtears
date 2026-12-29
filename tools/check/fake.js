@@ -43,7 +43,7 @@ if(store.members&&store.members[ME])store.members[ME].played={10:14000,12:20500,
 if(store.members&&store.members.u2)store.members.u2.played={34:262000};
 {const hrs=x=>new Date(Date.now()-x*36e5).toISOString();store.guild=store.guild||{};if(!store.guild.scribe)store.guild.scribe={clears:[{at:hrs(30),zone:"Ragefire Chasm",secs:1990,n:4,ids:[ME,"u3"]},{at:hrs(50),zone:"Ragefire Chasm",secs:1700,n:3,ids:[ME]},{at:hrs(5),zone:"Wailing Caverns",secs:4021,n:7,ids:["u2",ME]}]}}
 // A Raid Helper raid that's over, and the guild scribe's note of who was really there (u2 signed up but didn't come;
-// Moonhoof came without signing up), so the check opens Raid Recaps and the "Who Came" page.
+// Moonhoof came without signing up), so the check opens past raids and the "Who Came" page.
 {const st=Math.floor(Date.now()/1000)-2*3600,day=new Date((st+8*3600)*1000).toISOString().slice(0,10);store.guild=store.guild||{};
  if(!store.guild.raidhelper)store.guild.raidhelper={server:"s1",events:[]};
  if(!store.guild.raidhelperPast)store.guild.raidhelperPast={server:"s1",events:[{id:"rh1",channel:"c1",title:"Barrow Deeps",start:st,leader:"Grimtusk",
