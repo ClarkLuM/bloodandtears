@@ -84,6 +84,7 @@ Other things worth knowing about:
 |---|---|
 | `public/index.html` | The whole site: layout, styles and code |
 | `public/firebase-config.js` | The Firebase project's config and the App Check key |
+| `public/bis.json` | The Best in Slot lists on character pages, from WoWSims (built by `tools/bis/build.py`, MIT licence in `tools/bis/WOWSIMS-LICENSE`) |
 | `public/recipes.json`, `public/recipe-info.json` | The recipe list for Who Can Make It?, and each recipe's reagents and source (built by `tools/recipes/build.py`) |
 | `public/talent-trees.json` | The WoW Forever talent tree layouts the character page draws (built by `tools/talents/build.py` from Wowhead's talent calculator data saved in `tools/talents/`) |
 | `public/spellbook.json` | Every class ability and rank by level for the character page's Spellbook (built by `tools/spellbook/build.py` from Wowhead's WoW Forever ability data and spell tooltips saved in `tools/spellbook/`) |
@@ -122,6 +123,7 @@ These aren't in the code:
 
 - **A dungeon's loot:** edit its file in `tools/dungeon-loot/lists/`, then run `python3 tools/dungeon-loot/build.py` (it writes `public/dungeon-loot.json`). Wowhead IDs for WoW Forever's own drops are in `tools/item-ids/forever-loot.txt`. Recipe vendors are in `tools/recipes/vendors.json`.
 - **A dungeon's level range:** `DUNGEONS` in `public/index.html`.
+- **Best in Slot lists:** download the latest WoWSims with `git clone --depth 1 https://github.com/wowsims/forever /tmp/wowsims`, then run `python3 tools/bis/build.py /tmp/wowsims` (add `--report` to see every tie and next best). Which list each spec uses is at the top of that file.
 - **A recipe:** edit the profession's file in `tools/recipes/lists/`, then run `python3 tools/recipes/build.py`. Wowhead IDs come from `tools/item-ids/ids.json` (classic items) and `tools/item-ids/forever-crafted.txt` (WoW Forever's own new items, from Wowhead's Forever profession pages). Enchants link to Wowhead's spell pages, with spell IDs from `tools/item-ids/forever-enchants.txt`. Learn levels, reagents, skill-up colours and recipe sources come from `tools/recipes/wowhead-forever.json`, saved from Wowhead's WoW Forever profession and recipe pages; `build.py` writes them to `public/recipe-info.json`. A recipe with neither shows as plain text.
 - **The icon or logo:** edit and run `python3 tools/icon/make_icon.py`.
 - **The raids list:** `RAIDS` in `public/index.html`.

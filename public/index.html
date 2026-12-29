@@ -2798,6 +2798,22 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .ch-cardbtn{align-self:flex-start;margin-top:.375rem}
 .ch-cardrow{gap:.5rem;align-self:flex-start}.ch-cardrow .ch-cardbtn{margin-top:.375rem}
 .gc{display:flex;flex-direction:column;gap:.5rem}.gc-open{display:flex}
+.bis{display:flex;flex-direction:column;gap:1rem}.bis.folded{gap:0}
+.bis-p{margin:0;color:var(--sec);font-size:var(--fs-body)}.bis-p b{font:400 2rem/1 var(--display);color:var(--tab-on);margin-right:.5rem}
+.bis-strip{display:grid;grid-template-columns:repeat(17,minmax(0,1fr));gap:.375rem;margin:0;padding:0;list-style:none}
+.bis-b{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:4px}
+.bis-i{display:block;aspect-ratio:1;border-radius:4px;border:2px solid var(--qc);overflow:hidden;background:#140d0b}.bis-i img{display:block;width:100%;height:100%;object-fit:cover}
+.bis-b.no .bis-i{border:1px dashed var(--b-def)}.bis-b.no img{filter:grayscale(1);opacity:.35}.bis-b[aria-pressed=true]::after{content:"";position:absolute;inset:-4px;border:2px solid var(--gilt);border-radius:6px}
+@media(hover:hover){.bis-b:hover img{filter:none;opacity:1}}
+.bis-tie{position:absolute;right:-3px;bottom:-3px;z-index:1;width:1.125rem;height:1.125rem;border-radius:3px;background:var(--gilt);color:#1a100c;font:700 .875rem/1.125rem var(--body);text-align:center}
+.bis-d{border:1px solid var(--gilt);border-radius:4px;padding:1rem 1.125rem;background:var(--plate)}.bis-d h3{margin:0}.bis-d h4{margin:.875rem 0 .5rem;font:600 var(--fs-body-sm)/1.4 var(--body);color:var(--tab-on)}
+.bis-g,.bis-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1.75rem}
+.bis h3{margin:.25rem 0 0;font:400 1.125rem/1.4 "Marcellus SC",var(--display);color:var(--text)}.bis h3 span{color:var(--sec);font:400 var(--fs-body-sm)/1.4 var(--body);margin-left:.5rem}
+.bis-l{gap:0 1.75rem;margin:0;padding:0;list-style:none}.bis-l>li{border-top:1px solid var(--b-sub);padding:.75rem 0;display:flex;flex-direction:column;gap:.375rem}
+.bis-o{display:flex;gap:.75rem;align-items:center}.bis-o .bis-i{flex:none;width:2.75rem;height:2.75rem}.bis-o>div{min-width:0;flex:1;line-height:1.35}
+.bis-n{font-weight:600;color:var(--qc);text-decoration:none;overflow-wrap:anywhere}.bis-n:hover{text-decoration:underline}.bis-o small{display:block;color:var(--sec);font-size:var(--fs-body-sm)}.bis-on{color:var(--sec);font-size:var(--fs-body-sm)}
+.bis-now{padding-left:3.5rem;color:var(--ter);font-size:var(--fs-body-sm)}
+@media(max-width:640px){.bis-strip{grid-template-columns:repeat(6,minmax(0,1fr));gap:.5rem}.bis-g,.bis-l{grid-template-columns:minmax(0,1fr)}}
 .gc-t{display:flex;flex-direction:column;font-size:var(--fs-small);border:1px solid var(--sep);border-radius:var(--r-lg,.75rem);overflow:hidden}
 .gc-r{display:grid;grid-template-columns:5rem minmax(0,1fr) minmax(0,1fr);border-top:1px solid var(--sep)}.gc-r:first-child{border-top:0}
 .gc-r>span{padding:.375rem .5rem;overflow-wrap:anywhere;min-width:0}
@@ -4190,6 +4206,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-29","Best in Slot on character pages","See which best pre-raid and raid pieces a level 60 has and what's still to get, with where each one comes from. Tap a slot for ties and the next best.","#roster"],
   ["2026-12-29","A page for every raid boss","See who was there for the first kill, every try, and everyone's best parse. Open Every boss under Raid Progress, or tap a boss's name on a raid night.","#raids","barrow"],
   ["2026-12-29","Guild kills are guild kills","Raid Progress, Recent Raids, the Raid Logs boards and the Boss down news now only count nights with at least five guildies. Smaller pugs still count on your own page.","#raids"],
   ["2026-12-27","See who's standing with you","A coming raid now shows everyone who's signed up standing in the raid's picture, by role, with how many you still need.","#raids","barrow"],
@@ -9290,7 +9307,7 @@ function viewChar(coll,id){
   // The card itself opens from the "Show card" button by their name.
   // On computers the trophies are in the narrow column, so both columns end near each other. Stats fold under the gear.
   const wide=!matchMedia("(max-width:900px)").matches;
-  const C={gear:gearCard(m),story:(()=>{const lv=levelCard(m),at60=(+m.level||1)>=60&&lv&&lv.querySelector(".lv-chart"),c=mergeCards(owns(m)?"Your Story":"Their Story","story-h",[at60?null:lv,journeyCard]);
+  const C={gear:gearCard(m),bis:bisCard(m),story:(()=>{const lv=levelCard(m),at60=(+m.level||1)>=60&&lv&&lv.querySelector(".lv-chart"),c=mergeCards(owns(m)?"Your Story":"Their Story","story-h",[at60?null:lv,journeyCard]);
       // At 60 the climb is history, so its graph is one line at the foot.
       if(at60&&c){const kids=[...lv.childNodes].slice(1),p=levelPoints(m).find(x=>x.lv===60);c.append(h("div",{class:"merged-part"},foldLine("lv","Levelling",p?"60 on "+dayMonth(p.t):"to 60",...kids)))}return c})(),raid:wclCharCard(m),
     pass:m.isAlt?null:passportCard(m),profs:profCard,spells:spellbookCard(m),mine:myCharsCard(m),
@@ -9298,16 +9315,16 @@ function viewChar(coll,id){
     troph:trophyCard(m)};
   // On phones only Gear, the Passport and Raid logs start open. The rest are one line each, with what's inside, and open on a tap
   // (or from the shortcuts bar), so the page is a few screens instead of nine.
-  if(!wide){const profs=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]),tro=m.isAlt?0:trophiesOf(m).filter(x=>x.g!=="Ex").length,trees=(ar.talents||[]).map(x=>+x.points||0);
+  if(!wide){if(C.bis)foldCard(C.bis,"bis",C.bis.dataset.sum||"");const profs=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]),tro=m.isAlt?0:trophiesOf(m).filter(x=>x.g!=="Ex").length,trees=(ar.talents||[]).map(x=>+x.points||0);
     foldCard(C.tal,"tal",trees.some(Boolean)?trees.join(" / "):"");foldCard(C.profs,"profs",profs.map(([p,v])=>p+" "+v).join(" · "));
     foldCard(C.story,"story",jdays.length?"Levels, raids and loot":"");foldCard(C.troph,"troph",tro?tro+(tro===1?" trophy":" trophies"):"");
     foldCard(C.spells,"spells","Level "+(m.level||1)+" abilities")}
-  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.pass,2),o(C.raid,2),o(C.profs,4)),
+  const cells=[h("div",{class:"col col-main"},o(C.gear,2),o(C.bis,2),o(C.pass,2),o(C.raid,2),o(C.profs,4)),
     h("div",{class:"col col-side"},o(C.mine,1),o(C.tal,3),o(C.story,5),o(C.troph,6)),
     // The spellbook lies open across the page under both columns: in either one it was so tall it left the other empty.
     C.spells?h("div",{class:"col col-wide"},o(C.spells,11)):null];
   // Shortcuts to each section. Everything is on the one page, so tapping one just scrolls there.
-  const jumps=[["gear","Gear"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["pass","Passport"],["troph","Trophies"],["spells","Spellbook"]]
+  const jumps=[["gear","Gear"],["bis","Best in slot"],["raid","Raids"],["tal","Talents"],["profs","Professions"],["story","Story"],["pass","Passport"],["troph","Trophies"],["spells","Spellbook"]]
     .filter(([k])=>C[k]).map(([k,l])=>{C[k].id="sec-"+k;return[k,l]});
   // The bar sticks to the top of the screen while you scroll, and lights up the section you're reading.
   // The pills follow the page as it's laid out on this screen: top to bottom (two columns on a computer, one on a
@@ -9553,6 +9570,72 @@ function statsFold(m){const box=statsBox(m);if(!box)return null;
   const n=box.querySelectorAll(".sr").length;
   return h("details",{class:"hist-day stats-fold",open:S.ui.statsOpen||null,ontoggle:e=>{S.ui.statsOpen=e.target.open}},
     h("summary",{},h("h2",{},"Stats"),h("span",{class:"small ter"},n+" from the armory")),box)}
+
+/* ---------- Best in Slot (level 60s) ---------- */
+// WoWSims' pre-raid and raid lists for each spec (public/bis.json, built by tools/bis/build.py), ticked off against what
+// this character wears or has ever been seen wearing. t = tied with the pick, a = just as strong going by stats alone, n = next best.
+let bisState="";
+function loadBis(){if(bisState)return;bisState="loading";
+  fetch("bis.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{S.bis=d;bisState="ok";schedule()}).catch(()=>{bisState="failed";schedule()})}
+// WoWSims has no finished healer lists, so healers get a link to Wowhead's guide instead.
+const BIS_HEAL=["Priest|Holy","Priest|Discipline","Paladin|Holy","Druid|Restoration","Shaman|Restoration"];
+const bisSpec=m=>{const s=specOf(m);return m.cls+"|"+(m.cls==="Druid"&&/^Feral/.test(s)?(m.role==="Tank"?"Feral Bear":"Feral Cat"):s)};
+const bisQ=q=>"--qc:var(--q"+Math.max(1,Math.min(5,+q||1))+")";
+function bisIcon(id,it,s){const src=it[2]?WH_ICON(it[2],"large"):(iconSrc(id)||wornIcon(id)).replace("/small/","/large/");
+  const img=h("img",{src:src||WH_ICON("inventoryslot_"+SLOT_ICON[slotBase(s)]),alt:"",loading:"lazy",decoding:"async"});
+  if(!src)tipData(id).then(d=>{if(d&&d.icon)img.src=WH_ICON(d.icon,"large")});
+  return h("span",{class:"bis-i",style:bisQ(it[1])},img)}
+// Which rows of a list are done. Rings, trinkets and weapons fit either slot, and each owned piece fills only one row.
+function bisRows(m,list){const same=S.bis.same||{},gear=m.gear||{},canon=id=>+(same[id]||id),worn=new Set(),own=new Set();
+  for(const g of Object.values(gear))if(g&&g.id){worn.add(canon(g.id));own.add(canon(g.id))}
+  for(const id of Object.keys(m.gearSeen&&typeof m.gearSeen==="object"?m.gearSeen:{}))own.add(canon(id));
+  const used=new Set(),rows=list.map(x=>({...x,got:0})),kind=x=>/hand$/.test(x.s)?"Weapon":slotBase(x.s);
+  for(const x of rows)if(own.has(x.i)&&!used.has(x.i)){x.got=x.i;used.add(x.i)}
+  for(const x of rows)if(!x.got){const id=(x.t||[]).find(i=>own.has(i)&&!used.has(i));if(id){x.got=id;x.tied=true;used.add(id)}}
+  // What's on now: for a pair, the one that isn't already filling the other row.
+  const shown=new Set(rows.filter(x=>x.got).map(x=>x.got));
+  for(const x of rows){const pair=GEAR_ALL.filter(n=>kind({s:n})===kind(x)&&gear[n]&&gear[n].id),free=pair.filter(n=>!shown.has(canon(gear[n].id)));
+    const n=free.includes(x.s)?x.s:free[0]||(pair.length===1&&kind(x)!=="Weapon"?pair[0]:null);if(n&&!x.got){x.now=gear[n];shown.add(canon(gear[n].id))}}
+  return{rows,worn}}
+function bisCard(m){
+  if((+m.level||1)<60||!specOf(m))return null;
+  const key=bisSpec(m),[cls,sp]=key.split("|"),spec=specOf(m).replace(" Combat","");
+  if(BIS_HEAL.includes(key)){const el=h("section",{class:"card bis","aria-labelledby":"bis-h"},h("h2",{id:"bis-h"},"Best in Slot"),
+      h("p",{class:"bis-p"},"There's no finished list for healers to tick off here yet. Wowhead's guide has its picks for a "+spec+" "+cls+"."),
+      h("div",{},h("a",{class:"btn",target:"_blank",rel:"noopener",href:`https://www.wowhead.com/forever/guide/classes/${cls.toLowerCase()}/${sp.toLowerCase()}/bis-gear`},"Open Wowhead's guide")));
+    el.dataset.sum="Wowhead's guide";return el}
+  loadBis();const ready=bisState==="ok"&&(!S.part||S.part.had.has(m.id)||m.isAlt);
+  if(!ready)return h("section",{class:"card bis","aria-labelledby":"bis-h"},h("h2",{id:"bis-h"},"Best in Slot"),h("p",{class:"small ter",style:"margin:0"},bisState==="failed"?"Couldn't load the lists. Refresh to try again.":"Loading…"));
+  const L=S.bis.specs[key];if(!L)return null;
+  const tabs=[["pre","Pre-raid"],["raid","Raid"]].filter(([k])=>L[k]),tab=L[S.ui.bisTab]?S.ui.bisTab:tabs[0][0];
+  const all=Object.fromEntries(tabs.map(([k])=>[k,bisRows(m,L[k])])),done=k=>all[k].rows.filter(x=>x.got).length;
+  const{rows,worn}=all[tab],items=S.bis.items,sel=S.ui.bisSel&&S.ui.bisSel.id===m.id&&S.ui.bisSel.tab===tab?rows.find(x=>x.s===S.ui.bisSel.s):null;
+  const slot=x=>/Finger|Trinket/.test(x.s)?x.s.replace("Finger","Ring"):x.s;
+  const piece=(id,s)=>{const it=items[id];return h("div",{class:"bis-o",style:bisQ(it[1])},bisIcon(id,it,s),h("div",{},
+    h("a",{class:"bis-n",href:whItemUrl(id),target:"_blank",rel:"noopener"},it[0]),worn.has(id)?h("span",{class:"bis-on"}," on now"):null,h("small",{},it[3])))};
+  const strip=h("ul",{class:"bis-strip"},rows.map(x=>{const id=x.got||x.i,it=items[id],on=sel===x;
+    return h("li",{},h("button",{type:"button",class:"bis-b"+(x.got?"":" no"),"aria-pressed":String(on),title:slot(x)+": "+it[0],
+      "aria-label":`${slot(x)}: ${it[0]}, `+(x.tied?"got it, tied for best":x.got?"got it":"still to get"),onclick:()=>setUi({bisSel:on?null:{id:m.id,tab,s:x.s}})},
+      bisIcon(id,it,x.s),x.tied?h("span",{class:"bis-tie","aria-hidden":"true"},"="):null))}));
+  const part=(t,ids)=>ids&&ids.length?[h("h4",{},t),h("div",{class:"bis-g"},ids.map(i=>piece(i,sel.s)))]:null;
+  const detail=sel?h("div",{class:"bis-d","aria-live":"polite"},h("h3",{},slot(sel)),
+    part(sel.t?"Tied for best":"Best",[sel.i,...(sel.t||[])]),part("Just as strong by stats",sel.a),part("Next best, in order",sel.n),
+    sel.t||sel.a||sel.n?null:h("p",{class:"small ter",style:"margin:.75rem 0 0"},"Only the list's pick here: its effect or set bonus, or this spec's list, can't be compared by stats alone.")):null;
+  const miss=rows.filter(x=>!x.got),groups=[];
+  for(const x of miss){const z=tab==="raid"?items[x.i][4]||"Outside raids":"Still to get";let g=groups.find(y=>y[0]===z);if(!g)groups.push(g=[z,[]]);g[1].push(x)}
+  if(tab==="raid")groups.sort((a,b)=>(a[0]==="Outside raids")-(b[0]==="Outside raids")||b[1].length-a[1].length);
+  const openAll=S.ui.bisAll===m.id+tab,cap=openAll||miss.length<=8?99:6;let left=cap;
+  const row=x=>{const alt=x.t||[],now=x.now;
+    return h("li",{},piece(x.i,x.s),h("span",{class:"bis-now"},alt.length?"or "+alt.slice(0,3).map(i=>items[i][0]).join(", ")+". ":"",slot(x)+(now?", now "+now.name+((x.a||[]).includes(+((S.bis.same||{})[now.id]||now.id))?", just as strong by stats":""):", nothing there now")))};
+  const lists=groups.flatMap(([z,l])=>{const show=l.slice(0,left);left-=show.length;return show.length?[h("h3",{},z,tab==="raid"?h("span",{},l.length+" to get"):null),h("ul",{class:"bis-l"},show.map(row))]:[]});
+  const n=done(tab),what=!L.raid?"of the "+(m.role==="Tank"?"bear tank":"cat")+" list":tab==="pre"?"of the best gear to get before raiding":"of the best gear from the raids open now";
+  const el=h("section",{class:"card bis","aria-labelledby":"bis-h"},
+    h("div",{class:"spread"},h("h2",{id:"bis-h"},"Best in Slot"),tabs.length>1?seg("Which list",tabs.map(([k,l])=>[k,l,done(k)+"/"+all[k].rows.length]),tab,k=>setUi({bisTab:k,bisSel:null},true)):null),
+    h("p",{class:"bis-p"},h("b",{},n+" of "+rows.length),what),strip,detail,
+    miss.length?lists:h("p",{class:"bis-p"},"Every piece on this list, done."),
+    cap<99?h("div",{},h("button",{type:"button",class:"btn sm",onclick:()=>setUi({bisAll:m.id+tab})},"Show all "+miss.length)):null,
+    whereFrom(spec+" list from WoWSims, "+dayMonth(S.bis.at)+". Tap a slot to see its other good pieces. = means tied for best. A piece counts once the armory has seen it worn."));
+  el.dataset.sum=n+" of "+rows.length+(tab==="pre"&&L.raid?" pre-raid":tab==="raid"?" raid":"");return el}
 
 /* ---------- Stats and talents (from the armory) ---------- */
 const STAT_GROUPS=[["Base",[["health","Health"],["mana","Mana"],["energy","Energy"],["rage","Rage"],["focus","Focus"],["strength","Strength"],["agility","Agility"],["stamina","Stamina"],["intellect","Intellect"],["spirit","Spirit"]]],
