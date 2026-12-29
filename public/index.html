@@ -4160,7 +4160,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-29","Guild kills are guild kills","Raid Progress and the Boss down news now only count nights with at least five guildies. Pugs still show under Recent Raids and on your own page.","#raids"],
+  ["2026-12-29","Guild kills are guild kills","Raid Progress, Recent Raids, the Raid Logs boards and the Boss down news now only count nights with at least five guildies. Smaller pugs still count on your own page.","#raids"],
   ["2026-12-27","See who's standing with you","A coming raid now shows everyone who's signed up standing in the raid's picture, by role, with how many you still need.","#raids","barrow"],
   ["2026-12-27","Guild History, person by person","Each guildie shows once a day, with their dings, kills and loot under their name. Records and search have faces now too.","#history"],
   ["2026-12-27","Every boss and its drops","Open a dungeon to see its bosses in order, with what each one drops. Point at an item, or tap it, for its details.","#lfg","deadmines"],
@@ -7872,14 +7872,13 @@ const mss=ms=>{const s=Math.round((+ms||0)/1000);return Math.floor(s/60)+":"+Str
 const perSec=(v,ms)=>ms>0?Math.round(v/(ms/1000)):0;
 // Everyone's numbers across every report, worked out once per copy of the logs: best damage and healing per second
 // on any boss kill (and on each boss), and deaths on every pull, wipes included.
-let _wcs=null,_wcsFor=null;
-let _wcsM=null,_wcsR=null;
-// The newest raid night's reports (every log that started on the same Perth day as the newest one).
-const wclLastNight=()=>{const l=wclReports();if(!l.length)return[];const d=perthDay(Math.max(...l.map(r=>r.start)));return l.filter(r=>perthDay(r.start)===d)};
-// range "last": only the newest raid night (Records' Last raid switch). Everything else is all time.
-function wclStats(range){const d=wclReports(),rg=range==="last"?"last":"all";if(_wcsFor===d&&_wcsM&&wclSame(_wcsM,wclKey())&&_wcsR===rg&&_wcs)return _wcs;
-  if(rg==="last"){const keep=[_wcs,_wcsFor,_wcsM,_wcsR];_wcs=null;_wcsR="last";const st=wclStatsOf(wclLastNight());[_wcs,_wcsFor,_wcsM,_wcsR]=keep;return st}
-  _wcsFor=d;_wcsM=wclKey();_wcsR="all";return _wcs=wclStatsOf(wclReports())}
+let _wcs=null,_wcsK=null;
+// The newest guild night's reports (every guild log that started on the same Perth day as the newest one).
+const wclLastNight=()=>{const l=wclGuild();if(!l.length)return[];const d=perthDay(Math.max(...l.map(r=>r.start)));return l.filter(r=>perthDay(r.start)===d)};
+// "all" is every log, pugs too: each person's own numbers. The boards on Records use "guild" (guild nights only) and
+// "last" (the newest guild night, their Last raid switch).
+function wclStats(range){const k=[wclReports(),...wclKey()],rg=range==="last"||range==="guild"?range:"all";if(!_wcs||!wclSame(_wcsK,k)){_wcs={};_wcsK=k}
+  return _wcs[rg]||(_wcs[rg]=wclStatsOf(rg==="last"?wclLastNight():rg==="guild"?wclGuild():wclReports()))}
 function wclStatsOf(reps){const st=new Map();
   let cur=null;const get=n=>{const m=cur&&wclMember(cur,n),k=m?"id:"+m.id:String(n).toLowerCase();if(!st.has(k))st.set(k,{dps:null,hps:null,deaths:0,first:0,parse:null,parses:[],ph:[],bosses:{}});return st.get(k)};
   for(const r of reps)for(const f of(cur=r,r.fights||[])){
@@ -7895,7 +7894,7 @@ function wclStatsOf(reps){const st=new Map();
         (b[kind+"H"]||(b[kind+"H"]=[])).push({t:r.start,v:ps})})}}
   return st}
 // A raid night is the guild's when at least this many guildies were there, going by its logs and the scribe's note
-// together. Smaller nights still show under Recent Raids and on each person's own page.
+// together. Smaller nights only show on each person's own page and the calendar.
 const GUILD_NIGHT=5;
 let _wg=null,_wgM=null;
 function wclGuild(){const k=[wclReports(),...wclKey()];if(_wgM&&wclSame(_wgM,k))return _wg;
@@ -7937,7 +7936,7 @@ function wclEvents(){const out=[],firstKill=new Map(),guild=new Set(wclGuild());
   for(const r of wclReports().slice().sort((a,b)=>a.start-b.start))for(const f of r.fights||[]){if(!f.kill)continue;
     if(guild.has(r)&&!firstKill.has(f.boss)){firstKill.set(f.boss,1);out.push({t:r.end||r.start,k:"first",boss:f.boss,r})}
     for(const[n,p]of f.parse||[]){const m=wclMember(r,n);if(m&&p>=95)out.push({t:r.end||r.start,k:"parse",boss:f.boss,m,p,r})}}
-  for(const[,rs]of wclNights()){const v=wclMvp(rs);if(v)out.push({t:Math.max(...rs.map(r=>r.end||r.start)),k:"mvp",m:v.m,p:v.p,n:v.n,r:rs[0]})}
+  for(const[,rs]of wclNights()){const v=guild.has(rs[0])&&wclMvp(rs);if(v)out.push({t:Math.max(...rs.map(r=>r.end||r.start)),k:"mvp",m:v.m,p:v.p,n:v.n,r:rs[0]})}
   return out}
 const wclOf=(m,range)=>{if(!m)return null;const st=wclStats(range);if(st.has("id:"+m.id))return st.get("id:"+m.id);for(const k of wclKeys(m))if(st.has(k))return st.get(k);return null};
 // Their average parse over every boss kill.
@@ -8279,11 +8278,13 @@ function wclParseGrid(x){const n=wclByNight(x).slice(-6);if(n.length<2)return nu
 // Records: best damage, best healing and most deaths, on one card with a switch.
 // Each board only has people in that role: whichever of their damage or healing is bigger (so a bandage or a
 // lifesteal doesn't put a DPS on the healing board, nor a healer's wand on the damage board).
+// Someone's numbers for the boards: guild nights only (Clark, 29 Dec 2026).
+const wclBd=(m,rg)=>wclOf(m,rg==="last"?"last":"guild");
 const wclHealer=x=>!!(x&&x.hps&&(!x.dps||x.hps.v>x.dps.v));
-const WCL_BOARDS=[["dps","Damage","Best dps on a raid boss",(m,rg)=>{const x=wclOf(m,rg);return x&&x.dps&&!wclHealer(x)?x.dps.v:null},v=>fmtN(v)+" dps"],
-  ["hps","Healing","Best hps on a raid boss",(m,rg)=>{const x=wclOf(m,rg);return wclHealer(x)?x.hps.v:null},v=>fmtN(v)+" hps"],
-  ["deaths","Deaths","Most deaths in raids",(m,rg)=>{const x=wclOf(m,rg);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")],
-  ["first","First down","Most often the first to die",(m,rg)=>{const x=wclOf(m,rg);return x?x.first||null:null},v=>v+(v===1?" time":" times")]];
+const WCL_BOARDS=[["dps","Damage","Best dps on a raid boss",(m,rg)=>{const x=wclBd(m,rg);return x&&x.dps&&!wclHealer(x)?x.dps.v:null},v=>fmtN(v)+" dps"],
+  ["hps","Healing","Best hps on a raid boss",(m,rg)=>{const x=wclBd(m,rg);return wclHealer(x)?x.hps.v:null},v=>fmtN(v)+" hps"],
+  ["deaths","Deaths","Most deaths in raids",(m,rg)=>{const x=wclBd(m,rg);return x?x.deaths||null:null},v=>v+(v===1?" death":" deaths")],
+  ["first","First down","Most often the first to die",(m,rg)=>{const x=wclBd(m,rg);return x?x.first||null:null},v=>v+(v===1?" time":" times")]];
 // Officers only, while no raid logs show: what the server's last Warcraft Logs check found, or what went wrong.
 function wclStatus(){if(!isOfficer())return null;const d=S.wcl,when=t=>t?new Date(t).toLocaleString("en-AU",{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
   const all=(d&&d.reports)||[],zones=[...new Set(all.map(r=>r.zone||"no zone"))];
@@ -8291,15 +8292,15 @@ function wclStatus(){if(!isOfficer())return null;const d=S.wcl,when=t=>t?new Dat
     :d.error&&(!d.at||d.errorAt>d.at)?"Last check ("+when(d.errorAt)+") went wrong: "+d.error
     :"Checked "+when(d.at)+(d.who?" · following "+(d.who.guild?"guild ":"")+d.who.name:"")+" · "+all.length+(all.length===1?" log":" logs")+(zones.length?" ("+zones.join(", ")+")":"")+", none from the guild's raids yet.";
   return h("section",{class:"card rec-card"},h("h2",{},"Raid Logs"),h("p",{class:"small",style:"margin:0"},h("span",{class:"tag"},"Officers"),"  "+msg))}
-function wclBoards(){if(!wclReports().length)return wclStatus();
-  const k=WCL_BOARDS.some(b=>b[0]===S.ui.wclBoard)?S.ui.wclBoard:"dps",rg=S.ui.wclRange==="last"?"last":"all",[,,title0,get,fmt]=WCL_BOARDS.find(b=>b[0]===k),rows=ranked(m=>get(m,rg)),last=wclReports()[0];
+function wclBoards(){if(!wclGuild().length)return wclStatus();
+  const k=WCL_BOARDS.some(b=>b[0]===S.ui.wclBoard)?S.ui.wclBoard:"dps",rg=S.ui.wclRange==="last"?"last":"all",[,,title0,get,fmt]=WCL_BOARDS.find(b=>b[0]===k),rows=ranked(m=>get(m,rg)),last=wclGuild().reduce((a,b)=>b.start>a.start?b:a);
   const night=wclLastNight(),nightDay=night.length?new Date(night[0].start).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"}):"",title=rg==="last"?title0.replace(/^Best |^Most /,m=>m)+" · "+nightDay:title0;
   return h("section",{class:"card rec-card lb","aria-labelledby":"wlb-h"},h("div",{class:"spread",style:"align-items:baseline"},h("h2",{id:"wlb-h"},"Raid Logs"),
       h("a",{class:"small",href:wclUrl(last),target:"_blank",rel:"noopener"},"Latest log ↗")),
     seg("Board",WCL_BOARDS.map(b=>[b[0],b[1]]),k,v=>setUi({wclBoard:v},true)),
     h("div",{class:"spread wl-range"},h("p",{class:"lb-title small ter"},title),seg("When",[["last","Last raid"],["all","All time"]],rg,v=>setUi({wclRange:v},true))),youLine(rows,fmt,null,3),
     rows.length?recList("wcl-"+rg+k,rows,fmt,3,rows.length,rows[0][1],k==="dps"||k==="hps"):emptyArt("podium",rg==="last"?(k==="first"?"No guildie was first to die that night.":k==="deaths"?"No guildie died that night.":"No guildie numbers from that night."):"Nobody on this board yet."),
-    h("p",{class:"small ter fn",style:"margin:0"},"From the guild's Warcraft Logs. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")+(rg==="all"?" Titles go by all time.":"")),
+    h("p",{class:"small ter fn",style:"margin:0"},"From the guild's Warcraft Logs, nights with at least "+GUILD_NIGHT+" guildies. "+(k==="deaths"||k==="first"?"Every pull counts, wipes too.":"Your best single boss kill counts.")+(rg==="all"?" Titles go by all time.":"")),
     // One line each until opened, so the page isn't a wall of lists (26 Dec 2026).
     wclFastest().length?recFold("fk","Fastest kills",wclFastest().length+(wclFastest().length===1?" boss":" bosses"),h("div",{class:"wl-fast"},wclFastestByRaid().map(([raid,list])=>[h("h3",{class:"wl-kt-raid"},raid),h("ul",{class:"wl-mine wl-kt"},list.map(([b,x])=>{const tr=wclKillTimes(b),gain=tr.length>1?tr[0][1]-tr[tr.length-1][1]:0;
         return h("li",{},h("span",{class:"wl-kt-b"},h("span",{},b),tr.length>1?h("span",{class:"small ter"},tr.length+" nights"+(Math.abs(gain)>=1000?" · "+mss(Math.abs(gain))+(gain>0?" faster":" slower"):"")):null),
@@ -8310,21 +8311,21 @@ function wclBoards(){if(!wclReports().length)return wclStatus();
 const recFold=(k,title,sum,body)=>h("details",{class:"wlc-fold rec-fold",open:!!(S.ui.recFolds||{})[k],ontoggle:e=>{S.ui.recFolds={...(S.ui.recFolds||{}),[k]:e.target.open}}},h("summary",{},h("span",{class:"wlc-fold-n"},title),h("span",{class:"small ter"},sum)),body);
 // Records: the best single parse in each class, and the boss it was on. (It was the average until 27 Dec 2026, but
 // under "Best parse" that read as a board that never updated.)
-function wclByClass(rg){const best=new Map(),all=ranked(m=>(wclOf(m,rg)||{}).parse);for(const[m,v]of all)if(m.cls&&!best.has(m.cls))best.set(m.cls,[m,v]);
+function wclByClass(rg){const best=new Map(),all=ranked(m=>(wclBd(m,rg)||{}).parse);for(const[m,v]of all)if(m.cls&&!best.has(m.cls))best.set(m.cls,[m,v]);
   if(!best.size)return null;
   // You, when you're not the best of your class: where you sit among your class.
   const me=all.find(r=>isMine(r[0])&&r[0].cls&&best.get(r[0].cls)[0]!==r[0]),mine=me?all.filter(r=>r[0].cls===me[0].cls):null,none=wclNoParse(rg);
-  return h("div",{class:"wl-fast"},recFold("bc","Best parse by class",best.size+(best.size===1?" class":" classes"),h("div",{class:"wl-fast"},h("ul",{class:"wl-mine"},[...best.entries()].sort((a,b)=>b[1][1]-a[1][1]).map(([c,[m,v]])=>{const boss=wclOf(m,rg).parseBoss;
+  return h("div",{class:"wl-fast"},recFold("bc","Best parse by class",best.size+(best.size===1?" class":" classes"),h("div",{class:"wl-fast"},h("ul",{class:"wl-mine"},[...best.entries()].sort((a,b)=>b[1][1]-a[1][1]).map(([c,[m,v]])=>{const boss=wclBd(m,rg).parseBoss;
     return h("li",{},h("span",{class:"wl-who"},crewFace(m),charLink(m)),h("span",{},parseTag(v,"Best parse: "+v+(boss?" on "+boss:"")),h("span",{class:"small ter"}," "+c)))})),
     none.length?h("p",{class:"small ter",style:"margin:0"},"Warcraft Logs gave no parse for "+none.map(nameOf).join(", ")+", so they can't be placed here."):null)),
     mine?youLine(mine,v=>v+" best parse",me[0].cls+"s"):null)}
 // Guildies who fought in a boss kill that Warcraft Logs ranked, but who it has never given a parse (27 Dec 2026).
-function wclNoParse(rg){const on=new Set();for(const r of rg==="last"?wclLastNight():wclReports())for(const f of r.fights||[])if(f.kill&&wclRanked(f))
+function wclNoParse(rg){const on=new Set();for(const r of rg==="last"?wclLastNight():wclGuild())for(const f of r.fights||[])if(f.kill&&wclRanked(f))
     for(const x of[...(f.dmg||[]),...(f.heal||[])]){const m=wclMember(r,x[0]);if(m)on.add(m.id)}
-  return recPool().filter(m=>on.has(m.id)&&(wclOf(m,rg)||{}).parse==null)}
+  return recPool().filter(m=>on.has(m.id)&&(wclBd(m,rg)||{}).parse==null)}
 // Records: most improved this week, their average parse from the last seven days against everything before.
 function wclImproved(){const wk=Date.now()-7*864e5,avg=l=>l.reduce((a,e)=>a+e.p,0)/l.length;
-  const all=recPool().map(m=>{const x=wclOf(m),ph=(x&&x.ph)||[],nw=ph.filter(e=>e.t>=wk),old=ph.filter(e=>e.t<wk);return nw.length&&old.length?[m,Math.round(avg(nw)-avg(old)),Math.round(avg(nw))]:null})
+  const all=recPool().map(m=>{const x=wclBd(m),ph=(x&&x.ph)||[],nw=ph.filter(e=>e.t>=wk),old=ph.filter(e=>e.t<wk);return nw.length&&old.length?[m,Math.round(avg(nw)-avg(old)),Math.round(avg(nw))]:null})
     .filter(Boolean).sort((a,b)=>b[1]-a[1]),rows=all.filter(r=>r[1]>0).slice(0,3);
   if(!rows.length)return null;
   // You, when you're not in the top three: your change this week, up or down.
@@ -8511,6 +8512,8 @@ function pastRaids(){const out=[],days=new Set();
     if(!ids.size)continue;
     out.push({t:Math.min(...logs.map(y=>y.start)),day,name:k[0],key,art:dgArt(k[0],true),ids:[...ids],n:ids.size,href:"#raids/day/"+key,logs})}
   return out.sort((a,b)=>b.t-a.t)}
+// Only the guild's own nights: enough guildies on the list, or in its logs.
+const guildRaids=()=>{const g=new Set(wclGuild());return pastRaids().filter(r=>r.n>=GUILD_NIGHT||r.logs.some(x=>g.has(x)))};
 // The top of Raids: the next raid's own picture, edge to edge, with its name in the calm side of it. Raids in LIVING have a
 // moving copy (mist and lanterns, Onyxia breathing, leaves over Hyjal), made from the same loading screen. It loads only once the page is
 // ready, never with reduced motion or data saver on, and pauses off screen. Without a raid coming up, the usual banner shows.
@@ -8540,7 +8543,7 @@ function raidOpening(first){
     // Not counted yet: their place is kept, so the words above don't move when the numbers land.
     first?h("p",{class:"ph-figs",style:"visibility:hidden"},["Raids run","Bosses down","Raiders"].map(x=>h("span",{},h("b",{},"0")," "+x))):raidNumbers())}
 function raidNumbers(){const past=pastRaids();if(!past.length)return null;
-  const ppl=new Set(past.flatMap(r=>r.ids)),runs=past.filter(r=>r.n>=GUILD_NIGHT).length,kills=wclGuild().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
+  const ppl=new Set(past.flatMap(r=>r.ids)),runs=guildRaids().length,kills=wclGuild().reduce((n,r)=>n+(r.fights||[]).filter(f=>f.kill).length,0);
   const bs=RAIDS.map(([n])=>wclBosses(n)),down=bs.reduce((n,b)=>n+b.down,0),total=bs.reduce((n,b)=>n+b.total,0);
   const cell=(v,l,t)=>h("span",{title:t||null},h("b",{},String(v))," "+l);
   return h("p",{class:"ph-figs",role:"group","aria-label":"The guild's raiding so far"},
@@ -8548,7 +8551,7 @@ function raidNumbers(){const past=pastRaids();if(!past.length)return null;
     cell(down+(total>down?" of "+total:""),"Bosses down","Different raid bosses the guild has killed, from Warcraft Logs"),
     cell(ppl.size,ppl.size===1?"Raider":"Raiders","Guildies who've been on at least one raid"),
     cell(kills,kills===1?"Boss kill":"Boss kills","Every boss kill in the guild's logs, repeats included"))}
-function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids().filter(r=>r.n>=GUILD_NIGHT);
+function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=guildRaids();
   const firstIn=name=>past.filter(r=>zoneKey(r.name)===zoneKey(name)).sort((a,b)=>a.t-b.t)[0];
   // The night the last boss of a raid first went down (when every boss in its logs had been killed by then).
   const clearDay=name=>{const rs=wclGuild().filter(r=>zoneKey(r.zone)===zoneKey(name)).sort((a,b)=>a.start-b.start),all=new Set(),down=new Set();
@@ -8564,7 +8567,7 @@ function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=pastRaids
         b.total?h("span",{class:"rp-seals"+(b.total>10?" many":b.total===1?" one":""),role:"img","aria-label":b.down+" of "+b.total+" bosses down"},Array.from({length:b.total},(_,i)=>bossSeal(i<b.down?{}:null,name+i))):null,
         h("span",{class:"rp-s"},line))})),
     all.length||wclReports().length?h("p",{class:"small ter fn",style:"margin:0"},"From the guild scribe's raid notes and Warcraft Logs. Each boss the guild has killed gets a wax seal; Cleared means every boss is down. A night counts for the guild with at least "+GUILD_NIGHT+" guildies there; smaller groups still count on your own page."):null)}
-function recentRaids(){const past=pastRaids();if(!past.length)return null;
+function recentRaids(){const past=guildRaids();if(!past.length)return isOfficer()&&pastRaids().length?rdAddLog():null;
   const more=!!S.ui.rrAll,list=past.slice(0,more?12:3);
   const att=new Map();for(const r of past)for(const id of r.ids)att.set(id,(att.get(id)||0)+1);
   const top=[...att.entries()].map(([id,n])=>[memberById(id),n]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]).slice(0,5);
@@ -8593,7 +8596,7 @@ function rdAddLog(){const added=Object.keys((S.rhArt||{}).logs||{}),have=new Set
     const again=have.has(m[1])||added.includes(m[1]);
     write(setDoc(doc(db,"guild","rhArt"),{logs:{[m[1]]:new Date().toISOString()}},{merge:true}),again?"That log is already on the site. It'll be read again within the hour":"Log added. It shows within the hour");f.reset()};
   return h("details",{class:"rr-addlog small"},h("summary",{class:"ter"},"Officers: add a Warcraft Logs link"+(waiting.length?" ("+waiting.length+" waiting)":"")),
-    h("p",{class:"ter",style:"margin:.4rem 0"},"For raids the site didn't find, like a pug night someone else logged. Only guildies show in the numbers. Paste a log that's already here to have it read again (say it's been made public since, so its parses show)."),
+    h("p",{class:"ter",style:"margin:.4rem 0"},"For raids the site didn't find, like a pug night someone else logged. Only guildies show in the numbers. With fewer than "+GUILD_NIGHT+" guildies, it only counts on their own pages. Paste a log that's already here to have it read again (say it's been made public since, so its parses show)."),
     h("form",{class:"row",style:"gap:.4rem;flex-wrap:wrap",onsubmit:save},
       h("input",{name:"log",type:"text",inputmode:"url",autocomplete:"off",placeholder:"https://…warcraftlogs.com/reports/…","aria-label":"Warcraft Logs link",style:"flex:1;min-width:12rem"}),
       h("button",{type:"submit",class:"btn sm"},"Add log")),
