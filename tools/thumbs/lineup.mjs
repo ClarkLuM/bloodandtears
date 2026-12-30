@@ -2,7 +2,9 @@
 // battlefield. Made fresh at each deploy from the character pictures, so new 60s and new gear join in. If it can't be made,
 // the site uses the copy kept in the repo (public/art/lineup.webp and lineup-sm.webp).
 // The background is part of the picture, so the page has a single file to load: keep it light, it's the first thing
-// a phone draws (aim for 90 KB on computers and 35 KB on phones).
+// a phone draws (aim for 90 KB on computers and 35 KB on phones). Beside each picture goes a small see-through one of the
+// same size with the people cut out of it (lineup-gap.webp, lineup-sm-gap.webp). The page uses it to keep the drifting
+// embers behind everyone.
 import sharp from "sharp";
 import { writeFile } from "node:fs/promises";
 
@@ -84,6 +86,14 @@ async function cut(p, k) {
   return { w: w + pad * 2, h: h + pad * 2, pad, layers: [{ raw: { width: w + pad * 2, height: h + pad * 2, channels: 4 }, data: shade }, { raw: { width: w, height: h, channels: 4 }, data, inset: pad }] };
 }
 
+// Everything except the people: solid where the battlefield shows, see-through where someone stands.
+async function gap(people, W, H) {
+  const all = await sharp({ create: { width: W, height: H, channels: 4, background: "#0000" } }).composite(people).png().toBuffer();
+  const a = await sharp(all).extractChannel(3).raw().toBuffer(), px = Buffer.alloc(W * H * 4);
+  for (let i = 0; i < a.length; i++) px[i * 4 + 3] = 255 - Math.min(255, Math.round(a[i] / 16) * 32); // few steps keep the file small
+  return sharp(px, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 1, alphaQuality: 100, effort: 6 }).toBuffer();
+}
+
 // A layer cut to the part that's on the sheet (sharp won't take one that hangs over the edge).
 async function clip(data, raw, x, y, W, H) {
   const l = Math.max(0, -x), t = Math.max(0, -y), w = Math.min(raw.width - l, W - Math.max(0, x)), h = Math.min(raw.height - t, H - Math.max(0, y));
@@ -102,19 +112,21 @@ const SHAPES = [
 export async function lineUp(pics, out) {
   const figs = (await Promise.all(pics.slice(0, MOST).map(figure))).filter(Boolean).sort((a, b) => a.h - b.h);
   if (figs.length < FEWEST) return null;
-  const R = figs.length < 8 ? 1 : figs.length < 17 ? 2 : 3, sizes = {}; let i = 0;
+  const R = figs.length < 8 ? 1 : figs.length < 17 ? 2 : 3, sizes = {}, files = []; let i = 0;
   // Shortest in front, and the tallest in the middle of each row.
   const plan = Array.from({ length: R }, (_, r) => { const l = [], n = Math.ceil((figs.length - i) / (R - r)); figs.slice(i, i += n).reverse().forEach((f, k) => (k % 2 ? l.push(f) : l.unshift(f))); return l; });
   for (const { file, W, H, sheet, box: [bx, by, bw, bh], bg, quality } of SHAPES) {
     const pw = sheet * Math.max(1, plan[0].length / 7), ps = arrange(plan, pw), top = Math.min(...ps.map(p => p.y));
-    const k = Math.min(bw / pw, bh / (UP * (R - 1) + 480)), ox = bx + (bw - pw * k) / 2, layers = [];
+    const k = Math.min(bw / pw, bh / (UP * (R - 1) + 480)), ox = bx + (bw - pw * k) / 2, layers = [], people = [];
     for (const p of ps) {
       const c = await cut(p, k), x = Math.round(ox + p.x * k) - c.pad, y = Math.round(by + (p.y - top) * k) - c.pad;
-      for (const l of c.layers) { const g = await clip(l.data, l.raw, x + (l.inset || 0), y + (l.inset || 0), W, H); if (g) layers.push(g); }
+      for (const l of c.layers) { const g = await clip(l.data, l.raw, x + (l.inset || 0), y + (l.inset || 0), W, H); if (g) { layers.push(g); if (l.inset) people.push(g); } }
     }
     const back = await sharp(BACK).resize({ width: bg[0] }).extract({ left: bg[1], top: bg[2], width: Math.min(W, bg[0] - bg[1]), height: H }).png().toBuffer();
     const pic = await sharp(await sharp(back).resize(W, H, { fit: "cover" }).composite(layers).png().toBuffer()).webp({ quality, effort: 6, smartSubsample: false }).toBuffer();
-    await writeFile(`${out}/${file}`, pic); sizes[file] = pic.length;
+    files.push([file, pic], [file.replace(".webp", "-gap.webp"), await gap(people, W, H)]);
   }
+  // Saved together at the end, so a picture never ends up with someone else's outline.
+  for (const [file, b] of files) { await writeFile(`${out}/${file}`, b); sizes[file] = b.length; }
   return sizes;
 }

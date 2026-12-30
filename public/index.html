@@ -3245,7 +3245,16 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
   .gh .gh-nums,.gh .gh-acts{margin-left:0}.gh .gh-nums{justify-content:space-between;text-shadow:0 1px 3px var(--base),0 0 12px var(--base)}
   .page-head.gh::after,:root[data-theme="light"] .page-head.gh::after{bottom:-.5rem;background:linear-gradient(rgb(15 9 8/.5),transparent 30%),linear-gradient(transparent 58%,color-mix(in srgb,var(--base) 80%,transparent) 84%),var(--art) center top/cover;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}}
 @media (max-width:380px){.page-head.gh h1{font-size:1.5rem;line-height:2rem}}
-.gh-em{position:absolute;inset:0 calc(50% - 50vw);width:100vw;height:100%;pointer-events:none}.page-head.gh>:is(.gh-id,.gh-nums,.gh-acts),.gh h1{position:relative;z-index:1}:root[data-theme="light"] .gh-em{display:none}
+/* The embers cover the same box as the picture, and a cut-out of the people (made with it, tools/thumbs/lineup.mjs) keeps them
+   behind everyone. Any change to where the picture sits above has to be made here too. */
+.gh-em{--gap:url(art/lineup-gap.webp?v=__BUILD__);
+  position:absolute;top:0;left:calc(50% - 50vw);width:100vw;height:calc(100% + 1.25rem);pointer-events:none;visibility:hidden}
+.gh-em.on{visibility:visible;-webkit-mask:var(--gap) right top/auto 100% no-repeat;mask:var(--gap) right top/auto 100% no-repeat}
+@media (min-width:641px) and (max-width:1149px){.gh-em.on{-webkit-mask-position:right -11rem top;mask-position:right -11rem top}}
+@media (min-width:1921px){.gh-em{width:calc(50vw + 60rem)}}
+@media (max-width:640px){.gh-em{--gap:url(art/lineup-sm-gap.webp?v=__BUILD__);
+  height:calc(100% + .5rem)}.gh-em.on{-webkit-mask-position:center top;mask-position:center top;-webkit-mask-size:cover;mask-size:cover}}
+.page-head.gh>:is(.gh-id,.gh-nums,.gh-acts),.gh h1{position:relative;z-index:1}:root[data-theme="light"] .gh-em{display:none}
 .skel.other .page-head.gh{min-height:0;padding:2.25rem 0 2rem}
 /* One ornate frame in the side column (Next Raid). The rest get a plain line; on one-column screens the Guild Feed has it. */
 @media (min-width:1200px){main .roster-layout>.rl-col:nth-child(2)>.card::before,main .roster-layout>.rl-col:nth-child(2)>.card::after{content:none!important}}
@@ -4722,22 +4731,22 @@ if(HOVER){let px=0,py=0,f=0;const FAR=272,draw=()=>{f=0;const cs=[...document.qu
   document.documentElement.addEventListener("pointerleave",()=>{px=py=-9999;ask()})}
 // Embers drifting up from the burning battlefield behind the level 60s. One small canvas, kept through every redraw. It starts
 // once the page is ready, rests when it's off screen, in a hidden tab or under a pop-up, and never runs with animation turned
-// off, data saver on or in light mode. Fewer on phones, and none on the words.
+// off, data saver on or in light mode. Fewer on phones, none on the words, and always behind the people (.gh-em in the styles).
 let emberC=null;
 function heroEmbers(){if(matchMedia("(prefers-reduced-motion:reduce)").matches||(navigator.connection||{}).saveData)return null;if(emberC)return emberC;
   const c=emberC=h("canvas",{class:"gh-em","aria-hidden":"true"}),x=c.getContext("2d");let W=0,H=0,D=1,sm=false,list=[],seen=false,raf=0,last=0;
   // One soft spark, drawn once and stamped for each ember.
   const spark=document.createElement("canvas");spark.width=spark.height=32;{const s=spark.getContext("2d"),g=s.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,"rgba(255,226,160,1)");g.addColorStop(.18,"rgba(255,160,60,.85)");g.addColorStop(.45,"rgba(255,90,20,.25)");g.addColorStop(1,"rgba(255,60,0,0)");s.fillStyle=g;s.fillRect(0,0,32,32)}
-  const R=Math.random,born=(e,first)=>{const left=sm?0:Math.max(W-864,W*.42);e.x=left+R()*(W-left);e.top=H*(.02+R()*.35);e.y=first?H*(.1+R()*.8):H*(.72+R()*.2);e.r=1.4+R()*R()*3.4;e.v=10+R()*22+e.r*2;e.w=8+R()*16;e.f=.5+R()*1.2;e.p=R()*6.3;e.a=.6+R()*.4;e.t=first?R()*4:0;return e};
-  const size=()=>{const w=c.clientWidth,k=c.clientHeight;if(!w||!k||w===W&&k===H)return;W=w;H=k;sm=innerWidth<=640;D=Math.min(devicePixelRatio||1,2);c.width=W*D;c.height=H*D;list=Array.from({length:sm?26:Math.min(80,Math.round(W/20))},()=>born({},true))};
+  const R=Math.random,born=(e,first)=>{const left=sm?0:Math.max(W-900,W*.42);e.x=left+R()*(W-left);e.top=H*(R()*.16-.04);e.y=H*(.12+R()*(first?.6:.68));e.r=1.4+R()*R()*3.4;e.v=10+R()*22+e.r*2;e.w=8+R()*16;e.f=.5+R()*1.2;e.p=R()*6.3;e.a=.6+R()*.4;e.t=first?R()*4:0;return e};
+  const size=()=>{const w=c.clientWidth,k=c.clientHeight;if(!w||!k||w===W&&k===H)return;W=w;H=k;sm=innerWidth<=640;D=Math.min(devicePixelRatio||1,2);c.width=W*D;c.height=H*D;list=Array.from({length:sm?32:Math.min(90,Math.round(W/16))},()=>born({},true))};
   const tick=now=>{raf=0;if(!on())return;const dt=Math.min(.05,(now-last)/1000||0);last=now;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation="lighter";
     for(const e of list){e.t+=dt;e.y-=e.v*dt;const px=e.x+Math.sin(e.t*e.f+e.p)*e.w-e.t*3;if(e.y<e.top){born(e);continue}
       // Bright in the middle of its climb, gone by the top.
-      const fade=Math.min(1,e.t*1.5,(e.y-e.top)/(H*.22)),s=e.r*7;x.globalAlpha=Math.max(0,e.a*fade*(.75+.25*Math.sin(e.t*7+e.p)));x.drawImage(spark,px-s/2,e.y-s*.7,s,s*1.4)}
+      const fade=Math.min(1,e.t*1.5,(e.y-e.top)/(H*.14)),s=e.r*7;x.globalAlpha=Math.max(0,e.a*fade*(.75+.25*Math.sin(e.t*7+e.p)));x.drawImage(spark,px-s/2,e.y-s*.7,s,s*1.4)}
     raf=requestAnimationFrame(tick)};
   const on=()=>seen&&!document.hidden&&c.isConnected&&!$("#dlg").open&&document.documentElement.dataset.theme!=="light"&&W>0;
   const go=()=>{size();if(!raf&&on()){last=performance.now();raf=requestAnimationFrame(tick)}};
-  const start=()=>{new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;go()}).observe(c);new ResizeObserver(go).observe(c);document.addEventListener("visibilitychange",go);$("#dlg").addEventListener("close",go);
+  const start=()=>{c.classList.add("on");new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;go()}).observe(c);new ResizeObserver(go).observe(c);document.addEventListener("visibilitychange",go);$("#dlg").addEventListener("close",go);
     new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})};
   document.readyState==="complete"?setTimeout(start,800):addEventListener("load",()=>setTimeout(start,800),{once:true});return c}
 function viewRoster(){
