@@ -3284,7 +3284,7 @@ main.ch-page .ch-jump button[aria-current]{background:none;color:var(--text);box
 /* Gear keeps the gold frame. The other sections open on a line in the class colour. */
 main.ch-page .card:not(.gear-card):not(.ask)::after{content:none!important}
 main.ch-page .card:not(.ask)::before{inset-inline:0}
-main.ch-page .profile{row-gap:1.75rem}main.ch-page .profile .col{gap:1.75rem}
+
 .gs-sum .gs-q b{color:color-mix(in srgb,var(--q) 82%,var(--text))}
 .gs-row .gslot{width:3rem;height:3rem}
 /* A shade behind the item names, so they read on the bright backdrops too. */
@@ -3627,13 +3627,20 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
 /* Records: "See all" as a link, All time or Last raid as two words, and the folded lists as one block (29 Dec 2026) */
 .rec-all{flex:none;margin-left:auto;font-weight:500;font-size:var(--fs-caption);color:var(--accent-text)!important;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.rec-gap{display:flex;align-items:center;gap:.75rem}
 .wl-when{display:flex;gap:.875rem}.wl-when button{font-size:var(--fs-body-sm);font-weight:500;color:var(--sec)}.wl-when button[aria-pressed="true"]{color:var(--accent-text);font-weight:600}
-/* Raid Logs on the Raids page: the board on the left, the folded lists beside it. Records' row of links, and a character page's two halves (29 Dec 2026). */
+/* Raid Logs on the Raids page: the board on the left, the folded lists beside it. Records' row of links (29 Dec 2026). */
 .rl-side{display:flex;flex-direction:column;gap:.75rem;min-width:0}#raid-logs{scroll-margin-top:calc(var(--menu-h,0px) + 1rem)}
 @media (min-width:901px){.rl-boards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.75rem 2rem;align-content:start}.rl-boards>*{grid-column:1}.rl-boards>.spread:first-child{grid-column:1/-1}.rl-boards>.rl-side{grid-column:2;grid-row:2/span 7}}
 .rec-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.5rem}@media (max-width:900px){.rec-doors{grid-template-columns:minmax(0,1fr)}main .rec-doors .rec-craft+.rec-craft{border-top:0}}
-.rs-raids{display:grid;gap:.75rem}@media (min-width:901px){.rs-raids{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}}
-@media (max-width:900px){.ch-half{order:var(--o)}}
-.ch-half{grid-column:1/-1;display:flex;align-items:center;gap:1rem;margin-top:1.25rem}main .ch-half h2{margin:0;color:var(--text);font:400 1.75rem/1.2 var(--display)}.ch-half::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--gilt),transparent)}
+/* Character pages, pulled together (30 Dec 2026): raids in one row with room for how much is in each, their figures beside the
+   heading, less air between sections, and folded sections on phones as one list. */
+.gear-foot{display:flex;flex-direction:column;gap:1rem}.gear-foot:empty{display:none}.rs-raids{display:grid;gap:.75rem}main.ch-page .profile,main.ch-page .profile .col{gap:1.25rem 2rem}
+@media (min-width:901px){.rs-raids{display:flex}.rs-raids>*{flex:var(--w,1) 1 0;min-width:0}
+  main.ch-page .wlc{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}main.ch-page .wlc>*{grid-column:1/-1}main.ch-page .wlc>:first-child{grid-column:1}
+  main.ch-page .wlc>.wlc-tiles{grid-column:2;grid-row:1;gap:1.5rem}.wlc-tiles>.wlc-t{display:flex;align-items:baseline;gap:.375rem}
+  .gear-foot:has(>.gc-open){display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 1.5rem;align-items:start}
+  .rs-raid-c ul{grid-template-columns:repeat(auto-fill,minmax(8.75rem,1fr))}.rs-raid-c li>*{min-height:2.375rem}.rs-h>span{white-space:nowrap}.bis-l>li{padding:.625rem 0;gap:.125rem}}
+@media (max-width:900px){main.ch-page .profile{row-gap:1.25rem}main .profile .card.card.folded{margin:-1.25rem 0 0}main .profile #sec-story.card.folded{margin-top:-.75rem}
+  .reach a{min-height:2.25rem}.reach ul{gap:0}}
 .rec-folds{display:flex;flex-direction:column}.rec-folds>.wlc-fold+.wlc-fold{border-top:0}.wl-latest{align-self:flex-start}
 /* An opened dungeon: bosses in order with their drops, faces for who's in range */
 .dgb{display:grid;gap:.625rem;padding-top:.25rem}.dgb h4{margin:0;font:400 var(--fs-lead)/1.5rem var(--display);color:var(--accent-text)}.dgb>.btn{justify-self:start}
@@ -8305,7 +8312,7 @@ function wclCharCard(m){const x=wclOf(m);if(!x||!Object.keys(x.bosses).length&&!
     const todo=l.filter(z=>!z[1]).map(z=>z[0]),list=h("ul",{},l.filter(z=>z[1]).map(([b,z],i)=>h("li",{style:"--i:"+i},h("button",{type:"button","aria-expanded":String(b===open),onclick:e=>{const me=e.currentTarget,on=me.getAttribute("aria-expanded")!=="true";
         for(const q of list.querySelectorAll("button"))q.setAttribute("aria-expanded",String(q===me&&on));S.ui.rsBoss={...(S.ui.rsBoss||{}),[m.id+raid]:on?b:""};show(b,z,on);if(on&&line.animate&&!reducedMotion())line.animate([{opacity:0,translate:"0 -4px"},{opacity:1,translate:"0 0"}],{duration:180,easing:"cubic-bezier(.23,1,.32,1)"});
         const sl=me.firstChild;if(on&&sl.animate&&!reducedMotion())sl.animate([{scale:"1.45"},{scale:".92",offset:.55,easing:"ease-out"},{scale:"1"}],{duration:240,easing:"cubic-bezier(.5,0,.75,0)"})}},bossSeal(z,b),h("span",{},b,h("span",{class:"visually-hidden"},", killed, "+(z.parse!=null?"best parse "+z.parse+", ":"")+fmtN(z.n)+" "+z.k))))));
-    return h("div",{class:"rs-raid-c",style:`--art:url("${dgArt(raid)}")`},h("div",{class:"rs-h"},h("h3",{},raid),h("span",{},down+" of "+l.length+" down")),list,
+    return h("div",{class:"rs-raid-c",style:`--w:${down>2?1:.6};--art:url("${dgArt(raid)}")`},h("div",{class:"rs-h"},h("h3",{},raid),h("span",{},down+" of "+l.length+" down")),list,
       // The ones they haven't killed are one line; a tap names them.
       todo.length?h("details",{class:"rs-left",open:!!(S.ui.rsLeft||{})[m.id+raid],ontoggle:e=>{S.ui.rsLeft={...(S.ui.rsLeft||{}),[m.id+raid]:e.target.open}}},h("summary",{},todo.length+" still to go"),h("p",{},todo.join(", "))):null,line)});
   const open=S.ui.wlcOpen||{},rival=wclRivalLine(m),chart=wclParseChart(x),grid=wclParseGrid(x),what=[rival?"rival":"",chart?"parse chart":"",grid?"boss by night":""].filter(Boolean).join(", ");
@@ -9294,19 +9301,21 @@ function viewChar(coll,id){
   if(!wide){const profs=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]),tro=m.isAlt?0:trophiesOf(m).filter(x=>x.g!=="Ex").length,trees=(ar.talents||[]).map(x=>+x.points||0);
     foldCard(C.tal,"tal",trees.some(Boolean)?trees.join(" / "):"");foldCard(C.profs,"profs",profs.map(([p,v])=>p+" "+v).join(" · "));
     foldCard(C.story,"story",jdays.length?"Levels, raids and loot":"");foldCard(C.troph,"troph",tro?tro+(tro===1?" trophy":" trophies"):"")}
-  // Two halves (Clark, 29 Dec 2026): what people look up (gear, talents, professions, raids) on top, and the rest under "More about".
-  // On computers the lower half fills its wide column first, so someone without a passport (an alt) has no hole there.
+  // What people look up (gear, talents, professions, raids) comes first, then the passport, trophies and story (Clark, 29 Dec 2026).
+  // One run of sections with no heading between them (30 Dec: "a bit separated and spacey"). On computers the lower part fills its wide column first, so someone without a passport (an alt) has no hole there.
   const low=[["pass",7],["story",8],["troph",9]].filter(([k])=>C[k]).map(([k,n])=>o(C[k],n)),first=low.shift();
   if(C.pass&&wide)low.reverse();
   // No gear yet: professions take its place beside the talents.
   const bare=wide&&!C.gear&&C.tal;
   const cells=[h("div",{class:"col col-main"},o(C.gear,1),bare?o(C.profs,3):null),h("div",{class:"col col-side"},o(C.tal,2),bare?null:o(C.profs,3)),
     h("div",{class:"col col-wide"},o(C.raid,4)),
-    first||C.spells?h("div",{class:"ch-half",style:"--o:6"},h("h2",{},"More about "+nameOf(m).split(" ")[0])):null,
     h("div",{class:"col col-main"},first),h("div",{class:"col col-side"},low),h("div",{class:"col col-wide"})];
   // The spellbook starts as a small closed book (Clark, 29 Dec 2026: he liked it closed better than gone). On computers it sits
-  // at the foot of the lower half's narrow column, and opens across the page under both.
-  if(C.spells){o(C.spells,11);const put=on=>cells[on||!wide||!first?6:5].append(C.spells);
+  // at the foot of a narrow column, under Professions or under the story, whichever leaves the page shorter with less empty
+  // space. It opens across the page, under the part it was in.
+  if(C.spells){o(C.spells,11);let up=false;const put=on=>{if(on&&up)cells[2].prepend(C.spells);else cells[on||!wide||!first?5:up?1:4].append(C.spells)};
+    if(wide&&first)beforePaint(()=>{if(!cells[0].isConnected)return;const[a,b,,c,d]=cells.map(x=>x.offsetHeight),open=!!(S.ui.chOpen||{}).spells,k=open?116:C.spells.offsetHeight+28,low=open?d:d-k;
+      up=Math.max(a,b+k)+Math.max(c,low)<Math.max(a,b)+Math.max(c,low+k);if(up)put(open)});
     foldCard(C.spells,"spells",(C.spells.querySelector(".spread .small")||{}).textContent||"",put);
     C.spells.classList.add("bk-shut");C.spells.querySelector(".ch-fold").prepend(h("span",{class:"bk-cov","aria-hidden":"true"}));
     C.spells.querySelector(".ch-less").textContent="Close the book";put(!!(S.ui.chOpen||{}).spells)}
@@ -9546,7 +9555,7 @@ function gearCard(m){
       // Weapons sit side by side under the character, touching, as in game; their names go underneath.
       h("div",{class:"doll-weps"},h("div",{class:"doll-row"},GEAR_BOTTOM.map(n=>gearSlot(m,n))),
         weps.length?h("div",{class:"gs-wnames"},weps.flatMap((n,i)=>[i?h("span",{class:"ter"}," · "):null,h("a",{class:"gs-name",href:whItemUrl(gear[n].id),target:"_blank",rel:"noopener",tabindex:"-1",style:`color:var(--q${Math.max(0,Math.min(6,+gear[n].q||1))})`},gear[n].name)])):null)),
-    bisPart(m),gearCompare(m),statsFold(m)))}
+    bisPart(m),h("div",{class:"gear-foot"},gearCompare(m),statsFold(m))))}
 // "Compare with mine": on someone else's page, their gear next to one of your characters', slot by slot, with a small
 // arrow on whichever piece is better (item level weighted by quality, the same sum as gear score).
 function gearCompare(m){
