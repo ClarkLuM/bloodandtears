@@ -3003,7 +3003,7 @@ html.vt-theme::view-transition-old(root){z-index:0}html.vt-theme::view-transitio
 main .card.card.folded{padding:0!important;border:0!important;background:none;box-shadow:none;margin:-.5rem 0 0}main .card.folded>*{display:none!important}main .card.folded>.ch-fold{display:flex!important;border:1px solid var(--sep);border-radius:var(--r-xl);background:var(--raised)}
 main .card.folded::before,main section.card.folded::after{content:none!important}
 /* The spellbook, closed: a little red book with gilt edges. */
-.profile .col-wide:empty{display:none}
+.profile .col-wide:empty,.profile .col:empty{display:none}
 main .card.card.bk-shut.folded{margin:0}main .card.card.bk-shut.folded>.ch-fold{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;gap:0 1rem;align-items:center;padding:.875rem .25rem;border-bottom:1px solid var(--ln2)!important}
 .bk-shut .ch-fold>.bk-cov{grid-row:1/3;position:relative;width:2.875rem;height:3.625rem;margin-right:.25rem;border-radius:3px 5px 5px 3px;background:linear-gradient(90deg,#2b0a0d 0 7px,#6d1420 8px,#4d0e17);box-shadow:3px 3px 0 -1px #e9dcbd,4px 4px 8px rgb(0 0 0/.5);transition:transform var(--dur-2,.15s)}
 .bk-cov::before{content:"";position:absolute;inset:4px 4px 4px 11px;border:1px solid rgb(201 162 74/.6);border-radius:2px}.bk-cov::after{content:"";position:absolute;left:23px;top:50%;width:11px;height:11px;margin-top:-5.5px;background:#d9b257;transform:rotate(45deg)}
@@ -9310,11 +9310,27 @@ function viewChar(coll,id){
   const cells=[h("div",{class:"col col-main"},o(C.gear,1),bare?o(C.profs,3):null),h("div",{class:"col col-side"},o(C.tal,2),bare?null:o(C.profs,3)),
     h("div",{class:"col col-wide"},o(C.raid,4)),
     h("div",{class:"col col-main"},first),h("div",{class:"col col-side"},low),h("div",{class:"col col-wide"})];
+  // Nobody's raids to show across the page (most people under 60): the two columns run straight through instead of stopping for
+  // that row, and the short cards go in whichever column leaves the two closest to the same height (Clark, 30 Dec 2026). It's
+  // checked again when the page redraws, but cards only swap sides for a clear gain, so they stay put while you look around.
+  const flow=wide&&!C.raid&&!(S.wcl===undefined&&(+m.level||1)>=60);
+  if(flow){const free=["profs","troph","spells",C.pass?"":"story"].filter(k=>C[k]);
+    const place=on=>{const put=(cell,l)=>{for(const k of l)if(C[k]&&C[k].parentNode!==cells[5])cell.append(C[k])};
+      put(cells[0],["gear","profs","pass","troph","story","spells"].filter(k=>k==="gear"||k==="pass"||on.includes(k)));
+      put(cells[1],["tal","profs","troph","story","spells"].filter(k=>!on.includes(k)))};
+    const key=m.id+"|"+innerWidth;
+    place([]);
+    beforePaint(()=>{if(!cells[0].isConnected||C.spells&&C.spells.parentNode===cells[5])return;
+      const was=viewChar.fit&&viewChar.fit.k===key?viewChar.fit.on.join():null;let best=null;
+      for(let i=0;i<1<<free.length;i++){const on=free.filter((_,j)=>i>>j&1);place(on);
+        const h=Math.max(cells[0].offsetHeight,cells[1].offsetHeight)-(on.join()===was?80:0)+on.length;if(!best||h<best.h)best={h,on}}
+      viewChar.fit={k:key,on:best.on};
+      place(viewChar.fit.on)})}
   // The spellbook starts as a small closed book (Clark, 29 Dec 2026: he liked it closed better than gone). On computers it sits
   // at the foot of a narrow column, under Professions or under the story, whichever leaves the page shorter with less empty
   // space. It opens across the page, under the part it was in.
-  if(C.spells){o(C.spells,11);let up=false;const put=on=>{if(on&&up)cells[2].prepend(C.spells);else cells[on||!wide||!first?5:up?1:4].append(C.spells)};
-    if(wide&&first)beforePaint(()=>{if(!cells[0].isConnected)return;const[a,b,,c,d]=cells.map(x=>x.offsetHeight),open=!!(S.ui.chOpen||{}).spells,k=open?116:C.spells.offsetHeight+28,low=open?d:d-k;
+  if(C.spells){o(C.spells,11);let up=false;const put=on=>{if(on&&up)cells[2].prepend(C.spells);else if(flow&&!on)cells[((viewChar.fit||{}).on||[]).includes("spells")?0:1].append(C.spells);else cells[on||!wide||!first?5:up?1:4].append(C.spells)};
+    if(wide&&first&&!flow)beforePaint(()=>{if(!cells[0].isConnected)return;const[a,b,,c,d]=cells.map(x=>x.offsetHeight),open=!!(S.ui.chOpen||{}).spells,k=open?116:C.spells.offsetHeight+28,low=open?d:d-k;
       up=Math.max(a,b+k)+Math.max(c,low)<Math.max(a,b)+Math.max(c,low+k);if(up)put(open)});
     foldCard(C.spells,"spells",(C.spells.querySelector(".spread .small")||{}).textContent||"",put);
     C.spells.classList.add("bk-shut");C.spells.querySelector(".ch-fold").prepend(h("span",{class:"bk-cov","aria-hidden":"true"}));
