@@ -535,7 +535,9 @@ details.more[open] summary::after{transform:translateY(2px) rotate(-135deg)}
 .ap-n2 .ap-row,.ap-n3 .ap-row{grid-auto-columns:minmax(0,15rem);gap:1rem}
 .ap-all{display:flex;flex-direction:column;gap:.75rem;padding-top:1.5rem}
 .ap-floor{position:relative;height:.75rem;margin:0 -1.5rem;background:linear-gradient(rgb(255 236 190 / .14),transparent);border-top:1px solid rgb(212 162 76 / .35)}
-.ap-p{display:flex;flex-direction:column;text-decoration:none;color:var(--text);min-width:0}
+.ap-p{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--text);min-width:0}
+/* A soft light in their class colour behind each of them. */
+.ap-p::before{content:"";position:absolute;z-index:0;left:50%;top:-14%;width:185%;height:92%;translate:-50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--cc) 42%,transparent),color-mix(in srgb,var(--cc) 12%,transparent) 58%,transparent)}.ap-p>*{position:relative;z-index:1}:root[data-theme="light"] .ap-p::before{opacity:.8}
 .ap-p:focus-visible{outline:none}.ap-p:focus-visible .ap-card{outline:2px solid var(--focus);outline-offset:2px}
 .ap-card{position:relative;z-index:1;margin:0 .5rem -.125rem;padding:3px;border-radius:var(--r-2xl);background:linear-gradient(135deg,var(--p1),var(--p2) 55%,var(--p3));box-shadow:0 10px 22px rgb(0 0 0 / .5);
   transform:perspective(800px) rotateX(0) rotateY(0);transition:transform var(--dur-6) cubic-bezier(.23,1,.32,1),box-shadow var(--dur-5)}
@@ -3687,18 +3689,20 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
 .long .bp-b em{left:calc(var(--v) + .625rem);right:auto;bottom:auto;top:.625rem;font-size:.875rem}.long .hi .bp-b em{left:auto;right:calc(100% - var(--v) + .5rem);top:.625rem}
 .long .bp-b .rs-seal{left:auto;right:.375rem;bottom:.0625rem;width:2.25rem;height:2.25rem;margin:0}.long .bp-k{display:block;position:absolute;left:.75rem;top:.625rem;font:600 .875rem/1.2 var(--body);color:#fff;text-shadow:0 1px 4px #000}.long .bp-bw{display:none}
 /* Four or more stand together in one line-up: shoulder to shoulder, every second one a step back. */
-.bp .rn-cast.lu.lu{--fh:min(27rem,calc(80rem/var(--n) + 13rem));--nm:3rem;gap:0;justify-content:center;margin:0 -1.5rem;padding:0 2.75rem;overflow:clip visible}
-.bp .rn-cast.lu li{flex:0 1 9rem;height:calc(var(--fh)*.64 + var(--nm) + 1rem);z-index:1}.bp .rn-cast.lu li:nth-child(even){z-index:0}
-.bp .rn-cast.lu img{bottom:calc(var(--nm) - var(--fh)*.17)}.bp .rn-cast.lu li:nth-child(even) img{bottom:calc(var(--nm) + 1.25rem - var(--fh)*.17);filter:brightness(.72) drop-shadow(0 10px 14px rgb(0 0 0/.55))}
-.bp .rn-cast.lu li::before{content:"";position:absolute;bottom:calc(var(--nm) - .5rem);left:50%;width:7.5rem;max-width:130%;height:1.4rem;translate:-50%;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.55),transparent)}.bp .rn-cast.lu li:nth-child(even)::before{bottom:calc(var(--nm) + .75rem)}
-.bp .rn-cast.lu .rn-cast-n{z-index:2;height:calc(var(--nm) - .5rem);justify-content:flex-start;padding:0 .125rem;font-size:var(--fs-body-sm);line-height:1.2}
-.bp .rn-cast.lu.many{--nm:.75rem}.bp .rn-cast.many .rn-cast-n{display:none}.many+.bp-more{line-height:1.5}
+.rn-page .rn-cast.lu.lu{--fh:min(27rem,calc(80rem/var(--n) + 13rem));--nm:3rem;gap:0;justify-content:center;margin:0 -1.5rem;padding:0 2.75rem;overflow:clip visible}
+.rn-page .rn-cast.lu li{flex:0 1 9rem;height:calc(var(--fh)*.64 + var(--nm) + 1rem);z-index:1}.rn-page .rn-cast.lu li:nth-child(even){z-index:0}
+.rn-page .rn-cast.lu img{bottom:calc(var(--nm) - var(--fh)*.17)}.rn-page .rn-cast.lu li:nth-child(even) img{bottom:calc(var(--nm) + 1.25rem - var(--fh)*.17);filter:brightness(.72) drop-shadow(0 10px 14px rgb(0 0 0/.55))}
+.rn-page .rn-cast.lu li::before{content:"";position:absolute;bottom:calc(var(--nm) - .5rem);left:50%;width:7.5rem;max-width:130%;height:1.4rem;translate:-50%;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.55),transparent)}.rn-page .rn-cast.lu li:nth-child(even)::before{bottom:calc(var(--nm) + .75rem)}
+.rn-page .rn-cast.lu .rn-cast-n{z-index:2;height:calc(var(--nm) - .5rem);justify-content:flex-start;padding:0 .125rem;font-size:var(--fs-body-sm);line-height:1.2}
+.rn-page .rn-cast.lu.many{--nm:.75rem}.rn-page .rn-cast.many .rn-cast-n{display:none}.many+.bp-more{line-height:1.5}
+.rn-few .rn-cast.lu.lu{--nm:4rem}.rn-few .rn-cast.lu.many{--nm:.75rem}.rn-few .rn-cast.lu .rn-cast-n{height:calc(var(--nm) - .5rem)}.rn-few:has(.lu) .rn-hero{align-items:center}
 @media (max-width:900px){.bp .rn-hero{display:block;padding-bottom:0}.bp .rn-cast.rn-cast{--fh:17rem}.bp-lab{margin-top:1.25rem}.bp-p{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.bp>section{margin-top:2rem}
   .bp-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:1rem;border-block:1px solid var(--ln);padding:.75rem 0}.bp-figs li{text-align:center}.bp-figs li+li{border-left:1px solid var(--ln)}.bp-figs b{font-size:1.875rem}
   .bp .rn-cast.rn-cast{--fh:15.5rem;flex-wrap:wrap;gap:.25rem 0;margin:.25rem 0 0;padding:0}.bp .rn-cast li{flex:0 0 33.33%;height:calc(var(--fh)*.64 + 2.25rem)}.bp .rn-cast img{bottom:calc(2.25rem - var(--fh)*.17)}.bp .rn-cast .rn-cast-n{font-size:.8125rem;line-height:1.2;min-height:2rem}
-  .bp .rn-cast.lu.lu{--fh:17rem;--nm:2.5rem;flex-wrap:wrap;gap:.25rem 0;margin:1rem -1rem 0;padding:0 1.25rem}.bp .rn-cast.lu li{flex:0 0 calc(100%/var(--h))}.bp .rn-cast.lu .rn-cast-n{font-size:.75rem;min-height:0}
-  .bp .rn-cast.lu.many{--fh:15rem;--nm:.5rem}
+  .rn-page .rn-cast.lu.lu{--fh:17rem;--nm:2.5rem;flex-wrap:wrap;gap:.25rem 0;margin:1rem -1rem 0;padding:0 1.25rem}.rn-page .rn-cast.lu li{flex:0 0 calc(100%/var(--h))}.rn-page .rn-cast.lu .rn-cast-n{font-size:.75rem;min-height:0}
+  .rn-page .rn-cast.lu.many{--fh:15rem;--nm:.5rem}
+  .rn-few .rn-cast.lu.lu{--nm:2.5rem}
   .bp-n h3{margin-bottom:.5rem}.bp-p{gap:1.25rem .25rem;font-size:.8125rem}.bp-p li{line-height:1.2}.bp-f .crew-f{width:4.25rem;height:4.25rem}.bp-f .rs-seal{width:2.75rem;height:2.75rem;margin-left:-1.375rem}
   .bp-o{grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}.bp-o a{font-size:.8125rem;min-height:5.5rem}}
 /* Boss names that open their page */
@@ -7160,7 +7164,7 @@ function podiumCard(){
           h("span",{class:"ap-lv"},h("span",{class:"visually-hidden"},"Level "),String(m.level||"?"),h("span",{class:"visually-hidden"},", "))),
         h("div",{class:"ap-n"},classIcon(m.cls),h("span",{class:"ap-nl",style:"--nl:"+nameOf(m).length},nameOf(m),h("span",{class:"visually-hidden"},", ")),h("span",{class:"ap-ns","aria-hidden":"true",style:"--nl:"+nameOf(m).split(/\s+/)[0].length},nameOf(m).split(/\s+/)[0])));
       addTilt(card);
-      return h("a",{class:"ap-p rk"+pl+(isTop?" top":""),href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,style:`--p1:${f[0]};--p2:${f[1]};--p3:${f[2]}`},
+      return h("a",{class:"ap-p rk"+pl+(isTop?" top":""),href:`#char/${m.isAlt?"alts":"members"}/${m.id}`,style:`--p1:${f[0]};--p2:${f[1]};--p3:${f[2]};--cc:${CLASSES[m.cls]||"#bfaea9"}`},
         card,
         h("div",{class:"ap-plate"},h("span",{class:"ap-pl","aria-hidden":"true"},String(pl)),h("span",{class:"ap-k"},isTop?"Top honour":"Title",h("span",{class:"visually-hidden"},": ")),h("b",{class:"ap-t"},x.t,h("span",{class:"visually-hidden"},", ")),
           h("span",{class:"ap-q"},PODIUM_QUIP[x.k]||x.how," "),h("span",{class:"ap-v"},x.fmt(x.holder[1])),rg?h("span",{class:"ap-r"},rg.text):null))})),
@@ -8514,11 +8518,13 @@ function raidPage({R,t,g,back,title,note,warn,acts,sub,logs,art:pic}){const art=
     return h("div",{class:"rsu-g",style:"--rc:"+ROLE_COL[r]},h("h3",{},ic(r),r==="DPS"?"DPS":r+"s",h("span",{class:"small ter"}," "+l.length+(tl.want[r]&&!done?" of "+tl.want[r]:""))),
       l.length?h("ul",{class:"rsu-list"},l.map(row)):h("p",{class:"small ter",style:"margin:0"},"Nobody yet"))});
   const extra=(lbl,sub,l)=>l.length?h("div",{class:"rsu-g"},h("h3",{},lbl,h("span",{class:"small ter"}," "+sub)),h("ul",{class:"rsu-list"},l.map(row))):null;
-  // A handful of guildies on a finished night stand in the raid's picture instead of a list of one or two under it.
-  const cast=done&&inn.length&&inn.length<6&&![over,g.maybe,g.bench,g.no].some(l=>l.length)&&inn.every(x=>x.m.id&&(renderPic(x.m)||genericFg(x.m)))
-    ?h("ul",{class:"rn-cast","aria-label":g.scribe?"Who came":"Who signed up"},inn.map(x=>{const m=x.m,src=safePic((m.armory||{}).render)?quickPic(m):genericFg(m);
+  // On a finished night everyone who came stands together in the raid's picture, tanks first, instead of a list under it (Clark, 30 Dec 2026).
+  // A big raid keeps the list. When it's only known who signed up, so does a night with maybes or a bench, so they still show.
+  const came=[...inn,...over].sort((a,b)=>ROLES.indexOf(a.role)-ROLES.indexOf(b.role)),n1=came.length,lu=n1>3;
+  const cast=done&&n1&&n1<=12&&(g.scribe||![over,g.maybe,g.bench,g.no].some(l=>l.length))&&came.every(x=>x.m.id&&(renderPic(x.m)||genericFg(x.m)))
+    ?h("div",{},h("ul",{class:"rn-cast"+(lu?" lu"+(n1>8?" many":""):""),style:`--n:${n1};--h:${n1>4?Math.ceil(n1/2):n1}`,"aria-label":g.scribe?"Who came":"Who signed up"},came.map(x=>{const m=x.m,src=safePic((m.armory||{}).render)?quickPic(m):genericFg(m);
       return h("li",{style:"--cc:"+(CLASSES[m.cls]||"#bfaea9")},fadeImg({src,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}),
-        h("span",{class:"rn-cast-n"},charLink(m),h("span",{class:"small"},ic(x.role),[specOf(m),m.cls].filter(Boolean).join(" "))))})):null;
+        h("span",{class:"rn-cast-n"},charLink(m),h("span",{class:"small"},ic(x.role),lu?specOf(m)||m.cls:[specOf(m),m.cls].filter(Boolean).join(" "))))})),n1>8?h("p",{class:"small bp-more"},andList(came.map(x=>charLink(x.m)))):null):null;
   // Before the night, everyone going stands in the raid's picture by role.
   const figure=x=>{const m=x.m,src=m.discord?"":safePic((m.armory||{}).render)?quickPic(m,true):genericFg(m),mine=!m.discord&&isMine(m);
     return h("li",{class:"mu-c"+(mine?" me":""),style:"--cc:"+(CLASSES[m.cls]||"#bfaea9")},h("span",{class:"mu-f","aria-hidden":"true"},src?fadeImg({src,alt:"",referrerpolicy:"no-referrer",onerror:picFallback(genericFg(m))}):muShade()),
