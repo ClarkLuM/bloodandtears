@@ -84,11 +84,25 @@ exports.newMember = onDocumentCreated(opts("members/{id}"), async e => {
     description: [[m.race, m.cls].filter(Boolean).join(" "), m.role, `Level ${m.level || 1}`].filter(Boolean).map(clean).join(" · ") });
 });
 
+// Two characters can't have the same name. If a rename lands on one that's already on the roster, the old name goes back.
+const plainChar = m => String((m && ((m.first ? `${m.first} ${m.last || ""}` : m.char) || "")) || "").toLowerCase().replace(/\s+/g, " ").trim();
+async function nameTaken(e, before, after) {
+  const now = plainChar(after), was = plainChar(before);
+  if (!now || !was || now === was) return false;
+  const all = await db().collection("members").select("first", "last", "char").get();
+  const others = new Set(all.docs.filter(x => x.id !== e.params.id).map(x => plainChar(x.data())));
+  if (!others.has(now) || others.has(was)) return false;
+  await e.data.after.ref.update({ first: before.first || "", last: before.last || "", char: before.char || "" });
+  logger.info("Put a name back: another character already has it", { id: e.params.id });
+  return true;
+}
+
 // New Looking for Group goals and level milestones, for mains and alts.
 async function charChanged(e, coll) {
   const before = e.data.before.data() || {}, after = e.data.after.data() || {};
   // An officer linking a new device (or claiming their character) needs their officer powers on it too.
   if (coll === "members" && JSON.stringify(before.owners || []) !== JSON.stringify(after.owners || [])) await updateOfficers().catch(err => logger.warn("officers", err.message));
+  if (coll === "members" && await nameTaken(e, before, after)) return;
   const link = `${SITE}/#char/${coll}/${e.params.id}`;
   const who = nameOf(after);
   const was = new Set((before.goals || []).filter(g => g && g.lfg && !g.done).map(g => g.id || g.t));

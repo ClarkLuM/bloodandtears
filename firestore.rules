@@ -29,7 +29,32 @@ service cloud.firestore {
     function playerEdit() {
       return changed().hasOnly(['first', 'last', 'char', 'role', 'role2', 'roleEditedAt', 'joined', 'main', 'flavour', 'titlePick', 'titlesEver', 'banner',
           'cleared', 'clearedWith', 'notWith', 'visitedAt', 'journey', 'owners', 'ownerReq', 'updatedAt', 'player', 'race', 'cls', 'level']) &&
-        (!changed().hasAny(['race', 'cls', 'level']) || !('armory' in resource.data) || resource.data.armory == null || !('at' in resource.data.armory));
+        (!changed().hasAny(['race', 'cls', 'level']) || !('armory' in resource.data) || resource.data.armory == null || !('at' in resource.data.armory)) &&
+        playerSizes(request.resource.data, resource.data);
+    }
+    // Every guildie's browser loads every character, so nothing a player saves can be longer than the site itself would make it.
+    function playerSizes(d, was) {
+      return optStr(d, 'joined', 40) && optStr(d, 'updatedAt', 40) && optStr(d, 'roleEditedAt', 40) && optStr(d, 'race', 30) && optStr(d, 'cls', 20) &&
+        (!('player' in d) || !changed().hasAny(['player'])) &&
+        (!changed().hasAny(['owners']) || d.owners.join('').size() <= 1000) &&
+        (!changed().hasAny(['cleared']) || smallNotes(d, 'cleared')) &&
+        (!changed().hasAny(['titlesEver']) || smallNotes(d, 'titlesEver')) &&
+        (!changed().hasAny(['clearedWith']) || oneCrew(d, was, 'clearedWith')) &&
+        (!changed().hasAny(['notWith']) || oneCrew(d, was, 'notWith')) &&
+        (!changed().hasAny(['journey']) || oneLine(d.get('journey', []).removeAll(was.get('journey', []))));
+    }
+    // { <dungeon or title>: when }
+    function smallNotes(d, k) { return !(k in d) || (d[k].keys().join('').size() <= 4000 && d[k].values().join('').size() <= 4000); }
+    // { <dungeon>: [character IDs] }, one dungeon at a time.
+    function oneCrew(d, was, k) { return !(k in d) || (d[k].keys().join('').size() <= 4000 && shortList(d[k].values().removeAll(was.get(k, {}).values()))); }
+    function shortList(added) { return added.size() == 0 || (added.size() == 1 && added[0] is list && added[0].size() <= 40 && added[0].join('').size() <= 1200); }
+    // Journey lines can be taken out freely, and put back or added one at a time.
+    function oneLine(added) {
+      return added.size() == 0 || (added.size() == 1 && added[0].keys().hasOnly(['t', 'at', 'from', 'item', 'via']) &&
+        added[0].t is string && added[0].t.size() <= 200 && optStr(added[0], 'at', 40) && optStr(added[0], 'via', 60) &&
+        (!('from' in added[0]) || added[0].from is number) &&
+        (!('item' in added[0]) || (added[0].item.keys().hasOnly(['id', 'q', 'name']) && added[0].item.values().size() <= 3 &&
+          optStr(added[0].item, 'id', 20) && optStr(added[0].item, 'name', 120) && (!('q' in added[0].item) || added[0].item.q is number))));
     }
 
     function optStr(d, k, max) { return !(k in d) || (d[k] is string && d[k].size() <= max); }
@@ -156,11 +181,13 @@ service cloud.firestore {
     // their answer for each planned raid night (rsvp). Whoever can edit that character, or an officer, can change it.
     function validRaider(d) {
       return d.keys().hasOnly(['raids', 'times', 'rsvp', 'at']) &&
-        (!('raids' in d) || (d.raids is map && d.raids.size() <= 6)) &&
-        optList(d, 'times', 70) &&
-        (!('rsvp' in d) || (d.rsvp is map && d.rsvp.size() <= 60)) &&
+        (!('raids' in d) || (d.raids is map && d.raids.size() <= 6 && d.raids.keys().join('').size() <= 300 && raidPicks(d.raids.values()))) &&
+        optList(d, 'times', 70) && (!('times' in d) || d.times.join('').size() <= 700) &&
+        (!('rsvp' in d) || (d.rsvp is map && d.rsvp.size() <= 60 && smallNotes(d, 'rsvp'))) &&
         optStr(d, 'at', 40);
     }
+    function raidPicks(l) { return raidPick(l, 0) && raidPick(l, 1) && raidPick(l, 2) && raidPick(l, 3) && raidPick(l, 4) && raidPick(l, 5); }
+    function raidPick(l, i) { return l.size() <= i || (l[i].size() <= 8 && l[i].keys().join('').size() <= 80 && l[i].values().join('').size() <= 300); }
     match /raiders/{mainId} {
       allow read: if signedIn();
       allow create, update: if (ownsMember(mainId) || isOfficer()) && validRaider(request.resource.data);
