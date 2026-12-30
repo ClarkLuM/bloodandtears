@@ -3825,10 +3825,10 @@ main:has(>.wm)>.note{margin:1rem}
 .r-row.picked{outline:2px solid var(--gilt);outline-offset:-2px}
 @media (prefers-reduced-motion:no-preference){.rt.opening .rt-pic b{animation:rt-in var(--dur-5) var(--ease-out)}@keyframes rt-in{from{opacity:0;transform:translateY(.75rem)}}}
 @media (max-width:640px){
-  .page-head.gh.rt{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;align-content:normal;min-height:26rem;padding:1rem 0 0;gap:.625rem}
+  .page-head.gh.rt{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;align-content:normal;padding:.75rem 0 0;gap:.375rem}.rt-id p.small{display:none}
   .page-head.gh.rt::after,:root[data-theme="light"] .page-head.gh.rt::after{background:linear-gradient(transparent 45%,color-mix(in srgb,var(--base) 88%,transparent) 78%),linear-gradient(90deg,color-mix(in srgb,var(--base) 70%,transparent),transparent 60%),var(--bl-bg,none) 50% 30%/cover}
-  .rt-pic b{left:72%;width:26rem;--ft:18.5rem;--fh:27rem;background-image:var(--bl-sm),radial-gradient(closest-side,rgb(0 0 0/.7),transparent);background-size:auto var(--fh),11rem 1.5rem}
-  .rt-id{max-width:58%}.rt-id h2{font-size:1.75rem}.gh.rt .gh-nums{order:0;flex:none;width:100%;justify-content:flex-start;margin-top:auto}.gh.rt .gh-nums span{padding:0 .75rem}.gh.rt .gh-nums span:first-child{padding-left:0}}
+  .rt-pic b{left:72%;width:26rem;--ft:14.75rem;--fh:22.5rem;background-image:var(--bl-sm),radial-gradient(closest-side,rgb(0 0 0/.7),transparent);background-size:auto var(--fh),11rem 1.5rem}
+  .rt-id{max-width:58%}.rt-id h2{font-size:1.625rem;margin-top:.25rem}.gh.rt .gh-nums{order:0;flex:none;width:100%;justify-content:flex-start;margin-top:auto}.gh.rt .gh-nums span{padding:0 .75rem}.gh.rt .gh-nums span:first-child{padding-left:0}}
 /* 3. Character pages on wide screens: the whole guild down the right-hand side. It stays put while the page scrolls, and scrolls by itself. */
 .gb{display:none}
 @media (min-width:1400px) and (min-height:500px){
@@ -3838,7 +3838,7 @@ main:has(>.wm)>.note{margin:1rem}
   .gb{display:block;position:absolute;z-index:31;top:0;bottom:calc(var(--gb-foot,0px)*-1);right:calc(var(--gb-r)*-1);width:17.5rem;border-left:1px solid var(--ln);background:color-mix(in srgb,var(--sunken) 90%,transparent)}
   .gb-in{position:sticky;top:var(--menu-h);height:calc(100vh - var(--menu-h));box-sizing:border-box;display:flex;flex-direction:column;padding:1rem .75rem 0}
   .gb h2{font:400 1.375rem/1 var(--display);margin:0;padding:.25rem .5rem .75rem}.gb ul{position:relative;list-style:none;margin:0;padding:0 0 calc(1rem + var(--gb-top,0px));flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}.gb li+li{margin-top:.25rem}
-  .gb-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem;padding:0 .25rem .75rem .25rem}.gb-t input{grid-column:1/-1}.gb-t :is(input,select){width:100%;min-width:0;height:2.25rem;box-sizing:border-box;font-size:var(--fs-body-sm)}.gb-t select{padding-left:.625rem;text-overflow:ellipsis}
+  .gb-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem;padding:0 .25rem .75rem .25rem}.gb-t :is(input,.gb-s){grid-column:1/-1}.gb-t :is(input,select){width:100%;min-width:0;height:2.25rem;box-sizing:border-box;font-size:var(--fs-body-sm)}.gb-t select{padding-left:.625rem;text-overflow:ellipsis}
   .gb-no{margin:0;padding:.25rem .5rem 1rem;color:var(--sec);font-size:var(--fs-body-sm)}.gb-no .linkish{margin-left:.375rem}
   .gb a{display:grid;grid-template-columns:2.875rem minmax(0,1fr) auto;gap:.75rem;align-items:center;padding:.3125rem .5rem;border:1px solid transparent;border-radius:3px;color:var(--text);text-decoration:none}
   .gb a[aria-current]{border-color:var(--gilt);background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 30%,transparent),transparent)}
@@ -4054,7 +4054,7 @@ const S={user:null,officer:false,members:[],alts:[],guild:{},pending:false,loade
   firsts:{},milestones:{},
   ui:{rangeD:"",role:"All",profTab:"All",suits:false}};
 // Remembered in this browser only: the roster's view and sort, plus a few page filters.
-const UI_KEEP=["role","profTab","suits","rangeD","rView","rSort","sortV2","dgSort","dgView","claimHide","veilHide"];
+const UI_KEEP=["role","profTab","suits","rangeD","rView","rSort","sortV2","dgSort","dgView","gbSort","claimHide","veilHide"];
 try{const u=JSON.parse(localStorage.getItem("lg-ui")||"{}");
   // Once per browser: start everyone on Highest level, like the in-game guild roster, whatever they picked while testing.
   if(!u.sortV2){delete u.rSort;u.sortV2=1;localStorage.setItem("lg-ui",JSON.stringify(u))}
@@ -4860,8 +4860,11 @@ function viewRoster(){
       // The claim card just below has its own button and says what claiming does, so the header only shows one when that card is hidden.
       :claimCard?null:h("div",{class:"row gh-acts"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character")));
   // Someone picked from the list stands in the line-up's place (Clark's pick, 30 Dec 2026).
-  const star=u.rTop&&S.members.find(m=>m.id===u.rTop),drop=()=>{const y=S.rBack;S.rBack=null;setUi({rTop:null});if(y!=null)scrollTo({top:y,behavior:glide()})};
-  const pick=m=>{if(u.rTop===m.id)return drop();S.rBack=scrollY;openAnim("t:"+m.id);setUi({rTop:m.id,rOpen:null});scrollTo({top:0,behavior:glide()})};
+  // The page never moves for it (Clark, 30 Dec 2026): with the picture out of sight, a tap opens the details under the row instead.
+  const star=u.rTop&&S.members.find(m=>m.id===u.rTop),still=(id,patch)=>{const at=()=>{const e=document.querySelector(`.r-row[data-id="${id}"]`);return e?e.getBoundingClientRect().top:null},was=at();setUi(patch);const now=at();
+    if(was!=null&&now!=null&&Math.abs(now-was)>1)scrollBy({top:now-was,behavior:"instant"})},drop=()=>setUi({rTop:null});
+  const pick=(m,toggle)=>{const b=(document.querySelector(".page-head.gh")||document.body).getBoundingClientRect(),seen=b.bottom-Math.max(menuH(),b.top)>=b.height*.6;
+    if(!seen||u.rOpen===m.id)return toggle();if(u.rTop===m.id)return still(m.id,{rTop:null});openAnim("t:"+m.id);still(m.id,{rTop:m.id,rOpen:null})};
   const {list}=rosterList(),total=S.members.length,view=u.rView||"list";
   const hidden=S.members.filter(m=>!isMine(m)&&memberState(m)==="former").length;
   const clear=()=>setUi({rq:"",role:"All",rCls:"All",rProf:"All",rLv:"all",rClaim:"all",rMem:"current",rSeen:false,rMine:false,rNear:false,rOpen:null},true);
@@ -4890,7 +4893,7 @@ function viewRoster(){
       if(was!=null&&now!=null&&Math.abs(now-was)>1)scrollBy({top:now-was,behavior:"instant"})};
     const av=wait?"":charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
     const pr=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]);
-    const gain=lvGain(m);const tr=h("tr",{"data-id":m.id,"data-gain":gain||null,"data-lv":lv,class:"r-row"+(lv>=60?" max":"")+(open?" open":"")+(star===m?" picked":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;pick(m)}},
+    const gain=lvGain(m);const tr=h("tr",{"data-id":m.id,"data-gain":gain||null,"data-lv":lv,class:"r-row"+(lv>=60?" max":"")+(open?" open":"")+(star===m?" picked":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;pick(m,toggle)}},
       h("td",{"data-label":"Character"},h("div",{class:"r-who"},
         h("span",{class:"r-av"+(fig?" fig":""),style:`--cc:${cc}`,"aria-hidden":"true"},fig?fadeImg({src:fig,alt:"",loading:"lazy",onerror:e=>{e.target.parentNode.classList.remove("fig");e.target.replaceWith(classFace(m,ini))}}):av?fadeImg({src:av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(classFace(m,ini))}):classFace(m,ini)),
         h("div",{style:"min-width:0"},
@@ -9591,17 +9594,22 @@ function guildBar(m){const l=S.members.filter(x=>x.id===m.id||isMine(x)||memberS
   requestAnimationFrame(()=>{if(S.gbAt===m.id)return;S.gbAt=m.id;const b=document.querySelector(".gb ul"),a=b&&b.querySelector("[aria-current]");if(!a||!a.offsetParent)return;const y=a.offsetTop;if(y<b.scrollTop||y+a.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=y-b.clientHeight/3});
   beforePaint(()=>{const f=document.querySelector(".site-foot"),b=document.querySelector(".gb");if(!f||!b)return;const fit=()=>{const m=b.parentNode.getBoundingClientRect();b.style.setProperty("--gb-foot",Math.max(0,Math.round(f.getBoundingClientRect().bottom-m.bottom))+"px");b.style.setProperty("--gb-top",Math.max(0,Math.round(m.top+scrollY-menuH()))+"px")};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(f)});
   // Search and filters only hide rows, so typing doesn't redraw the whole page. They stay set as you go from person to person.
-  const u=S.ui,rows=l.map(x=>[x,h("li",{},h("a",{href:`#char/members/${x.id}`,"aria-current":x.id===m.id?"page":null,style:`--cc:${CLASSES[x.cls]||"#bfaea9"}`},face(x),h("span",{style:"min-width:0"},h("b",{},nameOf(x)),h("small",{},[specOf(x),x.cls].filter(Boolean).join(" ")||"\u2014")),h("em",{},String(x.level||1))))]);
+  const u=S.ui,rows=l.map(x=>[x,h("li",{},h("a",{href:`#char/members/${x.id}`,"aria-current":x.id===m.id?"page":null,style:`--cc:${CLASSES[x.cls]||"#bfaea9"}`,onclick:e=>{if(x.id!==m.id&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){S.gbAt=x.id;holdPlace()}}},face(x),h("span",{style:"min-width:0"},h("b",{},nameOf(x)),h("small",{})),h("em",{},String(x.level||1))))]);
+  // Sorting moves the rows without a redraw too. Sorted by last seen, the small line says when that was.
+  const BY={name:()=>0,seen:(a,b)=>(Date.parse(seenOf(b))||0)-(Date.parse(seenOf(a))||0),cls:(a,b)=>String(a.cls||"~").localeCompare(String(b.cls||"~"))||(+b.level||1)-(+a.level||1)};
+  const list=h("ul",{"data-ks":"gb"}),order=()=>{const by=BY[u.gbSort],seen=u.gbSort==="seen";rows.sort(([a],[b])=>(by?by(a,b):(+b.level||1)-(+a.level||1))||nameOf(a).localeCompare(nameOf(b)));
+    for(const[x,li]of rows)li.querySelector("small").textContent=(seen?(Date.parse(seenOf(x))?ago(seenOf(x)):"Not seen yet"):[specOf(x),x.cls].filter(Boolean).join(" "))||"\u2014";list.replaceChildren(...rows.map(r=>r[1]))};
+  const sort=h("select",{class:"gb-s","aria-label":"Sort the guild",onchange:e=>{u.gbSort=e.target.value;saveUi();order();list.scrollTop=0}},[["","Sort by level"],["name","Sort by name"],["seen","Sort by last seen"],["cls","Sort by class"]].map(([v,t])=>h("option",{value:v,selected:(u.gbSort||"")===v},t)));
   const none=h("p",{class:"gb-no",role:"status"}),clear=()=>{u.gbQ=u.gbRole=u.gbCls="";q.value=role.value=cls.value="";sift();q.focus()};
   const sift=()=>{const w=srchNorm(u.gbQ||"").split(/\s+/).filter(Boolean);let n=0;
     for(const[x,li]of rows){const t=srchNorm([nameOf(x),specOf(x),x.cls,x.race,(shownTitle(x)||{}).t,...Object.keys(x.profs||{})].filter(Boolean).join(" ")),on=w.every(k=>/^\d+$/.test(k)?+k===(+x.level||1):t.includes(k))&&(!u.gbRole||canRole(x,u.gbRole))&&(!u.gbCls||x.cls===u.gbCls);li.hidden=!on;n+=on}
     const some=w.length||u.gbRole||u.gbCls;none.hidden=!some;none.replaceChildren(...(some?[n?n+" of "+rows.length:"Nobody matches.",h("button",{type:"button",class:"linkish",onclick:clear},"Clear")]:[]))};
   const q=h("input",{id:"gb-q",type:"search",autocomplete:"off",autocapitalize:"none",autocorrect:"off",placeholder:"Name, class, profession","aria-label":"Search the guild",value:u.gbQ||"",oninput:e=>{u.gbQ=e.target.value;sift()},
-    onkeydown:e=>{if(e.key==="Enter"){const f=rows.find(([,li])=>!li.hidden);if(f&&(u.gbQ||"").trim())location.hash=`char/members/${f[0].id}`}}});
+    onkeydown:e=>{if(e.key==="Enter"){const f=rows.find(([,li])=>!li.hidden);if(f&&(u.gbQ||"").trim()&&f[0].id!==m.id)holdPlace(),location.hash=`char/members/${f[0].id}`}}});
   const pick=(k,label,any,opts)=>h("select",{"aria-label":label,onchange:e=>{u[k]=e.target.value;sift()}},[["",any],...opts].map(([v,t])=>h("option",{value:v,selected:(u[k]||"")===v},t)));
   const role=pick("gbRole","Filter by role","All roles",ROLES.map(x=>[x,x==="DPS"?x:x+"s"])),cls=pick("gbCls","Filter by class","All classes",[...new Set(l.map(x=>x.cls).filter(Boolean))].sort().map(x=>[x,x]));
-  sift();
-  return h("nav",{class:"gb","aria-label":"Guild members"},h("div",{class:"gb-in"},h("h2",{},"Blood and Tears"),h("div",{class:"gb-t"},q,role,cls),none,h("ul",{"data-ks":"gb"},rows.map(x=>x[1]))))}
+  order();sift();
+  return h("nav",{class:"gb","aria-label":"Guild members"},h("div",{class:"gb-in"},h("h2",{},"Blood and Tears"),h("div",{class:"gb-t"},q,role,cls,sort),none,list))}
 // One quiet line that opens to the rest. It stays open while you look around.
 function foldLine(k,title,sum,...body){const key="fl_"+k;return h("details",{class:"hist-day fold-l",open:S.ui[key]||null,ontoggle:e=>{S.ui[key]=e.target.open}},h("summary",{},h("h2",{},title),h("span",{class:"small ter"},sum)),body)}
 // A section that starts as one line on phones: its name, what's inside, and an arrow. Opening it shows the usual card with
@@ -10670,7 +10678,7 @@ function render(){
   if(!configured){app.replaceChildren(h("main",{class:"wrap"},h("div",{class:"note warn"},"This copy isn't connected to Firebase yet. Paste your project's config into firebase-config.js.")));return}
   if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn spread",role:"alert"},h("span",{},S.authError),h("button",{class:"btn sm",type:"button",onclick:()=>location.reload()},"Try again"))));return}
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
-  const r=route();if(r.page!=="roster"&&S.ui.rTop){S.ui.rTop=null;S.rBack=null}
+  const r=route();if(r.page!=="roster"&&S.ui.rTop)S.ui.rTop=null
   // The browser tries to hold the button you just pressed still while the page is swapped under it, but it measures halfway
   // through and nudged the whole screen instead (Clark, 26 Dec 2026). So it leaves the scroll alone until the page has settled.
   const de=document.documentElement;de.style.overflowAnchor="none";clearTimeout(render.anchor);render.anchor=setTimeout(()=>{de.style.overflowAnchor=""},700);
@@ -10828,6 +10836,10 @@ addEventListener("scroll",()=>{if(scrollSave)return;scrollSave=setTimeout(()=>{s
 // back again (the browser's view transitions). Everything else crossfades. Skipped with reduced motion, in browsers
 // without view transitions, and when the name you tapped isn't on screen.
 let lastHash=location.hash;
+// Going from person to person in the side bar keeps your place: the same section at the same height, or the same distance down.
+function holdPlace(){const b=document.querySelector(".ch-jump button[aria-current]"),k=b&&b.dataset.k,el=k&&document.getElementById("sec-"+k);S.held={y:scrollY,k,d:el?el.getBoundingClientRect().top:0,at:Date.now()}}
+function putPlace(){const p=S.held;S.held=null;if(!p||Date.now()-p.at>2000)return false;const el=p.k&&document.getElementById("sec-"+p.k),r=el&&el.getBoundingClientRect();
+  scrollTo({top:r&&r.height?r.top+scrollY-Math.max(p.d,Math.min(menuH()+60,240-r.height)):p.y,behavior:"instant"});return true}
 const vtCharId=x=>{const m=/^#char\/(?:members|alts)\/([^/?#]+)/.exec(x||"");return m?m[1]:null};
 function vtNameIn(hash,name){
   const seen=el=>{const r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight};
@@ -10844,9 +10856,9 @@ addEventListener("hashchange",()=>{podiumCard.t=null;if(/^#link\//.test(location
     :to?vtNameIn(location.hash,name):document.querySelector(".ch-hero .ch-nm");
   if(!old){
     // Any other page change: a short fade (computers) and the menu marker sliding to the new tab (everywhere).
-    if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches||!S.loaded){render();if(y)requestAnimationFrame(()=>scrollTo(0,y));else scrollTo(0,0);return}
+    if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches||!S.loaded){render();if(putPlace())return;if(y)requestAnimationFrame(()=>scrollTo(0,y));else scrollTo(0,0);return}
     const de=document.documentElement;de.classList.add("vt-page");
-    let fin=false;const sw=()=>{if(fin)return;fin=true;render();scrollTo(0,y||0)};
+    let fin=false;const sw=()=>{if(fin)return;fin=true;render();if(!putPlace())scrollTo(0,y||0)};
     const pt=document.startViewTransition(sw);pt.finished.finally(()=>de.classList.remove("vt-page"));
     setTimeout(()=>{if(!fin){try{pt.skipTransition()}catch(e){}sw()}},250);return}
   for(const el of document.querySelectorAll("#app [style*='view-transition-name']"))el.style.viewTransitionName="";
