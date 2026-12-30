@@ -8,6 +8,8 @@ Left out on purpose, because owning them doesn't prove you were in that dungeon:
   - items more than one boss drops (random world drops sit in several bosses' tables),
   - items listed for more than one dungeon,
   - the well-known world drops in WORLD below.
+Items in tradeable.txt (bind when equipped, so they can be bought) stay in the list for What Drops, but carry a 1 at the
+end so the page doesn't stamp a passport from them.
 """
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -44,6 +46,9 @@ if os.path.exists(FOREVER):
         if ln.startswith("#") or ln.count("|") != 2: continue
         i, q, n = ln.rstrip("\n").split("|")
         IDS.setdefault(n.strip().lower(), [int(i), int(q)])
+# Items that can be bought or traded, by name.
+TRADE = {ln.split("|", 1)[1].strip().lower() for ln in open(os.path.join(HERE, "tradeable.txt"), encoding="utf-8")
+         if "|" in ln and not ln.startswith("#")}
 rows, order = {}, 0
 for f in sorted(os.listdir(os.path.join(HERE, "lists"))):
     key = f[:-4]
@@ -58,7 +63,9 @@ for k, src in rows.items():
     if k in WORLD: skipped["world drop"] += 1; continue
     if len({x[0] for x in src}) > 1: skipped["several dungeons"] += 1; continue
     if len({x[1] for x in src}) > 1: skipped["several bosses"] += 1; continue
-    d, b, name, o = src[0]; out[k] = [d, b, name, o] + IDS.get(k, [])  # order keeps bosses in list order; then Wowhead ID and quality if known
+    d, b, name, o = src[0]; out[k] = [d, b, name, o] + (IDS.get(k, [None, None]) + [1] if k in TRADE else IDS.get(k, []))  # order keeps bosses in list order; then Wowhead ID and quality if known
+missing = TRADE - set(out)
+if missing: print("In tradeable.txt but not in the list:", ", ".join(sorted(missing)))
 OUT = os.path.join(HERE, "..", "..", "public", "dungeon-loot.json")
 json.dump(dict(sorted(out.items())), open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 per = {}

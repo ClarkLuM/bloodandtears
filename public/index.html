@@ -3806,10 +3806,12 @@ const DUNGEONS=[["Ragefire Chasm","13–18"],["Hall of Thanes","13–20"],["Ruin
   ["Dire Maul: East","54–60"],["Lower Blackrock Spire","55–60"],["Blackmaw Hold","55–60"],["Dire Maul: West","56–60"],["Dire Maul: North","56–60"],
   ["Shaper's Terrace","58–60"],["Stratholme: Living","58–60"],["Stratholme: Undead","58–60"],["Scholomance","58–60"],["Upper Blackrock Spire","55–60"]];
 // Boss drops that only one dungeon has, by item name: [dungeon, boss]. Wearing or having looted one means the
-// character has very likely been there, so the passport stamps it automatically.
+// character has very likely been there, so the passport stamps it automatically. A 1 at the end marks one that can be
+// bought at the auction house: it shows under What Drops but proves nothing, so it never stamps (dropProof).
 // Dungeon drops (public/dungeon-loot.json, built by tools/dungeon-loot/build.py): passport stamps from loot, What Drops
 // and item links. Kept out of the page so it loads faster; fetched straight away, and everything redraws when it lands.
 let DUNGEON_LOOT={};
+const dropProof=name=>{const v=DUNGEON_LOOT[String(name||"").trim().toLowerCase()];return v&&!v[6]?v:null};
 // Asked for once the roster is showing (or the page has finished), so it doesn't hold that up on a slow connection.
 let lootAsked=null;
 const loadLoot=()=>lootAsked||(lootAsked=fetch("dungeon-loot.json").then(r=>r.ok?r.json():Promise.reject(new Error(r.status))).then(d=>{DUNGEON_LOOT=d||{}}).catch(()=>{}).then(()=>{lootIn=true;schedule()}).catch(()=>{}));
@@ -5880,7 +5882,7 @@ function dgName(zone,boss,item){if(dgMemFor!==DUNGEON_LOOT){dgMem.clear();dgMemF
 function dgFind(zone,boss,item){const z=dgNorm(zone),d=DUNGEONS.find(x=>dgNorm(x[0])===z);if(d)return d[0];
   const n=Object.keys(DUNGEON_LOOT).length;if(n!==bossDgN){bossDgMap=new Map();for(const v of Object.values(DUNGEON_LOOT))bossDgMap.set(String(v[1]).toLowerCase(),v[0]);bossDgN=n}
   if(boss&&bossDgMap.has(String(boss).toLowerCase()))return bossDgMap.get(String(boss).toLowerCase());
-  const v=item&&DUNGEON_LOOT[String(item).toLowerCase()];return v?v[0]:null}
+  const v=dropProof(item);return v?v[0]:null}
 function scribeStamps(m){const sc=S.scribe||{},out=[];
   for(const r of Object.values(sc.runs||{}))if((r.ids||[]).includes(m.id)){const d=dgName(r.zone);if(d)out.push([d,r.day+"T12:00:00+08:00"])}
   for(const k of Array.isArray(sc.kills)?sc.kills:[])if((k.ids||[]).includes(m.id)){const d=dgName(k.zone,k.boss);if(d)out.push([d,k.at])}
@@ -5889,7 +5891,7 @@ function scribeStamps(m){const sc=S.scribe||{},out=[];
   for(const[d,at]of Object.entries((sc.stamps||{})[m.id]||{})){const n=dgName(d);if(n)out.push([n,at])}
   return out}
 // Dungeons worked out from loot: gear they're wearing now, plus items the Journey saw them equip or loot.
-function lootStampsOf(m){const out=new Map(),see=(name,at)=>{const hit=DUNGEON_LOOT[String(name||"").trim().toLowerCase()];if(!hit)return;
+function lootStampsOf(m){const out=new Map(),see=(name,at)=>{const hit=dropProof(name);if(!hit)return;
     const[d,boss,,,id,q]=hit,prev=out.get(d);if(!prev||(at&&(!prev.at||at<prev.at)))out.set(d,{item:String(name).trim(),boss,at:at||"",ref:id?{id,q}:null})};
   for(const g of Object.values(m.gear||{}))if(g&&g.name)see(g.name,"");
   for(const j of Array.isArray(m.journey)?m.journey:[]){const t=String(j.t||""),x=/^(?:Equipped|Got) (.+)$/.exec(t);if(x)see(j.item&&j.item.name||x[1],j.at)}
@@ -6792,7 +6794,7 @@ function dungeonLoot(name){
     h("div",{class:"dg-bosses"},bosses.map(([b,list])=>h("div",{class:"dg-boss"},h("b",{},b),
       h("ul",{},list.map(it=>{const who=owned.get(it.toLowerCase())||[];
         return h("li",{},itemRef(it),who.length?h("span",{class:"dg-own",title:who.map(nameOf).join(", ")+(who.length===1?" has it":" have it")},"✓ "+who.map(m=>nameOf(m).split(/\s+/)[0]).join(", ")):null)}))))),
-    h("p",{class:"small ter",style:"margin:0"},"✓ is who in the guild has it. Boss drops from WoW Forever's loot tables, leaving out random world drops. Owning one stamps this dungeon in that character's passport."))}
+    h("p",{class:"small ter",style:"margin:0"},"✓ is who in the guild has it. Boss drops from WoW Forever's loot tables, leaving out random world drops. Owning one stamps this dungeon in that character's passport, unless it's one you can buy at the auction house."))}
 
 /* ---------- Professions ---------- */
 // "Who can make it?": recipes from public/recipes.json (built by tools/recipes/build.py) matched against everyone's

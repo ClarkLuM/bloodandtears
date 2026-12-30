@@ -1,0 +1,35 @@
+# Boss drops that bind when equipped: anyone can buy one at the auction house, so owning one doesn't stamp the passport.
+# They still show under What Drops. One per line: ID|name. Add a line, then run  python3 tools/dungeon-loot/build.py
+# Checked against Wowhead's WoW Forever tooltips, 30 December 2026 (949 of 970 drops; the other 21 have no page there).
+1447|Ring of Saviors
+6605|Dervish Gloves
+9481|The Minotaur
+11981|Lead Band
+11982|Viridian Band
+12030|Jet Chain
+12053|Volcanic Rock Ring
+12978|Stormbringer Belt
+12992|Searing Blade
+14263|Bloodwoven Mask
+14270|Gaea's Cloak
+14371|Mystic's Robe
+14374|Sanguine Sandals
+14448|Highborne Bracelets
+14565|Prospector's Woolies
+14568|Bristlebark Boots
+14660|Scorpashi Shoulder Pads
+14743|Hulking Bands
+14787|Khan's Mantle
+14840|Tyrant's Legplates
+15307|Feral Buckler
+15329|Wrangler's Belt
+15333|Wrangler's Cloak
+15373|Wolf Rider's Headgear
+15616|Bonelink Legplates
+15964|Silksand Star
+16672|Gauntlets of Elements
+16676|Beaststalker's Gloves
+16692|Devout Gloves
+16712|Shadowcraft Gloves
+16724|Lightforge Gauntlets
+16737|Gauntlets of Valor
