@@ -3713,11 +3713,11 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
 .rh-pick-btn>span{overflow:hidden;text-overflow:ellipsis}.rh-pick-btn.todo{border-style:dashed;background:none;color:var(--accent-text)}
 .rh-pick{grid-column:1/-1;display:grid;gap:.75rem;margin:.75rem 0;padding:.875rem;border:1px solid var(--ln);border-radius:4px;background:var(--sunken);box-shadow:inset 0 0 0 2px var(--sunken),inset 0 0 0 3px var(--ln2)}
 .rh-pick input{width:100%;font-size:16px}.rh-pick-list{max-height:20rem;overflow-y:auto;display:grid;gap:.75rem;padding:2px .25rem 2px 2px}.rh-pick-x{display:flex;gap:.5rem;flex-wrap:wrap}
-.rh-pick-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:0 1rem}.rh-pick-h{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;padding-bottom:.25rem;border-bottom:1px solid var(--ln2);font:400 1.0625rem/1.25 var(--display)}
+.rh-pick-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:0 1rem}.rh-pick-h{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;padding-bottom:.25rem;border-bottom:1px solid var(--ln2);font:400 1.0625rem/1.25 var(--display);color:var(--cc,inherit)}:root[data-theme="light"] .rh-pick-h{color:color-mix(in srgb,var(--cc,#2a1508) 40%,#2a1508)}
 .rh-pick-x button{min-height:2.25rem;padding:0 .75rem;border:1px solid var(--ln2);border-radius:3px;background:none;color:var(--sec);font:inherit;font-size:var(--fs-body-sm);cursor:pointer}
 .rh-pick-o{display:flex;align-items:center;gap:.5rem;min-height:2.5rem;padding:0 .25rem;border:0;border-radius:3px;background:none;color:inherit;font:inherit;font-size:var(--fs-body-sm);text-align:left;cursor:pointer}.rh-pick-o .small{margin-left:auto;white-space:nowrap}.rh-pick-o.sel{color:var(--tab-on);box-shadow:inset 0 0 0 1px var(--gilt)}
 @media (hover:hover) and (pointer:fine){.rh-pick-o:hover{background:color-mix(in srgb,var(--gilt) 12%,transparent)}.rh-pick-x button:hover,.rh-pick-btn:hover{border-color:var(--gilt)}}
-@media (pointer:coarse){.rh-pick-btn,.rh-pick-x button,.rh-pick-o{min-height:2.75rem}}
+@media (pointer:coarse){.rh-link-row{min-height:3.5rem}.rh-pick-btn,.rh-pick-x button,.rh-pick-o{min-height:2.75rem}}
 /* Animation turned off on the device: nothing moves, anywhere, including anything added later. Each animation still "ends", so what waits for one carries on. (1ms, not less: the deploy's shrinking step breaks .01ms.) */
 @media (prefers-reduced-motion:reduce){
   *,::before,::after,::backdrop{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
@@ -7803,7 +7803,7 @@ function rhLinkCard(e){if(!isOfficer())return null;const us=(e.signups||[]).filt
         h("input",{id:"rh-q",type:"search",enterkeyhint:"search",autocapitalize:"none",autocorrect:"off",placeholder:"Search name or class",value:S.ui.rhQ||"",autocomplete:"off",oninput:e=>{S.ui.rhQ=e.target.value;schedule()},onkeydown:e=>{if(e.key==="Escape")setUi({rhPick:null})}}),
         h("div",{class:"rh-pick-list"},
           q?null:h("div",{class:"rh-pick-x"},h("button",{type:"button",onclick:()=>pick("")},"Not linked (guess from name)"),h("button",{type:"button",onclick:()=>pick("none")},"Not on the roster")),
-          Object.keys(byCls).sort().map(k=>h("div",{class:"rh-pick-g"},h("div",{class:"rh-pick-h",style:CLASSES[k]?"color:"+CLASSES[k]:null},classIcon(k),k+" ",h("span",{class:"small ter"},byCls[k].length)),
+          Object.keys(byCls).sort().map(k=>h("div",{class:"rh-pick-g"},h("div",{class:"rh-pick-h",style:CLASSES[k]?"--cc:"+CLASSES[k]:null},classIcon(k),k+" ",h("span",{class:"small ter"},byCls[k].length)),
             byCls[k].map(c=>h("button",{type:"button",class:"rh-pick-o"+(l===c.id?" sel":""),onclick:()=>pick(c.id)},classIcon(c.cls),h("span",{},nameOf(c)),h("span",{class:"small ter"},"level "+(c.level||"?")+(S.alts.includes(c)?" · alt":"")))))),
           hit.length?null:h("p",{class:"small ter",style:"margin:.5rem"},"No character matches.")))]}))))}
 function rhAnswers(e){const g={going:[],maybe:[],no:[],bench:[]};
