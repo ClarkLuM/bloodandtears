@@ -68,7 +68,8 @@ SPECS = {
 
 # Changes the guild made to WoWSims' lists, kept every time this runs: (class or spec, list, WoWSims' pick, ours).
 # Rogues: Clark, 29 Dec 2026. Mythic Sim ranks Behemoth Bones above Hand of Justice for all three specs.
-OURS = [("Rogue", "pre", 11815, 280065)]
+# Clark, 30 Dec 2026: Darkmoon Card: Maelstrom instead of Rune of the Guard Captain in raids, as on Mythic Sim (Combat already has it).
+OURS = [("Rogue", "pre", 11815, 280065), ("Rogue|Subtlety", "raid", 19120, 19289), ("Rogue|Assassination", "raid", 19120, 19289)]
 
 # Specs WoWSims has no weights for: whose to borrow for finding good pieces, and the damage school that counts for them too.
 SCHOOLS = ["StatArcaneDamage", "StatFireDamage", "StatFrostDamage", "StatHolyDamage", "StatNatureDamage", "StatShadowDamage"]
