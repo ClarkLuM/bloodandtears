@@ -2,6 +2,9 @@
 
 Each list is one dungeon's boss drops, one line per item: "Boss | Item name"
 (source: wowtbc.gg/warcraftforever/loot-tables/dungeons/, November 2026).
+The new dungeons were filled in on 30 December 2026 from foreverchanges.pro and wowfdb.com, once people had run them.
+Main bosses come first, in the order you meet them, then rare spawns. Shaper's Terrace's four summoned raptors share their
+drops, so they are one line there.
 To fix an item: edit its list, then run  python3 tools/dungeon-loot/build.py  from the project folder.
 
 Left out on purpose, because owning them doesn't prove you were in that dungeon:
@@ -25,7 +28,7 @@ NAMES = {
  "krol-dok-stronghold": "Krol'Dok Stronghold", "maraudon": "Maraudon", "alcaz-island-prison": "Alcaz Island Prison",
  "sunken-temple": "Sunken Temple", "blackrock-depths": "Blackrock Depths", "blackmaw-hold": "Blackmaw Hold",
  "lower-blackrock-spire": "Lower Blackrock Spire", "dire-maul-east": "Dire Maul: East", "stratholme-living": "Stratholme: Living",
- "stratholme-undead": "Stratholme: Undead", "scholomance": "Scholomance", "upper-blackrock-spire": "Upper Blackrock Spire",
+ "stratholme-undead": "Stratholme: Undead", "scholomance": "Scholomance", "shapers-terrace": "Shaper's Terrace", "upper-blackrock-spire": "Upper Blackrock Spire",
  "dire-maul-west": "Dire Maul: West", "dire-maul-north": "Dire Maul: North"}
 WORLD = """Rugged Spaulders|Sorcerer Collar|Inscribed Leather Breastplate|Bright Pants|Shimmering Armor|Emblazoned Buckler|Superior Buckler
 |Scaled Leather Bracers|Superior Tunic|Lambent Scale Girdle|Glimmering Shield|Glimmering Mail Pauldrons|Glimmering Mail Greaves|Durable Tunic

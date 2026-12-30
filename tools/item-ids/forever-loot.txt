@@ -1,22 +1,35 @@
 # Dungeon drops new in WoW Forever, which aren't in the classic item database: item ID|quality|name.
 # Found with Wowhead's WoW Forever search, a few at a time, 14 November 2026. tools/dungeon-loot/build.py uses these.
+# The rest of the nine new dungeons' boss drops: 30 December 2026, from foreverchanges.pro, each ID checked on Wowhead.
 271205|3|Abomination Bones
 271096|3|Aetherwisp Bracers
+280026|3|Albinofur Grips
+276732|3|Alcaz Willcrusher
+280078|3|Apprentice's Protective Treads
 273049|3|Archmagister's Faceted Pendant
 271201|3|Atrophic Girdle
+286428|3|Band of Bossman
 274295|3|Band of Crimson Light
 273293|3|Bandsaw Wristbands
 272999|3|Barbaric Crossbow
+276745|3|Beastbond Robe
 280065|3|Behemoth Bones
 274600|3|Berserker Shackles
 286429|3|Big-Belly Belt
+279863|3|Black Horn Necklace
+280067|3|Blackmaw Chain Belt
 273805|3|Blackrock Harness
 273637|3|Blade of Silverlaine
 280075|3|Bleak Eye Shoulderplates
 273039|3|Blightleaf Rope
 273645|3|Blindwatcher's Sight
+280063|3|Bloodfur Bulwark
 271212|3|Bloodied Chestwraps
+275001|3|Bloodied Gutslicer
 274598|3|Bloodslash Axe
+274606|3|Bloodspine Staff
+280068|3|Bloody Claws of Attack
+280032|3|Bolt's Charged Eyeball
 272998|3|Bone Knuckles
 273032|3|Bonebinder's Signet
 273055|3|Bonepile Gaze
@@ -25,22 +38,35 @@
 273808|3|Bridgebreaker Bindings
 274602|3|Brinebelly Leggings
 274605|3|Briny Sash
+280073|3|Burnished Pridescales
 273054|3|Cartilage Shapers
 273456|3|Cell Keeper's Claws
+274997|3|Chain of Binding
 275004|3|Chain of the Corruptor
 273007|3|Chasm Walkers
+280029|3|Cinderedge Crescent
+280080|3|Claymore of Two Moons
 273084|3|Cloak of Hermitic Bliss
 280062|3|Cloak of the Fleshborer
 276737|3|Cloak of the Tidemistress
 271215|3|Coldspire Staff
 273829|3|Concealed Hand Crossbow
 271217|3|Corpse Chopper
+280072|3|Cowl of Dark Ambition
+280027|3|Crownroar Chestplate
 273840|3|Cursed Murloc Eye
+276739|3|Cutthroat Chestguard
 273806|3|Dark Horde Band
 274158|3|Death Prophet Spine
 273827|3|Debt Collector
+280020|3|Deep Jungle Rifle
+286662|3|Deep-Dweller's Grips
+280011|3|Deeproar Cord
+276746|3|Defias Enforcer's Legguards
+276741|3|Defias Enforcer's Shoulderpads
 273824|3|Defias Jailbreakers
 273807|3|Demolition Girdle
+280019|3|Dinofrill Casque
 270260|3|Direhammer Leggings
 273045|3|Drape of Shifting Energy
 274603|3|Dreadfrost Saber
@@ -53,11 +79,19 @@
 273843|3|Fallenroot Longbow
 271095|3|Fang of Magmatus
 273037|3|Felbough Arm
+276743|3|Fingerbreaker Stamp
 284715|3|First Mate Band
+280077|3|Fist of Revelation
+280071|3|Flamebreak Talisman
 270231|3|Flamefist Grips
+280056|3|Flameslash Crescent
+286651|3|Flamestarter's Signet
+280013|3|Frostfang Mail Vest
 274604|3|Frosty Blunderbuss
+280084|3|Furbolg Rib Protector
 273038|3|Garb of Fallen Felbark
 273026|3|Garb of Florid Feathers
+280010|3|Gargantuan Wristguards
 274155|3|Geomancer Headdress
 286646|3|Gill's Gills
 276742|3|Girdle of Extracted Answers
@@ -70,84 +104,136 @@
 273033|3|Gravespike Repeater
 273036|3|Graveweave Bindings
 271208|3|Grip of Fear
+276733|3|Grips of Control
 273046|3|Guardian's Dualblade
 273646|3|Half-Eaten Boots
 273809|3|Hamhock's Cleaver
+280018|3|Hammer of Thundering Hooves
 274601|3|Harpoon of Command
 274615|3|Heart of the Primeval
+280028|3|Heartflame Gauntlets
+280076|3|Horns of Varrox
+280058|3|Impish Chain Hood
 274043|3|Irradiated Shield
+276738|3|Katerina's Shanker
 270230|3|Kindlegem Girdle
 274614|3|Knucklebone Ring
+275005|3|Krol'dok Warplate Chest
+275006|3|Krol'dok Warplate Helmet
+279857|3|Kroog's Backscratcher
 271206|3|Leftover Abomination Skin
+280025|3|Leggings of Curation
+280024|3|Legplates of Reinforced Crystal
 273298|3|Lookie's Spyglass
+280060|3|Lucky Shovelnose Tuft
+280079|3|Lunarlight Robe
 273035|3|Mana-Warped Chain Shirt
 273042|3|Manascale Treads
 274608|3|Maw of Min'loth
 271204|3|Meathook Slicer
 271213|3|Mirror of Rath'mael
+275008|3|Mugg's Crosser
+275007|3|Mugg's Jabber
+280023|3|Nanaya's Control Spire
 273820|3|Nightskulker Ring
 274599|3|Oathbound Bracers
+280017|3|Octoclaw Chain Boots
+280086|3|Octofinger Gauntlets
 273810|3|Ogre Grips
 273289|3|Ogre Loincloth
 274290|3|Painwalker Buckler
 274291|3|Polished Skullcap
 273052|3|Ponderous Orb
 274613|3|Priestess Cloak
+286650|3|Pyromancer's Baton
 18311|3|Quel'dorai Channeling Rod
 274161|3|Quillord Mail Leggings
 274160|3|Quilrager Throwing Axe
 273027|3|Raptor's Gaze
 273025|3|Raptorclaw Greaves
+280014|3|Raptorscale Bulwark
 273825|3|Red Wool Cloak
 273048|3|Refractory Scaleguards
+280045|3|Regal Direhorn Drape
 273028|3|Reliquary Mantle
 273811|3|Repurposed Rack
 274996|3|Resistance Breaker Spaulder
 273030|3|Ring of Power Regulation
+274610|3|Ritual-Binder's Gloves
 274611|3|Robe of the Drowned
+280057|3|Robes of Dark Summons
 270261|3|Robes of the Disgraced Thane
 274152|3|Roogug's Severed Head
 271207|3|Rotmender's Leggings
 271214|3|Rotmender's Treads
 273031|3|Runemender's Seal
+280081|3|Sad-Sack Sandals
 273023|3|Saltscale Girdle
 273005|3|Satyrskin Cloak
+280074|3|Scalding Flamehoof
+280022|3|Scaleguard Scimitar
 271216|3|Scepter of the Abandoned
 273003|3|Searing Dagger
+276736|3|Seascale Bracers
 271203|3|Segmented Spider Leg
 276740|3|Sentimental Locket
 274609|3|Serpentbane Crown
+274999|3|Shadecaster's Leggings
 274998|3|Shadowlight Athame
+280069|3|Shamanic Wristguards
 274042|3|Skullduggery Belt
 273137|3|Skum's Bucket
+274995|3|Slavecrusher Scepter
 273089|3|Slither Cord
 273041|3|Slitherwrap Girdle
 273088|3|Snake Eye Kaleidoscope
+280031|3|Sparklance Wand
 274293|3|Spellsever Crossbow
+280016|3|Spiderchitin Wrap
+280061|3|Spike Crested Bracers
 273839|3|Spiked Shell Band
 273040|3|Spine of the Devourer
 271097|3|Spiritwraith Drape
+280082|3|Staff of Sorrow
+275010|3|Strongly Scented Hood
 273022|3|Supple Bellyskin Leggings
+280012|3|Talon of Tor'Rel
 273053|3|Tendonscraper Dagger
 274068|3|Thermaplugg Medal of Honor
 274159|3|Thorncursed Grips
 274149|3|Thornweaver Drape
 286649|3|Tidebound Dagger
+276735|3|Tidesong Wand
+280009|3|Titanosaur Scale Pendant
+286430|3|Toofbreaker
+280021|3|Tooth of the Matriarch
 273842|3|Treacherous Treads
 270229|3|Treads of the Protector Golem
 272996|3|Trogg Scepter
+280066|3|Trousers of the Ebon Giant
+280083|3|Truesight Rifle
+280085|3|Tunnelweb Pincer
 280059|3|Tuskblade Halberd
 271210|3|Tuskwrap Belt
 273846|3|Twilight Lord Girdle
 273841|3|Twilight Maul
+286658|3|Umbral Scaled Belt
 273047|3|Unstable Crystalline Shoulderpads
+280070|3|Veilpiercer Girdle
+280015|3|Venomvessel Ring
 271218|3|Vileblood Scimitar
 271211|3|Vilewalkers
 273051|3|Violet Sorcerer's Mantle
 273044|3|Violet Sorcerer's Robes
+274607|3|Viscera Spaulders
 273043|3|Wand of Mana Concentration
+275002|3|War Handler's Gaze
 274612|3|Waterlogged Burial Shroud
 271202|3|Witherbite Bracers
+280064|3|Withering Grips
+275003|3|Worgbinder's Treads
 273643|3|Worgenbane Talisman
 273647|3|Worgpelt Leggings
 276734|3|Wrex's Pinky Ring
+276744|3|Zarla's Snack Pouch
+275000|3|Zarmok's Plated Signet

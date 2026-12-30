@@ -1,17 +1,24 @@
 Zul'Alai | Bloodslash Axe
 Zul'Alai | Oathbound Bracers
 Zul'Alai | Berserker Shackles
-Gill | Gill's Gills
-Gill | Tidebound Dagger
-Captain Dreadrise | Dreadfrost Saber
-Captain Dreadrise | Frosty Blunderbuss
-Captain Dreadrise | Briny Sash
-Primeval Elemental | Robe of the Drowned
-Primeval Elemental | Waterlogged Burial Shroud
-Primeval Elemental | Heart of the Primeval
 Var'Taka | Harpoon of Command
 Var'Taka | Brinebelly Leggings
 Var'Taka | Priestess Cloak
+Captain Dreadrise | Dreadfrost Saber
+Captain Dreadrise | Frosty Blunderbuss
+Captain Dreadrise | Briny Sash
+Deathless Marrow | Bloodspine Staff
+Deathless Marrow | Viscera Spaulders
 Deathless Marrow | Knucklebone Ring
+Primeval Elemental | Robe of the Drowned
+Primeval Elemental | Waterlogged Burial Shroud
+Primeval Elemental | Heart of the Primeval
 Min'loth the Serpent | Maw of Min'loth
 Min'loth the Serpent | Serpentbane Crown
+Min'loth the Serpent | Ritual-Binder's Gloves
+Gill | Gill's Gills
+Gill | Tidebound Dagger
+"Pyromancer" Braxton | Flamestarter's Signet
+"Pyromancer" Braxton | Pyromancer's Baton
+Umbra | Umbral Scaled Belt
+Umbra | Deep-Dweller's Grips
