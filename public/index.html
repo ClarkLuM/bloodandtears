@@ -918,7 +918,6 @@ main:focus{outline:none}
 @media (max-width:640px){.pt-row{grid-template-columns:minmax(0,1fr) 2.75rem;gap:.5rem;padding:.625rem .875rem}.pt-ppl{grid-column:1/-1;grid-row:2}.pt-chev{grid-row:1;grid-column:2}.pt-p{min-width:0;flex:1 1 9rem}}
 .arm-line{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0}.arm-bits span+span::before{content:"·";margin:0 .5rem;color:var(--ter)}
 @media (max-width:600px){.arm-bits{display:flex;flex-direction:column;gap:.125rem;flex-basis:100%}.arm-bits span+span::before{content:none}}
-.miss-btn{font:inherit;cursor:pointer;border:0;color:inherit;position:relative}.miss-btn::after{content:"";position:absolute;inset:-.625rem -.25rem}.miss-list{flex-basis:100%;color:var(--sec)}
 .wk{gap:.75rem}.wk-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .wk-list li{display:flex;align-items:center;gap:.75rem;min-height:2.5rem;padding:.25rem 0;border-top:1px solid var(--sep)}.wk-list li:first-child{border-top:0}
 .wk-b{flex:none;display:inline-grid;place-items:center;min-width:3rem;height:1.5rem;padding:0 .375rem;border-radius:var(--r-pill);font-size:var(--fs-caption);font-weight:600;font-variant-numeric:tabular-nums;background:var(--sunken);color:var(--sec)}
@@ -1239,7 +1238,6 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 @media (max-width:520px){.rd-role{flex-direction:column;gap:.25rem}.rd-role-l{width:auto;padding-top:0}}
 .rl-raid{display:flex;flex-direction:column;gap:.5rem;padding-top:.75rem;border-top:1px solid var(--sep);scroll-margin-top:5rem}.rl-raid:first-of-type{border-top:0;padding-top:0}.rl-raid>h3{margin:0}
 /* Calmer sync lines and card back touches */
-.sync-all{display:flex;flex-direction:column;gap:.375rem;margin-top:.375rem}
 /* Raid sign-ups, best times and raid nights */
 .rsu-me{display:flex;flex-direction:column;gap:.625rem;padding:1rem;border-radius:var(--r-xl);background:var(--sunken);border:1px solid var(--b-sub)}
 .rsu-pick{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem}.rsu-pick>.small{min-width:4.5rem}
@@ -1268,17 +1266,6 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .rp{display:flex;flex-direction:column;gap:.5rem;padding:1rem;border-radius:var(--r-xl);background:var(--sunken);border:1px solid var(--b-sub);scroll-margin-top:5rem}.rp h3{margin:0}
 .rp.hi .rp-cal{box-shadow:0 0 0 2px var(--gold-hi)}
 .rp-new summary{cursor:pointer;font-weight:600}
-.rh-link summary{cursor:pointer;font-weight:600}.rh-link-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.4rem .75rem}
-.rh-link-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.35rem .5rem;border:1px solid var(--line,#3a2a2a);border-radius:8px}.rh-link-row.on{border-color:var(--gold,#c9a45c)}.rh-who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rh-pick-btn{display:inline-flex;align-items:center;gap:.4rem;max-width:60%;padding:.3rem .6rem;border:1px solid var(--line,#3a2a2a);border-radius:8px;background:rgba(0,0,0,.25);color:inherit;font:inherit;font-size:.85rem;cursor:pointer;white-space:nowrap;overflow:hidden}
-.rh-pick-btn>span:not(.rh-caret){overflow:hidden;text-overflow:ellipsis}.rh-caret{opacity:.6}
-.rh-pick{grid-column:1/-1;border:1px solid var(--gold,#c9a45c);border-radius:8px;padding:.5rem;display:grid;gap:.4rem;background:rgba(0,0,0,.3)}
-.rh-pick input{width:100%;font-size:16px;padding:.45rem .6rem}
-.rh-pick-list{max-height:280px;overflow-y:auto;display:grid;gap:.35rem;padding-right:.25rem}
-.rh-pick-x{display:flex;gap:.4rem;flex-wrap:wrap}.rh-pick-x button,.rh-pick-o{border:1px solid var(--line,#3a2a2a);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:.85rem;padding:.3rem .55rem;cursor:pointer}
-.rh-pick-h{display:flex;align-items:center;gap:.35rem;font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;margin:.2rem 0}
-.rh-pick-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.3rem}.rh-pick-g .rh-pick-h{grid-column:1/-1}
-.rh-pick-o{display:flex;align-items:center;gap:.4rem;text-align:left}@media (hover:hover) and (pointer:fine){.rh-pick-o:hover,.rh-pick-x button:hover{border-color:var(--gold,#c9a45c)}}.rh-pick-o.sel{border-color:var(--gold,#c9a45c);background:rgba(201,164,92,.12)}
 .rp-form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:flex-end;margin-top:.75rem}
 .rp-form label{display:flex;flex-direction:column;gap:.25rem}.rp-form .rp-note{flex:1 1 14rem}
 .rp-form select,.rp-form input{font:inherit;height:2.5rem;padding:0 .625rem;border-radius:var(--r-md);border:1px solid var(--sep);background:var(--raised);color:var(--text)}
@@ -1569,13 +1556,7 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .ask-btn{gap:.25rem;min-width:2.5rem;padding-inline:.625rem}.ask-ic{width:1.125rem;height:1.125rem}.ask-n{min-width:1.125rem;height:1.125rem;padding:0 .3rem;border-radius:var(--r-pill);background:var(--accent);color:#fff;font:700 var(--fs-micro)/1.125rem var(--body);text-align:center}
 /* Sync status Details on the roster: a plain text link that opens a small panel of facts, labels on the left. */
 .sync-link{border:0;background:none;padding:.25rem .125rem;font:inherit;color:var(--accent-text);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:auto}
-.sync-det{width:min(100%,34rem);margin:.375rem auto 0;padding:.75rem 1rem;border:1px solid var(--sep);border-radius:var(--r-lg);background:color-mix(in srgb,var(--raised) 80%,transparent);text-align:left;display:flex;flex-direction:column;gap:.75rem}
-.sd-list{margin:0;display:flex;flex-direction:column;gap:.375rem}
-.sd-row{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.75rem;align-items:baseline}
-.sd-row dt{color:var(--ter);font-size:var(--fs-caption);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-.sd-row dd{margin:0;color:var(--sec)}.sd-row dd .on-dot{margin-right:.375rem}.on-dot.quiet{background:var(--ter);box-shadow:none}
-.sd-acts{display:flex;flex-wrap:wrap;gap:.5rem;padding-top:.75rem;border-top:1px solid var(--sep)}
-@media (max-width:480px){.sd-row{grid-template-columns:minmax(0,1fr);gap:0}}
+.on-dot.quiet{background:var(--ter);box-shadow:none}
 .sync-more{min-height:2rem}
 /* Sync now and Details sit side by side on a character page: same height on phones too. */
 @media (pointer:coarse),(max-width:640px){.arm-line .btn.sm{min-height:2.75rem}}
@@ -1877,7 +1858,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus{border-color:var
  .page-head.ph-logo>.row .btn{height:2.25rem;padding:0 .75rem;font-size:var(--fs-body-sm)}
  .page-head.ph-logo .ph-mark{width:2.5rem;height:2.5rem}
  .page-head.ph-logo h1{font-size:var(--fs-h1);line-height:2rem}
- .page-head.ph-logo .sync-all .row{gap:.25rem .5rem!important}
  .page-head.ph-logo .sync-more{height:auto;padding:0;border:0;background:none;text-decoration:underline;font-weight:400;color:var(--accent-text)}
 }
 /* Phones: when the heading has more than one button (officers get three on the Roster), the buttons get their own row
@@ -2155,13 +2135,6 @@ html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 1
 .tt-v.lit::after{border-top-color:var(--c-tt-5)}
 .tt-detail{padding:.75rem;border-radius:var(--r-xl);border:1px solid var(--sep);background:var(--raised)}
 @media (max-width:420px){.tt-grid{--ts:2.5rem;--tg:.75rem;--tp:.625rem}}
-.vw{display:flex;flex-direction:column;gap:.25rem;margin-top:.5rem}
-.vw-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:.5rem;align-items:center;font-size:var(--fs-small)}
-.vw-row.zero{color:var(--ter)}.vw-row.zero .vw-bar i{display:none}.vw-hd{font-size:var(--fs-eyebrow);letter-spacing:.06em;text-transform:uppercase;color:var(--ter)}
-.vw-t{font-size:var(--fs-eyebrow);color:var(--ter);font-variant-numeric:tabular-nums;white-space:nowrap}
-.use-free{display:flex;flex-direction:column;align-items:flex-start;gap:.375rem}
-.use-tot .total{justify-content:flex-start}.use-tot .total b{order:2;margin-top:auto;font-size:var(--fs-h4);line-height:1.5rem;white-space:nowrap}.use-tot .total{padding:.625rem .75rem}
-.vw-bar{display:flex;align-items:center;gap:.375rem}.vw-bar i{display:block;height:.375rem;border-radius:var(--r-pill);background:var(--accent-text);min-width:2px}.vw-bar b{font-variant-numeric:tabular-nums}
 
 /* ===== Look B (Nov 2026): fewer boxes, Marcellus titles, a few in-world panels =====
    Titles use Marcellus (close to the game's own lettering). Numbers stay in Figtree: Marcellus's 1 reads like an I.
@@ -2321,7 +2294,6 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .og{display:grid;grid-template-columns:min(50%,24rem) minmax(0,1fr);gap:.75rem 1rem;align-items:center}.og h2{grid-column:1/-1}.og-pic{max-width:24rem}
 .gn-two .gn-r{grid-template-columns:9.25rem minmax(0,1fr) 1.5rem}
 .gp-dlg{width:min(72rem,calc(100vw - 1.5rem),max(20rem,calc((100vh - 14rem)*1.5)));max-width:none}.gp-box{display:grid;place-items:center;aspect-ratio:3/2;border-radius:var(--r-sm);overflow:hidden;background:var(--subtle);color:var(--sec)}.gp-box img{display:block;width:100%;height:auto}
-.gh .sync-all{text-align:center}.gh .sync-all .row{justify-content:center}
 .gh-acts{justify-content:center}
 @media (max-width:640px){
   /* Small on phones so the roster list stays near the top: crest beside the name, one line on the week. */
@@ -2329,10 +2301,10 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
   .page-head.gh>div.gh-id{flex-direction:row;align-items:flex-start;gap:.75rem}.gh-crest{width:3.25rem;height:3.25rem}
   .gh-txt{align-items:flex-start;gap:.125rem}.gh h1{font-size:1.875rem;line-height:2.25rem}
   .gh-orn,.gh-chips{display:none}.gh-week{font-size:var(--fs-body-sm);margin:0}
-  .gh .sync-all{text-align:left}.gh .sync-all .row{justify-content:flex-start}.gh-acts{justify-content:flex-start}
+  .gh-acts{justify-content:flex-start}
   /* Shorter still: the header already shows the crest, and the armory status lives on each character's page, so the
      front page is just the name, the week and one button, sitting side by side where they fit. */
-  .gh-crest,.gh .sync-all{display:none}.page-head.gh{flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
+  .gh-crest{display:none}.page-head.gh{flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between}
   .gh-acts .btn{height:2.5rem}}
 /* Dungeon loading screens: a faint strip on each row on computers, and the full scene across the top when it's open */
 .dg-item.has-art{position:relative;isolation:isolate}
@@ -2724,9 +2696,6 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .fb-go img{flex:none;width:2.25rem;height:2.25rem;border-radius:var(--r-sm);border:1px solid #000;box-shadow:0 0 0 1px rgb(212 166 92/.5)}
 @media (max-width:700px){.fb-card{left:.75rem;right:.75rem;width:auto;bottom:calc(4.75rem + env(safe-area-inset-bottom,0px))}}
 @media (prefers-reduced-motion:reduce){.fb-card{transition:opacity var(--dur-3) linear;transform:none}}
-.fb-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;max-height:22rem;overflow:auto}
-.fb-list li{padding:.5rem 0;border-top:1px solid var(--sep)}.fb-list li:first-child{border-top:0}
-.fb-list p{margin:.125rem 0 0;font-size:var(--fs-body-sm);white-space:pre-wrap;overflow-wrap:anywhere}
 /* Dungeon loading screens */
 .dgl{grid-column:1/-1;position:relative;z-index:1;display:flex;flex-direction:column;gap:.75rem;margin:.75rem 1.25rem .25rem}
 .dgl-art{position:relative;aspect-ratio:16/8;max-height:26rem;border-radius:var(--r-lg);overflow:hidden;background:var(--art) center/cover,#0f0a09;border:1px solid var(--b-sub);box-shadow:0 18px 40px rgb(0 0 0/.45);animation:dglIn var(--dur-5) var(--ease-out) both}
@@ -2807,9 +2776,6 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .lb-you{display:flex;align-items:baseline;gap:.375rem;flex-wrap:wrap;padding:.5rem .75rem;border:1px solid var(--sep);border-radius:var(--r-lg,.75rem);background:var(--sunken);text-decoration:none;color:var(--text);font-size:var(--fs-body-sm)}
 .lb-you-k{font:600 var(--fs-eyebrow)/1rem var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--accent-text)}
 .lb-you-n{margin-left:auto;color:var(--sec)}
-.vw-sec{display:grid;gap:.375rem}.vw-pg{display:grid;gap:.25rem;margin-top:.375rem}.vw-cards{list-style:none;margin:0;padding:0;display:grid;gap:.125rem;font-size:var(--fs-body-sm)}.vw-cards li{display:flex;justify-content:space-between;gap:.75rem;border-bottom:1px solid var(--b-sub);padding:.125rem 0}.vw-cards li.low span:first-child{color:#e98a8a}
-.sh-list{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}.sh-row{display:flex;gap:.625rem;align-items:flex-start}.sh-n{display:flex;flex-direction:column;min-width:0}.sh-n .small{overflow-wrap:anywhere}
-.sh-dot{flex:none;width:.625rem;height:.625rem;border-radius:50%;margin-top:.4rem;background:#5fbf6a;box-shadow:0 0 0 3px rgba(95,191,106,.18)}.sh-dot.warn{background:#e0a33a;box-shadow:0 0 0 3px rgba(224,163,58,.2)}.sh-dot.bad{background:#e0533a;box-shadow:0 0 0 3px rgba(224,83,58,.22)}
 .card-dlg{display:flex;flex-direction:column;align-items:center;gap:.75rem}.card-dlg>.spread{width:100%}
 .ch-jump button[aria-current]{color:var(--text);border-color:var(--gilt);background:color-mix(in srgb,var(--gilt) 28%,var(--raised))}
 .gslot.new{position:relative;overflow:visible}
@@ -3115,12 +3081,6 @@ main .card.rn-card::before,main section.card.rn-card::after{content:none!importa
 @media (max-width:700px){.r-viewrow{grid-column:1/-1}.r-viewrow .seg{flex-wrap:nowrap}}
 main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem}
 .spot-line .eyebrow,.spot-line .spot-name{display:block}.spot-line .spot-name{font-size:var(--fs-lead);line-height:1.5rem;font-weight:400}
-.off{display:flex;flex-direction:column;gap:1rem;min-width:0}
-.off-bar{display:flex;align-items:center;gap:.75rem;width:100%;min-height:2.75rem;padding:.5rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);background:none;color:var(--sec);font:inherit;font-size:var(--fs-body-sm);font-weight:600;text-align:left;cursor:pointer}
-.off-bar i{margin-left:auto;width:.4375rem;height:.4375rem;border-right:2px solid var(--ter);border-bottom:2px solid var(--ter);transform:rotate(-45deg);transition:transform var(--dur-2) cubic-bezier(.23,1,.32,1)}.off-bar[aria-expanded="true"] i{transform:rotate(45deg)}
-.off-bad{color:var(--accent-text)}.off-bar:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-@media (hover:hover) and (pointer:fine){.off-bar:hover{color:var(--text);background:var(--subtle)}}
-@media (prefers-reduced-motion:reduce){.off-bar i{transition:none}}
 @media (max-width:760px){
   .r-ring.lg{display:none}.r-seen:has(.r-ring){display:inline-flex}.r-who{gap:.75rem}.roster-t tr.r-row>td[data-label="Last seen"]:has(.r-ring){padding-right:0}
   .r-ring.ph{display:inline-flex;margin-left:auto}.r-who>div{flex:1 1 auto}
@@ -3716,6 +3676,48 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
 /* Boss names that open their page */
 .boss-a{color:inherit;text-decoration:none}@media (hover:hover) and (pointer:fine){.boss-a:hover{text-decoration:underline;text-underline-offset:3px}}
 .rp-all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;padding-top:.5rem}.rp-all h3{margin:0 0 .25rem}.rp-all ul{list-style:none;margin:0;padding:0}.rp-all a{display:flex;align-items:center;gap:.5rem;min-height:2.5rem}.rp-all .rs-seal{width:1.75rem;height:1.75rem}.rp-all .rs-seal.none{width:1.375rem;height:1.375rem;margin:.1875rem}@media (max-width:760px){.rp-all{grid-template-columns:minmax(0,1fr)}.rp-all a{min-height:2.75rem}}
+/* Officer tools (30 Dec 2026): one section with tabs at the foot of the Roster's side column, and the officers' lists and pop-ups. */
+.of{gap:.75rem}.of h2{margin:0}:is(.of-in,.of-fold)>p{margin:0}
+.of-bar{display:flex;align-items:baseline;gap:.75rem;width:100%;min-height:2.75rem;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;font-variant:inherit;text-align:left;cursor:pointer}
+.of-say{margin-left:auto;font:500 var(--fs-small)/1.25 var(--body);letter-spacing:0;font-variant:normal;color:var(--ter)}.of-say.bad{color:var(--danger)}
+.of-bar i,.rh-pick-btn i{flex:none;width:.4375rem;height:.4375rem;margin:0 .25rem;border:solid var(--gilt);border-width:0 1.5px 1.5px 0;rotate:-45deg;translate:0 -.125rem;transition:rotate var(--dur-2) var(--ease-out)}:is(.of-bar,.rh-pick-btn)[aria-expanded="true"] i{rotate:45deg}
+.of-bar:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media (hover:hover) and (pointer:fine){.of-bar:hover{color:var(--tab-on)}}
+.of .seg{display:flex;width:100%}.of .seg button{flex:1 0 auto;padding-inline:.375rem}
+.of-in{display:flex;flex-direction:column;gap:1rem;padding-top:.25rem}.of-in>.btn{align-self:flex-start}
+.of-src{list-style:none;margin:0;padding:0}.of-src li{display:grid;grid-template-columns:.625rem minmax(0,1fr) auto;gap:0 .75rem;align-items:baseline;padding:.5rem 0}.of-src li+li{border-top:1px solid var(--ln2)}
+.of-src b{font:400 1.0625rem/1.25 var(--display)}.of-when{font-size:var(--fs-small);color:var(--sec);white-space:nowrap}.of-msg{grid-column:2/-1;font-size:var(--fs-small);color:var(--ter);overflow-wrap:anywhere}
+.of-d{--c:#5fbf6a;width:.5rem;height:.5rem;rotate:45deg;translate:.0625rem -.0625rem;background:var(--c);box-shadow:0 0 0 2px var(--base),0 0 0 3px color-mix(in srgb,var(--c) 55%,transparent)}.of-d.warn{--c:#e0a33a}.of-d.bad{--c:#e0533a}.of-d.wait{--c:var(--ter)}
+.of-when.warn{color:var(--accent-text)}.of-when.bad{color:var(--danger);font-weight:600}
+.of-fold{display:grid;gap:.625rem;justify-items:start}.of-help{list-style:none;padding:0;display:grid;gap:.375rem}.of-help .on-dot{margin-right:.5rem}
+.of-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.of-btns>:first-child:nth-last-child(3){grid-column:1/-1}.of-btns .btn{width:100%;justify-content:center;text-align:center;padding-inline:.5rem}
+.of-figs{list-style:none;margin:0;padding:.75rem 0;display:grid;grid-template-columns:1.25fr 1fr 1fr;border-block:1px solid var(--ln)}.of-figs:has(+.rec-folds){border-bottom:0;padding-bottom:0}.of-figs li{display:flex;flex-direction:column;text-align:center;min-width:0}.of-figs li+li{border-left:1px solid var(--ln)}
+.of-figs b{font:400 1.75rem/1.1 var(--display);color:var(--tab-on);white-space:nowrap}.of-figs small{font-size:.9375rem;color:var(--sec)}.of-figs span{font-size:var(--fs-small);color:var(--sec)}
+.vw-row{display:grid;grid-template-columns:minmax(0,1fr) auto 4.25rem;gap:0 .5rem;align-items:baseline;padding:.5rem 0;font-size:var(--fs-body-sm)}.vw>*+*{border-top:1px solid var(--ln2)}.vw-row.zero{color:var(--ter)}
+.vw-row b{font-variant-numeric:tabular-nums}.vw-t{font-size:var(--fs-small);color:var(--ter);text-align:right;white-space:nowrap}.vw-bar{grid-column:1/-1;height:.25rem;margin-top:.375rem;border-radius:2px;background:color-mix(in srgb,var(--text) 8%,transparent)}
+.vw-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#8a6129,var(--gilt))}
+.vw-pg>summary{list-style:none;cursor:pointer}.vw-pg>summary::-webkit-details-marker{display:none}.vw-pg .vw-n::after{content:"";display:inline-block;width:.375rem;height:.375rem;margin:0 0 .125rem .5rem;border:solid var(--gilt);border-width:0 1.5px 1.5px 0;rotate:-45deg}.vw-pg[open] .vw-n::after{rotate:45deg}
+.vw-pg>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media (hover:hover) and (pointer:fine){.vw-pg>summary:hover{color:var(--tab-on)}}
+.vw-cards{width:100%;margin:.125rem 0 .75rem;border-collapse:collapse;font-size:var(--fs-small)}.vw-cards :is(th,td){padding:.25rem 0;border:0;background:none;text-align:right;font-weight:400;font-variant-numeric:tabular-nums;color:var(--sec)}.vw-cards tr>:first-child{text-align:left;color:var(--text)}.vw-cards tr>:not(:first-child){width:4.25rem}
+.vw-cards thead tr>:nth-child(n){color:var(--ter)}.vw-cards tr.low>:first-child{color:var(--ter)}
+.fb-list{list-style:none;margin:0;padding:0;display:grid}.fb-list li{display:grid;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.125rem .75rem;align-items:start;padding:.75rem 0}.fb-list li:first-child{padding-top:.25rem}.fb-list li+li{border-top:1px solid var(--ln2)}
+.fb-list .crew-f{width:2.25rem;height:2.25rem;font-size:var(--fs-micro)}.fb-by{display:grid;line-height:1.3}.fb-by b{font:400 1.0625rem/1.25 var(--display)}.fb-list p{grid-column:2/-1;margin:0;font-size:var(--fs-body-sm);white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-who{display:grid;place-items:center;width:2.25rem;height:2.25rem}.fb-who::before{content:"";width:.75rem;height:.75rem;rotate:45deg;border:1.5px solid var(--gilt)}
+.of-about{margin:0}.of-about>div{padding:.5rem 0}.of-about>div+div{border-top:1px solid var(--ln2)}.of-about dt{font-size:var(--fs-small);color:var(--ter)}.of-about dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.of-steps{list-style:none;margin:0;padding:0;display:grid;gap:.875rem}.of-steps li{display:flex;gap:.875rem;align-items:flex-start}.of-steps b{display:block;font:400 1.0625rem/1.4 var(--display)}
+.ask-who{display:flex;align-items:center;gap:.75rem;min-width:0}.ask-who .crew-f{flex:none;width:2.5rem;height:2.5rem;font-size:var(--fs-caption)}.ask-who>span:last-child{display:grid}
+#dlgForm .ask-row+.ask-row{border-top:1px solid var(--ln2);padding-top:.625rem}
+/* Officers: whose Discord name is whose, on a raid's page */
+.rh-link-in>p{margin:0 0 .25rem}.rh-link-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr));gap:0 2rem}
+.rh-link-row{display:flex;align-items:center;justify-content:space-between;gap:.75rem;min-height:3rem;border-bottom:1px solid var(--ln2)}.rh-link-row.on{border-color:var(--gilt)}.rh-who{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rh-pick-btn{display:inline-flex;align-items:center;gap:.5rem;flex:none;max-width:62%;min-height:2.25rem;padding:0 .5rem;border:1px solid var(--ln);border-radius:3px;background:var(--plate);color:var(--plate-t);font:inherit;font-size:var(--fs-body-sm);cursor:pointer;white-space:nowrap}
+.rh-pick-btn>span{overflow:hidden;text-overflow:ellipsis}.rh-pick-btn.todo{border-style:dashed;background:none;color:var(--accent-text)}
+.rh-pick{grid-column:1/-1;display:grid;gap:.75rem;margin:.75rem 0;padding:.875rem;border:1px solid var(--ln);border-radius:4px;background:var(--sunken);box-shadow:inset 0 0 0 2px var(--sunken),inset 0 0 0 3px var(--ln2)}
+.rh-pick input{width:100%;font-size:16px}.rh-pick-list{max-height:20rem;overflow-y:auto;display:grid;gap:.75rem;padding:2px .25rem 2px 2px}.rh-pick-x{display:flex;gap:.5rem;flex-wrap:wrap}
+.rh-pick-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr));gap:0 1rem}.rh-pick-h{grid-column:1/-1;display:flex;align-items:center;gap:.5rem;padding-bottom:.25rem;border-bottom:1px solid var(--ln2);font:400 1.0625rem/1.25 var(--display)}
+.rh-pick-x button{min-height:2.25rem;padding:0 .75rem;border:1px solid var(--ln2);border-radius:3px;background:none;color:var(--sec);font:inherit;font-size:var(--fs-body-sm);cursor:pointer}
+.rh-pick-o{display:flex;align-items:center;gap:.5rem;min-height:2.5rem;padding:0 .25rem;border:0;border-radius:3px;background:none;color:inherit;font:inherit;font-size:var(--fs-body-sm);text-align:left;cursor:pointer}.rh-pick-o .small{margin-left:auto;white-space:nowrap}.rh-pick-o.sel{color:var(--tab-on);box-shadow:inset 0 0 0 1px var(--gilt)}
+@media (hover:hover) and (pointer:fine){.rh-pick-o:hover{background:color-mix(in srgb,var(--gilt) 12%,transparent)}.rh-pick-x button:hover,.rh-pick-btn:hover{border-color:var(--gilt)}}
+@media (pointer:coarse){.rh-pick-btn,.rh-pick-x button,.rh-pick-o{min-height:2.75rem}}
 /* Animation turned off on the device: nothing moves, anywhere, including anything added later. Each animation still "ends", so what waits for one carries on. (1ms, not less: the deploy's shrinking step breaks .01ms.) */
 @media (prefers-reduced-motion:reduce){
   *,::before,::after,::backdrop{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
@@ -4345,8 +4347,9 @@ function loadFeedback(force){if(!force&&fbLoad&&Date.now()-fbLoad<5*60e3)return;
 function feedbackList(){loadFeedback();if(!S.feedback)return h("p",{class:"small ter",style:"margin:0"},"Loading feedback…");
   if(!S.feedback.length)return h("p",{class:"small ter",style:"margin:0"},"No feedback yet.");
   const fmt=at=>{const t=Date.parse(at||"");return t?new Date(t).toLocaleDateString("en-AU",{day:"numeric",month:"short"}):""};
-  return h("ul",{class:"fb-list"},S.feedback.slice(0,30).map(x=>h("li",{},h("div",{class:"spread small ter"},h("span",{},[x.char||"Someone",", on the ",x.page||"site"," · ",fmt(x.at)].join("")),
-      h("button",{type:"button",class:"linkish small",onclick:()=>{deleteDoc(doc(db,"feedback",x.id)).then(()=>{S.feedback=S.feedback.filter(y=>y.id!==x.id);render()}).catch(()=>toast("Couldn't remove that."))}},"Remove")),
+  return h("ul",{class:"fb-list"},S.feedback.slice(0,30).map(x=>h("li",{},(m=>m?crewFace(m):h("span",{class:"fb-who","aria-hidden":"true"}))(x.char&&[...S.members,...S.alts].find(m=>nameOf(m)===x.char)),
+      h("span",{class:"fb-by"},h("b",{},x.char||"Someone"),h("span",{class:"small ter"},[VIEW_PAGES[x.page]||x.page,fmt(x.at)].filter(Boolean).join(" · "))),
+      h("button",{type:"button",class:"linkish small",onclick:()=>{deleteDoc(doc(db,"feedback",x.id)).then(()=>{S.feedback=S.feedback.filter(y=>y.id!==x.id);render()}).catch(()=>toast("Couldn't remove that."))}},"Remove"),
     h("p",{},String(x.text||"")))))}
 
 /* ---------- New on this page ---------- */
@@ -5243,7 +5246,7 @@ const secSlug=t=>String(t||"").toLowerCase().replace(/'s\b/g,"").replace(/[^a-z0
 // The saved counts stay. Site Use only reads the last 14 days, so a removed card also drops off by itself after that;
 // add it here to hide it sooner, and take it out again if a card with that name comes back.
 const SEC_OLD={
-  roster:{"card-of-the-week":"","records-leaders":"","guild-makeup":"","on-discord":"","raids":"","our-guild":"","claim-your-character":"claim-banner","in-the-guild-find-yourself":"claim-banner"},
+  roster:{"card-of-the-week":"","records-leaders":"","guild-makeup":"","on-discord":"","raids":"","our-guild":"","site-health":"","site-use":"","about-the-guild":"","officer-tools":"","claim-your-character":"claim-banner","in-the-guild-find-yourself":"claim-banner"},
   lfg:{"good-for-you-now":""},raids:{"raid-firsts":""},records:{"raid-logs":"","raid-recaps":"","best-duos":"","every-title":""},
   activity:{"guild-growth":"","where-the-guild-plays":"","when-the-guild-plays":"","the-last-seven-days":""},
   char:{"trophy-shelf":"trophies","raid-logs":"raids","achievements":"","stats":"","dungeon-buddies":"","my-characters":""}};
@@ -5270,18 +5273,22 @@ function loadViews(){if(viewsLoad&&Date.now()-viewsLoad<10*60e3)return;viewsLoad
   const from=perthDay(Date.now()-13*864e5);
   getDocs(query(collection(db,"views"),where(documentId(),">=",from+"_"),where(documentId(),"<=",perthDay()+"_~"))).then(snap=>{
     S.views=snap.docs.map(d=>[d.id.slice(0,10),d.id.slice(11),+d.data().n||0]);schedule()}).catch(()=>{S.views=S.views||[]})}
+const cardLabel=c=>c.replace(/-/g," ").replace(/^./,x=>x.toUpperCase());
+// One line per page with its opens over the last seven days. A page opens into its cards, with how many times each was on
+// screen and how many times something in it was pressed (each device once a day), since section counting started.
 function viewsTable(){
-  loadViews();if(!S.views)return h("p",{class:"small ter",style:"margin:0"},"Loading page opens…");
+  loadViews();if(!S.views)return h("p",{class:"small ter"},"Loading page opens…");
   const today=perthDay(),wk=perthDay(Date.now()-6*864e5),by=new Map();for(const[d,p,n]of S.views){if(d<wk)continue;const o=by.get(p)||{t:0,w:0};o.w+=n;if(d===today)o.t+=n;by.set(p,o)}
-  const rows=Object.keys(VIEW_PAGES).map(k=>[k,by.get(k)||{t:0,w:0}]).sort((a,b)=>b[1].w-a[1].w),top=Math.max(1,...rows.map(r=>r[1].w));
-  // One number per page (the last 7 days); today's opens show as a small "+2" after it.
-  return h("div",{class:"vw"},h("div",{class:"vw-row vw-hd"},h("span",{},"Page"),h("span",{},"Last 7 days")),
-    rows.map(([k,o])=>h("div",{class:"vw-row"+(o.w?"":" zero")},h("span",{},VIEW_PAGES[k]),h("span",{class:"vw-bar"},h("i",{style:"width:"+Math.round(o.w/top*100)+"%"}),h("b",{},String(o.w)),o.t?h("small",{class:"vw-t",title:o.t+" today"},"+"+o.t+" today"):null))),
-    h("p",{class:"small ter",style:"margin:0"},"Each device counts once per page per day. Counting started "+(S.views.length?new Date(S.views.map(v=>v[0]).sort()[0]+"T12:00:00+08:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"}):"today")+"."),
-    sectionsTable())}
-// Officers: every card, by page, with how many times it was on screen and how many times something in it was pressed
-// (each device once a day), since section counting started. Cards nobody looks at sink to the bottom of each page.
-function sectionsTable(){const by=new Map(),days=new Set();
+  const rows=Object.keys(VIEW_PAGES).map(k=>[k,by.get(k)||{t:0,w:0}]).sort((a,b)=>b[1].w-a[1].w),top=Math.max(1,...rows.map(r=>r[1].w)),{cards,days}=cardCounts(),open=S.ui.vwOpen||{};
+  return[h("div",{class:"vw"},rows.map(([k,o])=>{const l=[...cards.values()].filter(c=>c.p===k).sort((a,b)=>b.s-a.s||b.t-a.t);
+      const line=[h("span",{class:"vw-n"},VIEW_PAGES[k]),h("b",{},String(o.w)),h("span",{class:"vw-t"},o.t?"+"+o.t+" today":""),h("span",{class:"vw-bar","aria-hidden":"true"},h("i",{style:"width:"+Math.round(o.w/top*100)+"%"}))];
+      if(!l.length)return h("div",{class:"vw-row"+(o.w?"":" zero")},line);
+      return h("details",{class:"vw-pg",open:!!open[k],ontoggle:e=>{S.ui.vwOpen={...(S.ui.vwOpen||{}),[k]:e.target.open}}},h("summary",{class:"vw-row"},line),
+        h("table",{class:"vw-cards"},h("thead",{},h("tr",{},h("th",{scope:"col"},"Card"),h("th",{scope:"col"},"Seen"),h("th",{scope:"col"},"Pressed"))),
+          h("tbody",{},l.map(c=>h("tr",{class:c.s<=1?"low":null},h("th",{scope:"row"},cardLabel(c.c)),h("td",{},String(c.s)),h("td",{},String(c.t)))))))})),
+    h("p",{class:"small ter"},"Page opens over the last 7 days, one per device a day. Open a page for its cards over the last "+days.size+(days.size===1?" day":" days")+": seen on screen, and pressed."),
+    h("button",{type:"button",class:"btn sm ghost",onclick:()=>copySiteUse(cards,days,cardLabel)},"Copy the numbers")]}
+function cardCounts(){const by=new Map(),days=new Set();
   for(const[d,k,n]of S.views||[]){const m=/^([st])-([a-z]+)-(.+)$/.exec(k);if(!m||!SEC_PAGES[m[2]])continue;days.add(d);
     const id=m[2]+"|"+m[3],o=by.get(id)||{p:m[2],c:m[3],s:0,t:0};o[m[1]]+=n;by.set(id,o)}
   // Before 19 Dec the "?" tip's words were read into the name, so a card was split in two ("leaderboards-arrows-show-the-c").
@@ -5292,14 +5299,7 @@ function sectionsTable(){const by=new Map(),days=new Set();
   const names=new Set(S.members.map(m=>secSlug(nameOf(m))));
   for(const[id,o]of[...by]){const old=SEC_OLD[o.p]||{},to=o.c in old?old[o.c]:o.p==="roster"&&names.has(o.c)?"":null;if(to===null)continue;
     by.delete(id);if(!to)continue;const nid=o.p+"|"+to,x=by.get(nid)||{p:o.p,c:to,s:0,t:0};x.s+=o.s;x.t+=o.t;by.set(nid,x)}
-  const open=!!S.ui.secOpen,head=h("button",{type:"button",class:"btn ghost sm","aria-expanded":String(open),onclick:()=>setUi({secOpen:!open})},open?"Hide cards":"Show every card");
-  if(!by.size)return h("p",{class:"small ter",style:"margin:.25rem 0 0"},"Card counts start now: which cards get looked at and pressed. Check back in a week or two.");
-  const label=c=>c.replace(/-/g," ").replace(/^./,x=>x.toUpperCase());
-  const copy=open?h("button",{type:"button",class:"btn ghost sm",onclick:()=>copySiteUse(by,days,label)},"Copy"):null;
-  return h("div",{class:"vw-sec"},h("div",{class:"spread",style:"align-items:baseline"},h("h3",{class:"gt-eb",style:"margin:.5rem 0 0"},"Cards"),h("span",{class:"row",style:"gap:.375rem"},copy,head)),
-    h("p",{class:"small ter",style:"margin:0"},"Over the last "+days.size+(days.size===1?" day":" days")+": how often each card was on screen, and how often someone pressed something in it."),
-    open?Object.entries(VIEW_PAGES).map(([p,name])=>{const l=[...by.values()].filter(o=>o.p===p).sort((a,b)=>b.s-a.s||b.t-a.t);if(!l.length)return null;
-      return h("div",{class:"vw-pg"},h("b",{class:"small"},name),h("ul",{class:"vw-cards"},l.map(o=>h("li",{class:o.s<=1?"low":""},h("span",{},label(o.c)),h("span",{class:"ter"},o.s+" seen · "+o.t+" pressed")))))}):null)}
+  return{cards:by,days}}
 // Officers: the page opens and every card as plain text, to paste into a chat instead of a screenshot (Clark, 19 Dec 2026).
 async function copySiteUse(by,days,label){
   const wk=perthDay(Date.now()-6*864e5),pg=new Map();for(const[d,p,n]of S.views||[])if(d>=wk&&VIEW_PAGES[p])pg.set(p,(pg.get(p)||0)+n);
@@ -5315,55 +5315,66 @@ async function copyClaimNudge(free){
   const msg="Hey guild! These characters aren't claimed on the guild site yet:\n"+names.join(", ")+
     "\n\nIf one's yours, open https://bloodandtears.web.app, tap \"Claim my character\" on the Roster and pick yours. It takes a few seconds, and then your page shows your gear, professions and records.";
   try{await navigator.clipboard.writeText(msg);toast("Copied. Paste it into Discord.")}catch(e){toast("Couldn't copy that. Try again.")}}
-// Officers: is everything the site reads from still coming in? Each source with a dot (green fine, amber late,
-// red broken), when it last worked, and guildies whose armory page hasn't been read for three days.
-function siteHealth(){
-  if(!isOfficer()||!S.members.length)return null;
-  const now=Date.now(),age=t=>t?(now-Date.parse(t))/36e5:Infinity,when=t=>t?ago(t):"never";
-  const row=(name,lvl,msg,link)=>h("li",{class:"sh-row"},h("i",{class:"sh-dot "+lvl,"aria-label":lvl==="ok"?"Fine":lvl==="warn"?"Late":"Not working"}),
-    h("span",{class:"sh-n"},h("b",{},name),h("span",{class:"small ter"},msg)),link||null);
-  const rows=[],A=S.armoryAll||{},rs=A.roster||{};
-  {const late=age(A.at),broken=rs.error&&(!rs.at||rs.error>rs.at);
-    rows.push(row("Armory (Blizzard)",broken?"bad":A.running&&late<1?"ok":late<2.5?"ok":late<8?"warn":"bad",
-      (broken?"Couldn't read the guild list "+when(rs.error)+". Blizzard may have changed their site.":"Checked everyone "+when(A.at)+".")+(A.missingN?" "+A.missingN+" had no armory page.":"")))}
-  {const R=S.raidHelper||{},late=age(R.at);
-    rows.push(row("Raid Helper",late<1.5?"ok":late<6?"warn":"bad",R.at?"Read the Discord raids "+when(R.at)+".":"Hasn't read any Discord raids yet."))}
-  {const W=S.wcl,late=W&&age(W.at),broken=W&&W.error&&(!W.at||W.errorAt>W.at);
-    rows.push(row("Warcraft Logs",!W?"warn":broken?"bad":late<2.5?"ok":late<8?"warn":"bad",!W?"Not checked yet.":broken?"Went wrong "+when(W.errorAt)+": "+String(W.error).slice(0,120):"Checked "+when(W.at)+" · "+((W.reports||[]).length)+((W.reports||[]).length===1?" log":" logs")+"."))}
-  {const sc=S.scribe,late=sc&&age(sc.at);
-    rows.push(row("Guild scribe",!sc?"warn":late<72?"ok":"warn",!sc?"No uploads yet.":"Last upload "+when(sc.at)+(sc.by?" from "+sc.by:"")+". It only updates when someone with the addon plays and syncs."))}
-  const stale=S.members.filter(m=>memberState(m)!=="former"&&age(m.armory&&m.armory.at)>72).sort((a,b)=>Date.parse((a.armory||{}).at||0)-Date.parse((b.armory||{}).at||0));
-  rows.push(row("Characters",stale.length?"warn":"ok",stale.length?stale.length+(stale.length===1?" hasn't":" haven't")+" updated from the armory in three days:":"Everyone has updated in the last three days."));
-  const bad=rows.filter(r=>r.querySelector(".sh-dot.bad")).length,warn=rows.filter(r=>r.querySelector(".sh-dot.warn")).length;
-  return h("aside",{class:"card sh","aria-labelledby":"sh-h",style:"gap:.5rem"},h("div",{class:"spread"},h("h2",{id:"sh-h"},"Site Health"),h("span",{class:"tag"},"Officers only")),
-    h("p",{class:"small",style:"margin:0"},bad?h("b",{},bad+(bad===1?" thing needs":" things need")+" a look."):warn?"Mostly fine. "+warn+(warn===1?" thing is":" things are")+" running late.":"Everything's coming in."),
-    h("ul",{class:"sh-list"},rows),
-    stale.length?h("p",{class:"small ter",style:"margin:0"},stale.slice(0,8).map((m,i)=>[i?", ":"",charLink(m),h("span",{class:"ter"}," ("+(m.armory&&m.armory.at?agoShort(m.armory.at):"never")+")")]),stale.length>8?" and "+(stale.length-8)+" more":"",
-      ". Usually they just haven't logged out since. If it's someone who quit, they drop off once they leave the guild."):null)}
+// Officers: is everything the site reads from still coming in? One line per source: a diamond (green fine, amber late, red
+// broken) that also says so in words, and when it last worked.
+function healthRows(){
+  const age=t=>t?(Date.now()-Date.parse(t))/36e5:Infinity,rows=[],A=S.armoryAll||{},rs=A.roster||{};
+  // No time yet: still loading, or it has never run. Shown in grey, not as a fault.
+  const add=(name,lvl,at,msg)=>rows.push({name,lvl:at?lvl:"wait",at,msg}),by=(t,ok,late)=>age(t)<ok?"ok":age(t)<late?"warn":"bad";
+  {const broken=rs.error&&(!rs.at||rs.error>rs.at);
+    add("Armory",broken?"bad":by(A.at,2.5,8),A.at,broken?"Couldn't read the guild list "+ago(rs.error)+". Blizzard may have changed their site.":A.checked?(A.changed||0)+" of "+A.checked+" updated":"")}
+  {const R=S.raidHelper||{};add("Raid Helper",by(R.at,1.5,6),R.at,R.at?"":"Hasn't read any Discord raids yet")}
+  {const W=S.wcl,broken=W&&W.error&&(!W.at||W.errorAt>W.at),n=W?(W.reports||[]).length:0;
+    add("Warcraft Logs",!W?"warn":broken?"bad":by(W.at,2.5,8),broken?W.errorAt:W&&W.at,!W?"":broken?"Went wrong: "+String(W.error).slice(0,120):n+(n===1?" log":" logs"))}
+  {const sc=S.scribe,t=sc&&(sc.up||sc.at);add("Guild scribe",sc&&age(t)<72?"ok":"warn",t,sc?(sc.by?"From "+sc.by:"")+(age(t)<72?"":(sc.by?". ":"")+"It updates when someone with the addon plays"):"No uploads yet")}
+  {const sd=S.streaks,live=S.members.concat(S.alts).map(streakLive).filter(n=>n>0),top=Math.max(0,...live);
+    add("Streaks",sd&&sd.rows?"ok":"warn",sd&&sd.at,sd&&sd.rows?live.length+" on a streak"+(top?", longest "+top+(top===1?" day":" days"):""):"Counted during the next check")}
+  return rows}
+async function syncAll(){if(!fns){toast("Sync isn't switched on yet.");return}S.ui.armAll=true;render();toast("Checking everyone on the armory. This takes a minute.");
+  try{const r=(await httpsCallable(fns,"armorySync")({all:true})).data||{};
+    toast(r.skipped?(r.moved?`Moved ${r.moved} alt${r.moved===1?"":"s"} over to their own characters. `:"")+"Everyone was checked on the armory "+ago(r.at)+". Try again in a few minutes.":`Checked ${r.checked} character${r.checked===1?"":"s"}, ${r.changed} updated`)}
+  catch(e){toast("The armory didn't answer. Try again later.")}
+  S.ui.armAll=false;render()}
+function offHealth(rows){
+  const a=S.armoryAll||{},busy=!!S.ui.armAll,age=t=>t?(Date.now()-Date.parse(t))/36e5:Infinity;
+  const stale=S.members.filter(m=>memberState(m)!=="former"&&age(m.armory&&m.armory.at)>72).sort((x,y)=>Date.parse((x.armory||{}).at||0)-Date.parse((y.armory||{}).at||0));
+  const out=Object.values(S.optout||{}),helpers=helperParts(),P=(...k)=>h("p",{class:"small sub"},...k);
+  return[h("ul",{class:"of-src"},rows.map(r=>h("li",{},h("i",{class:"of-d "+r.lvl,"aria-hidden":"true"}),h("b",{},r.name),
+        h("span",{class:"of-when "+r.lvl},(r.lvl==="warn"?"Late · ":r.lvl==="bad"?"Broken · ":"")+(r.at?ago(r.at):"Not yet"),r.lvl==="ok"?h("span",{class:"visually-hidden"},", fine"):null),r.msg?h("span",{class:"of-msg"},r.msg):null))),
+    h("div",{class:"rec-folds"},
+      stale.length?recFold("of-stale","Not updated lately",String(stale.length),P(stale.map((m,i)=>[i?", ":"",charLink(m),h("span",{class:"ter"}," ("+(m.armory&&m.armory.at?agoShort(m.armory.at):"never")+")")]),
+        ". Not read from the armory in three days. Usually they just haven't logged out since, and anyone who quit drops off once they leave the guild.")):null,
+      a.missingN?recFold("of-miss","No armory page",String(a.missingN),P((a.missing||[]).join(", ")+(a.missingN>(a.missing||[]).length?" and more":"")+". New characters show up after they log out past level 10. A renamed one needs its name fixed on the site.")):null,
+      out.length?recFold("of-out","Opted out",String(out.length),h("div",{class:"of-fold"},P(out.map(v=>v.name).filter(Boolean).join(", ")+". They're kept off the site."),h("button",{type:"button",class:"btn sm ghost",onclick:openOptOutList},"Let someone back in"))):null,
+      helpers.length?recFold("of-help","Automatic uploads",String(helpers.length),h("ul",{class:"of-help small sub"},helpers.map(x=>h("li",{},x)))):null),
+    h("div",{class:"of-btns"},h("button",{type:"button",class:"btn sm",disabled:busy,onclick:syncAll},busy?"Syncing everyone…":"Sync everyone"),scribePick("btn sm ghost"),
+      h("button",{type:"button",class:"btn sm ghost",title:"A snapshot of the site for the Scribe addon: passports, professions, recipes, alts, titles",onclick:downloadAddonFile},"Get the addon's data"),
+      h("button",{type:"button",class:"btn sm ghost",title:"A small helper for your Windows computer that uploads the scribe file and fetches the addon's site data by itself",onclick:openAutoUpload},"Automatic upload"))]}
+function offVisits(){
+  const mains=S.members,claimed=mains.filter(m=>Array.isArray(m.owners)&&m.owners.length),free=mains.filter(m=>!(Array.isArray(m.owners)&&m.owners.length));
+  const visited=mains.filter(m=>Date.parse(m.visitedAt||"")>=Date.now()-7*864e5),today=perthDay(),opens=(S.views||[]).reduce((n,[d,p,c])=>n+(d===today&&VIEW_PAGES[p]?c:0),0);
+  const fig=(n,l,of)=>h("li",{},h("b",{},String(n),of?h("small",{}," of "+of):null),h("span",{},l));
+  return[h("ul",{class:"of-figs"},fig(claimed.length,"claimed",mains.length),fig(visited.length,"here this week"),fig(S.views?opens:"…","pages today")),
+    free.length?h("div",{class:"rec-folds"},recFold("of-free","Not claimed yet",String(free.length),h("div",{class:"of-fold"},h("p",{class:"small sub"},free.map((m,i)=>[i?", ":"",charLink(m)])),
+      h("button",{type:"button",class:"btn sm",onclick:()=>copyClaimNudge(free)},"Copy a reminder for Discord")))):null,
+    viewsTable()]}
+function offGuild(){const gi=S.guild||{};
+  return[h("dl",{class:"of-about"},[["Guild Master","gm"],["Officers","officers"],["Loot rules","loot"],["Guild events","events"]].map(([l,k])=>h("div",{},h("dt",{},l),h("dd",{class:gi[k]?null:"ter"},gi[k]||"Not filled in")))),
+    h("div",{class:"of-btns"},h("button",{type:"button",class:"btn sm",onclick:openGuild},"Edit guild basics"),
+      h("button",{type:"button",class:"btn sm ghost",onclick:()=>openEdit(null,{self:true})},me()?"Add my character":"Add a character"),h("button",{type:"button",class:"btn sm ghost",onclick:()=>openEdit(null,{})},"Add someone else"))]}
+// One section at the foot of the side column, closed until it's needed: Health, Visits, Feedback and Guild as tabs.
 function officerTools(){
-  if(!isOfficer())return null;
-  const open=!!S.ui.offOpen,health=siteHealth(),bad=health?health.querySelectorAll(".sh-dot.bad").length:0;
-  const bar=h("button",{type:"button",class:"off-bar","aria-expanded":String(open),onclick:()=>setUi({offOpen:!open},true)},h("span",{},"Officer tools"),
-    bad?h("span",{class:"off-bad small"},bad+(bad===1?" thing needs":" things need")+" a look"):null,h("i",{"aria-hidden":"true"}));
-  return h("div",{class:"off"+(open?" open":"")},bar,open?[
-    h("div",{class:"row"},h("button",{class:"btn sm",onclick:()=>openEdit(null,{self:true})},me()?"Add another character":"Add a character"),h("button",{class:"btn sm",onclick:()=>openEdit(null,{})},"Add someone else")),
-    armoryAllLine(),health,siteUse(),aboutCard()]:null)}
+  if(!isOfficer()||!S.members.length)return null;
+  const open=!!S.ui.offOpen,rows=healthRows(),bad=rows.filter(r=>r.lvl==="bad").length,warn=rows.filter(r=>r.lvl==="warn").length,tab=["visits","feedback","guild"].includes(S.ui.offTab)?S.ui.offTab:"health";
+  if(open)loadFeedback();
+  const n=(S.feedback||[]).length;
+  return h("section",{class:"card of","data-sec":"officer-tools","aria-labelledby":"of-h"},
+    h("h2",{id:"of-h"},h("button",{type:"button",class:"of-bar","aria-expanded":String(open),onclick:()=>setUi({offOpen:!open},true)},h("span",{},"Officer Tools"),
+      h("span",{class:"of-say"+(bad?" bad":"")},bad?bad+(bad===1?" thing's broken":" things are broken"):open?"":warn?warn+" running late":rows.every(r=>r.at)?"All good":""),h("i",{"aria-hidden":"true"}))),
+    open?[seg("Officer tools",[["health","Health"],["visits","Visits"],["feedback","Feedback",n||null],["guild","Guild"]],tab,v=>setUi({offTab:v},true)),
+      h("div",{class:"of-in"},tab==="visits"?offVisits():tab==="feedback"?feedbackList():tab==="guild"?offGuild():offHealth(rows))]:null)}
 // About the Guild for everyone, once it says more than who the Guild Master is (the crown in the list shows that).
 const aboutIfAny=()=>{const gi=S.guild||{};return!isOfficer()&&["officers","loot","events"].some(k=>gi[k])?aboutCard():null};
-function siteUse(){
-  if(!isOfficer()||!S.members.length)return null;
-  const mains=S.members,claimed=mains.filter(m=>Array.isArray(m.owners)&&m.owners.length),week=Date.now()-7*864e5;
-  const visited=mains.filter(m=>Date.parse(m.visitedAt||"")>=week),free=mains.filter(m=>!(Array.isArray(m.owners)&&m.owners.length));
-  const raiders=new Set();for(const[n]of RAIDS)for(const x of raidSignups(raidKey(n)))raiders.add(x.m.id);
-  return h("aside",{class:"card","aria-labelledby":"use-h",style:"gap:.625rem"},h("div",{class:"spread"},h("h2",{id:"use-h"},"Site Use"),h("span",{class:"tag"},"Officers only")),
-    // Three boxes in one row: claimed, opened the site this week, and how many characters are signed up for a raid.
-    h("div",{class:"totals t3 use-tot"},h("div",{class:"total"},h("b",{},claimed.length+" of "+mains.length),h("span",{},"claimed")),
-      h("div",{class:"total"},h("b",{},String(visited.length)),h("span",{},"visited this week")),
-      h("a",{class:"total",href:"#raids/signup",style:"text-decoration:none"},h("b",{},String(raiders.size)),h("span",{},"raid sign-ups"))),
-    free.length?h("div",{class:"use-free"},h("p",{class:"small ter",style:"margin:0"},"Not claimed yet: ",free.slice(0,8).map((m,i)=>[i?", ":"",charLink(m)]),free.length>8?" and "+(free.length-8)+" more":""),
-      h("button",{type:"button",class:"btn sm",onclick:()=>copyClaimNudge(free)},"Copy for Discord")):null,
-    h("h3",{class:"gt-eb",style:"margin:.25rem 0 0"},"Page opens"),viewsTable(),
-    h("h3",{class:"gt-eb",style:"margin:.25rem 0 0"},"Feedback"),feedbackList())}
 
 /* ---------- The front page's week line ---------- */
 // "This week: 12 dings, 2 epics and Scholomance cleared." Counted from everyone's history over the last seven days.
@@ -7760,8 +7771,7 @@ function openRhArt(e){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.open||!isOffice
     write(setDoc(doc(db,"guild","rhArt"),body,{merge:true}),n?"Picture set to "+n:"Back to the automatic picture");dlg.close()};
   const seen=new Set(),others=Object.keys(DG_ART).filter(n=>!RAIDS.some(([r])=>r===n)&&!seen.has(DG_ART[n])&&seen.add(DG_ART[n]));
   const tile=n=>h("button",{type:"button",class:"ap-tile"+(n===cur?" on":""),"aria-pressed":String(n===cur),style:`--art:url("${dgArt(n,1)}")`,onclick:()=>save(n)},h("span",{},n));
-  f.replaceChildren(h("h2",{style:"margin:0"},"Change the Picture"),
-    h("p",{class:"small ter",style:"margin:0"},"For “"+e.title+"”. Only changes the site; Discord and Raid Helper stay as they are."),
+  f.replaceChildren(dlgHero(cur&&DG_ART[cur]||"onyxia","Change the Picture","For “"+e.title+"”. Only changes the site; Discord and Raid Helper stay as they are."),
     h("h3",{class:"gt-eb",style:"margin:.25rem 0 0"},"Raids"),h("div",{class:"ap-grid"},RAIDS.map(([n])=>tile(n))),
     h("details",{class:"ap-more"},h("summary",{},"Other pictures"),h("div",{class:"ap-grid"},others.map(tile))),
     key?h("label",{class:"row small",style:"gap:.4rem;align-items:center;flex-wrap:nowrap"},keep,"Also use it for future raids called “"+e.title+"”"):null,
@@ -7779,11 +7789,11 @@ function setRhLink(u,v){if(!u.uid)return;write(setDoc(doc(db,"guild","discordLin
 function rhLinkCard(e){if(!isOfficer())return null;const us=(e.signups||[]).filter(u=>u&&u.uid);if(!us.length)return null;
   const chars=[...S.members.filter(m=>memberState(m)==="current"),...S.alts].sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
   const open=S.ui.rhLinkOpen;
-  return h("details",{class:"card rh-link",open:!!open},h("summary",{onclick:ev=>{S.ui.rhLinkOpen=!ev.currentTarget.parentNode.open}},"Link Discord names to characters ",h("span",{class:"small ter"},"(officers)")),
-    h("p",{class:"small ter",style:"margin:.25rem 0 .5rem"},"Pick who each Discord person plays. It's remembered for every raid, past and future."),
+  return h("details",{class:"wlc-fold rh-link",open:!!open},h("summary",{onclick:ev=>{S.ui.rhLinkOpen=!ev.currentTarget.parentNode.open}},h("span",{class:"wlc-fold-n"},"Link Discord Names"),h("span",{class:"small ter"},(n=>n?n+" not linked":"Everyone's linked")(us.filter(u=>!rhLinks()[u.uid]&&!rhMatch(u)).length))),
+    h("div",{class:"rh-link-in"},h("p",{class:"small ter"},"Pick who each Discord person plays. It's remembered for every raid, past and future. Only officers see this."),
     h("div",{class:"rh-link-list"},us.map(u=>{const l=rhLinks()[u.uid],m=rhMatch(u),guess=!l&&m,open=S.ui.rhPick===u.uid,cur=l&&l!=="none"?rhById(l):m;
-      const btn=h("button",{type:"button",class:"rh-pick-btn","aria-expanded":String(open),onclick:()=>{setUi({rhPick:open?null:u.uid,rhQ:""});if(!open)requestAnimationFrame(()=>{const i=document.getElementById("rh-q");if(i)i.focus()})}},
-        cur?classIcon(cur.cls):null,h("span",{},l==="none"?"Not on the roster":cur?(guess?"Guess: ":"")+nameOf(cur):"Not linked"),h("span",{class:"rh-caret","aria-hidden":"true"},open?"▴":"▾"));
+      const btn=h("button",{type:"button",class:"rh-pick-btn"+(cur||l==="none"?"":" todo"),"aria-expanded":String(open),onclick:()=>{setUi({rhPick:open?null:u.uid,rhQ:""});if(!open)requestAnimationFrame(()=>{const i=document.getElementById("rh-q");if(i)i.focus()})}},
+        cur?classIcon(cur.cls):null,h("span",{},l==="none"?"Not on the roster":cur?(guess?"Guess: ":"")+nameOf(cur):"Not linked"),h("i",{"aria-hidden":"true"}));
       const row=h("div",{class:"rh-link-row"+(open?" on":"")},h("span",{class:"rh-who"},h("b",{},u.name),guess?h("span",{class:"small ter"}," · guessed"):null),btn);
       if(!open)return row;
       const q=dcKey(S.ui.rhQ||""),hit=chars.filter(c=>!q||dcKey(nameOf(c)).includes(q)||dcKey(c.cls).includes(q));
@@ -7795,7 +7805,7 @@ function rhLinkCard(e){if(!isOfficer())return null;const us=(e.signups||[]).filt
           q?null:h("div",{class:"rh-pick-x"},h("button",{type:"button",onclick:()=>pick("")},"Not linked (guess from name)"),h("button",{type:"button",onclick:()=>pick("none")},"Not on the roster")),
           Object.keys(byCls).sort().map(k=>h("div",{class:"rh-pick-g"},h("div",{class:"rh-pick-h",style:CLASSES[k]?"color:"+CLASSES[k]:null},classIcon(k),k+" ",h("span",{class:"small ter"},byCls[k].length)),
             byCls[k].map(c=>h("button",{type:"button",class:"rh-pick-o"+(l===c.id?" sel":""),onclick:()=>pick(c.id)},classIcon(c.cls),h("span",{},nameOf(c)),h("span",{class:"small ter"},"level "+(c.level||"?")+(S.alts.includes(c)?" · alt":"")))))),
-          hit.length?null:h("p",{class:"small ter",style:"margin:.5rem"},"No character matches.")))]})))}
+          hit.length?null:h("p",{class:"small ter",style:"margin:.5rem"},"No character matches.")))]}))))}
 function rhAnswers(e){const g={going:[],maybe:[],no:[],bench:[]};
   for(const u of e.signups||[]){const v=RH_STATUS[String(u.cls||"").toLowerCase()]||(/queue|bench/i.test(u.status||"")?"bench":"going"),m=rhMatch(u);
     const who=m||{char:u.name,cls:CLASSES[u.cls]?u.cls:"",discord:true};
@@ -9838,38 +9848,6 @@ function talentsList(m,trees){
 
 /* ---------- Armory ---------- */
 // Armory: the site checks each character's WoW Forever armory page every few hours and raises their level to match.
-// Roster: when the armory was last checked for everyone, and a button to check now.
-function armoryAllLine(){
-  const a=S.armoryAll||{},busy=S.ui.armAll;
-  const go=async()=>{if(!fns){toast("Sync isn't switched on yet.");return}S.ui.armAll=true;render();toast("Checking everyone on the armory. This takes a minute.");
-    try{const r=(await httpsCallable(fns,"armorySync")({all:true})).data||{};
-      toast(r.skipped?(r.moved?`Moved ${r.moved} alt${r.moved===1?"":"s"} over to their own characters. `:"")+"Everyone was checked on the armory "+ago(r.at)+". Try again in a few minutes.":`Checked ${r.checked} character${r.checked===1?"":"s"}, ${r.changed} updated`)}
-    catch(e){toast("The armory didn't answer. Try again later.")}
-    S.ui.armAll=false;render()};
-  // One calm line: a dot and "Up to date". Anything that needs attention stays in view; the rest is behind Details.
-  const fresh=a.at&&Date.now()-Date.parse(a.at)<3*36e5,open=!!S.ui.syncOpen,err=a.roster&&a.roster.error;
-  return h("div",{class:"small ter sync-all"},
-    h("div",{class:"row",style:"gap:.375rem .75rem;align-items:center"},
-      h("span",{class:"sync "+(fresh?"fresh":a.at?"stale":"wait")},h("i",{"aria-hidden":"true"}),fresh?"Up to date":a.at?"Last checked "+ago(a.at):"Waiting for the first armory check"),
-      fresh?h("span",{},"Checked "+ago(a.at)):null,
-      // A button rather than a hover, so it works on phones too.
-      isOfficer()&&a.missingN?h("button",{type:"button",class:"tag miss-btn","aria-expanded":String(!!S.ui.missOpen),onclick:()=>setUi({missOpen:!S.ui.missOpen})},a.missingN+(a.missingN===1?" character":" characters")+" not found"):null,
-      isOfficer()&&S.optout&&Object.keys(S.optout).length?h("button",{type:"button",class:"tag miss-btn",onclick:openOptOutList},Object.keys(S.optout).length+" opted out"):null,
-      err&&isOfficer()?h("span",{class:"tag",style:"color:var(--danger)",title:"Blizzard may have changed their guild page. The rest of the sync still works."},"Couldn't read the guild list "+ago(a.roster.error)):null,
-      h("button",{type:"button",class:"sync-more sync-link","aria-expanded":String(open),"aria-controls":"sync-det",onclick:()=>setUi({syncOpen:!open})},open?"Hide details":"Details")),
-    isOfficer()&&a.missingN&&S.ui.missOpen?h("span",{class:"miss-list"},"No armory page for "+(a.missing||[]).join(", ")+(a.missingN>(a.missing||[]).length?" and more":"")+". New characters show up after they log out past level 10; a renamed one needs its name fixed on the site."):null,
-    // Details: a small panel, one fact per line (label on the left, what it says on the right), buttons along the foot.
-    open?(()=>{const sd=S.streaks,live=S.members.concat(S.alts).map(streakLive).filter(n=>n>0),top=Math.max(0,...live);
-      const line=(k,...v)=>h("div",{class:"sd-row"},h("dt",{},k),h("dd",{},...v));
-      const sc=scribeParts();
-      return h("div",{class:"sync-det",id:"sync-det"},
-        h("dl",{class:"sd-list"},
-          line("Armory",a.at?"Checked "+ago(a.at)+(a.checked?", "+(a.changed||0)+" of "+a.checked+" updated":""):"Not checked yet",h("span",{class:"ter"}," · every hour")),
-          !err&&a.roster&&a.roster.at?line("Guild list","Read "+ago(a.roster.at)):null,
-          line("Streaks",!sd||!sd.rows?"Not counted yet (they're counted during a sync)":"Counted"+(sd.at?" "+ago(sd.at):"")+", "+live.length+" on a streak"+(top?", longest "+top+(top===1?" day":" days"):"")),
-          sc.file?line("Guild scribe",sc.file):null,
-          ...sc.helpers.map(x=>line("Auto upload",x))),
-        h("div",{class:"sd-acts"},S.user?h("button",{class:"btn sm",disabled:!!busy,onclick:go},busy?"Syncing everyone…":"⟳ Sync everyone"):null,...sc.btns))})():null)}
 // The guild scribe: when its file was last uploaded, and (for officers and guild scribes) the upload button.
 // A plain file picker: Chrome's "remember this file" picker refuses anything under Program Files, where WoW usually lives.
 async function sendScribeFile(file){
@@ -9914,16 +9892,9 @@ function downloadAddonFile(){
   const blob=new Blob([addonFile()],{type:"text/plain"}),a=h("a",{href:URL.createObjectURL(blob),download:"SiteData.lua"});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   toast("Saved SiteData.lua. Put it in the BloodAndTearsScribe addon folder, replacing the one there, then /reload in game.")}
-// The guild scribe, for the sync Details panel: when its file was last uploaded, and the buttons (upload for officers
-// and guild scribes, the addon's data file for anyone).
 function scribePick(cls){
   const inp=h("input",{type:"file",accept:".lua,text/plain",class:"visually-hidden",id:"scribe-file",onchange:e=>{const file=e.target.files&&e.target.files[0];e.target.value="";if(file)sendScribeFile(file)}});
   return[inp,h("label",{for:"scribe-file",class:cls||"btn ghost",title:"In your WoW folder: _forever_\\WTF\\Account\\<account>\\SavedVariables\\BloodAndTearsScribe.lua"},"Upload the scribe file")]}
-function scribeParts(){const sc=S.scribe,can=isOfficer()||isScribe();
-  const up=!can?[h("a",{class:"btn sm ghost",href:"#scribe"},"Join with the Scribe")]:[scribePick("btn sm ghost")];
-  return{file:sc&&sc.up?"From "+(sc.by||"an officer")+", uploaded "+ago(sc.up):can?"No file yet":null,helpers:helperParts(),
-    btns:[...up,h("button",{class:"btn sm ghost",type:"button",title:"A snapshot of the site for the Scribe addon: passports, professions, recipes, alts, titles",onclick:downloadAddonFile},"Download for the addon"),
-      can?h("button",{class:"btn sm ghost",type:"button",title:"A small helper for your Windows computer that uploads the scribe file and fetches the addon's site data by itself",onclick:openAutoUpload},"Set up automatic upload"):null]}}
 // Automatic upload: a small helper for a scribe's Windows computer (public/scribe-helper.txt, made into a .cmd file
 // with their own upload key). Every 15 minutes it uploads the notes file if it changed and saves the site's latest
 // data as SiteData.lua. The key comes from scribeKey and is shown only inside the file; making a new one replaces it.
@@ -9945,14 +9916,11 @@ function openAutoUpload(){
       btn.textContent="Downloaded";toast("Saved BloodAndTears-AutoUpload.cmd. Double-click it to set it up.")}
     catch(e){btn.disabled=false;btn.textContent="Download the helper";toast(e&&e.message&&/permission/i.test(e.message)?"Only officers and guild scribes can set this up.":"Couldn't make the helper. Try again in a moment.")}};
   const btn=h("button",{type:"button",class:"btn primary",onclick:e=>go(e.currentTarget)},"Download the helper");
-  f.replaceChildren(h("div",{class:"wn"},h("h2",{style:"margin:0"},"Automatic scribe upload"),
-    h("p",{},"A small helper for your Windows computer. Every 15 minutes, while you're signed in to Windows, it:"),
-    h("ul",{},h("li",{},"uploads the scribe file if it changed (WoW writes it when you log out or /reload)"),h("li",{},"saves the site's latest data for the addon, so you never press Download for the addon")),
-    h("ol",{},h("li",{},"Download the helper and double-click it. Windows may warn about a downloaded file: choose More info, then Run anyway."),
-      h("li",{},"It finds your WoW folder, sets itself up and tries an upload straight away."),
-      h("li",{},"To remove it, double-click it again and type U.")),
-    h("p",{class:"small ter"},"The file has your own upload key in it, so keep it to yourself. Downloading a new one switches the old one off. It only reads the scribe file and writes SiteData.lua, and only talks to this site."),
-    h("div",{class:"row",style:"justify-content:flex-end"},h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close"),btn)));
+  f.replaceChildren(dlgHero("gnomeregan","Automatic Upload","A small helper for your Windows computer. Every 15 minutes it uploads your Scribe notes and saves the site's latest data for the addon."),
+    h("ol",{class:"of-steps"},[["Download it and double-click it","Windows may warn about a downloaded file: choose More info, then Run anyway."],["It sets itself up","It finds your WoW folder and tries an upload straight away. WoW writes new notes when you log out or /reload."],
+      ["Changed your mind?","Double-click it again and type U to remove it."]].map(([t,d],i)=>h("li",{},h("span",{class:"dgb-n","aria-hidden":"true"},String(i+1)),h("span",{},h("b",{},t),h("span",{class:"small sub"},d))))),
+    h("p",{class:"small ter",style:"margin:0"},"The file has your own upload key in it, so keep it to yourself. Downloading a new one switches the old one off. It only reads the scribe file and writes SiteData.lua, and only talks to this site."),
+    h("div",{class:"dlg-actions"},h("button",{type:"button",class:"btn",onclick:()=>dlg.close()},"Close"),btn));
   f.onsubmit=e=>e.preventDefault();dlg.showModal()}
 // Officers and scribes send the server the addon's site data while they have the site open (at most every 30 minutes
 // from one browser). The server keeps the parts only the browser works out and rebuilds the rest every hour.
@@ -10023,7 +9991,7 @@ function openEdit(m,opts={}){
   const mainName=isAlt?nameOf(memberById(owner)):"";
   const lab=(t,el)=>h("label",{class:"f"},t,el);
   f.replaceChildren(...[
-    h("div",{class:"spread"},h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},m?"Edit Character":(opts.self?"Add My Character":"Add a Member"))),
+    dlgHero(m?clsArt(m.cls):"ragefire",m?"Edit Character":opts.self?"Add My Character":"Add a Member",m?nameOf(m):null),
     h("fieldset",{},h("legend",{},"Character"),lab("First name",fFirst),lab("Last name",fLast),
       synced?null:[h("div",{class:"arm-find"},armBtn,armMsg),lab("Race",fRace),lab("Class",fCls),lab("Level",fLvl)],
       lab("Role",fRole),lab("Can also play",fRole2),
@@ -10193,7 +10161,7 @@ function answerAsk(m,yes,row){const r=reqOf(m);if(!r)return;
   const body=yes?{owners:[...new Set([...(m.owners||[]).filter(u=>u!==r.uid),r.uid])].slice(-10),ownerReq:deleteField(),updatedAt:nowIso()}:{ownerReq:deleteField()};
   write(updateDoc(charRef(m),body),yes?"Approved. That device can edit "+nameOf(m)+" now":"Declined");
   if($("#dlg").open&&openAsks.fill)setTimeout(openAsks.fill,300)}
-const askRow=m=>{const r=reqOf(m);return h("div",{class:"ask-row"},h("span",{},h("b",{},nameOf(m)),h("span",{class:"small ter"}," · a new device asked "+(ago(r.at)||"just now"))),
+const askRow=m=>{const r=reqOf(m);return h("div",{class:"ask-row"},h("span",{class:"ask-who"},crewFace(m),h("span",{},h("b",{},nameOf(m)),h("span",{class:"small ter"},"A new device, "+(ago(r.at)||"just now")))),
   h("div",{class:"row"},h("button",{class:"btn sm primary",type:"button",onclick:e=>answerAsk(m,true,e.currentTarget.closest(".ask-row"))},"Approve"),h("button",{class:"btn sm ghost",type:"button",onclick:e=>answerAsk(m,false,e.currentTarget.closest(".ask-row"))},"Decline")))};
 // Requests waiting on you: officers see every one, everyone else sees the ones for their own characters.
 const askList=()=>S.members.filter(m=>reqOf(m)&&!myReq(m)&&(isOfficer()||owns(m)));
@@ -10201,12 +10169,12 @@ const askList=()=>S.members.filter(m=>reqOf(m)&&!myReq(m)&&(isOfficer()||owns(m)
 const scribeAskList=()=>isOfficer()?Object.keys(S.scribeAsks||{}).map(memberById).filter(m=>m&&!isScribeChar(m)&&!isOfficerChar(m)):[];
 const scribeAskRow=m=>{const go=on=>async e=>{const row=e.currentTarget.closest(".ask-row");for(const b of row.querySelectorAll("button"))b.disabled=true;
     if(await setScribe(m,on)){delete S.scribeAsks[m.id];render()}if($("#dlg").open&&openAsks.fill)openAsks.fill()};
-  return h("div",{class:"ask-row"},h("span",{},h("b",{},nameOf(m)),h("span",{class:"small ter"}," · asked "+(ago(S.scribeAsks[m.id])||"just now"))),
+  return h("div",{class:"ask-row"},h("span",{class:"ask-who"},crewFace(m),h("span",{},h("b",{},nameOf(m)),h("span",{class:"small ter"},"Scribe notes, "+(ago(S.scribeAsks[m.id])||"just now")))),
     h("div",{class:"row"},h("button",{class:"btn sm primary",type:"button",onclick:go(true)},"Approve"),h("button",{class:"btn sm ghost",type:"button",onclick:go(false)},"Decline")))};
 // They open from the key in the header, in the usual pop-up; it closes by itself once the last one is answered.
 function openAsks(){const dlg=$("#dlg"),f=$("#dlgForm");
   const fill=()=>{const l=askList(),sl=scribeAskList();if(!l.length&&!sl.length){if(dlg.open)dlg.close();return}
-    f.replaceChildren(...[h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},l.length&&sl.length?"Requests":sl.length?"Scribe Requests":"Device Requests"),
+    f.replaceChildren(...[dlgHero("stockade",l.length&&sl.length?"Requests":sl.length?"Scribe Requests":"Device Requests",l.length+sl.length+" waiting on an answer"),
       sl.length?h("p",{class:"sub"},"These guildies want to upload their Scribe notes. Approve the ones you know: an upload can add levels, drops and dungeon runs to anyone's page."):null,
       sl.length?h("div",{class:"ask",style:"display:flex;flex-direction:column;gap:.625rem"},sl.map(scribeAskRow)):null,
       l.length?h("p",{class:"sub"},"Someone tapped \u201cThis is me\u201d on a character that's already claimed, from a phone or computer that can't edit it yet. Approve it if you know it's them."):null,
@@ -10294,7 +10262,7 @@ function openGuild(){
   const ta=(id,v,ph)=>{const t=h("textarea",{id,rows:"2",maxlength:"500",placeholder:ph});t.value=v||"";return t};
   const gm=h("input",{id:"g-gm",maxlength:"60",value:gi.gm||"",placeholder:"Character name"});
   const off=ta("g-off",gi.officers,"Character names"),dh=ta("g-dhide",gi.discordHide,"Discord names, separated by commas"),loot=ta("g-loot",gi.loot,"How loot is shared in dungeons and raids"),ev=ta("g-ev",gi.events,"Regular nights, if any");
-  f.replaceChildren(h("h1",{style:"font-size:1.8125rem;line-height:2.25rem"},"Guild Basics"),
+  f.replaceChildren(dlgHero("ragefire","Guild Basics","Shown on the Roster, so new guildies know how things work."),
     h("label",{class:"f"},"Discord invite",dc,err,h("span",{class:"small ter"},"Set the invite to never expire in Discord so it keeps working.")),
     h("label",{class:"f"},"Guild master",gm),h("label",{class:"f"},"Officers",off),h("label",{class:"f"},"Loot rules",loot),h("label",{class:"f"},"Guild events",ev),
     h("label",{class:"f"},"Leave off the Discord box",dh,h("span",{class:"small ter"},"Display names as they show in Discord, such as bots. They still count in the number online.")),
