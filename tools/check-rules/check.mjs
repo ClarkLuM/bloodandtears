@@ -84,6 +84,32 @@ await cant("add a missing parse as a guildie", () => setDoc(doc(as("guildie"), "
 await cant("read upload keys", () => getDocs(collection(as("officer"), "scribeKeys")));
 await cant("read anything without the site's sign-in", () => getDocs(collection(env.unauthenticatedContext().firestore(), "members")));
 
+// Nothing a player saves can be huge, or the wrong kind of thing: everyone's browser loads it
+const big = "x".repeat(5000), line = (t, x = {}) => ({ t, at: now(), ...x });
+const mine = d => () => updateDoc(m("guildie", "mine"), { ...d, updatedAt: now() });
+await cant("save a huge journey line", mine({ journey: [line(big)] }));
+await cant("hide something huge in a journey line's item", mine({ journey: [line("Equipped X", { item: { id: big, q: 3 } })] }));
+await cant("add several journey lines at once", mine({ journey: [line("a"), line("b"), line("c")] }));
+await can("put a journey line back", async () => { const l = line("Equipped Hat", { item: { id: "7515", q: 3 } }), old = { t: "Reached level 60", at: "2026-12-01T00:00:00Z", from: 59 };
+  await env.withSecurityRulesDisabled(c => updateDoc(doc(c.firestore(), "members/mine"), { journey: [l, old] })); await mine({ journey: [old] })(); await mine({ journey: [l, old] })(); });
+await can("keep a long old journey while editing", async () => { const old = Array.from({ length: 39 }, (_, i) => line("Equipped Thing " + i, { item: { id: String(i), q: 3 } }));
+  await env.withSecurityRulesDisabled(c => updateDoc(doc(c.firestore(), "members/new"), { journey: old })); await updateDoc(m("guildie", "new"), { first: "New", last: "Guy", char: "New Guy", role: "DPS", joined: "", race: "Orc", cls: "Hunter", level: 9, journey: [line("Reached level 9", { from: 5 }), ...old], updatedAt: now() }); });
+await cant("save a huge joined date", mine({ joined: big }));
+await cant("save a joined date that isn't text", mine({ joined: [1, 2] }));
+await cant("save a class that isn't text", () => updateDoc(m("guildie", "new"), { cls: { a: 1 }, updatedAt: now() }));
+await cant("save huge stamps", mine({ cleared: { "Ragefire Chasm": big } }));
+await cant("save huge titles", mine({ titlesEver: { hk: big } }));
+await cant("save a huge crew list", mine({ clearedWith: { "Ragefire Chasm": [big] } }));
+await cant("bring back the old player field", mine({ player: big }));
+const crew = Object.fromEntries(Array.from({ length: 33 }, (_, i) => ["Scarlet Monastery: Dungeon " + i, ["EPnipmDFoiOjAQwy7QG" + i, "ZycGRYk3OeDG2QNe45t" + i, "LuPM3JFcR3rT9dPRctN" + i]]));
+await can("stamp a dungeon with a full passport", async () => { const cleared = Object.fromEntries(Object.keys(crew).map(k => [k, now()]));
+  await env.withSecurityRulesDisabled(c => updateDoc(doc(c.firestore(), "members/mine"), { cleared, clearedWith: crew })); await mine({ cleared: { ...cleared, Stratholme: now() } })(); await mine({ clearedWith: { ...crew, Stratholme: Array.from({ length: 9 }, (_, i) => "kWrkAfoDsmDN3ShcXFX" + i) } })();
+  const less = { ...crew }; delete less["Scarlet Monastery: Dungeon 0"]; await mine({ cleared, clearedWith: less })(); await mine({ notWith: { Stratholme: ["theirs"] } })(); });
+await can("sign up for raids", () => setDoc(doc(as("guildie"), "raiders", "mine"), { raids: { barrowdeeps: { c: "members/mine", role: "DPS", role2: "Tank", reach: "Melee", at: now() }, onyxiaslair: { c: "members/mine", role: "DPS", at: now() }, hyjalsummit: { c: "members/mine", role: "DPS", at: now() } }, times: ["0-19", "6-20"], rsvp: { x: "going" }, at: now() }));
+await cant("save a huge raid answer", () => setDoc(doc(as("guildie"), "raiders", "mine"), { rsvp: { x: big }, at: now() }));
+await cant("save a huge raid sign-up", () => setDoc(doc(as("guildie"), "raiders", "mine"), { raids: { x: { c: big } }, at: now() }));
+await cant("save huge raid times", () => setDoc(doc(as("guildie"), "raiders", "mine"), { times: [big], at: now() }));
+
 const bad = results.filter(r => !r[0]);
 for (const [ok, what, why] of results) console.log(ok ? "ok  " : "FAIL", what, why ? `(${why})` : "");
 console.log(bad.length ? `${bad.length} of ${results.length} failed` : `All ${results.length} fine`);
