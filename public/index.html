@@ -3763,6 +3763,82 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
   :is(.sj-get a,.cal-ev,.sb-tab):hover{transform:none!important}
   /* The card doesn't tilt here, so it gets an edge instead. */
   .lg-flip:hover .lg-card{outline:2px solid var(--gilt);outline-offset:2px}}
+/* ---------- Three new layouts (30 Dec 2026) ---------- */
+/* 1. Dungeons opens on a painted map of Azeroth (art/maps, our own painting). Computers see both continents with the title and the
+   picked dungeon at the side; narrower screens stack them, and phones show one continent at a time. */
+main:has(>.wm){max-width:none;padding:0 0 1rem;gap:0}
+main:has(>.wm)>.note{margin:1rem}
+.wm{position:relative;isolation:isolate;overflow:clip}
+.wm-w{position:relative;width:min(100%,32rem);margin:0 auto;aspect-ratio:310/606;background:#46616a}.wm-w.ek{aspect-ratio:352/640}
+.wm-w.two{width:min(100%,63.125rem);aspect-ratio:812/640}
+.wm-w img{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.wm-w.two img{left:-55.665%;top:-.9375%;width:209.36%;height:101.875%}
+.wm-z,.wm-c{position:absolute;translate:-50% -50%;text-align:center;white-space:pre;pointer-events:none}
+.wm-z{font:400 .6875rem/1 "Marcellus SC",var(--display);letter-spacing:.04em;color:#2a140a;text-shadow:0 0 3px rgb(255 236 196/.95),0 0 6px rgb(255 236 196/.8)}
+.wm-c{font:400 1.75rem/1 "Marcellus SC",var(--display);letter-spacing:.08em;color:#f3dfb3;text-shadow:0 0 4px #0a141a,0 1px 6px #0a141a}.wm-c.sea{font-size:1.25rem;opacity:.5}
+.wm-p{position:absolute;z-index:2;translate:-50% -1.375rem;display:flex;flex-direction:column;align-items:center;gap:.1875rem;width:5.25rem;padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wm-p i{width:2.75rem;height:2.75rem;box-sizing:border-box;border-radius:50%;background:var(--a) center/cover;border:2px solid #d9ab5f;box-shadow:0 0 0 1px #2a1a10,0 0 0 3px #7a5228,0 4px 10px rgb(0 0 0/.7);filter:brightness(1.35);transition:scale var(--dur-2) ease,box-shadow var(--dur-2) ease}
+.wm-p b{font:600 .75rem/1.15 var(--body);color:#fff;text-align:center;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000,0 0 8px #000}
+.wm-p small{font:700 .75rem/1 var(--body);color:#ffe3a6;background:rgb(20 10 8/.86);padding:.1875rem .4375rem;border-radius:3px}
+.wm-p u{position:absolute;top:-.25rem;left:calc(50% + .875rem);min-width:1.125rem;height:1.125rem;box-sizing:border-box;border-radius:50%;background:#a50d2c;color:#fff;font:700 .6875rem/1rem var(--body);text-align:center;text-decoration:none;border:1px solid #d9ab5f}
+.wm-p[aria-pressed="true"]{z-index:4}.wm-p[aria-pressed="true"] i{scale:1.3;border-color:#ffe3a6;box-shadow:0 0 0 1px #2a1a10,0 0 0 3px #d9ab5f,0 0 24px 6px rgb(255 200 110/.6)}.wm-p[aria-pressed="true"] b{color:#ffe3a6;margin-top:.25rem}
+.wm-p:focus-visible{outline:0}.wm-p:focus-visible i{outline:3px solid #fff;outline-offset:4px}
+@media (hover:hover) and (pointer:fine){.wm-p:hover{z-index:5}.wm-p:not([aria-pressed="true"]):hover i{scale:1.12;border-color:#ffe3a6}}
+@media (prefers-reduced-motion:reduce){.wm-p i{transition:none}}
+.wm-l{padding:1.25rem max(1rem,env(safe-area-inset-left,0px)) .75rem}.wm-l h1{font:400 2.25rem/1.15 var(--display);margin:0}.wm-l p{margin:.25rem 0 .625rem;color:var(--sec)}
+.wm-k{--text:#f7efe6;--sec:#cbbdb4;--tab-on:#f0c987;position:sticky;z-index:6;bottom:calc(var(--wm-foot,0px) + .75rem);width:min(100% - 2rem,24rem);box-sizing:border-box;margin:.75rem auto 0;color:var(--text);background:#110b0b;border:1px solid var(--gilt);outline:1px solid color-mix(in srgb,var(--gilt) 40%,transparent);outline-offset:3px;border-radius:4px}
+.wm-k-pic{display:none}.wm-k-in{padding:.875rem 1rem 1rem}.wm-k h2{font:400 1.5rem/1.15 var(--display);margin:0 2.25rem .125rem 0;color:var(--text)}.wm-k p{margin:0;color:var(--tab-on);font-weight:600}.wm-k p+p{color:var(--sec);font-weight:400;font-size:var(--fs-body-sm);margin-top:.25rem}
+.wm-k ul{list-style:none;margin:.5rem 0 0;padding:0}.wm-k li button{display:flex;align-items:center;gap:.5rem;width:100%;min-height:2.5rem;padding:.25rem 0;border:0;border-top:1px solid rgb(255 255 255/.12);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.wm-k li b{font-weight:600;flex:1}.wm-k li span{font-size:var(--fs-body-sm);color:var(--sec)}.wm-k .yes{color:var(--tab-on)!important}.wm-k li i{font-style:normal;color:var(--gilt)}.wm-k li button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+@media (hover:hover) and (pointer:fine){.wm-k li button:hover b{color:var(--tab-on)}}
+.wm-k .btn.primary{width:100%;justify-content:center;margin-top:.75rem}
+.wm-x{position:absolute;z-index:2;right:.5rem;top:.5rem;width:2.5rem;height:2.5rem;border:0;background:none;color:#f0e4da;font-size:1.125rem;cursor:pointer}
+.wm-d{position:absolute;translate:-50% -50%;width:clamp(1.125rem,4vw,2rem);aspect-ratio:1;box-sizing:border-box;border-radius:50%;background:var(--a) center/cover;border:1.5px solid #e6bd74;box-shadow:0 0 0 1px #2a1a10,0 2px 4px rgb(0 0 0/.6);filter:brightness(1.35)}
+.whole .wm-z{display:none}.whole .wm-c{font-size:clamp(.9375rem,3vw,1.75rem)}.whole .wm-c.sea{display:none}
+.wm-land{position:absolute;z-index:3;top:0;bottom:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:rgb(255 227 166/.18)}.wm-land.kalimdor{left:0;width:49%}.wm-land.ek{right:0;width:49%}
+.wm-land span{position:absolute;bottom:.5rem;right:.5rem;font:600 .8125rem/1 var(--body);color:#ffe3a6;background:rgb(20 10 8/.86);border:1px solid #d9ab5f;border-radius:3px;padding:.375rem .5rem}.wm-land.kalimdor span{right:0}.wm-land:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.wm-nav{position:absolute;z-index:5;left:.75rem;right:.75rem;top:.75rem;display:flex;justify-content:space-between;pointer-events:none}.wm-nav .btn{pointer-events:auto}
+@media (prefers-reduced-motion:no-preference){.wm-w.opening{animation:wm-in var(--dur-5) var(--ease-out)}@keyframes wm-in{from{opacity:.3;transform:scale(.6)}}}
+@media (max-width:760px){.wm{--wm-foot:calc(3.75rem + env(safe-area-inset-bottom,0px))}}
+@media (min-width:1280px){
+  main:has(>.wm){padding-bottom:0}
+  .wm{height:clamp(49.75rem,100vh - 6.5rem,62rem);background:linear-gradient(90deg,#33474d,#46616a 40%,#33474d);box-shadow:inset 0 0 90px 10px rgb(6 12 16/.55)}
+  .wm-w.two{position:absolute;z-index:0;width:auto;height:100%;right:max(0rem,calc(50% - 46rem));background:none}
+  .wm-w.two img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 82%,transparent)}
+  .wm-l{--text:#f7efe6;--sec:#e0d6cd;--tab-on:#f0c987;--base:#33474d;color:var(--text);position:absolute;z-index:3;left:max(1.25rem,calc(50% - 36rem));top:1.75rem;padding:0;width:14.5rem;text-shadow:0 0 8px #14242a,0 1px 6px #14242a}.wm-l h1{font-size:2.75rem}
+  .wm-k{position:absolute;margin:0;bottom:1.75rem;left:max(1.25rem,calc(50% - 36rem));width:14.5rem}.wm-k-pic{display:block;height:6.5rem;border-radius:3px 3px 0 0;background:linear-gradient(transparent 45%,rgb(16 10 10/.95)),var(--a) center/cover;filter:brightness(1.2)}
+  .wm-k-in{padding-top:0}.wm-k h2{position:relative;margin:-.875rem 0 .25rem}.wm-x{display:none}}
+@media (min-width:1010px){.wm-p{width:5.75rem}}
+@media (min-width:1400px){.wm-k{width:16.25rem}}
+/* 2. Roster: tap someone and they take the big picture at the top, in place of the line-up. The feet stand on the same line for everyone. */
+.page-head.gh.rt::after,:root[data-theme="light"] .page-head.gh.rt::after{background:linear-gradient(90deg,var(--base) 6%,color-mix(in srgb,var(--base) 55%,transparent) 38%,transparent 60%),var(--bl-bg,none) 50% 42%/cover;filter:brightness(1.25);right:calc(50% - 50vw);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.rt-pic{position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -1.25rem;overflow:hidden;pointer-events:none}
+.rt-pic b{position:absolute;inset:0 auto 0 calc(50% + min(24vw,20rem));width:48rem;translate:-50% 0;--ft:23rem;--fh:35rem;background:var(--bl-lg) 50% calc(var(--ft) - var(--fh)*.835)/auto var(--fh) no-repeat,radial-gradient(closest-side,rgb(0 0 0/.7),transparent) 50% calc(var(--ft) - 1rem)/18rem 2rem no-repeat;filter:brightness(1.1) drop-shadow(0 10px 14px rgb(0 0 0/.5))}
+.page-head.gh.rt{gap:.875rem;padding-top:1.5rem}.rt-id{display:grid;justify-items:start;gap:.25rem;max-width:min(32rem,56%)}
+.rt-id h2{font:400 3rem/1.1 var(--display);margin:.5rem 0 0;padding:0 0 .375rem;background:linear-gradient(90deg,var(--cc),transparent) 0 100%/100% 1px no-repeat;text-shadow:0 2px 12px var(--base)}
+.rt-id p{margin:0;text-shadow:0 1px 6px var(--base)}.rt-id p.rt-t{color:var(--tab-on);font-weight:600}.rt-id p.small{color:var(--sec)}
+.gh.rt .gh-nums{margin:0;text-shadow:0 1px 6px var(--base)}.gh.rt .rt-acts{display:flex;flex-wrap:wrap;gap:.5rem;position:relative}
+.r-row.picked{outline:2px solid var(--gilt);outline-offset:-2px}
+@media (prefers-reduced-motion:no-preference){.rt.opening .rt-pic b{animation:rt-in var(--dur-5) var(--ease-out)}@keyframes rt-in{from{opacity:0;transform:translateY(.75rem)}}}
+@media (max-width:640px){
+  .page-head.gh.rt{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;align-content:normal;min-height:26rem;padding:1rem 0 0;gap:.625rem}
+  .page-head.gh.rt::after,:root[data-theme="light"] .page-head.gh.rt::after{background:linear-gradient(transparent 45%,color-mix(in srgb,var(--base) 88%,transparent) 78%),linear-gradient(90deg,color-mix(in srgb,var(--base) 70%,transparent),transparent 60%),var(--bl-bg,none) 50% 30%/cover}
+  .rt-pic b{left:72%;width:26rem;--ft:18.5rem;--fh:27rem;background-image:var(--bl-sm),radial-gradient(closest-side,rgb(0 0 0/.7),transparent);background-size:auto var(--fh),11rem 1.5rem}
+  .rt-id{max-width:58%}.rt-id h2{font-size:1.75rem}.gh.rt .gh-nums{order:0;flex:none;width:100%;justify-content:flex-start;margin-top:auto}.gh.rt .gh-nums span{padding:0 .75rem}.gh.rt .gh-nums span:first-child{padding-left:0}}
+/* 3. Character pages on wide screens: the whole guild down the right-hand side. It stays put while the page scrolls, and scrolls by itself. */
+.gb{display:none}
+@media (min-width:1400px) and (min-height:500px){
+  main.ch-page:has(>.gb){--gb-r:max(calc(50vw - 37.5rem),19rem);width:min(75rem,calc(100vw - 21.5rem));box-sizing:border-box;margin:0 var(--gb-r) 0 auto}
+  .gb{display:block;position:absolute;z-index:31;top:0;bottom:0;right:calc(var(--gb-r)*-1);width:17.5rem;border-left:1px solid var(--ln);background:color-mix(in srgb,var(--sunken) 90%,transparent)}
+  .gb-in{position:sticky;top:var(--menu-h);height:calc(100vh - var(--menu-h));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:1rem .75rem;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}
+  .gb h2{font:400 1.375rem/1 var(--display);margin:0;padding:.25rem .5rem .75rem}.gb ul{list-style:none;margin:0;padding:0;display:grid;gap:.25rem}
+  .gb a{display:grid;grid-template-columns:2.875rem minmax(0,1fr) auto;gap:.75rem;align-items:center;padding:.3125rem .5rem;border:1px solid transparent;border-radius:3px;color:var(--text);text-decoration:none}
+  .gb a[aria-current]{border-color:var(--gilt);background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 30%,transparent),transparent)}
+  .gb a:focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
+  .gb-f{width:2.875rem;height:2.875rem;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--cc);background:color-mix(in srgb,var(--cc) 28%,#1b1211);overflow:hidden;display:grid;place-items:center;font:400 1rem/1 var(--display);color:#f0e4da}
+  .gb-f img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}.gb-f.fig img{scale:1.7;transform-origin:50% 22%;filter:brightness(1.25)}
+  .gb b{display:block;font:400 1.0625rem/1.25 var(--display);color:color-mix(in srgb,var(--cc) 88%,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:root[data-theme="light"] .gb b{color:color-mix(in srgb,var(--cc) 25%,var(--text))}.gb small{display:block;font-size:.8125rem;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gb em{font:400 1.1875rem/1 var(--display);color:var(--tab-on)}}
+@media (min-width:1400px) and (min-height:500px) and (hover:hover){.gb a:not([aria-current]):hover{background:color-mix(in srgb,var(--gilt) 12%,transparent)}}
 </style>
 <!--js-->
 </head>
@@ -3782,6 +3858,8 @@ try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.par
 window.btHeads={lfg:["blackfathom","Dungeons","Open one to see who's in range, who's been and what drops."],raids:["onyxia","Raids","Raids posted with Raid Helper in Discord, and who's coming."],
   records:["spire","Records","Who's top of the guild, straight from the armory."],professions:["dalaran","Professions","Who to whisper for crafts and mats."],history:["lordaeron","Guild History","Everything the site has seen, newest first."],
   scribe:["excavation","Join with the Scribe","The Scribe is our guild's own addon. It notes who's on, dungeon runs, drops and recipes, and the site fills itself in from that."]};btHeads.activity=btHeads.history;
+// Whether this device keeps Dungeons on the list instead of the map.
+window.btDgList=()=>{try{return JSON.parse(localStorage.getItem("lg-ui")||"{}").dgView==="list"}catch(e){return false}};
 // Raids with their own full picture at the top of the Raids page. Each: its files in art/living, and which part of the
 // picture to keep in view on a computer and on a phone.
 window.btLiving={"Barrow Deeps":["barrow","60% 40%","56% 40%"],"Onyxia's Lair":["onyxia","60% 0%","62% 0%"],"Hyjal Summit":["hyjal","62% 25%","64% 25%"]};
@@ -3800,6 +3878,7 @@ window.btNext=[];
     next=btLiving[(soon(kept)||soon(btNext)||[])[1]]}
   if(night)old.outerHTML='<div class="rn-page"><section class="card rn-card"><div class="rn-hero" style="--art:url(art/dungeons/'+night[0]+'.webp)"><div class="rn-hero-in"><span class="btn ghost sm cal-back">‹ Back to raids</span><h1>'+night[1]+'</h1><p class="rn-when sk-say">Gathering the guild…</p><p class="small" style="margin:0">&nbsp;</p></div></div></section></div>';
   else if(k==="raids"&&!sub)old.outerHTML='<div class="page-head rx" style="'+(next?btLivingStyle(next):"--art:none")+'"><div class="rx-pic"></div><h1><img src="logo.svg" alt="" width="32" height="32">Raids</h1><section class="rx-next"><p class="sk-say">Gathering the guild…</p></section></div>';
+  else if(k==="lfg"&&!btDgList()){old.outerHTML='<section class="wm"><div class="wm-l"><h1>Dungeons</h1>'+say+'</div><div class="wm-w two"><img src="art/maps/world.webp" alt=""></div></section>';a.querySelector(".sk-rows").style.display="none"}
   else if(hd&&!(k==="raids"&&sub==="rh"))old.outerHTML='<div class="page-head ph-logo ph-art" style="--art:url(art/dungeons/'+hd[0]+'.webp)"><div class="ph-id"><img class="ph-mark" src="logo.svg" alt="" width="56" height="56"><div>'+(k==="professions"?'<span class="ph-back">‹ Records</span>':"")+'<h1>'+hd[1]+'</h1><p class="sub">'+hd[2]+'</p></div></div></div>'+say;
   else if(k==="raids"||k==="char"){if(k==="raids")a.querySelector(".sk-rows").style.visibility="hidden";a.classList.add("other");old.querySelector("h1").textContent=k==="raids"?"Raids":""}
   if(k==="char"){a.classList.add("ch-wait");const l=document.createElement("link");l.rel="preconnect";l.href="https://render.worldofwarcraft.com";document.head.append(l);
@@ -3967,7 +4046,7 @@ const S={user:null,officer:false,members:[],alts:[],guild:{},pending:false,loade
   firsts:{},milestones:{},
   ui:{rangeD:"",role:"All",profTab:"All",suits:false}};
 // Remembered in this browser only: the roster's view and sort, plus a few page filters.
-const UI_KEEP=["role","profTab","suits","rangeD","rView","rSort","sortV2","dgSort","claimHide","veilHide"];
+const UI_KEEP=["role","profTab","suits","rangeD","rView","rSort","sortV2","dgSort","dgView","claimHide","veilHide"];
 try{const u=JSON.parse(localStorage.getItem("lg-ui")||"{}");
   // Once per browser: start everyone on Highest level, like the in-game guild roster, whatever they picked while testing.
   if(!u.sortV2){delete u.rSort;u.sortV2=1;localStorage.setItem("lg-ui",JSON.stringify(u))}
@@ -4493,9 +4572,9 @@ function searchIndex(){
   const out=[],go=(hash,ui)=>()=>{if(ui)Object.assign(S.ui,ui);if(location.hash===hash)render();else location.hash=hash};
   for(const m of [...S.members,...S.alts])if(isMine(m)||memberState(m)!=="former")
     out.push({t:"Character",l:nameOf(m),sub:"Level "+(m.level||1)+" · "+([m.race,m.cls].filter(Boolean).join(" ")||"Unknown class"),cc:CLASSES[m.cls],cls:m.cls,m,go:go(`#char/${m.isAlt?"alts":"members"}/${m.id}`)});
-  for(const[n,r]of DUNGEONS)out.push({t:"Dungeon",l:n,sub:"Levels "+r,go:go("#lfg",{rangeD:n,dgGroup:"All",dgQ:""})});
+  for(const[n,r]of DUNGEONS)out.push({t:"Dungeon",l:n,sub:"Levels "+r,go:go("#lfg",{dgIn:true,rangeD:n,dgGroup:"All",dgQ:""})});
   for(const[n,size]of RAIDS)out.push({t:"Raid",l:n,sub:size+"-player raid",go:go("#raids")});
-  for(const v of Object.values(DUNGEON_LOOT))out.push({t:"Drop",l:v[2],sub:v[0]+" · "+v[1],q:v[5],go:go("#lfg",{rangeD:v[0],dgGroup:"All",dgQ:"",dgLoot:{...(S.ui.dgLoot||{}),[v[0]]:true}})});
+  for(const v of Object.values(DUNGEON_LOOT))out.push({t:"Drop",l:v[2],sub:v[0]+" · "+v[1],q:v[5],go:go("#lfg",{dgIn:true,rangeD:v[0],dgGroup:"All",dgQ:"",dgLoot:{...(S.ui.dgLoot||{}),[v[0]]:true}})});
   for(const[p,rows]of Object.entries(S.recipes||{}))for(const x of rows)out.push({t:"Recipe",l:x[0],sub:p+" · "+(x[3]?"about ":"")+x[1],q:x[5],go:go("#professions",{pq:x[0]})});
   for(const[l,hash]of SRCH_PAGES)out.push({t:"Page",l,sub:"Go to "+l,go:go(hash)});
   return out}
@@ -4747,6 +4826,18 @@ function heroEmbers(){if(matchMedia("(prefers-reduced-motion:reduce)").matches||
   const start=()=>{c.classList.add("on");new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;go()}).observe(c);new ResizeObserver(go).observe(c);document.addEventListener("visibilitychange",go);$("#dlg").addEventListener("close",go);
     new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})};
   document.readyState==="complete"?setTimeout(start,800):addEventListener("load",()=>setTimeout(start,800),{once:true});return c}
+// The person picked on the Roster, in the big picture at the top: who they are, their numbers and the way to their page. The
+// arrow on their row still opens the full details under it.
+function rosterStar(m,back){const page=`#char/members/${m.id}`,t=shownTitle(m),seen=seenOf(m),sc=scribeOf(m),gs=gearScore(m),avg=wclReports().length?wclAvg(wclOf(m)):null,dun=dgReady()?dgCount(m):0,free=!Array.isArray(m.owners);
+  const pic=renderPic(m)||genericFg(m),sm=charPic(m,"render")?heroPic(m):pic,lg=charPic(m,"render")||pic,bg=heroBg(m),url=u=>u?`url("${u}")`:"none";
+  const nums=[[String(m.level||1),"Level"],gs?[fmtN(gs),"Gear score"]:null,dun?[String(dun),dun===1?"Dungeon":"Dungeons"]:null,avg!=null?[String(avg),"Average parse"]:null].filter(Boolean);
+  return h("div",{class:"page-head gh rt"+anim("t:"+m.id),style:`--cc:${CLASSES[m.cls]||"#bfaea9"};--bl-bg:${url(bg)};--bl-sm:${url(sm)};--bl-lg:${url(lg)}`},h("div",{class:"rt-pic","aria-hidden":"true"},h("b")),
+    h("h1",{class:"visually-hidden"},"Blood and Tears"),
+    h("div",{class:"rt-id"},h("button",{type:"button",class:"btn ghost sm",onclick:back},"\u2039 Back to everyone"),h("h2",{},nameOf(m)),h("p",{},classLine(m)),t&&!t.past?h("p",{class:"rt-t"},t.t):null,
+      seen?h("p",{class:"small"},"Seen "+ago(seen)+(sc&&sc.zone?" in "+sc.zone:"")):null),
+    h("p",{class:"gh-nums"},nums.map(([n,l])=>h("span",{},h("b",{},n)," "+l))),
+    h("div",{class:"rt-acts"},h("a",{class:"btn primary",href:page},isMine(m)?"Open my page":"Open their page"),h("button",{class:"btn ghost",type:"button",onclick:()=>openCard(m)},"Show card"),
+      free&&!isMine(m)?h("button",{class:"btn ghost",type:"button",onclick:()=>{claim(m);location.hash=page}},"This is me"):null))}
 function viewRoster(){
   const my=me(),u=S.ui;
   const claimCard=claimBanner();
@@ -4760,6 +4851,9 @@ function viewRoster(){
     my?h("div",{class:"row gh-acts"},h("a",{class:"btn primary",href:`#char/members/${my.id}`},"My character"))
       // The claim card just below has its own button and says what claiming does, so the header only shows one when that card is hidden.
       :claimCard?null:h("div",{class:"row gh-acts"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character")));
+  // Someone picked from the list stands in the line-up's place (Clark's pick, 30 Dec 2026).
+  const star=u.rTop&&S.members.find(m=>m.id===u.rTop),drop=()=>{const y=S.rBack;S.rBack=null;setUi({rTop:null});if(y!=null)scrollTo({top:y,behavior:glide()})};
+  const pick=m=>{if(u.rTop===m.id)return drop();S.rBack=scrollY;openAnim("t:"+m.id);setUi({rTop:m.id,rOpen:null});scrollTo({top:0,behavior:glide()})};
   const {list}=rosterList(),total=S.members.length,view=u.rView||"list";
   const hidden=S.members.filter(m=>!isMine(m)&&memberState(m)==="former").length;
   const clear=()=>setUi({rq:"",role:"All",rCls:"All",rProf:"All",rLv:"all",rClaim:"all",rMem:"current",rSeen:false,rMine:false,rNear:false,rOpen:null},true);
@@ -4788,7 +4882,7 @@ function viewRoster(){
       if(was!=null&&now!=null&&Math.abs(now-was)>1)scrollBy({top:now-was,behavior:"instant"})};
     const av=wait?"":charPic(m,"avatar"),ini=nameOf(m).split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
     const pr=Object.entries(m.profs||{}).filter(([p])=>PRIMARY.includes(p)).sort((x,y)=>+y[1]-+x[1]);
-    const gain=lvGain(m);const tr=h("tr",{"data-id":m.id,"data-gain":gain||null,"data-lv":lv,class:"r-row"+(lv>=60?" max":"")+(open?" open":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;toggle()}},
+    const gain=lvGain(m);const tr=h("tr",{"data-id":m.id,"data-gain":gain||null,"data-lv":lv,class:"r-row"+(lv>=60?" max":"")+(open?" open":"")+(star===m?" picked":"")+(gain?" lvup":"")+(isMine(m)?" mine":""),style:`--cc:${cc}`,onclick:e=>{if(e.target.closest("a,button,input"))return;pick(m)}},
       h("td",{"data-label":"Character"},h("div",{class:"r-who"},
         h("span",{class:"r-av"+(fig?" fig":""),style:`--cc:${cc}`,"aria-hidden":"true"},fig?fadeImg({src:fig,alt:"",loading:"lazy",onerror:e=>{e.target.parentNode.classList.remove("fig");e.target.replaceWith(classFace(m,ini))}}):av?fadeImg({src:av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>e.target.replaceWith(classFace(m,ini))}):classFace(m,ini)),
         h("div",{style:"min-width:0"},
@@ -4857,7 +4951,7 @@ function viewRoster(){
   const at=(el,n)=>{if(Array.isArray(el))return el.map(x=>at(x,n));if(el&&el.style)el.style.setProperty("--o",n);return el};
   // Below that width everything is one column: a slim Next Raid bar, then the list, then the rest. Clark finds this page
   // cluttered easily, so new cards belong on other pages (Records Leaders and Guild Makeup went on 23 Dec 2026).
-  return[head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(tools,3),at(results,4)),
+  return[star?rosterStar(star,drop):head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(tools,3),at(results,4)),
     h("div",{class:"rl-col"},at(rosterRaid(),2),at(myRaidNight(),5),at(guildFeed(),6),at(aboutIfAny(),8),at(officerTools(),9),at(discordBox(),10)))]}
 
 // Phone roster rows: the line under the name stays one line. When it doesn't fit, the class word goes (the colours
@@ -6707,8 +6801,38 @@ async function loadWidget(){
 // out in game and on Discord.
 function viewLfg(){
   const my=me();
-  return[pageHead("lfg"),
-    rangeBoard()]}
+  return S.ui.dgView==="list"||S.ui.dgIn?[pageHead("lfg"),dgTabs("list"),rangeBoard()]:[dungeonMap()]}
+// The painted map of Azeroth. Where each dungeon and zone name sits, in percent of the picture: both continents (computers), then one at a
+// time (phones). The pictures in art/maps are our own painting, made from azeroth.json's outlines with the coasts changed a little.
+const DG_MAP={two:{p:{"Ragefire Chasm":[26.8,36.5],"Hall of Thanes":[74.4,52.9],"Ruins of Lordaeron":[64.5,19.1],"Wailing Caverns":[16.2,48],"The Deadmines":[61.1,75.1],"Shadowfang Keep":[61.2,31.4],"Blackfathom Deeps":[8.3,29.6],"The Stockade":[64.9,65.3],"Excavation Site: Wetlands":[75.1,41],"City of Dalaran":[69.1,29.2],"Razorfen Kraul":[17.2,62.1],"Gnomeregan":[65,51.7],"Scarlet Monastery":[69.9,13.2],"The Drowned City":[66.9,86.8],"Razorfen Downs":[23.8,65.9],"Krol'Dok Stronghold":[88.6,59.4],"Uldaman":[81.9,55.4],"Zul'Farrak":[23.7,79.8],"Maraudon":[3.6,54.6],"Alcaz Island Prison":[28.4,58.2],"Sunken Temple":[83.8,77.7],"Blackrock Mountain":[76.2,65.4],"Dire Maul":[9.1,64.3],"Blackmaw Hold":[27.9,23.6],"Shaper's Terrace":[16.8,82.6],"Stratholme":[83.1,14],"Scholomance":[76.8,20.8]},z:[[7.5,1.5,"Teldrassil"],[23,7.1,"Moonglade"],[27.9,14.1,"Winterspring"],[16.9,15.9,"Felwood"],[20.9,24.3,"Mount Hyjal"],[31.9,34.1,"Azshara"],[16.2,34.7,"Ashenvale"],[25.9,45.7,"Durotar"],[4.8,38.5,"Stonetalon"],[18.6,43.6,"The Barrens"],[12.1,60,"Mulgore"],[3.1,50.1,"Desolace"],[3.8,65,"Feralas"],[17.4,78.5,"Un'Goro"],[7.4,84.3,"Silithus"],[28.7,81.8,"Tanaris"],[88.9,5.3,"Quel'Thalas"],[61.2,14.9,"Tirisfal"],[71.4,22.7,"Alterac"],[79.6,30,"Hinterlands"],[77,35.7,"Arathi"],[80.4,43.1,"Wetlands"],[67.3,47.4,"Dun Morogh"],[86.5,54.2,"Loch|Modan"],[81.4,65.8,"Burning|Steppes"],[70.7,67.4,"Elwynn"],[83.5,70.6,"Redridge"],[71.3,75.5,"Duskwood"],[72.3,82.4,"Stranglethorn"],[50,10.4,"Zephras|Isle"]]},
+  kalimdor:{p:{"Ragefire Chasm":[66.9,34.2],"Wailing Caverns":[39.2,46.4],"Blackfathom Deeps":[18.6,26.9],"Razorfen Kraul":[41.7,61.3],"Razorfen Downs":[59,65.3],"Zul'Farrak":[58.8,80],"Maraudon":[9.7,53.3],"Alcaz Island Prison":[71.2,57.1],"Dire Maul":[20.6,63.6],"Blackmaw Hold":[69.7,20.7],"Shaper's Terrace":[40.7,82.9]},z:[[16.4,1.8,"Teldrassil"],[57,3.2,"Moonglade"],[69.8,10.6,"Winterspring"],[40.9,12.5,"Felwood"],[51.4,21.4,"Mount Hyjal"],[80.4,31.8,"Azshara"],[39.3,32.3,"Ashenvale"],[64.6,44,"Durotar"],[9.4,36.4,"Stonetalon"],[45.4,41.7,"The Barrens"],[28.5,59.1,"Mulgore"],[7.8,49.1,"Desolace"],[7.6,65.3,"Feralas"],[42.4,78.6,"Un'Goro"],[16.2,84.7,"Silithus"],[71.9,82.1,"Tanaris"]]},
+  ek:{p:{"Hall of Thanes":[47.9,54.7],"Ruins of Lordaeron":[24.9,21],"The Deadmines":[16.6,75.7],"Shadowfang Keep":[17.3,33.2],"The Stockade":[25.9,65.7],"Excavation Site: Wetlands":[49.3,42],"City of Dalaran":[35.4,31],"Gnomeregan":[26.1,53.6],"Scarlet Monastery":[37.4,15.1],"The Drowned City":[30.4,88.7],"Krol'Dok Stronghold":[80.4,61.3],"Uldaman":[65.1,57.3],"Sunken Temple":[69.5,79.6],"Blackrock Mountain":[51.9,67.2],"Stratholme":[67.9,15.9],"Scholomance":[53.2,22.6]},z:[[81.1,7.2,"Quel'Thalas"],[17.4,16.3,"Tirisfal"],[53.8,37.1,"Arathi"],[63.4,44.1,"Wetlands"],[28.9,48.8,"Dun Morogh"],[70.5,52.3,"Loch Modan"],[70.5,72.9,"Redridge"],[40.5,77.4,"Duskwood"],[43,83.8,"Stranglethorn"]]}};
+const dgWide=matchMedia("(min-width:1010px)"),dgSide=matchMedia("(min-width:1280px)");for(const q of[dgWide,dgSide])q.addEventListener("change",()=>{if(typeof schedule==="function")schedule()});
+// Map or List. The choice is kept on this device; opening one dungeon from the map or a search shows the list just for now (dgIn).
+const dgTabs=cur=>{const t=seg("Show dungeons as",[["map","Map"],["list","List"]],cur,k=>setUi({dgIn:false,dgView:k==="list"?"list":""},true));return t};
+function openDungeon(name){openAnim("d:"+name);setUi({dgIn:true,rangeD:name,dgGroup:"All",dgQ:""},true);
+  requestAnimationFrame(()=>{const e=[...document.querySelectorAll(".dg-item")].find(x=>x.dataset.dg===name);if(!e)return;const d=e.closest("details");if(d)d.open=true;e.style.scrollMarginTop="1rem";e.scrollIntoView({block:"start",behavior:"instant"});const b=e.querySelector(".dg-name");if(b)b.focus({preventScroll:true})})}
+function dungeonMap(){const wide=dgWide.matches,side=dgSide.matches,my=me(),places=new Map();
+  for(const[name,range]of DUNGEONS){const e=DG_ENTRANCE(name),r=rangeOf(range)||[0,0],p=places.get(e)||{e,l:[],lo:99,hi:0};p.l.push(name);p.lo=Math.min(p.lo,r[0]);p.hi=Math.max(p.hi,r[1]);places.set(e,p)}
+  // Beside the map something is always picked: a dungeon that suits you, or the first one. Below it, only what you tap.
+  const good=goodForYou()[0]||DUNGEONS[0][0],home=DG_ENTRANCE(good),zoom=wide?"":S.ui.dgLand||"",whole=!wide&&!zoom,pick=places.get(S.ui.dgPin||(side||whole&&my?home:""));
+  // Phones open on the whole map, where the pins are too small to tap, so a tap on a continent zooms in on it.
+  const go=k=>{if(k)openAnim("wm");setUi({dgLand:k,dgPin:null})},land=zoom||"two",M=DG_MAP[land],done=new Set(my?passportOf(my).map(p=>p.name):[]),lv=my?+my.level||1:0;
+  const label=n=>n.replace(/^(Excavation Site): .*/,"$1"),note=n=>{const r=rangeOf((DUNGEONS.find(d=>d[0]===n)||[])[1]),c=beenCount(n);
+    return done.has(n)?["\u2713 Stamped",1]:DG_ALLIANCE.includes(n)?["Alliance",0]:my&&r&&lv>=r[0]&&lv<=r[1]?["You need this",1]:[c?c+(c===1?" guildie done":" guildies done"):"Nobody yet",0]};
+  const at=([x,y])=>`left:${x}%;top:${y}%`;
+  const pin=p=>M.p[p.e]?h("button",{type:"button",class:"wm-p",style:at(M.p[p.e]),"aria-pressed":String(p===pick),"aria-label":`${label(p.e)}, levels ${p.lo} to ${p.hi}`+(p.l.length>1?`, ${p.l.length} parts`:""),onclick:()=>setUi({dgPin:p===pick&&!side?null:p.e})},
+    h("i",{style:`--a:url("${dgArt(p.l[0],1)}")`}),p.l.length>1?h("u",{},String(p.l.length)):null,h("b",{},label(p.e)),h("small",{},p.lo+"\u2013"+p.hi)):null;
+  const card=pick&&M.p[pick.e]?h("section",{class:"wm-k","aria-label":label(pick.e),style:`--a:url("${dgArt(pick.l[0],1)}")`},h("div",{class:"wm-k-pic"}),h("button",{type:"button",class:"wm-x","aria-label":"Close",hidden:whole||null,onclick:()=>setUi({dgPin:null})},"\u2715"),
+    h("div",{class:"wm-k-in"},h("h2",{},label(pick.e)),h("p",{},`Levels ${pick.lo}\u2013${pick.hi}`),
+      pick.l.length>1?h("ul",{},pick.l.map(n=>{const[t,y]=note(n);return h("li",{},h("button",{type:"button",onclick:()=>openDungeon(n)},h("b",{},n.replace(/^.*: /,"")),h("span",{class:y?"yes":""},t),h("i",{"aria-hidden":"true"},"\u203a")))}))
+        :[(([t,y])=>h("p",{class:y?"yes":""},t))(note(pick.l[0])),h("button",{type:"button",class:"btn primary",onclick:()=>openDungeon(pick.l[0])},"Open "+label(pick.e))])):null;
+  return h("section",{class:"wm"},h("div",{class:"wm-l"},h("h1",{},"Dungeons"),h("p",{},whole?"Tap a continent to zoom in.":"Pick one to see who's done it and what's inside."),dgTabs("map")),
+    h("div",{class:"wm-w "+land+(whole?" whole":"")+(zoom?anim("wm"):"")},h("img",{src:`art/maps/${zoom||"world"}.webp`,alt:"",decoding:"sync"}),
+      wide||whole?[["Kalimdor",35.2,4],["Eastern Kingdoms",66.5,4],["The Great Sea",49.3,86.6]].map(([t,x,y],i)=>h("span",{class:"wm-c"+(i>1?" sea":""),"aria-hidden":"true",style:at([x,y])},t)):null,
+      M.z.map(([x,y,t])=>h("span",{class:"wm-z","aria-hidden":"true",style:at([x,y])},t.replace("|","\n"))),whole?[...places.values()].map(p=>h("i",{class:"wm-d","aria-hidden":"true",style:at(M.p[p.e])+`;--a:url("${dgArt(p.l[0],1)}")`})):[...places.values()].map(pin),
+      whole?[["kalimdor","Kalimdor"],["ek","Eastern Kingdoms"]].map(([k,t])=>h("button",{type:"button",class:"wm-land "+k,"aria-label":`Zoom in on ${t}, ${Object.keys(DG_MAP[k].p).length} places`,onclick:()=>go(k)},h("span",{},"Zoom in"))):null,
+      zoom?h("div",{class:"wm-nav"},h("button",{type:"button",class:"btn sm",onclick:()=>go("")},"\u2039 Whole map"),h("button",{type:"button",class:"btn sm",onclick:()=>go(zoom==="ek"?"kalimdor":"ek")},zoom==="ek"?"Kalimdor":"Eastern Kingdoms")):null),card)}
 // Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
 // ones where the most guildies in range still need the stamp (somewhere you can help), then the
 // ones nearest the middle of their range. Each says how many guildies are in range; tapping one opens it below.
@@ -9447,7 +9571,17 @@ function viewChar(coll,id){
   out.push(h("div",{class:"profile"},cells));
   // Arriving from a roster shortcut (Gear, Talents, Professions): go straight to that section once the page is drawn.
   if(S.jumpTo){const k=S.jumpTo;S.jumpTo=null;setTimeout(()=>goTo(k,false),350)}
+  if(gbWide.matches&&S.loaded)out.push(guildBar(m));
   return out}
+// Wide screens: the guild down the right-hand side of every character page, highest level first, to go from one person to the next.
+const gbWide=matchMedia("(min-width:1400px) and (min-height:500px)");gbWide.addEventListener("change",()=>{if(typeof schedule==="function")schedule()});
+function guildBar(m){const l=S.members.filter(x=>x.id===m.id||isMine(x)||memberState(x)==="current").sort((a,b)=>(+b.level||1)-(+a.level||1)||nameOf(a).localeCompare(nameOf(b)));
+  const face=x=>{const f=rowFig(x),av=f?"":charPic(x,"avatar"),ini=nameOf(x).split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase(),cut=f&&f.startsWith("thumbs/");
+    return h("span",{class:"gb-f"+(cut?" fig":""),"aria-hidden":"true"},f||av?h("img",{src:f||av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>{e.target.parentNode.classList.remove("fig");e.target.replaceWith(ini)}}):ini)};
+  // Arriving on someone further down the list brings them into view; after that the bar stays where you left it.
+  requestAnimationFrame(()=>{if(S.gbAt===m.id)return;S.gbAt=m.id;const b=document.querySelector(".gb-in"),a=b&&b.querySelector("[aria-current]");if(!a)return;const y=a.offsetTop;if(y<b.scrollTop||y+a.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=y-b.clientHeight/3});
+  return h("nav",{class:"gb","aria-label":"Guild members"},h("div",{class:"gb-in","data-ks":"gb"},h("h2",{},"Blood and Tears"),
+    h("ul",{},l.map(x=>h("li",{},h("a",{href:`#char/members/${x.id}`,"aria-current":x.id===m.id?"page":null,style:`--cc:${CLASSES[x.cls]||"#bfaea9"}`},face(x),h("span",{style:"min-width:0"},h("b",{},nameOf(x)),h("small",{},[specOf(x),x.cls].filter(Boolean).join(" ")||"\u2014")),h("em",{},String(x.level||1))))))))}
 // One quiet line that opens to the rest. It stays open while you look around.
 function foldLine(k,title,sum,...body){const key="fl_"+k;return h("details",{class:"hist-day fold-l",open:S.ui[key]||null,ontoggle:e=>{S.ui[key]=e.target.open}},h("summary",{},h("h2",{},title),h("span",{class:"small ter"},sum)),body)}
 // A section that starts as one line on phones: its name, what's inside, and an arrow. Opening it shows the usual card with
@@ -10473,7 +10607,7 @@ function route(){const p=(location.hash||"#roster").slice(1).split("/");
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
 function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
-  if(!S.loaded||S.error||$("#app").classList.contains("shell"))return;
+  if(!S.loaded||S.error||$("#app").classList.contains("shell")||S.ui.rTop)return;
   const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],html=$("#app").innerHTML;if(html.length>6e5)return;
   const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now(),b:BUILD};
   const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);for(const x of keys.slice(5))delete all[x];
@@ -10516,7 +10650,7 @@ function render(){
   if(!configured){app.replaceChildren(h("main",{class:"wrap"},h("div",{class:"note warn"},"This copy isn't connected to Firebase yet. Paste your project's config into firebase-config.js.")));return}
   if(S.authError){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("div",{class:"note warn spread",role:"alert"},h("span",{},S.authError),h("button",{class:"btn sm",type:"button",onclick:()=>location.reload()},"Try again"))));return}
   if(!S.user){app.replaceChildren(h("main",{class:"wrap",style:"padding-top:3rem"},h("p",{class:"ter"},"Loading…")));return}
-  const r=route();
+  const r=route();if(r.page!=="roster"&&S.ui.rTop){S.ui.rTop=null;S.rBack=null}
   // The browser tries to hold the button you just pressed still while the page is swapped under it, but it measures halfway
   // through and nudged the whole screen instead (Clark, 26 Dec 2026). So it leaves the scroll alone until the page has settled.
   const de=document.documentElement;de.style.overflowAnchor="none";clearTimeout(render.anchor);render.anchor=setTimeout(()=>{de.style.overflowAnchor=""},700);
