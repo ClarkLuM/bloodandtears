@@ -3300,7 +3300,7 @@ main.ch-page .card:not(.ask)::before{inset-inline:0}
 .page-head.ph-art .sub{max-width:34rem}
 :root[data-theme="light"] .rsu-row.me .rsu-n>a.linkish{color:#5a3a12!important}
 .ph-figs{position:relative;display:flex;margin:0;white-space:nowrap}
-.ph-figs::before{content:"";position:absolute;z-index:-1;inset:-2.5rem -3rem;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--base) 78%,transparent),transparent)}
+.ph-figs::before{content:"";position:absolute;z-index:-1;inset:-2.5rem -1.5rem -2.5rem -3rem;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--base) 78%,transparent),transparent)}
 .ph-figs>span{display:flex;flex-direction:column;align-items:center;padding:0 1.375rem;font-size:var(--fs-caption);line-height:1rem;letter-spacing:.04em;color:var(--sec)}
 .ph-figs>span+span{border-left:1px solid color-mix(in srgb,var(--gilt) 38%,transparent)}
 .ph-figs>span:last-child{padding-right:0}
@@ -3750,6 +3750,13 @@ try{const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],pg=JSON.par
 window.btHeads={lfg:["blackfathom","Dungeons","Open one to see who's in range, who's been and what drops."],raids:["onyxia","Raids","Raids posted with Raid Helper in Discord, and who's coming."],
   records:["spire","Records","Who's top of the guild, straight from the armory."],professions:["dalaran","Professions","Who to whisper for crafts and mats."],history:["lordaeron","Guild History","Everything the site has seen, newest first."],
   scribe:["excavation","Join with the Scribe","The Scribe is our guild's own addon. It notes who's on, dungeon runs, drops and recipes, and the site fills itself in from that."]};btHeads.activity=btHeads.history;
+// Raids with their own full picture at the top of the Raids page. Each: its files in art/living, and which part of the
+// picture to keep in view on a computer and on a phone.
+window.btLiving={"Barrow Deeps":["barrow","60% 40%","56% 40%"],"Onyxia's Lair":["onyxia","60% 0%","62% 0%"],"Hyjal Summit":["hyjal","62% 25%","64% 25%"]};
+window.btLivingStyle=([k,pos,sm])=>`--art:url(art/living/${k}.webp);--art-sm:url(art/living/${k}-sm.webp);--pos:${pos};--pos-sm:${sm}`;
+// The raids coming up ([start in seconds, raid]), so that picture can load before the guild does. Filled in when the site
+// goes live (tools/thumbs/raids.mjs); a device that's been to Raids since then remembers its own newer list (raidOpening).
+window.btNext=[];
 // No saved copy, and it isn't the Roster: the first screen shows the top of the page that's on its way, the same size and with
 // the same picture as the live one, so the picture is there from the start and nothing moves when the guild lands.
 (()=>{const a=document.getElementById("app");if(!a.classList.contains("skel"))return;const[k,sub,id]=(location.hash.slice(1)||"roster").split("?")[0].split("/"),
@@ -3757,8 +3764,10 @@ window.btHeads={lfg:["blackfathom","Dungeons","Open one to see who's in range, w
   // A raid night's address says which raid it was. The rest of the raid pages find out in a moment (viewRaidFirst): the Raids page
   // keeps the next raid's picture its full size until then, so the rows below don't get pushed down when it comes.
   const night=k==="raids"&&sub==="day"&&{onyxiaslair:["onyxia","Onyxia's Lair"],barrowdeeps:["barrow","Barrow Deeps"],hyjalsummit:["hyjal","Hyjal Summit"]}[(id||"").split("-").pop()];
+  let next=null;if(k==="raids"&&!sub){const soon=l=>Array.isArray(l)&&l.filter(x=>x&&x[0]*1000>Date.now()-3*36e5).sort((a,b)=>a[0]-b[0])[0];let kept;try{kept=JSON.parse(localStorage.getItem("bt-next")||"null")}catch(e){}
+    next=btLiving[(soon(kept)||soon(btNext)||[])[1]]}
   if(night)old.outerHTML='<div class="rn-page"><section class="card rn-card"><div class="rn-hero" style="--art:url(art/dungeons/'+night[0]+'.webp)"><div class="rn-hero-in"><span class="btn ghost sm cal-back">‹ Back to raids</span><h1>'+night[1]+'</h1><p class="rn-when sk-say">Gathering the guild…</p><p class="small" style="margin:0">&nbsp;</p></div></div></section></div>';
-  else if(k==="raids"&&!sub)old.outerHTML='<div class="page-head rx"><div class="rx-pic" style="--art:none"></div><h1><img src="logo.svg" alt="" width="32" height="32">Raids</h1><section class="rx-next"><p class="sk-say">Gathering the guild…</p></section></div>';
+  else if(k==="raids"&&!sub)old.outerHTML='<div class="page-head rx" style="'+(next?btLivingStyle(next):"--art:none")+'"><div class="rx-pic"></div><h1><img src="logo.svg" alt="" width="32" height="32">Raids</h1><section class="rx-next"><p class="sk-say">Gathering the guild…</p></section></div>';
   else if(hd&&!(k==="raids"&&sub==="rh"))old.outerHTML='<div class="page-head ph-logo ph-art" style="--art:url(art/dungeons/'+hd[0]+'.webp)"><div class="ph-id"><img class="ph-mark" src="logo.svg" alt="" width="56" height="56"><div>'+(k==="professions"?'<span class="ph-back">‹ Records</span>':"")+'<h1>'+hd[1]+'</h1><p class="sub">'+hd[2]+'</p></div></div></div>'+say;
   else if(k==="raids"||k==="char"){if(k==="raids")a.querySelector(".sk-rows").style.visibility="hidden";a.classList.add("other");old.querySelector("h1").textContent=k==="raids"?"Raids":""}
   if(k==="char"){a.classList.add("ch-wait");const l=document.createElement("link");l.rel="preconnect";l.href="https://render.worldofwarcraft.com";document.head.append(l);
@@ -8588,8 +8597,7 @@ const guildRaids=()=>{const g=new Set(wclGuild());return pastRaids().filter(r=>r
 // The top of Raids: the next raid's own picture, edge to edge, with its name in the calm side of it. Raids in LIVING have a
 // moving copy (mist and lanterns, Onyxia breathing, leaves over Hyjal), made from the same loading screen. It loads only once the page is
 // ready, never with reduced motion or data saver on, and pauses off screen. Without a raid coming up, the usual banner shows.
-// Each: its files in art/living, and which part of the picture to keep in view on a computer and on a phone.
-const LIVING={"Barrow Deeps":["barrow","60% 40%","56% 40%"],"Onyxia's Lair":["onyxia","60% 0%","62% 0%"],"Hyjal Summit":["hyjal","62% 25%","64% 25%"]};
+const LIVING=window.btLiving;
 let liveV=null;
 function livingArt(k){const sm=matchMedia("(max-width:760px)").matches,src=`art/living/${k}${sm?"-sm":""}.mp4`;
   if(matchMedia("(prefers-reduced-motion:reduce)").matches||(navigator.connection||{}).saveData)return null;
@@ -8603,10 +8611,12 @@ function livingArt(k){const sm=matchMedia("(max-width:760px)").matches,src=`art/
 const raidUpArt=e=>{const R=e&&rhRaid(e),L=R&&LIVING[R[0]];return e?(L?`art/living/${L[0]}.webp`:rhArt(e)):null};
 const raidUp=()=>((S.raidHelper||{}).events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).sort((a,b)=>a.start-b.start)[0];
 function raidOpening(first){
+  // Remembered for the next visit's first screen (btNext).
+  try{const l=JSON.stringify(((S.raidHelper||{}).events||[]).filter(e=>e&&e.start*1000>Date.now()-3*36e5).map(e=>[e.start,(rhRaid(e)||[""])[0]]));if(localStorage.getItem("bt-next")!==l)localStorage.setItem("bt-next",l)}catch(e){}
   const e=raidUp();if(!e)return null;
   const t=e.start*1000,R=rhRaid(e),g=rhAnswers(e),u=rhUrlOf(e),L=R&&LIVING[R[0]],k=L&&L[0],art=raidUpArt(e);if(!art)return null;
   const d=Math.round((t-Date.now())/864e5),until=startsIn(t)||"In "+d+" days";
-  return h("div",{class:"page-head rx",style:`--art:url(${art})`+(k?`;--art-sm:url(art/living/${k}-sm.webp);--pos:${L[1]};--pos-sm:${L[2]}`:"")},h("div",{class:"rx-pic","aria-hidden":"true"},k&&!first?livingArt(k):null),
+  return h("div",{class:"page-head rx",style:L?btLivingStyle(L):`--art:url(${art})`},h("div",{class:"rx-pic","aria-hidden":"true"},k&&!first?livingArt(k):null),
     h("h1",{},h("img",{src:"logo.svg",alt:"",width:"32",height:"32"}),"Raids"),
     h("section",{class:"rx-next","aria-labelledby":"rx-h"},h("p",{class:"rx-when"},until),h("h2",{id:"rx-h"},h("a",{href:"#raids/rh/"+e.id,onclick:()=>{S.fromRaids=true}},e.title)),
       h("p",{class:"rx-d"},new Date(t).toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+", "+ownClock(t)+(inPerth()?"":" your time"),h("i",{}," · "),h("span",{style:"white-space:nowrap"},g.going.length+(R&&R[1]?" of "+R[1]:"")+" signed up")),

@@ -10,6 +10,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import sharp from "sharp";
 import { facePic } from "./face.mjs";
 import { lineUp } from "./lineup.mjs";
+import { nextRaids } from "./raids.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 
 const OUT = process.argv[2] || "../../public/thumbs";
@@ -20,6 +21,8 @@ const backdrop = m => { const c = String(m.cls || "").toLowerCase(); return /^[a
 initializeApp({ projectId: "loot-goblins-roster" });
 const db = getFirestore();
 await mkdir(OUT, { recursive: true });
+// The next raids, for the picture at the top of Raids. Without them it loads a moment later, with the guild.
+try { console.log("Raids coming up:", await nextRaids(db, `${OUT}/../index.html`)); } catch (e) { console.warn("no raids coming up", e.message); }
 // Who's in the guild now, by the armory's list (the site goes by the same one). Without it, everyone counts.
 const plain = s => String(s || "").trim().toLowerCase().replace(/\s+/g, " "), listed = ((await db.doc("guild/roster").get()).data() || {}).members;
 const inGuild = Array.isArray(listed) ? new Set(listed.map(x => plain(x.name))) : null;
