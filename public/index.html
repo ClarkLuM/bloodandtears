@@ -3832,10 +3832,12 @@ main:has(>.wm)>.note{margin:1rem}
 /* 3. Character pages on wide screens: the whole guild down the right-hand side. It stays put while the page scrolls, and scrolls by itself. */
 .gb{display:none}
 @media (min-width:1400px) and (min-height:500px){
-  main.ch-page:has(>.gb){--gb-r:max(calc(50vw - 37.5rem),19rem);width:min(75rem,calc(100vw - 21.5rem));box-sizing:border-box;margin:0 var(--gb-r) 0 auto}
-  .gb{display:block;position:absolute;z-index:31;top:0;bottom:0;right:calc(var(--gb-r)*-1);width:17.5rem;border-left:1px solid var(--ln);background:color-mix(in srgb,var(--sunken) 90%,transparent)}
+  body:has(.gb){--gb-r:max(calc(50vw - 37.5rem),19rem)}body:has(.gb) .to-top{right:18.5rem}
+  main.ch-page:has(>.gb),main:has(>.gb)~.site-foot{width:min(75rem,calc(100vw - 21.5rem));box-sizing:border-box;margin-right:var(--gb-r);margin-left:auto}
+  /* It runs on past the main part, beside the footer, to the very end of the page (--gb-foot, measured by guildBar). */
+  .gb{display:block;position:absolute;z-index:31;top:0;bottom:calc(var(--gb-foot,0px)*-1);right:calc(var(--gb-r)*-1);width:17.5rem;border-left:1px solid var(--ln);background:color-mix(in srgb,var(--sunken) 90%,transparent)}
   .gb-in{position:sticky;top:var(--menu-h);height:calc(100vh - var(--menu-h));box-sizing:border-box;display:flex;flex-direction:column;padding:1rem .75rem 0}
-  .gb h2{font:400 1.375rem/1 var(--display);margin:0;padding:.25rem .5rem .75rem}.gb ul{position:relative;list-style:none;margin:0;padding:0 0 1rem;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}.gb li+li{margin-top:.25rem}
+  .gb h2{font:400 1.375rem/1 var(--display);margin:0;padding:.25rem .5rem .75rem}.gb ul{position:relative;list-style:none;margin:0;padding:0 0 calc(1rem + var(--gb-top,0px));flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ln) transparent}.gb li+li{margin-top:.25rem}
   .gb-t{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.5rem;padding:0 .25rem .75rem .25rem}.gb-t input{grid-column:1/-1}.gb-t :is(input,select){width:100%;min-width:0;height:2.25rem;box-sizing:border-box;font-size:var(--fs-body-sm)}.gb-t select{padding-left:.625rem;text-overflow:ellipsis}
   .gb-no{margin:0;padding:.25rem .5rem 1rem;color:var(--sec);font-size:var(--fs-body-sm)}.gb-no .linkish{margin-left:.375rem}
   .gb a{display:grid;grid-template-columns:2.875rem minmax(0,1fr) auto;gap:.75rem;align-items:center;padding:.3125rem .5rem;border:1px solid transparent;border-radius:3px;color:var(--text);text-decoration:none}
@@ -3843,7 +3845,7 @@ main:has(>.wm)>.note{margin:1rem}
   .gb a:focus-visible{outline:2px solid var(--focus);outline-offset:-1px}
   .gb-f{width:2.875rem;height:2.875rem;box-sizing:border-box;border-radius:50%;border:1.5px solid var(--cc);background:color-mix(in srgb,var(--cc) 28%,#1b1211);overflow:hidden;display:grid;place-items:center;font:400 1rem/1 var(--display);color:#f0e4da}
   .gb-f img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}.gb-f.fig img{scale:1.7;transform-origin:50% 22%;filter:brightness(1.25)}
-  .gb b{display:block;font:400 1.0625rem/1.25 var(--display);color:color-mix(in srgb,var(--cc) 88%,var(--text));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:root[data-theme="light"] .gb b{color:color-mix(in srgb,var(--cc) 25%,var(--text))}.gb small{display:block;font-size:.8125rem;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gb em{font:400 1.1875rem/1 var(--display);color:var(--tab-on)}}
+  .gb b{display:block;font:400 1.0625rem/1.15 var(--display);color:color-mix(in srgb,var(--cc) 88%,var(--text));overflow-wrap:anywhere}:root[data-theme="light"] .gb b{color:color-mix(in srgb,var(--cc) 25%,var(--text))}.gb small{display:block;font-size:.8125rem;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gb em{font:400 1.1875rem/1 var(--display);color:var(--tab-on)}}
 @media (min-width:1400px) and (min-height:500px) and (hover:hover){.gb a:not([aria-current]):hover{background:color-mix(in srgb,var(--gilt) 12%,transparent)}}
 </style>
 <!--js-->
@@ -9587,6 +9589,7 @@ function guildBar(m){const l=S.members.filter(x=>x.id===m.id||isMine(x)||memberS
     return h("span",{class:"gb-f"+(cut?" fig":""),"aria-hidden":"true"},f||av?h("img",{src:f||av,alt:"",loading:"lazy",referrerpolicy:"no-referrer",onerror:e=>{e.target.parentNode.classList.remove("fig");e.target.replaceWith(ini)}}):ini)};
   // Arriving on someone further down the list brings them into view; after that the bar stays where you left it.
   requestAnimationFrame(()=>{if(S.gbAt===m.id)return;S.gbAt=m.id;const b=document.querySelector(".gb ul"),a=b&&b.querySelector("[aria-current]");if(!a||!a.offsetParent)return;const y=a.offsetTop;if(y<b.scrollTop||y+a.offsetHeight>b.scrollTop+b.clientHeight)b.scrollTop=y-b.clientHeight/3});
+  beforePaint(()=>{const f=document.querySelector(".site-foot"),b=document.querySelector(".gb");if(!f||!b)return;const fit=()=>{const m=b.parentNode.getBoundingClientRect();b.style.setProperty("--gb-foot",Math.max(0,Math.round(f.getBoundingClientRect().bottom-m.bottom))+"px");b.style.setProperty("--gb-top",Math.max(0,Math.round(m.top+scrollY-menuH()))+"px")};fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(f)});
   // Search and filters only hide rows, so typing doesn't redraw the whole page. They stay set as you go from person to person.
   const u=S.ui,rows=l.map(x=>[x,h("li",{},h("a",{href:`#char/members/${x.id}`,"aria-current":x.id===m.id?"page":null,style:`--cc:${CLASSES[x.cls]||"#bfaea9"}`},face(x),h("span",{style:"min-width:0"},h("b",{},nameOf(x)),h("small",{},[specOf(x),x.cls].filter(Boolean).join(" ")||"\u2014")),h("em",{},String(x.level||1))))]);
   const none=h("p",{class:"gb-no",role:"status"}),clear=()=>{u.gbQ=u.gbRole=u.gbCls="";q.value=role.value=cls.value="";sift();q.focus()};
