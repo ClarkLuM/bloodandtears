@@ -2493,6 +2493,9 @@ a.back-link{align-self:flex-start;margin:0}
 .gf-h{display:flex;align-items:baseline;gap:.5rem}.gf-n{min-width:0;font-size:1rem;font-weight:700;color:color-mix(in srgb,var(--cc) 80%,#fff);text-decoration:none;overflow-wrap:anywhere}:root[data-theme="light"] .gf-n{color:color-mix(in srgb,var(--cc) 30%,var(--c-r-1))}.gf-g{min-width:0;color:var(--text)}
 .gf-t{flex:none;margin-left:auto;font-size:var(--fs-caption);color:var(--ter)}.gf-m{font-size:var(--fs-caption);color:var(--ter);white-space:nowrap}
 .gf-l{list-style:none;margin:.125rem 0 0;padding:0;display:grid;gap:.125rem}.gf-it{display:flex;align-items:center;flex-wrap:wrap;gap:0 .75rem}.gf-it a{display:flex;min-width:0;padding-block:.125rem;align-items:center;gap:.5rem;font-weight:600;line-height:1.25}.gf-it .item-ic{flex:none;width:1.5rem;height:1.5rem;margin:0}
+/* An epic or better wears its colour: a bigger picture in a glowing frame. */
+.gf-it.ep{--qc:var(--q4);margin:.25rem 0}.gf-it.ep:has(.q5){--qc:var(--q5)}.gf-it.ep a{flex:1 1 100%;gap:.75rem;padding:.3125rem .75rem .3125rem .3125rem;border:1px solid color-mix(in srgb,var(--qc) 60%,transparent);border-radius:4px;font:400 1.0625rem/1.2 var(--display);background:linear-gradient(90deg,color-mix(in srgb,var(--qc) 28%,transparent),color-mix(in srgb,var(--qc) 6%,transparent) 75%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--base) 80%,transparent),inset 0 0 1.5rem color-mix(in srgb,var(--qc) 16%,transparent);transition:border-color var(--dur-2)}
+.gf-it.ep .item-ic{width:2.5rem;height:2.5rem;border-radius:3px;box-shadow:0 0 0 1px var(--qc),0 0 .75rem color-mix(in srgb,var(--qc) 55%,transparent)}.chron .gf-it.ep .item-ic{width:3rem;height:3rem}@media (hover:hover) and (pointer:fine){.gf-it.ep a:hover{border-color:var(--qc)}}
 .feed-ch{flex:none;margin-left:auto;font-size:1.25rem;line-height:1;color:var(--ter)}
 .dc-line{display:flex;align-items:center;gap:.5rem;padding:.75rem 0;border-top:1px solid var(--sep);color:var(--text);text-decoration:none;font-size:var(--fs-body-sm)}
 @media (hover:hover) and (pointer:fine){.feed-go:hover{background:var(--subtle)}.gf-n:hover{text-decoration:underline}.dc-line:hover .feed-ch{color:var(--text)}.rs-bar:hover .rs-see{text-decoration:underline}}
@@ -3240,6 +3243,7 @@ main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem
   .gh .gh-nums,.gh .gh-acts{margin-left:0}.gh .gh-nums{justify-content:space-between;text-shadow:0 1px 3px var(--base),0 0 12px var(--base)}
   .page-head.gh::after,:root[data-theme="light"] .page-head.gh::after{bottom:-.5rem;background:linear-gradient(rgb(15 9 8/.5),transparent 30%),linear-gradient(transparent 58%,color-mix(in srgb,var(--base) 80%,transparent) 84%),var(--art) center top/cover;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}}
 @media (max-width:380px){.page-head.gh h1{font-size:1.5rem;line-height:2rem}}
+.gh-em{position:absolute;inset:0 calc(50% - 50vw);width:100vw;height:100%;pointer-events:none}.page-head.gh>:is(.gh-id,.gh-nums,.gh-acts),.gh h1{position:relative;z-index:1}:root[data-theme="light"] .gh-em{display:none}
 .skel.other .page-head.gh{min-height:0;padding:2.25rem 0 2rem}
 /* One ornate frame in the side column (Next Raid). The rest get a plain line; on one-column screens the Guild Feed has it. */
 @media (min-width:1200px){main .roster-layout>.rl-col:nth-child(2)>.card::before,main .roster-layout>.rl-col:nth-child(2)>.card::after{content:none!important}}
@@ -3578,6 +3582,10 @@ main .r-quiet button{border-width:1px 0;border-color:var(--ln2);border-radius:0;
 .cal-cd{background:linear-gradient(180deg,#e9c67f,#b98635);color:#251605}
 /* Picture cards */
 main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)){position:relative;border-radius:4px;border:1px solid var(--ln)}
+/* A soft gold light follows the mouse over picture cards (cardLight), and catches the edges of the ones beside it. */
+.lit{position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity var(--dur-3);background:radial-gradient(17rem circle at var(--lx) var(--ly),rgb(255 214 140/.12),transparent)}.lit.on{opacity:1}
+.lit::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;background:radial-gradient(17rem circle at var(--lx) var(--ly),#ffe2a0,#d9a550 35%,transparent 75%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+:root[data-theme="light"] .lit::after{background:radial-gradient(17rem circle at var(--lx) var(--ly),#a8741a,#c9932d 35%,transparent 75%)}@media (forced-colors:active){.lit{display:none}}
 main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open))::after{content:"";position:absolute;inset:3px;z-index:3;border:1px solid var(--ln2);border-radius:2px;background:none;box-shadow:none;pointer-events:none}
 /* Coins */
 :root .medal:not(.m0),:root .wk-b.crown{--a:#f7dd94;--b:#c8912f;--c:#7a5215;position:relative;isolation:isolate;border:0;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 70%,var(--b)) 0 4deg,var(--b) 4deg 8deg);box-shadow:0 1px 3px rgb(0 0 0/.5);color:#3a2708;font-family:var(--display);font-weight:400;text-shadow:0 1px 0 rgb(255 255 255/.4)}
@@ -3656,14 +3664,18 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
 /* A page for each raid boss (29 Dec 2026): who was there for the first kill, every try, best parses, the raid's other bosses */
 .bp .rn-hero{display:grid;grid-template-columns:minmax(0,21rem) minmax(0,1fr);gap:1rem;align-items:end;padding-bottom:1.5rem}.bp .rn-hero.solo{grid-template-columns:minmax(0,1fr)}
 .bp .rn-hero-in{align-self:center}.bp .rn-hero h1{font-size:clamp(2.25rem,5vw,3.5rem);line-height:1.1}
-.bp .rn-cast.rn-cast{--fh:22rem;margin:0}.bp .rn-cast li{flex:1 1 0}.bp .rn-cast.rn-cast.two{--fh:16rem;flex-wrap:wrap;row-gap:.5rem}.bp .rn-cast.two li{flex:0 0 calc(100%/var(--n) - .25rem);height:calc(var(--fh)*.64 + 2.5rem)}.bp .rn-cast.two img{bottom:calc(2.5rem - var(--fh)*.17)}.bp .rn-cast.two .rn-cast-n{font-size:var(--fs-body-sm)}
+.bp .rn-cast.rn-cast{--fh:22rem;margin:0}.bp .rn-cast li{flex:1 1 0}
 .bp-lab{margin:0 0 -.5rem;text-align:center;color:var(--tab-on);font:400 1.125rem/1.4 "Marcellus SC",var(--display)}.bp-more{margin:.25rem 0 0;text-align:center}.bp-lab{text-shadow:0 1px 6px var(--base)}:root[data-theme="light"] .bp-lab{color:var(--text)}:is(.bp-o,.rp-all) .rs-seal.none{border-color:color-mix(in srgb,var(--text) 45%,transparent)}.bp-o li{max-width:11rem}
 .bp-figs{display:flex;gap:2.5rem;margin:1.25rem 0 0;padding:0;list-style:none}.bp-figs b{display:block;font:400 2.25rem/1.1 var(--display);color:var(--tab-on)}.bp-figs span{color:var(--sec);font-size:var(--fs-body-sm)}
 .bp>section{margin-top:2.25rem}.bp h2{margin:0;font:400 1.5rem/1.3 "Marcellus SC",var(--display);letter-spacing:.035em}.bp-sub{margin:.125rem 0 0;color:var(--sec);font-size:var(--fs-body)}
-.bp-t{display:flex;gap:1.75rem;margin-top:1.25rem}.bp-n{flex:var(--k) 1 0;min-width:0;border-top:1px solid var(--ln);padding-top:.625rem}.bp-n h3{margin:0 0 .75rem;font:600 var(--fs-body)/1.3 var(--body)}.bp-t+.btn{margin-top:.75rem}
-.bp-c{display:flex;gap:.75rem;margin:0;padding:0;list-style:none}.bp-c li{flex:1;min-width:0;max-width:8.5rem;text-align:center}.bp-c small{display:block;font-size:var(--fs-body-sm);color:var(--sec)}.bp-c small.bst{color:var(--tab-on);font-weight:600}
-.bp-b{position:relative;height:11rem;background:color-mix(in srgb,var(--text) 6%,transparent);border-radius:3px;margin-bottom:.5rem}.bp-b i{position:absolute;inset:auto 0 0;height:var(--v);background:#a3253a;border-radius:3px 3px 0 0}.k .bp-b i{background:linear-gradient(#c79a55,#7d5a2a);border-radius:3px}
-.bp-b em{position:absolute;left:0;right:0;bottom:calc(var(--v) + .375rem);font:600 var(--fs-body)/1.2 var(--body);color:var(--text)}.hi .bp-b em{bottom:auto;top:calc(100% - var(--v) + .5rem);color:#fff}.bp-b .rs-seal{position:absolute;left:50%;top:1rem;width:3.5rem;height:3.5rem;margin-left:-1.75rem}.bp-k{display:none}
+.bp-t{display:flex;gap:1.75rem;margin-top:1.25rem}.bp-n{flex:var(--k) 1 0;min-width:0}.bp-n h3{margin:0 0 .75rem;font:600 var(--fs-body)/1.3 var(--body)}.bp-t+.btn{margin-top:.75rem}
+.bp-c{display:flex;gap:.75rem;margin:0;padding:0;list-style:none}.bp-c li{flex:1;min-width:0;max-width:20rem;text-align:center}.bp-c small{display:block;font-size:var(--fs-body-sm);color:var(--sec)}.bp-c small.bst{color:var(--tab-on);font-weight:600}
+/* Each try is the raid's own picture: in colour as far as they got, dark above that. A kill is the whole picture in a gold frame. */
+.bp-b{position:relative;isolation:isolate;height:12rem;overflow:hidden;border:1px solid var(--ln);border-radius:4px;margin-bottom:.5rem;background:#120d0c}
+.bp-b::before,.bp-b i{content:"";position:absolute;inset:0;background:var(--art) center 35%/cover}.bp-b::before{filter:grayscale(1) brightness(.4)}
+.bp-b i{clip-path:inset(calc(100% - var(--v)) 0 0 0);background-image:linear-gradient(rgb(163 37 58/.62),rgb(163 37 58/.3)),var(--art)}.bp-c li:not(.k) .bp-b::after{content:"";position:absolute;inset:auto 0 var(--v);height:2px;background:#e5485f}
+.k .bp-b{border-color:var(--gilt)}.k .bp-b i{background-image:linear-gradient(transparent 45%,rgb(12 8 14/.75)),var(--art)}.k .bp-b::after{content:"";position:absolute;inset:3px;border:1px solid color-mix(in srgb,var(--gilt) 60%,transparent);border-radius:2px}
+.bp-b em{position:absolute;left:0;right:0;bottom:calc(var(--v) + .5rem);font:600 1.0625rem/1.2 var(--body);color:#fff;text-shadow:0 1px 5px #000}.hi .bp-b em{bottom:auto;top:calc(100% - var(--v) + .625rem)}.bp-b .rs-seal{position:absolute;left:50%;bottom:1rem;width:3.5rem;height:3.5rem;margin-left:-1.75rem}.bp-k{display:none}
 .bp-p{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:1.25rem .5rem;margin:1.5rem 0 0;padding:0;list-style:none}.bp-p li{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}.bp-p a{text-align:center;justify-content:center}.bp-p small{color:var(--sec);font-size:var(--fs-body-sm);margin-top:.125rem}
 .bp-f{position:relative;margin-bottom:1.5rem}.bp-f .crew-f{display:grid;width:5.5rem;height:5.5rem;font-size:1.25rem;box-shadow:0 0 0 3px var(--pc),0 0 26px -2px color-mix(in srgb,var(--pc) 75%,transparent)}.bp-f .rs-seal{position:absolute;left:50%;bottom:-1.125rem;width:3.25rem;height:3.25rem;margin-left:-1.625rem}
 .bp-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem;margin:1rem 0 0;padding:0;list-style:none}.bp-o a{display:flex;flex-direction:column;align-items:center;gap:.375rem;height:100%;padding:.625rem .25rem;border:1px solid transparent;border-radius:4px;text-align:center;font-size:var(--fs-body-sm);line-height:1.25;color:var(--sec);text-decoration:none}
@@ -3671,13 +3683,22 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
 /* Lots of tries, and every phone: one line per try instead of columns. */
 .bp-t.long{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr));gap:1rem 2rem}
 .long .bp-c{flex-direction:column;gap:.375rem}.long .bp-c li{max-width:none;display:grid;grid-template-columns:3.25rem minmax(0,1fr) 2.75rem;align-items:center;text-align:left}.long .bp-c small{grid-row:1;font-size:.875rem}.long .bp-c small:last-child{grid-column:3;text-align:right}
-.long .bp-b{grid-column:2;grid-row:1;height:2rem;margin:0}.long .bp-b i{inset:0 auto 0 0;width:var(--v);height:auto;border-radius:3px}.long .k .bp-b i{background:linear-gradient(90deg,#7d5a2a,#b78a48)}
-.long .bp-b em{left:calc(var(--v) + .5rem);right:auto;bottom:auto;top:.4375rem;font-size:.875rem}.long .hi .bp-b em{left:auto;right:calc(100% - var(--v) + .5rem);top:.4375rem}
-.long .bp-b .rs-seal{left:auto;right:.25rem;top:-.125rem;width:2.25rem;height:2.25rem;margin:0}.long .bp-k{display:block;position:absolute;left:.625rem;top:.4375rem;font:600 .875rem/1.2 var(--body);color:#fff}.long .bp-bw{display:none}
+.long .bp-b{grid-column:2;grid-row:1;height:2.5rem;margin:0}.long .bp-b i{clip-path:inset(0 calc(100% - var(--v)) 0 0)}.long .bp-c li:not(.k) .bp-b::after{inset:0 auto 0 var(--v);width:2px;height:auto}.long .k .bp-b i{background-image:linear-gradient(90deg,rgb(12 8 14/.7),transparent 70%),var(--art)}
+.long .bp-b em{left:calc(var(--v) + .625rem);right:auto;bottom:auto;top:.625rem;font-size:.875rem}.long .hi .bp-b em{left:auto;right:calc(100% - var(--v) + .5rem);top:.625rem}
+.long .bp-b .rs-seal{left:auto;right:.375rem;bottom:.0625rem;width:2.25rem;height:2.25rem;margin:0}.long .bp-k{display:block;position:absolute;left:.75rem;top:.625rem;font:600 .875rem/1.2 var(--body);color:#fff;text-shadow:0 1px 4px #000}.long .bp-bw{display:none}
+/* Four or more stand together in one line-up: shoulder to shoulder, every second one a step back. */
+.bp .rn-cast.lu.lu{--fh:min(27rem,calc(80rem/var(--n) + 13rem));--nm:3rem;gap:0;justify-content:center;margin:0 -1.5rem;padding:0 2.75rem;overflow:clip visible}
+.bp .rn-cast.lu li{flex:0 1 9rem;height:calc(var(--fh)*.64 + var(--nm) + 1rem);z-index:1}.bp .rn-cast.lu li:nth-child(even){z-index:0}
+.bp .rn-cast.lu img{bottom:calc(var(--nm) - var(--fh)*.17)}.bp .rn-cast.lu li:nth-child(even) img{bottom:calc(var(--nm) + 1.25rem - var(--fh)*.17);filter:brightness(.72) drop-shadow(0 10px 14px rgb(0 0 0/.55))}
+.bp .rn-cast.lu li::before{content:"";position:absolute;bottom:calc(var(--nm) - .5rem);left:50%;width:7.5rem;max-width:130%;height:1.4rem;translate:-50%;border-radius:50%;background:radial-gradient(closest-side,rgb(0 0 0/.55),transparent)}.bp .rn-cast.lu li:nth-child(even)::before{bottom:calc(var(--nm) + .75rem)}
+.bp .rn-cast.lu .rn-cast-n{z-index:2;height:calc(var(--nm) - .5rem);justify-content:flex-start;padding:0 .125rem;font-size:var(--fs-body-sm);line-height:1.2}
+.bp .rn-cast.lu.many{--nm:.75rem}.bp .rn-cast.many .rn-cast-n{display:none}.many+.bp-more{line-height:1.5}
 @media (max-width:900px){.bp .rn-hero{display:block;padding-bottom:0}.bp .rn-cast.rn-cast{--fh:17rem}.bp-lab{margin-top:1.25rem}.bp-p{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.bp>section{margin-top:2rem}
   .bp-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:1rem;border-block:1px solid var(--ln);padding:.75rem 0}.bp-figs li{text-align:center}.bp-figs li+li{border-left:1px solid var(--ln)}.bp-figs b{font-size:1.875rem}
-  .bp .rn-cast.rn-cast,.bp .rn-cast.rn-cast.two{--fh:15.5rem;flex-wrap:wrap;gap:.25rem 0;margin:.25rem 0 0;padding:0}.bp .rn-cast li,.bp .rn-cast.two li{flex:0 0 33.33%;height:calc(var(--fh)*.64 + 2.25rem)}.bp .rn-cast img,.bp .rn-cast.two img{bottom:calc(2.25rem - var(--fh)*.17)}.bp .rn-cast .rn-cast-n{font-size:.8125rem;line-height:1.2;min-height:2rem}
+  .bp .rn-cast.rn-cast{--fh:15.5rem;flex-wrap:wrap;gap:.25rem 0;margin:.25rem 0 0;padding:0}.bp .rn-cast li{flex:0 0 33.33%;height:calc(var(--fh)*.64 + 2.25rem)}.bp .rn-cast img{bottom:calc(2.25rem - var(--fh)*.17)}.bp .rn-cast .rn-cast-n{font-size:.8125rem;line-height:1.2;min-height:2rem}
+  .bp .rn-cast.lu.lu{--fh:17rem;--nm:2.5rem;flex-wrap:wrap;gap:.25rem 0;margin:1rem -1rem 0;padding:0 1.25rem}.bp .rn-cast.lu li{flex:0 0 calc(100%/var(--h))}.bp .rn-cast.lu .rn-cast-n{font-size:.75rem;min-height:0}
+  .bp .rn-cast.lu.many{--fh:15rem;--nm:.5rem}
   .bp-n h3{margin-bottom:.5rem}.bp-p{gap:1.25rem .25rem;font-size:.8125rem}.bp-p li{line-height:1.2}.bp-f .crew-f{width:4.25rem;height:4.25rem}.bp-f .rs-seal{width:2.75rem;height:2.75rem;margin-left:-1.375rem}
   .bp-o{grid-template-columns:repeat(3,minmax(0,1fr));gap:.25rem}.bp-o a{font-size:.8125rem;min-height:5.5rem}}
 /* Boss names that open their page */
@@ -4687,6 +4708,34 @@ function rowFig(m){const t=THUMBS&&THUMBS[(m.isAlt?"alts/":"members/")+m.id];
   return t&&/^[\w-]+\.webp$/.test(t.p||"")?"thumbs/"+t.p+"?v="+(Math.floor((Date.parse(t.u)||0)/1000)):charPic(m,"avatar")||charPic(m,"render")?"":standIn(m,true)}
 // Their armory backdrop goes by race, so four small copies cover the guild (the armory's own are about 500 KB each).
 // Each row shows a different part of it, always the same part for the same person.
+// The gold light on picture cards: one listener, one frame at a time. Every card near the mouse gets the same light, measured from its own
+// corner, so two cards side by side both catch it across the gap. Mice only.
+if(HOVER){let px=0,py=0,f=0;const FAR=272,draw=()=>{f=0;const cs=[...document.querySelectorAll("main :is(.dg-grid>.dg-item.has-art:not(.open),.pfc:not(.open),.rp-t,.rr-c)")],rs=cs.map(c=>c.getBoundingClientRect());
+    cs.forEach((c,i)=>{const r=rs[i],x=px-r.left,y=py-r.top,near=Math.hypot(Math.max(0,-x,x-r.width),Math.max(0,-y,y-r.height))<FAR;let l=c.querySelector(":scope>.lit");
+      if(near){if(!l)c.append(l=h("i",{class:"lit","aria-hidden":"true"}));l.style.setProperty("--lx",x+"px");l.style.setProperty("--ly",y+"px")}
+      if(l)l.classList.toggle("on",near)})},ask=()=>{if(!f)f=requestAnimationFrame(draw)};
+  addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;px=e.clientX;py=e.clientY;ask()},{passive:true});addEventListener("scroll",ask,{passive:true});
+  document.documentElement.addEventListener("pointerleave",()=>{px=py=-9999;ask()})}
+// Embers drifting up from the burning battlefield behind the level 60s. One small canvas, kept through every redraw. It starts
+// once the page is ready, rests when it's off screen, in a hidden tab or under a pop-up, and never runs with animation turned
+// off, data saver on or in light mode. Fewer on phones, and none on the words.
+let emberC=null;
+function heroEmbers(){if(matchMedia("(prefers-reduced-motion:reduce)").matches||(navigator.connection||{}).saveData)return null;if(emberC)return emberC;
+  const c=emberC=h("canvas",{class:"gh-em","aria-hidden":"true"}),x=c.getContext("2d");let W=0,H=0,D=1,sm=false,list=[],seen=false,raf=0,last=0;
+  // One soft spark, drawn once and stamped for each ember.
+  const spark=document.createElement("canvas");spark.width=spark.height=32;{const s=spark.getContext("2d"),g=s.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,"rgba(255,226,160,1)");g.addColorStop(.18,"rgba(255,160,60,.85)");g.addColorStop(.45,"rgba(255,90,20,.25)");g.addColorStop(1,"rgba(255,60,0,0)");s.fillStyle=g;s.fillRect(0,0,32,32)}
+  const R=Math.random,born=(e,first)=>{const left=sm?0:Math.max(W-864,W*.42);e.x=left+R()*(W-left);e.top=H*(.02+R()*.35);e.y=first?H*(.1+R()*.8):H*(.72+R()*.2);e.r=1.4+R()*R()*3.4;e.v=10+R()*22+e.r*2;e.w=8+R()*16;e.f=.5+R()*1.2;e.p=R()*6.3;e.a=.6+R()*.4;e.t=first?R()*4:0;return e};
+  const size=()=>{const w=c.clientWidth,k=c.clientHeight;if(!w||!k||w===W&&k===H)return;W=w;H=k;sm=innerWidth<=640;D=Math.min(devicePixelRatio||1,2);c.width=W*D;c.height=H*D;list=Array.from({length:sm?26:Math.min(80,Math.round(W/20))},()=>born({},true))};
+  const tick=now=>{raf=0;if(!on())return;const dt=Math.min(.05,(now-last)/1000||0);last=now;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.globalCompositeOperation="lighter";
+    for(const e of list){e.t+=dt;e.y-=e.v*dt;const px=e.x+Math.sin(e.t*e.f+e.p)*e.w-e.t*3;if(e.y<e.top){born(e);continue}
+      // Bright in the middle of its climb, gone by the top.
+      const fade=Math.min(1,e.t*1.5,(e.y-e.top)/(H*.22)),s=e.r*7;x.globalAlpha=Math.max(0,e.a*fade*(.75+.25*Math.sin(e.t*7+e.p)));x.drawImage(spark,px-s/2,e.y-s*.7,s,s*1.4)}
+    raf=requestAnimationFrame(tick)};
+  const on=()=>seen&&!document.hidden&&c.isConnected&&!$("#dlg").open&&document.documentElement.dataset.theme!=="light"&&W>0;
+  const go=()=>{size();if(!raf&&on()){last=performance.now();raf=requestAnimationFrame(tick)}};
+  const start=()=>{new IntersectionObserver(l=>{seen=l[l.length-1].isIntersecting;go()}).observe(c);new ResizeObserver(go).observe(c);document.addEventListener("visibilitychange",go);$("#dlg").addEventListener("close",go);
+    new MutationObserver(go).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]})};
+  document.readyState==="complete"?setTimeout(start,800):addEventListener("load",()=>setTimeout(start,800),{once:true});return c}
 function viewRoster(){
   const my=me(),u=S.ui;
   const claimCard=claimBanner();
@@ -4696,7 +4745,7 @@ function viewRoster(){
   const head=h("div",{class:"page-head gh"},h("div",{class:"gh-id"},h("img",{class:"gh-crest",src:"logo.svg",alt:"",width:"72",height:"72"}),
       h("div",{class:"gh-txt"},h("h1",{},"Blood and Tears"),h("p",{class:"gh-week"},S.slim&&!S.loaded?"Gathering this week\u2019s news\u2026":weekHeadline()),
         )),
-    S.members.length?h("p",{class:"gh-nums"},nums.map(([n,l])=>h("span",{},h("b",{},fmtN(n))," "+l))):null,
+    heroEmbers(),S.members.length?h("p",{class:"gh-nums"},nums.map(([n,l])=>h("span",{},h("b",{},fmtN(n))," "+l))):null,
     my?h("div",{class:"row gh-acts"},h("a",{class:"btn primary",href:`#char/members/${my.id}`},"My character"))
       // The claim card just below has its own button and says what claiming does, so the header only shows one when that card is hidden.
       :claimCard?null:h("div",{class:"row gh-acts"},h("button",{class:"btn primary",onclick:()=>openLink()},"Claim my character")));
@@ -6407,7 +6456,7 @@ function feedEntry(e,{mostLoot,mostNotes,when,all,open,toggle}){
   const rank=x=>x.big||x.k==="title"?0:x.kill||x.k==="dungeon"||x.k==="pvp"?1:x.k==="prof"?3:2;
   const lootRow=(a,more)=>{const im=a.querySelector&&a.querySelector(".item-ic");
     if(im){const sharp=()=>{if(/\/small\//.test(im.src))im.src=im.src.replace("/small/","/medium/")};im.addEventListener("load",sharp);sharp();a.lastChild.textContent=a.lastChild.textContent.replace(/^\[|\]$/g,"")}
-    return h("li",{class:"gf-it"},a,more)};
+    return h("li",{class:"gf-it"+(q(a)>=4?" ep":"")},a,more)};
   const at=h("span",{class:"gf-t"},when(e.t)),gold=e.xs.some(top)?" top":"",m=e.m;
   if(!m){const x=e.xs[0],kill=x.k==="dungeon";
     return h("div",{class:"gf"+gold},h("span",{class:"gf-f"},kill?bossSeal({parse:null},String(e.t)):h("img",{class:"gf-crest",src:"logo.svg",alt:"",width:"44",height:"44"})),h("div",{class:"gf-b"},h("div",{class:"gf-h"},h("span",{class:"gf-g"},x.parts),at)))}
@@ -7957,17 +8006,18 @@ function viewBoss(key){const back=h("a",{class:"btn ghost sm cal-back",href:"#ra
   const hero=h("div",{class:"rn-hero"+(crew.length?"":" solo"),style:`--art:url(${dgArt(raid)})`},h("div",{class:"rn-hero-in"},back,h("span",{class:"rr-eyebrow"},raid),h("h1",{},boss),
       h("p",{class:"rn-when"},first?h("span",{},"First killed ",h("b",{},day(first.r.start,{weekday:"long",day:"numeric",month:"long"})),", on the "+(NTH[n1]||ordinal(n1))+" try"):tries.length?"Not killed yet":"The guild hasn't tried this one yet"),
       tries.length?h("ul",{class:"bp-figs"},first?best&&fig(mss(best.f.ms),"best time"):fig(Math.round(closest)+"%","left, closest try"),fig(tries.length,pl(tries.length,"try","tries")),fig(kills.length,pl(kills.length,"kill","kills"))):null),
-    crew.length?h("div",{},h("p",{class:"bp-lab"},"There for the first kill"),h("ul",{class:"rn-cast"+(crew.length>6?" two":""),style:"--n:"+Math.ceil(Math.min(crew.length,SHOW)/2)},crew.slice(0,SHOW).map(m=>{const src=safePic((m.armory||{}).render)?quickPic(m):genericFg(m);
+    crew.length?h("div",{},h("p",{class:"bp-lab"},"There for the first kill"),h("ul",{class:"rn-cast"+(crew.length>3?" lu"+(crew.length>8?" many":""):""),style:(n=>`--n:${n};--h:${n>4?Math.ceil(n/2):n}`)(Math.min(crew.length,SHOW))},crew.slice(0,SHOW).map(m=>{const src=safePic((m.armory||{}).render)?quickPic(m):genericFg(m);
         return h("li",{},src?h("img",{src,alt:"",onerror:e=>e.target.remove()}):null,h("span",{class:"rn-cast-n"},charLink(m)))})),
-      crew.length>SHOW?h("p",{class:"small bp-more"},"and "+crew.slice(SHOW).map(nameOf).join(", ")):null):null);
+      // Too many for a name under each: they go in one line, in the same order.
+      crew.length>8?h("p",{class:"small bp-more"},andList(crew.map(charLink))):null):null);
   // Up to nine tries stand side by side on a computer. More than that, and on phones, each try is a line.
   const days=[...new Set(tries.map(x=>x.d))],cut=tries.length>24&&days.length>3&&!(S.ui.bossAll||{})[key],long=smallScreen()||tries.length>9,faster=first&&best&&best!==first&&first.f.ms?first.f.ms-best.f.ms:0,secs=Math.round(faster/1000);
   const one=x=>{const f=x.f,left=f.pct??100,b=x===best&&timed.length>1;
     return h("li",{class:(f.kill?"k":left<32?"hi":"")||null,style:"--v:"+(f.kill?100:Math.max(2,100-left))+"%"},h("div",{class:"bp-b"},h("i",{}),f.kill?[h("b",{class:"bp-k"},b?"Killed, best time":"Killed"),bossSeal({parse:null},boss+f.id)]:h("em",{},Math.round(left)+"% left")),
       h("small",{},"Try "+(tries.indexOf(x)+1)),h("small",{class:b?"bst":null},mss(f.ms),b?h("span",{class:"bp-bw"},", best"):null))};
   const every=tries.length?h("section",{"aria-labelledby":"bp-t"},h("h2",{id:"bp-t"},"Every Try"),
-    h("p",{class:"bp-sub"},"The fuller the bar, the closer we got."+(secs>0?" The best time was "+(secs<60?secs+pl(secs," second"," seconds"):mss(faster))+" quicker than the first kill.":"")),
-    h("div",{class:"bp-t"+(long?" long":"")},(cut?days.slice(-3):days).map(d=>{const l=tries.filter(x=>x.d===d);return h("div",{class:"bp-n",style:"--k:"+Math.max(l.length,1.4)},h("h3",{},day(l[0].r.start,{weekday:"short",day:"numeric",month:"short"})),h("ol",{class:"bp-c"},l.map(one)))})),
+    h("p",{class:"bp-sub"},"The more colour in the picture, the closer we got."+(secs>0?" The best time was "+(secs<60?secs+pl(secs," second"," seconds"):mss(faster))+" quicker than the first kill.":"")),
+    h("div",{class:"bp-t"+(long?" long":""),style:`--art:url(${dgArt(raid,long)})`},(cut?days.slice(-3):days).map(d=>{const l=tries.filter(x=>x.d===d);return h("div",{class:"bp-n",style:"--k:"+l.length},h("h3",{},day(l[0].r.start,{weekday:"short",day:"numeric",month:"short"})),h("ol",{class:"bp-c"},l.map(one)))})),
     cut?h("button",{type:"button",class:"btn ghost sm",onclick:()=>setUi({bossAll:{...(S.ui.bossAll||{}),[key]:true}})},"Show all "+tries.length+" tries"):null):null;
   // Everyone who has killed it, with the best parse the logs gave them (or an officer typed in). No parse: a plain seal.
   const by=new Map();for(const x of kills){for(const m of there(x)){const o=by.get(m.id)||by.set(m.id,{m,n:0,p:null}).get(m.id);o.n++}
