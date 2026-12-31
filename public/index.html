@@ -4197,12 +4197,12 @@ const renderPic=m=>thumbOf(m)||charPic(m,"render");
 // full picture (about 430 KB) takes over once it's in, after everything else on the page.
 const bigIn=new Set();
 const heroPic=m=>{const now=renderPic(m),full=charPic(m,"render"),t=(THUMBS||{})[(m.isAlt?"alts/":"members/")+m.id];
-  if(now!==full||bigIn.has(full)||!smallScreen()||!t||!/^[\w-]+\.webp$/.test(t.f||""))return now;
+  if(!full||now!==full||bigIn.has(full)||!smallScreen()||!t||!/^[\w-]+\.webp$/.test(t.f||""))return now;
   if(!heroPic.busy&&!(navigator.connection||{}).saveData){heroPic.busy=true;setTimeout(()=>{const i=new Image();i.referrerPolicy="no-referrer";i.onload=()=>{bigIn.add(full);heroPic.busy=false;schedule()};i.onerror=()=>{heroPic.busy=false};i.src=full},3000)}
   return"thumbs/"+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000)};
 // The top of their page (viewChar), asked for as soon as we know who it is, before the page can be drawn.
 // For several people at once on a phone: the small copy, even if it's from before their last change of gear.
-const quickPic=(m,small=smallScreen())=>{const t=(THUMBS||{})[(m.isAlt?"alts/":"members/")+m.id];return small&&t&&/^[\w-]+\.webp$/.test(t.f||"")?"thumbs/"+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000):renderPic(m)};
+const quickPic=(m,small=smallScreen())=>{const t=(THUMBS||{})[(m.isAlt?"alts/":"members/")+m.id];return small&&t&&charPic(m,"render")&&/^[\w-]+\.webp$/.test(t.f||"")?"thumbs/"+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000):renderPic(m)};
 const heroBg=m=>bannerOf(m)||scene(classBg(m)||genericBg(m));
 // Loads a picture ahead of time; the answer is true once it can be drawn straight away.
 const picAsk=new Map(),picIn=new Set();
@@ -4817,7 +4817,7 @@ const HOVER=(()=>{try{return matchMedia("(hover:hover) and (pointer:fine)").matc
 // face in the middle (tools/thumbs/face.mjs). Anyone without one keeps their square portrait. One that's a little behind
 // their latest gear is fine at this size. Not on the armory at all: the stand-in for their race.
 function rowFig(m){const t=THUMBS&&THUMBS[(m.isAlt?"alts/":"members/")+m.id];
-  return t&&/^[\w-]+\.webp$/.test(t.p||"")?"thumbs/"+t.p+"?v="+(Math.floor((Date.parse(t.u)||0)/1000)):charPic(m,"avatar")||charPic(m,"render")?"":standIn(m,true)}
+  return t&&charPic(m,"render")&&/^[\w-]+\.webp$/.test(t.p||"")?"thumbs/"+t.p+"?v="+(Math.floor((Date.parse(t.u)||0)/1000)):charPic(m,"avatar")||charPic(m,"render")?"":standIn(m,true)}
 // Their armory backdrop goes by race, so four small copies cover the guild (the armory's own are about 500 KB each).
 // Each row shows a different part of it, always the same part for the same person.
 // The gold light on picture cards: one listener, one frame at a time. Every card near the mouse gets the same light, measured from its own
