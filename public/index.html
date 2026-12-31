@@ -2089,9 +2089,9 @@ html.gl-ember .ph-logo::before{background:radial-gradient(closest-side,rgb(214 1
 #dlg:has(.tt-all){width:min(54rem,calc(100vw - 2rem));max-width:none}
 /* Talent trees */
 .tt{gap:.875rem}
-.tt-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.375rem}
+.tt-tabs{display:grid;grid-template-columns:repeat(3,minmax(min-content,auto));gap:.375rem}
 .tt-tab{display:flex;justify-content:space-between;align-items:baseline;gap:.375rem;padding:.4375rem .625rem;border-radius:var(--r-lg);border:1px solid var(--sep);background:transparent;color:var(--sec);font:inherit;font-size:var(--fs-small);cursor:pointer;min-width:0}
-.tt-tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tt-tab b{color:var(--text);font-variant-numeric:tabular-nums}
+.tt-tab span{white-space:nowrap}.tt-tab b{color:var(--text);font-variant-numeric:tabular-nums}
 .tt-tab.on{border-color:var(--accent-text);background:rgb(230 188 119/.08);color:var(--text)}@media (hover:hover) and (pointer:fine){.tt-tab:hover{border-color:var(--accent-text)}}
 .tt-grid{--ts:2.75rem;--tg:.875rem;--tp:.75rem;position:relative;display:grid;grid-template-columns:repeat(4,var(--ts));grid-template-rows:repeat(var(--rows),var(--ts));gap:var(--tg);justify-content:center;padding:var(--tp);border-radius:var(--r-xl);background:radial-gradient(ellipse at 50% 0,rgb(165 13 44/.12),transparent 70%),var(--sunken,var(--frame-sunken));border:1px solid var(--sep);width:max-content;margin:0 auto}
 .tt-cell{position:relative;width:var(--ts);height:var(--ts);padding:0;border-radius:var(--r-lg);border:2px solid var(--c-tt-2);background:var(--frame-sunken);cursor:pointer;z-index:1}
@@ -3002,7 +3002,7 @@ main .card.card.bk-shut.folded{margin:0}main .card.card.bk-shut.folded>.ch-fold{
 .ch-acts{align-items:center}.ch-acts .btn:not(.primary){background:color-mix(in srgb,var(--raised) 85%,transparent);border-color:var(--sep)}
 @container gear (max-width:560px){.ch-page:has(.ch-bleed.me) .doll-mid{display:none}}
 .wlc-all{display:flex;flex-direction:column;gap:1.25rem;padding-top:.75rem}.wlc-fold .wlc-all .wlc-sec>h3{display:block}.wlc-fold .wlc-all .wlc-sec>.wlc-r{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
-.tro-was .tro{padding-top:.75rem}
+.tro-was .tro{padding-top:.75rem}.tro-only .tro{display:flex;flex-wrap:wrap;justify-content:center}.tro-only .tro-was-h{margin-top:0;padding-top:0;border-top:0}
 /* The site couldn't load: what to do about it. */
 .boot-help{display:flex;flex-direction:column;align-items:center;gap:.75rem;max-width:20rem;padding:0 1rem;text-align:center;color:var(--text)}
 .boot-help.bar{position:fixed;z-index:101;left:1rem;right:1rem;bottom:5.5rem;max-width:none;padding:.875rem 1rem;border:1px solid var(--sep);border-radius:var(--r-xl);background:var(--raised);box-shadow:0 8px 24px rgb(0 0 0/.45)}
@@ -3362,7 +3362,7 @@ main:is(.pg-lfg,.pg-raids,.pg-records,.pg-professions,.pg-scribe) .card:not(.gfy
 @media (max-width:900px){.page-head.ph-art:has(.ph-figs){flex-wrap:wrap}.ph-figs::before{inset:-1rem 0}.ph-figs{flex:1 1 100%}.ph-figs>span{align-items:flex-start;padding:0 1rem}.ph-figs>span:first-child{padding-left:0}}
 @media (max-width:640px){.ph-figs{justify-content:space-between}.ph-figs>span{padding:0 .75rem}.ph-figs b{font-size:1.5rem;line-height:1.875rem}}
 /* Names in the feed: a taller tap area without moving the text. */
-.gf-b p a,.gf-n{padding-block:.3125rem}.foot-links{align-items:center}
+.gf-b p a,.gf-n{padding-block:.3125rem}.foot-links{align-items:center}.foot-link{display:inline-flex;align-items:center}
 /* ---------- Cleaner pages (24 Dec 2026, Clark: clean up first) ---------- */
 @media (pointer:coarse){.ch-more{min-height:2.25rem;margin-block:-.25rem}a.gs-name{border-block:.25rem solid transparent;margin-block:-.25rem}}
 @media (hover:hover) and (pointer:fine){button.wl-pull:hover{border-color:var(--text);filter:brightness(1.2)}:is(.sync-link,.foot-link):hover{color:var(--text)}button.linkish:hover{text-decoration:underline;text-underline-offset:3px}.qt-q:hover{border-color:var(--sec);background:var(--raised)}}
@@ -3782,12 +3782,17 @@ main:has(>.wm)>.note{margin:1rem}
 .wm-z,.wm-c{position:absolute;translate:-50% -50%;text-align:center;white-space:pre;pointer-events:none}
 .wm-z{font:400 .6875rem/1 "Marcellus SC",var(--display);letter-spacing:.04em;color:#2a140a;text-shadow:0 0 3px rgb(255 236 196/.95),0 0 6px rgb(255 236 196/.8)}
 .wm-c{font:400 1.75rem/1 "Marcellus SC",var(--display);letter-spacing:.08em;color:#f3dfb3;text-shadow:0 0 4px #0a141a,0 1px 6px #0a141a}.wm-c.sea{font-size:1.25rem;opacity:.5}
-.wm-p{position:absolute;z-index:2;translate:-50% -1.375rem;display:flex;flex-direction:column;align-items:center;gap:.1875rem;width:5.25rem;padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.wm-p i{width:2.75rem;height:2.75rem;box-sizing:border-box;border-radius:50%;background:var(--a) center/cover;border:2px solid #d9ab5f;box-shadow:0 0 0 1px #2a1a10,0 0 0 3px #7a5228,0 4px 10px rgb(0 0 0/.7);filter:brightness(1.35);transition:scale var(--dur-2) ease,box-shadow var(--dur-2) ease}
-.wm-p b{font:600 .75rem/1.15 var(--body);color:#fff;text-align:center;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000,0 0 8px #000}
+.wm-p{position:absolute;z-index:2;translate:-50% -50%;width:var(--pin,2.75rem);height:var(--pin,2.75rem);padding:0;border:0;background:none;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* The name and levels sit under the pin, or over, left or right of it (DG_MAP's third value) where a neighbour is in the way. */
+.wm-t{position:absolute;top:calc(100% + var(--gap,.1875rem));left:50%;translate:-50% 0;display:flex;flex-direction:column;align-items:center;gap:.125rem;width:max-content;max-width:var(--tw,5.25rem);text-align:center}
+/* One continent on a phone: smaller pins, so names have room, with the tap area kept at 44px. */
+.wm-w:not(.two) .wm-p{--pin:2rem;--tw:4rem;--gap:.125rem}.wm-w:not(.two) .wm-p small{font-size:.6875rem;padding:.125rem .3125rem}.wm-w:not(.two) .wm-p::after{content:"";position:absolute;inset:-.375rem;border-radius:50%}
+.s-u .wm-t{top:auto;bottom:calc(100% + var(--gap,.1875rem))}.s-l .wm-t,.s-r .wm-t{top:50%;translate:0 -50%}.s-r .wm-t{left:calc(100% + .3125rem);align-items:flex-start;text-align:left}.s-l .wm-t{left:auto;right:calc(100% + .3125rem);align-items:flex-end;text-align:right}
+.wm-p i{display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;background:var(--a) center/cover;border:2px solid #d9ab5f;box-shadow:0 0 0 1px #2a1a10,0 0 0 3px #7a5228,0 4px 10px rgb(0 0 0/.7);filter:brightness(1.35);transition:scale var(--dur-2) ease,box-shadow var(--dur-2) ease}
+.wm-p b{font:600 .75rem/1.15 var(--body);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 5px #000,0 0 8px #000}
 .wm-p small{font:700 .75rem/1 var(--body);color:#ffe3a6;background:rgb(20 10 8/.86);padding:.1875rem .4375rem;border-radius:3px}
-.wm-p u{position:absolute;top:-.25rem;left:calc(50% + .875rem);min-width:1.125rem;height:1.125rem;box-sizing:border-box;border-radius:50%;background:#a50d2c;color:#fff;font:700 .6875rem/1rem var(--body);text-align:center;text-decoration:none;border:1px solid #d9ab5f}
-.wm-p[aria-pressed="true"]{z-index:4}.wm-p[aria-pressed="true"] i{scale:1.3;border-color:#ffe3a6;box-shadow:0 0 0 1px #2a1a10,0 0 0 3px #d9ab5f,0 0 24px 6px rgb(255 200 110/.6)}.wm-p[aria-pressed="true"] b{color:#ffe3a6;margin-top:.25rem}
+.wm-p u{position:absolute;top:-.25rem;right:-.375rem;min-width:1.125rem;height:1.125rem;box-sizing:border-box;border-radius:50%;background:#a50d2c;color:#fff;font:700 .6875rem/1rem var(--body);text-align:center;text-decoration:none;border:1px solid #d9ab5f}
+.wm-p[aria-pressed="true"]{z-index:4}.wm-p[aria-pressed="true"] i{scale:1.3;border-color:#ffe3a6;box-shadow:0 0 0 1px #2a1a10,0 0 0 3px #d9ab5f,0 0 24px 6px rgb(255 200 110/.6)}.wm-p[aria-pressed="true"] b{color:#ffe3a6}.wm-p[aria-pressed="true"]{--gap:.5rem}.wm-p:is(.s-l,.s-r)[aria-pressed="true"] .wm-t{margin-inline:.375rem}
 .wm-p:focus-visible{outline:0}.wm-p:focus-visible i{outline:3px solid #fff;outline-offset:4px}
 @media (hover:hover) and (pointer:fine){.wm-p:hover{z-index:5}.wm-p:not([aria-pressed="true"]):hover i{scale:1.12;border-color:#ffe3a6}}
 @media (prefers-reduced-motion:reduce){.wm-p i{transition:none}}
@@ -3812,16 +3817,22 @@ main:has(>.wm)>.note{margin:1rem}
 .wm-w{width:min(100% - 2rem,32rem)}.wm-w.two{width:min(100% - 2rem,54rem,max(20rem,(100vh - var(--wm-top,16rem) - 2rem)*810/674))}
 @media (min-width:1280px){
   main:has(>.wm){padding-bottom:2.5rem}
-  .wm{--sw:15.5rem;display:grid;grid-template-columns:var(--sw) auto;grid-template-rows:auto 1fr;justify-content:center;column-gap:2.75rem;padding-top:2rem}
-  .wm-w.two{grid-column:2;grid-row:1/3;margin:0;width:min(54rem,100vw - var(--sw) - 6rem,max(26rem,100vh - var(--wm-top,8.5rem) - 2.5rem)*810/674)}
+  .wm{--sw:15.5rem;display:grid;grid-template-columns:minmax(var(--sw),19rem) auto;grid-template-rows:auto 1fr;justify-content:space-between;column-gap:2.75rem;padding-top:2rem;width:min(72rem,100% - 4rem);margin-inline:auto}
+  .wm-w.two{grid-column:2;grid-row:1/3;margin:0;width:min(53.75rem,100vw - var(--sw) - 6rem,max(26rem,100vh - var(--wm-top,8.5rem) - 2.5rem)*810/674)}
   .wm-l{padding:0}.wm-l h1{font-size:2.75rem}
   .wm-k{position:relative;bottom:auto;align-self:end;margin:0 0 4px;width:100%}.wm-k-pic{display:block;height:6.5rem;border-radius:3px 3px 0 0;background:linear-gradient(transparent 45%,rgb(16 10 10/.95)),var(--a) center/cover;filter:brightness(1.2)}
   .wm-k-in{padding-top:0}.wm-k h2{position:relative;margin:-.875rem 0 .25rem}.wm-x{display:none}
 }
-@container (min-height:1px){.wm-c{font-size:clamp(.75rem,3.4cqh,2rem)}.wm-c.sea{font-size:2.4cqh}.wm-p i{width:clamp(1.625rem,5.5cqh,3.25rem);height:auto;aspect-ratio:1}.wm-p{width:clamp(4.75rem,12.2cqh,7rem);translate:-50% calc(clamp(1.625rem,5.5cqh,3.25rem)/-2);gap:clamp(.0625rem,.35cqh,.25rem)}.wm-p :is(b,small){font-size:clamp(.6875rem,1.5cqh,.9375rem)}.wm-z{font-size:clamp(.625rem,1.4cqh,.875rem)}}
+@container (min-height:1px){.wm-c{font-size:clamp(.75rem,3.4cqh,2rem)}.wm-c.sea{font-size:2.4cqh}.wm-p{--pin:clamp(1.625rem,5.5cqh,3.25rem);--tw:clamp(4.75rem,12.2cqh,7rem)}.wm-p :is(b,small){font-size:clamp(.6875rem,1.5cqh,.9375rem)}.wm-z{font-size:clamp(.625rem,1.4cqh,.875rem)}}
 /* A short window: levels only, and the name on the one you point at or pick. */
 @container (max-height:660px){.wm-z{display:none}.wm-p small{padding:.125rem .3125rem}.wm-p:not([aria-pressed="true"],:hover,:focus-visible) b{display:none}.wm-p:is([aria-pressed="true"],:hover,:focus-visible){z-index:6}}
 @media (min-width:1280px) and (max-height:760px){.wm-k-pic{display:none!important}.wm-k-in{padding-top:.75rem!important}.wm-k h2{margin-top:0!important}.wm{padding-top:1.25rem!important}.wm-l p{display:none}}
+/* Polish, 31 Dec 2026: raid cards line up whatever is on them, and nothing sits on top of a label. */
+@media (min-width:761px){.rp-seals{min-height:2.25rem;align-items:center}.rr-c>.rrc-hero{flex:none}.rr-c>.rr-foot{flex:1 0 auto;justify-content:center}}
+.cal-ev.gone>.cal-name{padding-right:1.125rem}
+@media (min-width:641px) and (max-width:1000px){.ch-figs>div{padding-inline:1rem}.ch-figs b{font-size:1.875rem;line-height:2.25rem}.ch-page:has(.ch-bleed) .ch-line{max-width:58%;flex-wrap:wrap}}
+@media (min-width:641px){main.ch-page .ch-acts{align-items:center}.claim-me>.small{max-width:15.25rem}.claim-me{gap:.5rem .75rem}.btn.claim-go{min-height:2.5rem;padding-inline:1.5rem;font-size:var(--fs-body)}}
+@media (max-width:640px){.claim-me>.small{background:none;padding:0;color:var(--sec)}}
 /* 2. Roster: tap someone and they take the big picture at the top, in place of the line-up. The feet stand on the same line for everyone. */
 .page-head.gh.rt::after,:root[data-theme="light"] .page-head.gh.rt::after{background:linear-gradient(90deg,var(--base) 6%,color-mix(in srgb,var(--base) 55%,transparent) 38%,transparent 60%),var(--bl-bg,none) 50% 42%/cover;filter:brightness(1.25);right:calc(50% - 50vw);-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
 .rt-pic{position:absolute;z-index:-1;inset:0 calc(50% - 50vw) -1.25rem;overflow:hidden;pointer-events:none}
@@ -6931,9 +6942,9 @@ function viewLfg(){
   return S.ui.dgView==="list"||S.ui.dgIn?[pageHead("lfg"),dgTabs("list"),rangeBoard()]:[dungeonMap()]}
 // The painted map of Azeroth. Where each dungeon and zone name sits, in percent of the picture: both continents (computers), then one at a
 // time (phones). The pictures in art/maps are our own painting, made from azeroth.json's outlines with the coasts changed a little.
-const DG_MAP={two:{p:{"Ragefire Chasm":[28.3,40.9],"Hall of Thanes":[76.1,56.4],"Ruins of Lordaeron":[66.1,24.4],"Wailing Caverns":[17.7,51.8],"The Deadmines":[62.8,77.5],"Shadowfang Keep":[62.8,36],"Blackfathom Deeps":[9.8,34.3],"The Stockade":[66.6,68.3],"Excavation Site: Wetlands":[76.8,45.2],"City of Dalaran":[70.7,33.9],"Razorfen Kraul":[18.7,65.2],"Gnomeregan":[66.7,55.3],"Scarlet Monastery":[71.6,18.8],"The Drowned City":[68.5,88.6],"Razorfen Downs":[25.3,68.8],"Krol'Dok Stronghold":[90.3,62.7],"Uldaman":[83.6,58.8],"Zul'Farrak":[25.2,82],"Maraudon":[5.1,58.1],"Alcaz Island Prison":[30,61.5],"Sunken Temple":[85.5,80],"Blackrock Mountain":[77.9,68.3],"Dire Maul":[10.6,67.3],"Blackmaw Hold":[29.4,28.7],"Shaper's Terrace":[16.7,84.6],"Stratholme":[84.8,19.5],"Scholomance":[78.4,25.9]},z:[[9,7.7,"Teldrassil"],[24.5,12.5,"Moonglade"],[29.4,19.6,"Winterspring"],[18.4,21.4,"Felwood"],[22.4,29.3,"Mount Hyjal"],[35,30.2,"Azshara"],[18.1,39.2,"Ashenvale"],[6.3,43.7,"Stonetalon"],[19.4,47.2,"The Barrens"],[13.2,62.8,"Mulgore"],[4.6,53.8,"Desolace"],[18.9,80.3,"Un'Goro"],[8.9,86.3,"Silithus"],[25.8,91.5,"Tanaris"],[90.6,11.3,"Quel'Thalas"],[62.9,19.9,"Tirisfal"],[78.7,40.1,"Arathi"],[82.9,47.2,"Wetlands"],[68.2,50.8,"Dun Morogh"],[85.9,54.6,"Loch Modan"],[72.4,70.3,"Elwynn"],[85.6,73.2,"Redridge"],[72.9,78,"Duskwood"],[73.6,84,"Stranglethorn"],[51.6,16.1,"Zephras|Isle"]]},
-  kalimdor:{p:{"Ragefire Chasm":[67.6,41.6],"Wailing Caverns":[42.5,52.7],"Blackfathom Deeps":[23.8,34.9],"Razorfen Kraul":[44.8,66.4],"Razorfen Downs":[60.5,70],"Zul'Farrak":[60.3,83.5],"Maraudon":[15.8,59.1],"Alcaz Island Prison":[71.6,62.6],"Dire Maul":[25.7,68.5],"Blackmaw Hold":[70.2,29.2],"Shaper's Terrace":[43.9,86.2]},z:[[21.9,7.8,"Teldrassil"],[58.7,12.7,"Moonglade"],[70.3,20,"Winterspring"],[44.1,21.7,"Felwood"],[53.6,29.9,"Mount Hyjal"],[83.4,30.7,"Azshara"],[43.5,39.9,"Ashenvale"],[15.5,44.5,"Stonetalon"],[46.4,48,"The Barrens"],[11.5,54.7,"Desolace"],[45.4,81.7,"Un'Goro"],[21.7,87.8,"Silithus"],[61.7,93.2,"Tanaris"]]},
-  ek:{p:{"Hall of Thanes":[45,55.2],"Ruins of Lordaeron":[21.7,22.3],"The Deadmines":[13.3,75.7],"Shadowfang Keep":[14,34.3],"The Stockade":[22.7,65.9],"Excavation Site: Wetlands":[46.5,42.8],"City of Dalaran":[32.4,32.1],"Gnomeregan":[23,54.1],"Scarlet Monastery":[34.4,16.5],"The Drowned City":[27.3,88.3],"Krol'Dok Stronghold":[77.9,61.6],"Uldaman":[62.4,57.7],"Sunken Temple":[66.8,79.5],"Blackrock Mountain":[49,67.4],"Stratholme":[65.3,17.3],"Scholomance":[50.4,23.9]},z:[[78.6,8.8,"Quel'Thalas"],[14.1,17.7,"Tirisfal"],[51,38,"Arathi"],[60.7,44.8,"Wetlands"],[25.8,49.5,"Dun Morogh"],[67.8,52.9,"Loch Modan"],[67.9,73,"Redridge"],[37.5,77.3,"Duskwood"],[40,83.6,"Stranglethorn"]]}};
+const DG_MAP={two:{p:{"Ragefire Chasm":[28.3,40.9],"Hall of Thanes":[76.1,56.4],"Ruins of Lordaeron":[66.1,24.4,"l"],"Wailing Caverns":[17.7,51.8,"l"],"The Deadmines":[62.8,77.5],"Shadowfang Keep":[62.8,36],"Blackfathom Deeps":[9.8,34.3,"r"],"The Stockade":[66.6,68.3,"l"],"Excavation Site: Wetlands":[76.8,45.2],"City of Dalaran":[70.7,33.9],"Razorfen Kraul":[18.7,65.2,"u"],"Gnomeregan":[66.7,55.3],"Scarlet Monastery":[71.6,18.8],"The Drowned City":[68.5,88.6],"Razorfen Downs":[25.3,68.8],"Krol'Dok Stronghold":[90.3,62.7],"Uldaman":[83.6,58.8],"Zul'Farrak":[25.2,82],"Maraudon":[5.1,58.1],"Alcaz Island Prison":[30,61.5,"r"],"Sunken Temple":[85.5,80],"Blackrock Mountain":[77.9,68.3],"Dire Maul":[10.6,67.3],"Blackmaw Hold":[29.4,28.7],"Shaper's Terrace":[16.7,84.6],"Stratholme":[84.8,19.5],"Scholomance":[78.4,25.9]},z:[[9,7.7,"Teldrassil"],[24.5,12.5,"Moonglade"],[29.4,19.6,"Winterspring"],[18.4,21.4,"Felwood"],[22.4,29.3,"Mount Hyjal"],[35,30.2,"Azshara"],[18.1,39.2,"Ashenvale"],[6.3,43.7,"Stonetalon"],[19.4,47.2,"The Barrens"],[13.2,62.8,"Mulgore"],[4.6,53.8,"Desolace"],[18.9,80.3,"Un'Goro"],[8.9,86.3,"Silithus"],[25.8,91.5,"Tanaris"],[90.6,11.3,"Quel'Thalas"],[62.9,19.9,"Tirisfal"],[78.7,40.1,"Arathi"],[82.9,47.2,"Wetlands"],[68.2,50.8,"Dun Morogh"],[85.9,54.6,"Loch Modan"],[72.4,70.3,"Elwynn"],[85.6,73.2,"Redridge"],[72.9,78,"Duskwood"],[73.6,84,"Stranglethorn"],[51.6,16.1,"Zephras|Isle"]]},
+  kalimdor:{p:{"Ragefire Chasm":[67.6,41.6],"Wailing Caverns":[42.5,52.7,"l"],"Blackfathom Deeps":[23.8,34.9,"r"],"Razorfen Kraul":[44.8,66.4],"Razorfen Downs":[60.5,70],"Zul'Farrak":[60.3,83.5],"Maraudon":[15.8,59.1,"r"],"Alcaz Island Prison":[71.6,62.6,"r"],"Dire Maul":[25.7,68.5],"Blackmaw Hold":[70.2,29.2],"Shaper's Terrace":[43.9,86.2]},z:[[21.9,10.6,"Teldrassil"],[58.7,12.7,"Moonglade"],[70.3,20,"Winterspring"],[44.1,21.7,"Felwood"],[53.6,29.9,"Mount Hyjal"],[83.4,30.7,"Azshara"],[43.5,39.9,"Ashenvale"],[15.5,44.5,"Stonetalon"],[46.4,48,"The Barrens"],[11.5,54.7,"Desolace"],[45.4,81.7,"Un'Goro"],[21.7,87.8,"Silithus"],[61.7,93.2,"Tanaris"]]},
+  ek:{p:{"Hall of Thanes":[45,55.2,"u"],"Ruins of Lordaeron":[21.7,22.3],"The Deadmines":[13.3,75.7,"r"],"Shadowfang Keep":[14,34.3],"The Stockade":[22.7,65.9,"r"],"Excavation Site: Wetlands":[46.5,42.8,"u"],"City of Dalaran":[32.4,32.1],"Gnomeregan":[23,54.1],"Scarlet Monastery":[34.4,16.5,"r"],"The Drowned City":[27.3,88.3,"l"],"Krol'Dok Stronghold":[77.9,61.6],"Uldaman":[62.4,57.7],"Sunken Temple":[66.8,79.5],"Blackrock Mountain":[49,67.4],"Stratholme":[65.3,17.3],"Scholomance":[50.4,23.9]},z:[[78.6,8.8,"Quel'Thalas"],[14.1,17.7,"Tirisfal"],[51,38,"Arathi"],[60.7,44.8,"Wetlands"],[25.8,49.5,"Dun Morogh"],[67.8,52.9,"Loch Modan"],[67.9,73,"Redridge"],[37.5,77.3,"Duskwood"],[40,83.6,"Stranglethorn"]]}};
 const dgWide=matchMedia("(min-width:1010px)"),dgSide=matchMedia("(min-width:1280px)");for(const q of[dgWide,dgSide])q.addEventListener("change",()=>{if(typeof schedule==="function")schedule()});
 // Map or List. The choice is kept on this device; opening one dungeon from the map or a search shows the list just for now (dgIn).
 const dgTabs=cur=>{const t=seg("Show dungeons as",[["map","Map"],["list","List"]],cur,k=>setUi({dgIn:false,dgView:k==="list"?"list":""},true));return t};
@@ -6948,8 +6959,8 @@ function dungeonMap(){const wide=dgWide.matches,side=dgSide.matches,my=me(),plac
   const label=n=>n.replace(/^(Excavation Site): .*/,"$1"),note=n=>{const r=rangeOf((DUNGEONS.find(d=>d[0]===n)||[])[1]),c=beenCount(n);
     return done.has(n)?["\u2713 Stamped",1]:DG_ALLIANCE.includes(n)?["Alliance",0]:my&&r&&lv>=r[0]&&lv<=r[1]?["You need this",1]:[c?c+(c===1?" guildie done":" guildies done"):"Nobody yet",0]};
   const at=([x,y])=>`left:${x}%;top:${y}%`;
-  const pin=p=>M.p[p.e]?h("button",{type:"button",class:"wm-p",style:at(M.p[p.e]),"aria-pressed":String(p===pick),"aria-label":`${label(p.e)}, levels ${p.lo} to ${p.hi}`+(p.l.length>1?`, ${p.l.length} parts`:""),onclick:()=>setUi({dgPin:p===pick&&!side?null:p.e})},
-    h("i",{style:`--a:url("${dgArt(p.l[0],1)}")`}),p.l.length>1?h("u",{},String(p.l.length)):null,h("b",{},label(p.e)),h("small",{},p.lo+"\u2013"+p.hi)):null;
+  const pin=p=>M.p[p.e]?h("button",{type:"button",class:"wm-p"+(M.p[p.e][2]?" s-"+M.p[p.e][2]:""),style:at(M.p[p.e]),"aria-pressed":String(p===pick),"aria-label":`${label(p.e)}, levels ${p.lo} to ${p.hi}`+(p.l.length>1?`, ${p.l.length} parts`:""),onclick:()=>setUi({dgPin:p===pick&&!side?null:p.e})},
+    h("i",{style:`--a:url("${dgArt(p.l[0],1)}")`}),p.l.length>1?h("u",{},String(p.l.length)):null,h("span",{class:"wm-t"},h("b",{},label(p.e)),h("small",{},p.lo+"\u2013"+p.hi))):null;
   const card=pick&&M.p[pick.e]?h("section",{class:"wm-k","aria-label":label(pick.e),style:`--a:url("${dgArt(pick.l[0],1)}")`},h("div",{class:"wm-k-pic"}),h("button",{type:"button",class:"wm-x","aria-label":"Close",hidden:whole||null,onclick:()=>setUi({dgPin:null})},"\u2715"),
     h("div",{class:"wm-k-in"},h("h2",{},label(pick.e)),h("p",{},`Levels ${pick.lo}\u2013${pick.hi}`),
       pick.l.length>1?h("ul",{},pick.l.map(n=>{const[t,y]=note(n);return h("li",{},h("button",{type:"button",onclick:()=>openDungeon(n)},h("b",{},n.replace(/^.*: /,"")),h("span",{class:y?"yes":""},t),h("i",{"aria-hidden":"true"},"\u203a")))}))
@@ -9834,6 +9845,7 @@ function trophyCard(m){if(m.isAlt)return null;const l=trophiesOf(m);if(!l.length
   // One button under the case opens and closes them, so Show less is always at the end of what it hides.
   const more=h("div",{class:"tro-rest",id:"tro-rest"},rest.length?list(rest," now"):null,was.length?[h("p",{class:"tro-was-h"},"Titles held before"),h("div",{class:"tro-was"},list(was,""))]:null);
   const btn=h("button",{type:"button",class:"tro-more","aria-controls":"tro-rest",onclick:()=>{set(more.hidden);if(more.hidden)btn.closest(".tro-card").scrollIntoView({block:"nearest"})}});
+  if(!top.length)return h("section",{class:"card tro-card","aria-labelledby":"tro-h"},h("h2",{id:"tro-h"},"Trophies"),h("div",{class:"tro-case","data-m":m.id},h("div",{class:"tro-felt tro-only"},more)));// only titles held before: show them, with nothing to open
   const set=on=>{S.ui.troWas=on;more.hidden=!on;btn.setAttribute("aria-expanded",String(on));btn.textContent=on?"Show less":"Show all"};set(!!S.ui.troWas);
   return h("section",{class:"card tro-card","aria-labelledby":"tro-h"},h("div",{class:"spread"},h("h2",{id:"tro-h"},"Trophies"),h("span",{class:"small ter"},String(now.length))),
     h("div",{class:"tro-case","data-m":m.id},h("div",{class:"tro-felt"},top.length?list(top," now"):null,
