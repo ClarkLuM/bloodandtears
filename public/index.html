@@ -3840,30 +3840,33 @@ main:has(>.wm)>.note{margin:1rem}
 /* While you were away: news in the Roster's corner. Dark in both themes, like the other picture cards. */
 .aw-lk.aw-lk{font-size:var(--fs-caption);min-height:2rem;color:var(--sec)}
 .hub:has(.aw-lk){grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1rem}
-.aws{position:fixed;z-index:39;right:calc(1.75rem + env(safe-area-inset-right,0px));bottom:calc(1.75rem + env(safe-area-inset-bottom,0px));width:25rem;display:grid;gap:.5rem;color:#f4e9dc;transition:opacity .18s,transform .18s var(--ease-out)}
+.aws{position:fixed;z-index:39;right:calc(1.75rem + env(safe-area-inset-right,0px));bottom:calc(1.75rem + env(safe-area-inset-bottom,0px));width:20rem;max-width:calc(100vw - 1.75rem);display:grid;gap:.25rem;color:#f4e9dc;transition:opacity .18s,transform .18s var(--ease-out)}
 .aws.out{opacity:0;transform:translateX(1.5rem);pointer-events:none}
 .aws>*{animation:aws-in .45s calc(var(--i,0)*90ms) cubic-bezier(.23,1,.32,1) both}@keyframes aws-in{from{opacity:0;transform:translateX(calc(100% + 2rem))}}
-.aws-h,.aws-m{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.4375rem .5rem .4375rem .875rem;border:1px solid #d4a65c;border-radius:4px;background:#1a100d;box-shadow:0 8px 24px rgb(0 0 0/.6)}
-.aws-h h2{margin:0;font:400 1.125rem/1.25 var(--display);color:#ffe2ac}.aws-h .btn.btn{background:#2a1b15;color:#f4e9dc;border-color:#6b5230}
-.aws-m{border-color:#8a6534}.aws-m a{color:#fff;font-weight:600;font-size:var(--fs-body-sm);line-height:1.3;text-decoration:none;padding:.375rem 0}.aws-m .aw-lk.aw-lk{flex:none;color:#cdbcae}
-.aws-r{position:relative;display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;align-items:center;gap:.75rem;height:4.5rem;padding-right:.875rem;overflow:hidden;color:#fff;text-decoration:none;border:1px solid #8a6534;border-left:4px solid var(--cc);border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 38%,#1a100d),#1a100d 62%);box-shadow:0 8px 24px rgb(0 0 0/.6)}
+.aws-h,.aws-m{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:0 0 0 .75rem;border:1px solid #6b5230;border-radius:4px;background:#1a100d;box-shadow:0 4px 14px rgb(0 0 0/.45)}
+.aws-h h2{margin:0;font:400 1rem/1.25 var(--display);color:#ffe2ac}
+.aws-m{padding-right:.375rem}.aws-m a{color:#fff;font-weight:600;font-size:var(--fs-caption);line-height:1.3;text-decoration:none;padding:.375rem 0}.aws-m .aw-lk.aw-lk{flex:none;color:#cdbcae}
+.aws-r{position:relative;display:grid;grid-template-columns:3.25rem minmax(0,1fr) auto;align-items:center;gap:.625rem;height:3.25rem;padding-right:.625rem;overflow:hidden;color:#fff;text-decoration:none;border:1px solid #6b5230;border-left:3px solid var(--cc);border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 30%,#1a100d),#1a100d 50%);box-shadow:0 4px 14px rgb(0 0 0/.45)}
 .aws-f{align-self:stretch;overflow:hidden}.aws-f img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
-.aws-b{display:grid;gap:.125rem}.aws-b b{font:400 1.0625rem/1.2 var(--display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.aws-b span{font-size:var(--fs-caption);line-height:1.3;color:#dccdbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.aw-coin{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;font:400 1.125rem/1 var(--display);color:#ffe2ac;background:radial-gradient(circle at 35% 25%,#5a3d22,#22140d 70%);border:2px solid #d9a35c;box-shadow:inset 0 0 0 2px #22140d,inset 0 0 0 3px #8a6534}
-.aw-ic{display:block;width:2.5rem;height:2.5rem;border:2px solid #a335ee;border-radius:4px;overflow:hidden}.aw-ic.q5{border-color:#ff8000}.aw-ic img{display:block;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
-@media (hover:hover) and (pointer:fine){.aws-r:hover,.aws-o:hover{border-color:#e6bc77}}
-.aws :is(a,button):focus-visible{outline:2px solid #ffc98a;outline-offset:2px}
-.aws-p{display:none}
-/* Phones, and a phone on its side: one slim bar until it's tapped. */
+.aws-b{display:grid}.aws-b b{font:400 .9375rem/1.25 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.aws-b span{font-size:var(--fs-caption);line-height:1.3;color:#dccdbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-coin{display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;font:400 .875rem/1 var(--display);color:#ffe2ac;background:#22140d;border:1px solid #d9a35c}
+.aw-ic{display:block;width:2rem;height:2rem;border:1px solid #a335ee;border-radius:4px;overflow:hidden}.aw-ic.q5{border-color:#ff8000}.aw-ic img{display:block;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
+@media (hover:hover) and (pointer:fine){.aws-r:hover,.aws-p:has(.aws-o:hover){border-color:#e6bc77}}
+.aws :is(a,button):focus-visible{outline:2px solid #ffc98a;outline-offset:-2px}
+/* A small button until it's clicked, then the stack (31 Dec 2026: the open stack was too much to land on). */
+.aws:not(.open){width:max-content;max-width:calc(100vw - 1.75rem)}.aws:not(.open)>:not(.aws-p),.aws.open>.aws-p{display:none}
+.aws-p{display:flex;align-items:center;border:1px solid #8a6534;border-radius:4px;background:#1a100d;box-shadow:0 4px 14px rgb(0 0 0/.45)}
+.aws-o{display:flex;align-items:center;gap:.625rem;min-height:2.75rem;padding:0 .25rem 0 .625rem;border:0;background:none;color:#f4e9dc;font:600 var(--fs-body-sm)/1.3 var(--body);cursor:pointer}
+.aws-fs{display:flex;flex:none}.aws-fs .aws-f{width:1.875rem;height:1.875rem;margin-left:-.5rem;border:2px solid var(--cc);border-radius:50%;background:color-mix(in srgb,var(--cc) 38%,#1a100d)}.aws-fs .aws-f:first-child{margin-left:0}.aws-fs img{transform:scale(1.35);transform-origin:50% 25%;filter:brightness(1.3)}
+.aws-x{display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;background:none;color:#cdbcae;cursor:pointer}
+.aws.open>*{animation-duration:.25s;animation-delay:calc(var(--i,0)*30ms)}
+/* Phones, and a phone on its side. */
 @media (max-width:640px),(max-height:560px){
-  .aws{width:min(25rem,calc(100vw - 1.75rem));right:calc(.875rem + env(safe-area-inset-right,0px));bottom:calc(.875rem + env(safe-area-inset-bottom,0px));gap:.375rem;max-height:calc(100dvh - 1.75rem);overflow:auto}
-  .aws:not(.open)>:not(.aws-p),.aws.open>.aws-p{display:none}
-  .aws-p{position:relative;display:block}
-  .aws-o{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;align-items:center;gap:.625rem;width:100%;height:3.25rem;padding:0 3rem 0 0;overflow:hidden;text-align:left;color:#fff;border:1px solid #d4a65c;border-radius:4px;background:#1a100d;box-shadow:0 6px 20px rgb(0 0 0/.55);cursor:pointer}
-  .aws-o .aws-f{background:color-mix(in srgb,var(--cc) 38%,#1a100d)}.aws-o .aws-b{gap:0}.aws-o small{font:600 .6875rem/1.2 var(--body);color:#e8bc77}.aws-o b{font-size:.9375rem;white-space:nowrap;display:block;text-overflow:ellipsis}.aws-n{font:600 var(--fs-caption)/1 var(--body);color:#dccdbf}
-  .aws-x{position:absolute;right:0;top:0;width:3rem;height:3.25rem;display:grid;place-items:center;border:0;background:none;color:#dccdbf;cursor:pointer}
-  .aws-r{height:3.75rem;grid-template-columns:3.75rem minmax(0,1fr) auto}.aws-b b{font-size:1rem}.aws.open>*{animation-duration:.25s;animation-delay:calc(var(--i,0)*30ms)}.aws-h .btn.btn{min-height:2.5rem}.aws-m .aw-lk.aw-lk{min-height:2.75rem}}
-@media (max-width:640px){.aws{width:auto;left:calc(.875rem + env(safe-area-inset-left,0px));bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 6rem)}}
+  .aws{right:calc(.875rem + env(safe-area-inset-right,0px));bottom:calc(.875rem + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 1.75rem);overflow:auto}
+  .aws-m .aw-lk.aw-lk{min-height:2.75rem}}
+@media (max-width:640px){.aws{bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));max-height:calc(100dvh - 6rem)}}
+/* The back to top button waits above the small one, and steps aside for the open stack. */
+body:has(.aws) .to-top{bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}body:has(.aws.open) .to-top{visibility:hidden}@media (max-width:640px){body:has(.aws) .to-top{bottom:calc(8.5rem + env(safe-area-inset-bottom,0px))}}
 /* 3. Character pages on wide screens: the whole guild down the right-hand side. It stays put while the page scrolls, and scrolls by itself. */
 .gb{display:none}
 @media (min-width:1400px) and (min-height:500px){
@@ -4380,7 +4383,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-31","While you were away","Been gone a while? The biggest news you missed slides into the corner of the Roster: new level 60s, first raid kills and epics. Press Don\u2019t show these to turn it off.","#roster"],
+  ["2026-12-31","While you were away","Been gone a while? A small button in the corner of the Roster opens the biggest news you missed: new level 60s, first raid kills and epics. Press Don\u2019t show these inside it to turn it off.","#roster"],
   ["2026-12-31","Recipes in the right place","Recipes shared by other guildies' Scribes now sit under the right profession. Search for one under Who Can Make It on Professions to see who knows it.","#professions"],
   ["2026-12-29","Everything in its place","Raid Logs moved to the Raids page. Records has links to Professions and Guild History at the top. Character pages lead with gear, talents, professions and raids, with the passport, trophies, story and Spellbook together below.","#raids/logs"],
   ["2026-12-29","A tidier site","Records and character pages are shorter and calmer, the raid calendar fills the page, and the Spellbook is a small closed book until you open it.","#records"],
@@ -5925,6 +5928,8 @@ function awayNews(since){const out=[],has=m=>m&&!isMine(m)&&!!charPic(m,"render"
   const first=l.filter(x=>{const n=(kinds.get(kind(x))||0)+1;kinds.set(kind(x),n);return n<3});
   return[...first,...l.filter(x=>!first.includes(x))].slice(0,3)}
 const awDay=t=>new Date(t).toLocaleDateString("en-AU",Date.now()-t<6*864e5?{weekday:"long"}:{weekday:"long",day:"numeric",month:"long"});
+// "today", "since Monday" or "since 14 December"
+const awFrom=t=>new Date(t).toDateString()===new Date().toDateString()?"today":"since "+new Date(t).toLocaleDateString("en-AU",Date.now()-t<6*864e5?{weekday:"long"}:{day:"numeric",month:"long"});
 // "35 dings, 5 epics and 50 blues"
 const awCounts=since=>{const s=sinceLast(since),l=s?s.items.filter(x=>/^(ding|epic|blue)/.test(x[1])).map(([n,w])=>fmtN(n)+" "+w.replace(" found","")):[];return l.length>1?l.slice(0,-1).join(", ")+" and "+l[l.length-1]:l[0]||""};
 const awLink=(t,fn)=>h("button",{type:"button",class:"linkish aw-lk",onclick:fn},t);
@@ -5933,13 +5938,13 @@ function awayStack(page){const old=document.querySelector(".aws:not(.out)");
   if(page!=="roster"){if(old){if(!AW.keep)AW.shut=true;old.remove()}return}
   AW.keep=false;if(old||cheering||document.hidden)return;const since=awSince(),news=awRows();if(!news.length)return;
   AW.news=news;AW.more=AW.more||awCounts(since);AW.at=Date.now();awSave();
-  const face=x=>{const pic=rowFig(x.m)||charPic(x.m,"avatar");return pic?h("img",{src:pic,alt:"",referrerpolicy:"no-referrer"}):null},cc=x=>`--cc:${CLASSES[x.m.cls]||"#bfaea9"}`,n=news.length-1;
+  const face=x=>{const pic=rowFig(x.m)||charPic(x.m,"avatar");return pic?h("img",{src:pic,alt:"",referrerpolicy:"no-referrer"}):null},cc=x=>`--cc:${CLASSES[x.m.cls]||"#bfaea9"}`;
   const big=im=>{const up=()=>{if(/\/small\//.test(im.src))im.src=im.src.replace("/small/","/large/")};im.addEventListener("load",up);up();return im};
   const close=()=>h("button",{class:"aws-x",type:"button","aria-label":"Close",onclick:()=>awShut()},ic("close"));
   const el=h("section",{class:"aws"+(AW.open?" open":""),"aria-label":"While you were away",onkeydown:e=>{if(e.key==="Escape")awShut()}},
     h("div",{class:"aws-p"},h("button",{type:"button",class:"aws-o","aria-expanded":"false",onclick:()=>{AW.open=true;el.classList.add("open");el.querySelector(".aws-h button").focus({preventScroll:true})}},
-      h("span",{class:"aws-f",style:cc(news[0])},face(news[0])),h("span",{class:"aws-b"},h("small",{},"While you were away"),h("b",{},news[0].title)),n?h("span",{class:"aws-n"},"+"+n+" more"):null),close()),
-    h("div",{class:"aws-h"},h("h2",{},"While you were away"),h("button",{class:"btn sm",type:"button",onclick:()=>awShut()},"Close all")),
+      h("span",{class:"aws-fs","aria-hidden":"true"},news.map(x=>h("span",{class:"aws-f",style:cc(x)},face(x)))),h("span",{},news.length+" new "+awFrom(since))),close()),
+    h("div",{class:"aws-h"},h("h2",{},"While you were away"),close()),
     news.map((x,i)=>h("a",{class:"aws-r",href:x.kill?"#raids":`#char/${x.m.isAlt?"alts":"members"}/${x.m.id}`,style:cc(x)+";--i:"+(i+1),onclick:()=>{AW.keep=true}},
       h("span",{class:"aws-f"},face(x)),h("span",{class:"aws-b"},h("b",{},x.title),h("span",{},x.sub)),
       x.coin?h("span",{class:"aw-coin","aria-hidden":"true"},x.coin):x.item?h("span",{class:"aw-ic"+(x.q>=5?" q5":""),"aria-hidden":"true"},big(itemIcon(x.item))):h("span",{}))),
