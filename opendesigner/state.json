@@ -569,11 +569,11 @@
     "dark:color.text.tertiary": {
       "colorSpace": "srgb",
       "components": [
-        0.651,
-        0.5804,
-        0.5569
+        0.702,
+        0.6314,
+        0.6078
       ],
-      "hex": "#a6948e"
+      "hex": "#b3a19b"
     },
     "light:color.text.tertiary": {
       "colorSpace": "srgb",

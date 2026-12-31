@@ -127,7 +127,7 @@ window.btFirst=(async()=>{try{
 /* The site's scale. Type, corners and timing come from here: use these, not raw numbers, in anything new.
    The colours above come from ds-tokens.css; these sit alongside them. See them all on #style. */
 :root{
-  --fs-micro:.75rem;--fs-eyebrow:.75rem;--fs-caption:.75rem;--fs-small:.8125rem;--fs-body-sm:.875rem;--fs-body:1rem;--fs-lead:1.0625rem;
+  --fs-micro:.75rem;--fs-eyebrow:.75rem;--fs-caption:.8125rem;--fs-small:.8125rem;--fs-body-sm:.875rem;--fs-body:1rem;--fs-lead:1.0625rem;
   --fs-h4:1.25rem;--fs-h3:1.375rem;--fs-h2:1.5rem;--fs-h1:1.75rem;--fs-display-s:2rem;--fs-display-m:2.5rem;--fs-display-l:3rem;--fs-display-xl:4rem;
   --r-xs:2px;--r-sm:4px;--r-md:6px;--r-lg:8px;--r-xl:10px;--r-2xl:12px;--r-3xl:16px;--r-4xl:22px;--r-pill:999px;
   --dur-1:100ms;--dur-2:150ms;--dur-3:200ms;--dur-4:260ms;--dur-5:400ms;--dur-6:500ms;
@@ -137,7 +137,7 @@ window.btFirst=(async()=>{try{
 /* The game frame: the gear panel, stats, talent tree, item tooltips and loot cards look like the game's own UI, so they
    stay dark in both themes. Their colours live here, with the game's item-quality colours (bright, for dark frames). */
 :root{
-  --frame-sunken:#0f0a09;--frame-bg:#161010;--frame-overlay:#281e1d;--frame-subtle:#312625;--frame-line:#3c2f2e;--frame-line-strong:#4a3a39;--frame-text-4:#8b7b79;--frame-text:#efe6e2;--frame-text-2:#bfaea9;--frame-text-3:#a6948e;--frame-gold:#e6bc77;--wow-q0:#9d9d9d;--wow-q2:#1eff00;--wow-q3:#0070dd;--wow-q3-bright:#3b9cff;--wow-q4:#a335ee;--wow-q4-bright:#b968f5;--wow-q5:#ff8000;--wow-q6:#e6cc80
+  --frame-sunken:#0f0a09;--frame-bg:#161010;--frame-overlay:#281e1d;--frame-subtle:#312625;--frame-line:#3c2f2e;--frame-line-strong:#4a3a39;--frame-text-4:#8b7b79;--frame-text:#efe6e2;--frame-text-2:#bfaea9;--frame-text-3:#b3a19b;--frame-gold:#e6bc77;--wow-q0:#9d9d9d;--wow-q2:#1eff00;--wow-q3:#0070dd;--wow-q3-bright:#3b9cff;--wow-q4:#a335ee;--wow-q4-bright:#b968f5;--wow-q5:#ff8000;--wow-q6:#e6cc80
 }
 
 /* Component colours: fixed art (the passport and spellbook paper, medals, map ink) that stays the
@@ -1104,6 +1104,7 @@ h2.rr-eyebrow{font-family:var(--body);line-height:1rem;margin:0}
   opacity:0;visibility:hidden;transform:translateY(.5rem);transition:opacity var(--dur-3) var(--ease-out),transform var(--dur-3) var(--ease-out),visibility 0s var(--dur-3),color var(--dur-2) ease,border-color var(--dur-2) ease}
 .to-top.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .to-top:active{transform:scale(.94)}
+@media (max-width:1000px){.to-top.rest{opacity:0;visibility:hidden;transform:translateY(.5rem)}}
 .to-top svg{width:1.125rem;height:1.125rem}
 @media (hover:hover) and (pointer:fine){.to-top:hover{color:var(--text);border-color:color-mix(in srgb,var(--gilt) 55%,var(--sep))}}
 @media (prefers-reduced-motion:reduce){.to-top{transform:none}}
@@ -2265,7 +2266,7 @@ main .rl-col>section.totals .total:first-child{border-left:0;padding-left:0}
 .gn-f{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 2rem}.gn-f li{display:grid;grid-template-columns:4.25rem minmax(0,1fr);gap:.75rem;align-items:center;padding:.5rem 0;border-top:1px solid var(--sep)}.gn-f b{font:400 1.375rem/1.2 var(--display);color:var(--accent-text);white-space:nowrap}.gn-f span{font-size:var(--fs-body-sm);color:var(--sec)}
 @media (max-width:760px){.gn-top{grid-template-columns:1fr 1fr;row-gap:.75rem}.gn-top>div:nth-child(3){border:0;padding-left:0}.gn-cols,.gn-f{grid-template-columns:minmax(0,1fr)}}
 .og{gap:.75rem}.og-pic{position:relative;display:block;width:100%;padding:0;border:0;border-radius:var(--r-sm);overflow:hidden;background:var(--subtle);cursor:pointer;aspect-ratio:3/2;color:var(--sec);font:inherit}.og-pic img{display:block;width:100%;height:100%;object-fit:cover;transition:transform var(--dur-2) ease-out}.og-wait{display:grid;place-items:center;height:100%}
-.og-tag{position:absolute;right:.5rem;bottom:.5rem;padding:.1875rem .625rem;border-radius:var(--r-pill);background:rgb(15 8 7/.8);color:#f3e7c8;font-size:var(--fs-caption);font-weight:600}.og-pic:has(.og-wait) .og-tag{display:none}
+.og-tag{position:absolute;right:.5rem;bottom:.5rem;padding:.1875rem .625rem;border-radius:var(--r-pill);background:rgb(15 8 7/.8);color:#f3e7c8;font-size:var(--fs-caption);font-weight:600}
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){.og-pic:hover img{transform:scale(1.03)}}.og-pic:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .og-txt{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;min-width:0}.og-k{font-size:var(--fs-caption);color:var(--ter)}.og-f{margin:0;font-size:var(--fs-body-sm);color:var(--sec);line-height:1.4}.og-f>b{font:400 1.25rem/1.2 var(--display);color:var(--accent-text)}.og-go{margin-top:.5rem}
 .og{display:grid;grid-template-columns:min(50%,24rem) minmax(0,1fr);gap:.75rem 1rem;align-items:center}.og h2{grid-column:1/-1}.og-pic{max-width:24rem}
@@ -2657,7 +2658,7 @@ main:not(.ch-page) .card:not(.dg-list):not(.pt):not(.spot-big)::before{content:"
 .sj-n{flex:none;width:2rem;height:2rem;border:1px solid var(--gilt);border-radius:50%;display:grid;place-items:center;font:400 1.0625rem/1 var(--display,var(--body));color:var(--text)}
 .sj-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:.625rem}.sj-b h2{margin:0;line-height:2rem}.sj-b p{margin:0;max-width:36rem}
 @media (max-width:640px){.sj-step{gap:.75rem}}
-.foot-links{display:flex;gap:1.25rem;flex-wrap:wrap}
+.foot-links{display:flex;gap:0 1.25rem;flex-wrap:wrap}@media (max-width:640px){.foot-links{column-gap:.8125rem}}
 .fb-card{position:fixed;z-index:19;right:calc(1rem + env(safe-area-inset-right,0px));bottom:calc(1rem + env(safe-area-inset-bottom,0px));width:min(26rem,calc(100vw - 2rem));
   display:flex;flex-direction:column;gap:.625rem;padding:1.125rem 1.25rem 1.25rem;background:linear-gradient(180deg,#1f1710,#130e0a);color:#efe4d2;
   border:3px solid var(--gilt-deep);border-radius:var(--r-sm);box-shadow:inset 0 0 0 1px #000,inset 0 0 0 2px color-mix(in srgb,var(--gilt) 55%,transparent),0 0 0 1px #000,0 12px 32px rgb(0 0 0/.5);
@@ -3708,7 +3709,8 @@ main :is(.rp-t,.rr-c,.pfc,.rs-raid-c,.mrn-r,.dg-grid>.dg-item.has-art:not(.open)
 .rn-page .rn-cast.lu .rn-cast-n{z-index:2;height:calc(var(--nm) - .5rem);justify-content:flex-start;padding:0 .125rem;font-size:var(--fs-body-sm);line-height:1.2}
 .rn-page .rn-cast.lu.many{--nm:.75rem}.rn-page .rn-cast.many .rn-cast-n{display:none}.many+.bp-more{line-height:1.5}
 .rn-few .rn-cast.lu.lu{--nm:4rem}.rn-few .rn-cast.lu.many{--nm:.75rem}.rn-few .rn-cast.lu .rn-cast-n{height:calc(var(--nm) - .5rem)}.rn-few:has(.lu) .rn-hero{align-items:center}
-@media (max-width:900px){.bp .rn-hero{display:block;padding-bottom:0}.bp .rn-cast.rn-cast{--fh:17rem}.bp-lab{margin-top:1.25rem}.bp-p{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.skel .bp .rn-hero{min-height:27rem}
+@media (max-width:900px){.skel .bp .rn-hero{min-height:50.6rem}.bp .rn-hero{display:block;padding-bottom:0}.bp .rn-cast.rn-cast{--fh:17rem}.bp-lab{margin-top:1.25rem}.bp-p{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:640px){.bp>section{margin-top:2rem}
   .bp-figs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:1rem;border-block:1px solid var(--ln);padding:.75rem 0}.bp-figs li{text-align:center}.bp-figs li+li{border-left:1px solid var(--ln)}.bp-figs b{font-size:1.875rem}
   .bp .rn-cast.rn-cast{--fh:15.5rem;flex-wrap:wrap;gap:.25rem 0;margin:.25rem 0 0;padding:0}.bp .rn-cast li{flex:0 0 33.33%;height:calc(var(--fh)*.64 + 2.25rem)}.bp .rn-cast img{bottom:calc(2.25rem - var(--fh)*.17)}.bp .rn-cast .rn-cast-n{font-size:.8125rem;line-height:1.2;min-height:2rem}
@@ -3973,6 +3975,9 @@ window.btDgList=()=>{try{return JSON.parse(localStorage.getItem("lg-ui")||"{}").
 // picture to keep in view on a computer and on a phone.
 window.btLiving={"Barrow Deeps":["barrow","60% 40%","56% 40%"],"Onyxia's Lair":["onyxia","60% 0%","62% 0%"],"Hyjal Summit":["hyjal","62% 25%","64% 25%"]};
 window.btLivingStyle=([k,pos,sm])=>`--art:url(art/living/${k}.webp);--art-sm:url(art/living/${k}-sm.webp);--pos:${pos};--pos-sm:${sm}`;
+window.btBosses={"Barrow Deeps":["Chillhowl","Elder Tangleclaw","Khalith the Dreadspinner","Well of Sorrow","Amethrax","Del'lynar Songwood","Ravus and Darlissa","Sonya Darkhallow","Umbrinoth"],
+  "Hyjal Summit":["Bandalar, Summit Guardian","Old Gloomlurker","Gharalis the Abyssal","Kathris the Haunted","Ancient of Decay","Time-Lost Battalion","Sylvestris Dusksong","Anara Chillwind","Elder Minderel","Tracker Stillwind","Council of Thorns","Nythus the Dreambound","The Wild King"],
+  "Onyxia's Lair":["Onyxia"]};
 // The raids coming up ([start in seconds, raid]), so that picture can load before the guild does. Filled in when the site
 // goes live (tools/thumbs/raids.mjs); a device that's been to Raids since then remembers its own newer list (raidOpening).
 window.btNext=[];
@@ -3983,19 +3988,24 @@ window.btNext=[];
   // A raid night's address says which raid it was. The rest of the raid pages find out in a moment (viewRaidFirst): the Raids page
   // keeps the next raid's picture its full size until then, so the rows below don't get pushed down when it comes.
   const night=k==="raids"&&sub==="day"&&{onyxiaslair:["onyxia","Onyxia's Lair"],barrowdeeps:["barrow","Barrow Deeps"],hyjalsummit:["hyjal","Hyjal Summit"]}[(id||"").split("-").pop()];
+  // A boss page's address is only the boss's name, so the first screen knows which raid each one is in. A boss missing here still works.
+  const zk=z=>z.toLowerCase().replace(/^the\s+/,"").replace(/[^a-z]/g,""),boss=k==="raids"&&sub==="boss"&&Object.entries(btBosses).map(([z,l])=>[z,l.find(b=>zk(b)===id)]).find(x=>x[1]);
   let next=null;if(k==="raids"&&!sub){const soon=l=>Array.isArray(l)&&l.filter(x=>x&&x[0]*1000>Date.now()-3*36e5).sort((a,b)=>a[0]-b[0])[0];let kept;try{kept=JSON.parse(localStorage.getItem("bt-next")||"null")}catch(e){}
     next=btLiving[(soon(kept)||soon(btNext)||[])[1]]}
   if(night)old.outerHTML='<div class="rn-page"><section class="card rn-card"><div class="rn-hero" style="--art:url(art/dungeons/'+night[0]+'.webp)"><div class="rn-hero-in"><span class="btn ghost sm cal-back">‹ Back to raids</span><h1>'+night[1]+'</h1><p class="rn-when sk-say">Gathering the guild…</p><p class="small" style="margin:0">&nbsp;</p></div></div></section></div>';
+  else if(boss)old.outerHTML='<div class="rn-page bp"><div class="rn-hero" style="--art:url(art/dungeons/'+btLiving[boss[0]][0]+'.webp)"><div class="rn-hero-in"><span class="btn ghost sm cal-back">‹ Back to raids</span><span class="rr-eyebrow">'+boss[0]+'</span><h1>'+boss[1]+'</h1><p class="rn-when sk-say">Gathering the guild…</p></div></div></div>';
   else if(k==="raids"&&!sub)old.outerHTML='<div class="page-head rx" style="'+(next?btLivingStyle(next):"--art:none")+'"><div class="rx-pic"></div><h1><img src="logo.svg" alt="" width="32" height="32">Raids</h1><section class="rx-next"><p class="sk-say">Gathering the guild…</p></section></div>';
   else if(k==="lfg"&&!sub&&!btDgList()){old.outerHTML='<section class="wm"><div class="wm-l"><h1>Dungeons</h1>'+say+'</div><div class="wm-w two"><img src="art/maps/world.webp?v=2" alt=""></div></section>';a.querySelector(".sk-rows").style.display="none"}
   else if(hd&&!(k==="raids"&&sub==="rh")&&!(k==="lfg"&&sub))old.outerHTML='<div class="page-head ph-logo ph-art" style="--art:url(art/dungeons/'+hd[0]+'.webp)"><div class="ph-id"><img class="ph-mark" src="logo.svg" alt="" width="56" height="56"><div>'+(k==="professions"?'<span class="ph-back">‹ Records</span>':"")+'<h1>'+hd[1]+'</h1><p class="sub">'+hd[2]+'</p></div></div></div>'+say;
   else if(k==="raids"||k==="char"||k==="lfg"){if(k!=="char")a.querySelector(".sk-rows").style.visibility="hidden";a.classList.add("other");old.querySelector("h1").textContent=k==="raids"?"Raids":k==="lfg"?"Dungeons":""}
+  if(k==="records"&&matchMedia("(max-width:760px)").matches){const l=document.createElement("link");l.rel="preload";l.as="image";l.href="art/halls/race-orc-sm.webp";document.head.append(l)}
   if(k==="char"){a.classList.add("ch-wait");const l=document.createElement("link");l.rel="preconnect";l.href="https://render.worldofwarcraft.com";document.head.append(l);
     // On a phone the small copy of their armory picture comes from this site, so it doesn't have to wait for anything else.
     if((sub==="members"||sub==="alts")&&matchMedia("(max-width:640px)").matches){window.btThumbs=fetch("thumbs/index.json").then(r=>r.ok?r.json():{}).catch(()=>({}));
       btThumbs.then(d=>{const t=d&&d[sub+"/"+id],m=a.querySelector("main");if(!t||!/^[\w-]+\.webp$/.test(t.f||"")||!a.classList.contains("skel")||a.querySelector(".ch-bleed"))return;
         const b=document.createElement("div");b.className="ch-bleed me";b.append(document.createElement("b"));const bg=/^(dungeons|halls)\/[a-z-]+$/.test(t.b||"")?t.b+(t.b[0]==="h"?"-sm":""):"";b.style.setProperty("--bl-bg",bg?"url(art/"+bg+".webp)":"none");b.style.setProperty("--bl-sm",'url("thumbs/'+t.f+"?v="+Math.floor((Date.parse(t.u)||0)/1000)+'")');m.classList.add("ch-page");m.prepend(b)})}}
-  const on=a.querySelectorAll('nav a[href="#'+(k==="professions"?"records":!hd||k==="history"||k==="activity"||k==="scribe"?k==="raids"?k:"roster":k)+'"]');for(const x of on)x.setAttribute("aria-current","page")})();
+  if(boss)a.querySelector(".sk-rows").style.display="none";
+  const on=a.querySelectorAll('nav a[href="#'+(k==="professions"?"records":k==="history"||k==="activity"?"records":!hd||k==="scribe"?k==="raids"?k:"roster":k)+'"]');for(const x of on)x.setAttribute("aria-current","page")})();
 setTimeout(()=>{for(const p of document.querySelectorAll(".sk-say"))p.textContent="Still loading. This can take a little while on a slow connection."},10000);
 // No signal, or the scripts are blocked: the page itself never starts. Say so with a button instead of spinning forever.
 function bootHelp(){if(window.btUp||document.querySelector(".boot-help"))return;const d=document.createElement("div");
@@ -4604,7 +4614,7 @@ function feedbackList(){loadFeedback();if(!S.feedback)return h("p",{class:"small
 /* ---------- New on this page ---------- */
 // A gold dot on a menu item when something new on the site (a What's new entry) lives on that page and you haven't
 // opened it since. Guild happenings have the news strip and Today; this is only for new things to try.
-const WN_PAGE=href=>{const k=String(href||"").replace(/^#/,"").split("/")[0];return!k?null:["today","recap","guild","char"].includes(k)?"roster":["history","activity"].includes(k)?"roster":navOn(k)};
+const WN_PAGE=href=>{const k=String(href||"").replace(/^#/,"").split("/")[0];return!k?null:["today","recap","guild","char"].includes(k)?"roster":["history","activity"].includes(k)?"records":navOn(k)};
 let WC=null;
 function wcRead(){if(WC)return WC;try{WC=JSON.parse(localStorage.getItem("lg-wn-pg")||"null")}catch(e){WC=null}
   if(!WC||typeof WC!=="object"){WC={};for(const[k]of PAGES)WC[k]=WN_LATEST;wcSave()}
@@ -5851,8 +5861,9 @@ async function makeGuildThumb(){if(_gThumbBusy||!THUMBS)return;_gThumbBusy=true;
   catch(e){}finally{setTimeout(()=>{_gThumbBusy=false},_gThumb&&_gThumb.sig===sig?0:6e4)}}
 function ourGuild(){const d=guildNumbers();if(!d||S.members.length<2)return null;
   const url=guildThumb(),day=Math.floor((Date.now()+8*36e5)/864e5),fact=d.facts.length?d.facts[day%d.facts.length]:null;
-  const pic=h("button",{type:"button",class:"og-pic",onclick:openGuildPhoto,"aria-label":"Open the guild photo"},url?h("img",{src:url,alt:"",width:"720",height:"480"}):h("span",{class:"og-wait"},"Guild photo"),h("span",{class:"og-tag","aria-hidden":"true"},"Guild photo"));
-  if(!url&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(makeGuildThumb,600)}});io.observe(pic)}
+  const pic=h("button",{type:"button",class:"og-pic",onclick:openGuildPhoto,"aria-label":"Open the guild photo"},url?h("img",{src:url,alt:"",width:"720",height:"480"}):// Until it's made, the level 60s from the top of the Roster stand in, so there's never an empty box.
+    h("img",{class:"og-wait",src:"art/lineup-sm.webp",alt:"",width:"720",height:"560"}),h("span",{class:"og-tag","aria-hidden":"true"},"Guild photo"));
+  if(!url&&window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();setTimeout(makeGuildThumb,600)}},{rootMargin:"800px 0px"});io.observe(pic)}
   return h("section",{class:"card og","aria-labelledby":"og-h"},h("h2",{id:"og-h"},"Our Guild"),pic,
     h("div",{class:"og-txt"},fact?[h("span",{class:"og-k"},"Did you know?"),h("p",{class:"og-f"},h("b",{},fact[0])," ",fact[1],fact[2]?qLink(fact[2]):null)]:null,
       h("button",{type:"button",class:"btn sm og-go",onclick:openGuildNumbers},"Guild in numbers \u203a")))}
@@ -7499,7 +7510,7 @@ function podiumCard(){
   const top=held.find(x=>x.k==="speed")||held[0],rest=held.filter(x=>x!==top).slice(0,2),row=[top];
   rest.forEach((x,i)=>i%2?row.push(x):row.unshift(x));
   const rank=x=>x===top?1:rest.indexOf(x)+2;
-  const pic=m=>{const r=m.armory&&m.armory.render;return safePic(r)&&!/\/shadow\//.test(r)?renderPic(m)||r:genericFg(m)};
+  const pic=m=>{const r=m.armory&&m.armory.render;return safePic(r)&&!/\/shadow\//.test(r)?quickPic(m)||r:genericFg(m)};
   // Rises on the renders in the first moment after you arrive (the page redraws as data lands), not on later redraws.
   if(podiumCard.t==null)podiumCard.t=performance.now();const rise=performance.now()-podiumCard.t<700;
   return h("section",{class:"card ap ap-n"+row.length+(rise?" rise":""),"aria-labelledby":"ap-h"},
@@ -8352,7 +8363,7 @@ function viewBoss(key){const back=h("a",{class:"btn ghost sm cal-back",href:"#ra
   const crew=first?there(first):[],closest=Math.min(...tries.map(x=>x.f.kill?0:x.f.pct??100)),n1=first?tries.indexOf(first)+1:0,SHOW=12;
   const fig=(v,l)=>h("li",{},h("b",{},String(v)),h("span",{},l)),pl=(n,a,b)=>n===1?a:b;
   const hero=h("div",{class:"rn-hero"+(crew.length?"":" solo"),style:`--art:url(${dgArt(raid)})`},h("div",{class:"rn-hero-in"},back,h("span",{class:"rr-eyebrow"},raid),h("h1",{},boss),
-      h("p",{class:"rn-when"},first?h("span",{},"First killed ",h("b",{},day(first.r.start,{weekday:"long",day:"numeric",month:"long"})),", on the "+(NTH[n1]||ordinal(n1))+" try"):tries.length?"Not killed yet":"The guild hasn't tried this one yet"),
+      h("p",{class:"rn-when"},first?h("span",{},"First killed ",h("b",{},day(first.r.start,{weekday:"long",day:"numeric",month:"long"})),", on the "+(NTH[n1]||ordinal(n1))+" try"):tries.length?"Not killed yet":wclReports().some(r=>zoneKey(r.zone)===zoneKey(raid)&&(r.fights||[]).some(f=>f.boss===boss))?"Only small groups so far. A night counts here with "+GUILD_NIGHT+" or more guildies.":"The guild hasn't tried this one yet"),
       tries.length?h("ul",{class:"bp-figs"},first?best&&fig(mss(best.f.ms),"best time"):fig(Math.round(closest)+"%","left, closest try"),fig(tries.length,pl(tries.length,"try","tries")),fig(kills.length,pl(kills.length,"kill","kills"))):null),
     crew.length?h("div",{},h("p",{class:"bp-lab"},"There for the first kill"),h("ul",{class:"rn-cast"+(crew.length>3?" lu"+(crew.length>8?" many":""):""),style:(n=>`--n:${n};--h:${n>4?Math.ceil(n/2):n}`)(Math.min(crew.length,SHOW))},crew.slice(0,SHOW).map(m=>{const src=safePic((m.armory||{}).render)?quickPic(m):genericFg(m);
         return h("li",{},src?h("img",{src,alt:"",onerror:e=>e.target.remove()}):null,h("span",{class:"rn-cast-n"},charLink(m)))})),
@@ -9054,7 +9065,8 @@ function raidProgress(){const all=scribeRaids().filter(r=>r.zone),past=guildRaid
       h("span",{class:"small ter"},started+" of "+RAIDS.length+" raids started")),
     h("div",{class:"rp-tiles"},RAIDS.map(([name])=>{const f=firstIn(name),b=wclBosses(name),art=dgArt(name,smallScreen()),cd=b.cleared?clearDay(name):null;
       const tag=b.cleared&&cd?null:b.cleared?h("span",{class:"rp-tag"},"Cleared"):b.total?h("span",{class:"rp-tag"},b.down+" of "+b.total):f?h("span",{class:"rp-tag"},"Started"):h("span",{class:"rp-tag"},"Up for grabs");
-      const line=!f?"Not started yet":[cd?"Cleared "+rdDay(cd):"First in "+rdDay(f.day),f.n+(f.n===1?" guildie":" guildies")+" the first night",!b.total?"no logs yet":null].filter(Boolean).join(" · ");
+      const few=!f&&pastRaids().some(r=>zoneKey(r.name)===zoneKey(name))||!f&&wclReports().some(r=>zoneKey(r.zone)===zoneKey(name));
+      const line=!f?few?"Only small groups so far. A night counts here with "+GUILD_NIGHT+" or more guildies.":"Not started yet":[cd?"Cleared "+rdDay(cd):"First in "+rdDay(f.day),f.n+(f.n===1?" guildie":" guildies")+" the first night",!b.total?"no logs yet":null].filter(Boolean).join(" · ");
       return h(f&&f.href?"a":"div",{class:"rp-t"+(f?"":" todo"),href:f&&f.href||null,style:art?`--art:url("${art}")`:null},tag,h("b",{},name),
         b.total?h("span",{class:"rp-seals"+(b.total>10?" many":b.total===1?" one":""),role:"img","aria-label":b.down+" of "+b.total+" bosses down"},Array.from({length:b.total},(_,i)=>bossSeal(i<b.down?{}:null,name+i))):null,
         h("span",{class:"rp-s"},line))})),
@@ -10900,7 +10912,7 @@ function render(){
   if(nh)document.title=nh.textContent+" · "+tn+" · Blood and Tears";
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.
   const net=!navigator.onLine?(S.pending?"You're offline. Your changes are saved on this device and will sync when you reconnect.":"You're offline. Showing the last copy saved on this device."):S.slowSync?"Still syncing your changes…":"";
-  app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="activity"?"roster":r.page),
+  app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="activity"?"records":r.page),
     newsTicker(),net?h("div",{class:"netbar",role:"status"},net):null,winterVeil(),
     (()=>{const cm=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,pcc=cm&&CLASSES[cm.cls];
       return h("main",{class:"wrap pg-"+r.page+(pcc?" ch-page":""),style:pcc?`--pcc:${pcc}`:null},
@@ -10933,11 +10945,15 @@ const openAnim=k=>{S.anim=k};
 document.addEventListener("click",e=>{const sm=e.target.closest("summary"),d=sm&&sm.parentElement;
   if(d instanceof HTMLDetailsElement&&!d.open){d.classList.add("opening");setTimeout(()=>d.classList.remove("opening"),300)}},true);
 // While the page is starting, a dozen documents land one after another. They're drawn together, not one full redraw each.
-// Draws straight away, unless someone's picture is gliding.
-const drawSoon=()=>S.fly?schedule():render();
-let rq=0,drawnAt=-1e4;const schedule=()=>{if(rq)return;const go=()=>{
+// Draws straight away, unless someone's picture is gliding or the page is being scrolled.
+const drawSoon=()=>S.fly||document.documentElement.classList.contains("scrolling")?schedule():render();
+let rq=0,held=0,drawnAt=-1e4;const schedule=()=>{if(rq)return;const go=()=>{
   // Not while someone's picture is gliding to or from their page: a redraw would cut it short.
   if(S.fly){rq=-1;S.fly.then(go);return}
+  // Nor while the page is being scrolled: a full redraw takes a phone up to half a second, and the scroll stops dead for it.
+  // It waits for a pause, 4 seconds at most.
+  if(S.loaded&&document.documentElement.classList.contains("scrolling")){const now=performance.now();held=held||now;if(now-held<4000){rq=-1;setTimeout(go,150);return}}
+  held=0;
   rq=requestAnimationFrame(()=>{rq=0;if(!$("#dlg").open){render();if(!$("#app").classList.contains("shell"))drawnAt=performance.now()}else schedule._pending=true})};
   const wait=S.loaded&&performance.now()<12000?drawnAt+600-performance.now():0;if(wait>0){rq=1;setTimeout(go,wait)}else go()};
 // Every pop-up shares one frame: a close cross that stays in the corner, opening at the top, and a tap outside closes the
@@ -11038,7 +11054,10 @@ if(DISCORD_SERVER_ID){loadWidget();setInterval(loadWidget,60000);document.addEve
   b.onclick=()=>{const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:0,behavior:calm?"auto":"smooth"});
     const t=document.querySelector("#app h1");if(t){t.tabIndex=-1;t.focus({preventScroll:true})}};
   document.body.append(b);let on=false;const check=()=>{const want=scrollY>innerHeight*1.5;if(want!==on){on=want;b.classList.toggle("on",on)}};
-  addEventListener("scroll",check,{passive:true});addEventListener("hashchange",()=>requestAnimationFrame(check))}
+  // On phones and tablets it would sit on top of the page, so it only shows while scrolling back up, and goes again soon after.
+  const small=matchMedia("(max-width:1000px)");let was=scrollY,off=0;const hide=()=>{if(small.matches&&b!==document.activeElement)b.classList.add("rest")};
+  addEventListener("scroll",()=>{check();const y=scrollY,d=y-was;if(Math.abs(d)<4)return;was=y;
+    if(d>0)hide();else{b.classList.remove("rest");clearTimeout(off);off=setTimeout(hide,1800)}},{passive:true});hide();b.addEventListener("focus",()=>b.classList.remove("rest"));addEventListener("hashchange",()=>requestAnimationFrame(check))}
 // Each page remembers how far down it was scrolled (in the browser's history entry), so Back returns to the same spot.
 let scrollSave=0;
 addEventListener("scroll",()=>{if(scrollSave)return;scrollSave=setTimeout(()=>{scrollSave=0;try{history.replaceState({...(history.state||{}),y:scrollY},"")}catch(e){}},150)},{passive:true});

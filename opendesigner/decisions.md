@@ -1169,3 +1169,8 @@ Append-only, ADR-style (spec 7.9): one entry per decision, newest last. A later 
 - set_by: delegated · locked: no · date: 2026-12-24 · supersedes: D-0023 · source_ref: none
 - reason: Clark, 24 Dec 2026: fix DESIGN.md so it stops reading as calm everywhere
 - previous value: ["calm", "minimal"]
+
+## D-0189 · overrides.dark:color.text.tertiary = {"colorSpace": "srgb", "components": [0.702, 0.6314, 0.6078], "hex": "#b3a19b"}
+- set_by: delegated · locked: no · date: 2026-12-31 · supersedes: D-0116 · source_ref: none
+- reason: Clark, 31 Dec 2026: "deploy the rest after fixing 1-5", where 4 was the smallest grey text being hard to read. Captions also went from 12 to 13 px (--fs-caption in public/index.html)
+- previous value: "#a6948e"

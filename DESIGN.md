@@ -249,7 +249,7 @@ Designers: primary or brand accent · Code: `color.bg.accent`
 | `color.text.primary` | `#2a1d1a` | `#efe6e2` | Body copy, headings, labels (guaranteed >= 7:1 on steps 1-5). |
 | `color.text.secondary` | `#5f514c` | `#bfaea9` | Supporting text (guaranteed >= the text minimum on surfaces and neutral fills 1-4). |
 | `color.text.success` | `#00652c` | `#47c26c` | Success text and icons; pair with an icon or label (DC-L01-15). |
-| `color.text.tertiary` | `#6f605a` | `#a6948e` | Captions and placeholders (still meets the text minimum on surfaces 1-4). |
+| `color.text.tertiary` | `#6f605a` | `#b3a19b` | Captions and placeholders (still meets the text minimum on surfaces 1-4). |
 | `color.text.warning` | `#845d00` | `#fecf7f` | Warning text and icons; pair with an icon or label (DC-L01-15). |
 
 **Use / avoid.**

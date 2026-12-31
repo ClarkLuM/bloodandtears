@@ -129,11 +129,11 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.651,
-            0.5804,
-            0.5569
+            0.702,
+            0.6314,
+            0.6078
           ],
-          "hex": "#a6948e"
+          "hex": "#b3a19b"
         },
         "$description": "Captions and placeholders (still meets the text minimum on surfaces 1-4).",
         "$extensions": {
