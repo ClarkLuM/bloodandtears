@@ -2951,8 +2951,8 @@ nav.bottom a{position:relative}nav.bottom a[aria-current="page"]{border-top-colo
 /* The character on their page (vt-hero) travels from the picture you tapped, and back to it: the path is worked out in vtFly. The words
    and buttons at the top of their page (vt-head) stay in front of them on the way, and come and go with the rest of the page. */
 ::view-transition-old(vt-hero),::view-transition-new(vt-hero){animation:none;transform-origin:0 0}
-::view-transition-old(vt-head){animation:pgOut 80ms linear both}
-::view-transition-new(vt-head){animation:pgIn var(--dur-3) cubic-bezier(.23,1,.32,1) 80ms both}
+::view-transition-old(vt-head),::view-transition-old(vt-figs){animation:pgOut 80ms linear both}
+::view-transition-new(vt-head),::view-transition-new(vt-figs){animation:pgIn var(--dur-3) cubic-bezier(.23,1,.32,1) 80ms both}
 /* Page changes on computers: the old page fades out, then the new one rises 6px into place (about a quarter of a second in all).
    Phones keep their own swipe motion, so there the page just swaps and only the menu marker moves. */
 @keyframes pgRise{from{opacity:0;transform:translateY(6px)}}
@@ -10959,7 +10959,7 @@ addEventListener("hashchange",()=>{podiumCard.t=null;if(/^#link\//.test(location
   // Where they stand on their page, if that's on the screen: the start of the way back.
   const hero=()=>{const b=document.querySelector(".ch-bleed.me>b"),p=vtBox(b,m);return p&&{b,p,r:b.getBoundingClientRect()}};
   let home=!to&&hero(),land=null;if(box)vtNote(src,box,id);
-  if(home){tag(home.b,"vt-hero");tag(document.querySelector(".ch-page .page-head"),"vt-head")}
+  if(home){tag(home.b,"vt-hero");tag(document.querySelector(".ch-page .page-head"),"vt-head");tag(document.querySelector(".ch-page .ch-line"),"vt-figs")}
   // Someone the armory hasn't drawn: the face in their Roster row grows into the small card at the top of their page (and shrinks back).
   const faceOf=el=>{const row=el&&el.closest("tr,li,.r-row");return row&&row.querySelector(".r-av")},card=()=>{const c=document.querySelector(".ch-hero .ch-card");return c&&c.offsetParent?c:null};
   const oldFace=vtHas(m)?null:to?faceOf(old):card();tag(oldFace,"vt-face");
@@ -10968,7 +10968,7 @@ addEventListener("hashchange",()=>{podiumCard.t=null;if(/^#link\//.test(location
   // anyway. The guard stops it running twice.
   let began=false,done=false;const swap=drawn=>{if(done)return;done=true;if(location.hash!==dest){home=null;render();return}
     if(!to)podiumCard.t=-1e4;go();
-    if(to){home=box&&drawn?hero():null;if(home){tag(home.b,"vt-hero");tag(document.querySelector(".ch-page .page-head"),"vt-head")}}
+    if(to){home=box&&drawn?hero():null;if(home){tag(home.b,"vt-hero");tag(document.querySelector(".ch-page .page-head"),"vt-head");tag(document.querySelector(".ch-page .ch-line"),"vt-figs")}}
     else if(home){land=vtLand(prev,id,m);if(land){land.el.style.visibility="hidden"}}
     const nw=to?document.querySelector(".ch-hero .ch-nm"):word(land&&land.a)||vtNameIn(prev,name);if(old)tag(nw,"vt-name");
     if(oldFace)tag(to?card():faceOf(nw),"vt-face")};
