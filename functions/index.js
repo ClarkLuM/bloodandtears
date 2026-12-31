@@ -235,6 +235,19 @@ function withLv(old, entries) {
 }
 // Only Blizzard's own image server is trusted for pictures and icons.
 const pic = u => typeof u === "string" && /^https:\/\/render\.worldofwarcraft\.com\/[\w\/.-]+$/.test(u) ? u : "";
+// Older picture addresses are /character/<n>/<id>, without the realm that newer ones have (/character/6801/<n>/<id>).
+// Realms share those numbers, so someone on another realm can end up drawn over one of ours: Dae Lop, a Troll, turned into
+// an elf eight days after they last played. A picture made over a day after the armory last heard from them isn't theirs.
+// "": not theirs (the site shows its stand-in for their race). undefined: couldn't check, so keep what was saved.
+const OLD_PIC = /^https:\/\/render\.worldofwarcraft\.com\/[\w-]+\/character\/\d+\/\d+-[\w-]+\.(png|jpg)$/;
+async function ownPic(url, updated) {
+  const seen = Date.parse(updated || "");
+  if (!OLD_PIC.test(url || "") || !seen) return url;
+  try {
+    const r = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(8000) }), made = Date.parse(r.headers.get("last-modified") || "");
+    return !r.ok || !made ? undefined : made - seen > 864e5 ? "" : url;
+  } catch (e) { return undefined; }
+}
 // Stats the armory lists that don't exist in this version of the game.
 const SKIP_STATS = ["haste", "mastery", "leech", "versatility", "avoidance", "bonus-armor", "movement-speed", "item-level", "speed", "lifesteal"];
 const r2 = v => Math.round((+v || 0) * 100) / 100;
@@ -271,6 +284,7 @@ async function armoryOf(fullName) {
         out.gender = c.gender && c.gender.name || "";
         // When the armory last heard from the game, which is usually when they last logged out.
         out.updated = c.lastUpdatedTimestamp && c.lastUpdatedTimestamp.iso8601 || "";
+        [out.render, out.avatar] = await Promise.all([ownPic(out.render, out.updated), ownPic(out.avatar, out.updated)]);
         // Talents: every tree with points in it, and each talent's rank and description.
         out.talents = (c.specs || []).filter(t => t && +t.spentPoints > 0).slice(0, 3).map(t => ({
           name: String(t.name || "").slice(0, 40), points: +t.spentPoints || 0, active: !!t.active, icon: pic(t.icon && t.icon.url),
