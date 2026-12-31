@@ -6412,8 +6412,8 @@ function feedItems(from=0){const old=at=>from&&!(Date.parse(at||"")>=from);
     const bl=g.bosses.length>3?[...g.bosses.slice(0,2),(g.bosses.length-2)+" more"]:g.bosses;
     push(g.at,[...names,more?" and "+more+" more":""," killed ",...bl.flatMap((b,i)=>[i?(i===bl.length-1?" and ":", "):"",h("b",{},b)])," in "+(dgName(g.zone,g.bosses[0])||g.zone)],"dungeon",ms[0]);
     if(out.length&&out[out.length-1].m===ms[0])out[out.length-1].kill={ms,bosses:g.bosses,zone:dgName(g.zone,g.bosses[0])||g.zone}}
-  // Loot the scribe saw drop in dungeons and raids, unless the armory already put the same item in their history.
-  for(const l of Array.isArray(sc.loot)?sc.loot:[]){if(old(l.at))continue;const m=memberById(l.id);if(!m||!l.item)continue;
+  // Loot the scribe saw drop in dungeons and raids, rare (blue) or better only (Clark, 31 Dec 2026: greens are spam), unless the armory already put the same item in their history.
+  for(const l of Array.isArray(sc.loot)?sc.loot:[]){if(old(l.at))continue;if(!l.item||!(+l.item.q>=3))continue;const m=memberById(l.id);if(!m)continue;
     const nm=String(l.item.name||""),dup=(Array.isArray(m.journey)?m.journey:[]).some(j=>{const x=/^(?:Equipped|Got) (.+)$/.exec(String(j.t||""));return x&&x[1].toLowerCase()===nm.toLowerCase()});
     if(dup)continue;const r=itemRef(nm,{id:l.item.id,q:l.item.q});push(l.at,[who(m)," looted ",r],"loot",m,r)}
   // Joins and leaves the guild scribe noticed in game.
@@ -6432,7 +6432,7 @@ function feedItems(from=0){const old=at=>from&&!(Date.parse(at||"")>=from);
       else if(/^Reached level \d+/.test(t))push(j.at,[who(m)," dinged "+lvlOf(t)+(lvlOf(t)>=60?"!":"")],"level",m,lvlOf(t));
       else if(/^Reached PvP /.test(t)){const pv=/Rank (\d+)(?:: (.+))?$/.exec(t);push(j.at,[who(m),pv&&pv[2]?" ranked up to "+pv[2]+" in PvP":" hit PvP "+t.slice(12)],"pvp",m)}
       else if(/^Finished /.test(t)){const what=t.slice(9);push(j.at,[who(m),(DUNGEONS.some(d=>d[0]===what)?" cleared ":" finished ")+what],"dungeon",m,DUNGEONS.some(d=>d[0]===what)?what:undefined)}
-      else if(/^Got /.test(t)){const r=itemRef(t.slice(4),j.item);push(j.at,[who(m)," looted ",r],"loot",m,r)}
+      else if(/^Got /.test(t)){const r=itemRef(t.slice(4),j.item),q=lootQ(r);if(q&&q<3)continue;push(j.at,[who(m)," looted ",r],"loot",m,r)}
       else if(/^Trained /.test(t))push(j.at,[who(m)," trained "+t.slice(8)],"prof",m,t.slice(8));
       else if(/ reached (Apprentice|Journeyman|Expert|Artisan)$/.test(t)){const i=t.lastIndexOf(" reached "),r=t.slice(i+9);push(j.at,[who(m)," is now "+(/^[AEIOU]/.test(r)?"an ":"a ")+r+" in "+t.slice(0,i)],"prof",m)}
       else if(/^Joined /.test(t))push(j.at,[who(m)," joined "+t.slice(7)],"guild",m);
@@ -6602,7 +6602,7 @@ function feedEntry(e,{mostLoot,mostNotes,when,all,open,toggle}){
       toggle&&(left||open)?h("button",{type:"button",class:"linkish small gf-more","aria-expanded":String(!!open),onclick:toggle},open?"Show less":"Show "+left+" more",h("span",{class:"visually-hidden"}," from "+nameOf(m))):null))}
 function guildFeed(){
   const gather=from=>{const out=[],by=new Map();
-    // Ordinary loot (green and below) stays out; Full history has it.
+    // Only loot known to be rare (blue) or better.
     for(const x of groupFeed(feedItems(from))){if(x.k==="loot"&&!feedBits(x).some(b=>lootQ(b)>=3))continue;
       const m=x.m&&x.m.id?x.m:null,e=m&&by.get(m.id);
       if(e){if(e.t-x.t<=864e5)e.xs.push(x);continue}
