@@ -5893,19 +5893,20 @@ function sinceLast(from){const lastHere_=from||lastHere;
 // Big news since you last saw some, as up to three slim rows in the Roster's bottom corner (Clark's pick, 31 Dec 2026).
 // Phones get one slim bar that opens to the rows. It takes the place of the "Since you were here" line for that visit.
 // This device keeps when it last showed news and whether it's turned off (bt-news). That's its own time, because phones
-// reset "last here" on every app switch. It shows after an hour or more away, at most twice a day.
+// reset "last here" on every app switch. It shows after an hour or more away, at most twice a day, counted from when it
+// last showed (`shown`), not from the last visit: counting from the visit kept it from people who look in every few hours.
 // ?away in the address plays it as if you'd been gone three days (or ?away=14), for trying it out.
 const AW_TRY=(m=>m?Math.min(30,+m[1]||3):0)(/[?&]away(?:=(\d+))?(?:&|$)/.exec(location.search)),AW_GAP=12*36e5;
 const AW=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("bt-news")||"{}")||{}}catch(e){}
   // A device's first time starts from its last visit; a brand new visitor starts from now, so there's nothing to show.
-  const at=+o.at||lastHere||Date.now();return{at:Math.max(at,Date.now()-14*864e5),off:!!o.off,news:null,shut:false,back:false,open:false}})();
-function awSave(){if(!AW_TRY)try{localStorage.setItem("bt-news",JSON.stringify({at:AW.at,off:AW.off}))}catch(e){}}
+  const at=+o.at||lastHere||Date.now();return{at:Math.max(at,Date.now()-14*864e5),shown:+o.shown||0,off:!!o.off,news:null,shut:false,back:false,open:false}})();
+function awSave(){if(!AW_TRY)try{localStorage.setItem("bt-news",JSON.stringify({at:AW.at,shown:AW.shown,off:AW.off}))}catch(e){}}
 awSave();
 const awSince=()=>AW_TRY?Date.now()-AW_TRY*864e5:AW.at;
 // The rows for this visit. Settled once they're on screen, so news landing later doesn't swap them about.
 function awRows(){if(AW.off||AW.shut)return[];if(AW.news)return AW.news;
   return awDue()&&awReady()?awayNews(awSince()):[]}
-const awDue=()=>!AW.off&&!AW.shut&&(!!AW_TRY||(awhile()||AW.back)&&Date.now()-AW.at>=AW_GAP),awReady=()=>S.loaded&&S.user&&S.firstsReady&&S.wcl!==undefined;
+const awDue=()=>!AW.off&&!AW.shut&&(!!AW_TRY||(awhile()||AW.back)&&Date.now()-AW.shown>=AW_GAP),awReady=()=>S.loaded&&S.user&&S.firstsReady&&S.wcl!==undefined;
 // A tab left open counts as coming back once it's been out of sight for an hour.
 let awHid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){awHid=Date.now();return}
   if(awHid&&Date.now()-awHid>=36e5){awShut(true);Object.assign(AW,{news:null,shut:false,back:true,open:false});schedule()}});
@@ -5937,7 +5938,7 @@ function awayStack(page){const old=document.querySelector(".aws:not(.out)");
   // Going off to read one of the rows keeps the rest for when you come back; going anywhere else is the end of it.
   if(page!=="roster"){if(old){if(!AW.keep)AW.shut=true;old.remove()}return}
   AW.keep=false;if(old||cheering||document.hidden)return;const since=awSince(),news=awRows();if(!news.length)return;
-  AW.news=news;AW.more=AW.more||awCounts(since);AW.at=Date.now();awSave();
+  AW.news=news;AW.more=AW.more||awCounts(since);AW.at=AW.shown=Date.now();awSave();
   const face=x=>{const pic=rowFig(x.m)||charPic(x.m,"avatar");return pic?h("img",{src:pic,alt:"",referrerpolicy:"no-referrer"}):null},cc=x=>`--cc:${CLASSES[x.m.cls]||"#bfaea9"}`;
   const big=im=>{const up=()=>{if(/\/small\//.test(im.src))im.src=im.src.replace("/small/","/large/")};im.addEventListener("load",up);up();return im};
   const close=()=>h("button",{class:"aws-x",type:"button","aria-label":"Close",onclick:()=>awShut()},ic("close"));
