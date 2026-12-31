@@ -3061,6 +3061,8 @@ main .card.rn-card::before,main section.card.rn-card::after{content:none!importa
 .rs-bar-c{flex:none;font-size:var(--fs-caption);font-weight:600}.rs-bar .rs-d i{font-style:normal}
 /* Computers: the bar sits on top of the narrower side column, so the name gets the whole first line, then the date over the count. */
 @media (min-width:1200px){.rs-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.125rem .75rem;align-items:end}.rs-bar :is(.rs-bar-t,.rs-bar-c){display:contents}.rs-bar .rs-n{grid-area:1/1/2/3}.rs-bar .rs-d{grid-area:2/1/4/2}.rs-bar-c>:first-child{grid-area:2/2;justify-self:end}.rs-bar .rs-see{grid-area:3/2}.rs-bar .rs-d i{display:none}.rs-bar .rs-d>span:not(.visually-hidden){display:block}}
+/* These two lines have no room for the 13px caption: the title and spec on a computer row, and the raid strip on the narrowest phones. */
+.roster-t .l2.l2-wide{font-size:var(--fs-micro)}@media (max-width:380px){.rs-bar :is(.rs-see,.rs-d),.rs-bar .rs-bar-c{font-size:var(--fs-micro)}}
 @media (max-width:700px){.r-viewrow{grid-column:1/-1}.r-viewrow .seg{flex-wrap:nowrap}}
 main .card.spot-line{display:flex;flex-direction:row;align-items:center;gap:1rem}
 .spot-line .eyebrow,.spot-line .spot-name{display:block}.spot-line .spot-name{font-size:var(--fs-lead);line-height:1.5rem;font-weight:400}
