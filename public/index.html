@@ -3853,7 +3853,7 @@ main:has(>.wm)>.note{margin:1rem}
 .aw-ic{display:block;width:2rem;height:2rem;border:1px solid #a335ee;border-radius:4px;overflow:hidden}.aw-ic.q5{border-color:#ff8000}.aw-ic img{display:block;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
 @media (hover:hover) and (pointer:fine){.aws-r:hover,.aws-p:has(.aws-o:hover){border-color:#e6bc77}}
 .aws :is(a,button):focus-visible{outline:2px solid #ffc98a;outline-offset:-2px}
-/* A small button until it's clicked, then the stack (31 Dec 2026: the open stack was too much to land on). */
+/* On a computer the stack shows by itself; a phone gets a small button that opens it (awayStack). */
 .aws:not(.open){width:max-content;max-width:calc(100vw - 1.75rem)}.aws:not(.open)>:not(.aws-p),.aws.open>.aws-p{display:none}
 .aws-p{display:flex;align-items:center;border:1px solid #8a6534;border-radius:4px;background:#1a100d;box-shadow:0 4px 14px rgb(0 0 0/.45)}
 .aws-o{display:flex;align-items:center;gap:.625rem;min-height:2.75rem;padding:0 .25rem 0 .625rem;border:0;background:none;color:#f4e9dc;font:600 var(--fs-body-sm)/1.3 var(--body);cursor:pointer}
@@ -4383,7 +4383,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
-  ["2026-12-31","While you were away","Been gone a while? A small button in the corner of the Roster opens the biggest news you missed: new level 60s, first raid kills and epics. Press Don\u2019t show these inside it to turn it off.","#roster"],
+  ["2026-12-31","While you were away","Been gone a while? The biggest news you missed waits in the corner of the Roster: new level 60s, first raid kills and epics. On a phone, tap the small button to open it. Press Don\u2019t show these to turn it off.","#roster"],
   ["2026-12-31","Recipes in the right place","Recipes shared by other guildies' Scribes now sit under the right profession. Search for one under Who Can Make It on Professions to see who knows it.","#professions"],
   ["2026-12-29","Everything in its place","Raid Logs moved to the Raids page. Records has links to Professions and Guild History at the top. Character pages lead with gear, talents, professions and raids, with the passport, trophies, story and Spellbook together below.","#raids/logs"],
   ["2026-12-29","A tidier site","Records and character pages are shorter and calmer, the raid calendar fills the page, and the Spellbook is a small closed book until you open it.","#records"],
@@ -5941,7 +5941,7 @@ function awayStack(page){const old=document.querySelector(".aws:not(.out)");
   const face=x=>{const pic=rowFig(x.m)||charPic(x.m,"avatar");return pic?h("img",{src:pic,alt:"",referrerpolicy:"no-referrer"}):null},cc=x=>`--cc:${CLASSES[x.m.cls]||"#bfaea9"}`;
   const big=im=>{const up=()=>{if(/\/small\//.test(im.src))im.src=im.src.replace("/small/","/large/")};im.addEventListener("load",up);up();return im};
   const close=()=>h("button",{class:"aws-x",type:"button","aria-label":"Close",onclick:()=>awShut()},ic("close"));
-  const el=h("section",{class:"aws"+(AW.open?" open":""),"aria-label":"While you were away",onkeydown:e=>{if(e.key==="Escape")awShut()}},
+  const el=h("section",{class:"aws"+(AW.open||!matchMedia("(max-width:640px),(max-height:560px)").matches?" open":""),"aria-label":"While you were away",onkeydown:e=>{if(e.key==="Escape")awShut()}},
     h("div",{class:"aws-p"},h("button",{type:"button",class:"aws-o","aria-expanded":"false",onclick:()=>{AW.open=true;el.classList.add("open");el.querySelector(".aws-h button").focus({preventScroll:true})}},
       h("span",{class:"aws-fs","aria-hidden":"true"},news.map(x=>h("span",{class:"aws-f",style:cc(x)},face(x)))),h("span",{},news.length+" new "+awFrom(since))),close()),
     h("div",{class:"aws-h"},h("h2",{},"While you were away"),close()),
