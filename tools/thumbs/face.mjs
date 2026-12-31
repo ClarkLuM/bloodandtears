@@ -30,7 +30,7 @@ export async function findFace(small, race, gender) {
   return pick && pick.s >= 0.35 ? pick.f : null;
 }
 
-// Returns a 320x240 WebP with the face in the middle, or null. "full" is the armory's own picture, "small" the 800-wide copy.
+// Returns { pic, crop }: a 320x240 WebP with the face in the middle, and which part of the 800-wide picture it is (left, top, width), or null. "full" is the armory's own picture, "small" the 800-wide copy.
 export async function facePic(full, small, race, gender) {
   const f = await findFace(small, race, gender);
   if (!f) return null;
@@ -49,5 +49,6 @@ export async function facePic(full, small, race, gender) {
   const down = Math.min(0.58, Math.max(0.42, over / h + 0.05)), w = h * 4 / 3;
   const { width } = await sharp(full).metadata(), k = width / 800;
   const box = { left: Math.round((f.x - w / 2) * k), top: Math.max(0, Math.round((f.y - h * down) * k)), width: Math.round(w * k), height: Math.round(h * k) };
-  return sharp(full).ensureAlpha().extract(box).resize(320, 240, { fit: "fill" }).webp({ quality: 80, alphaQuality: 90 }).toBuffer();
+  const pic = await sharp(full).ensureAlpha().extract(box).resize(320, 240, { fit: "fill" }).webp({ quality: 80, alphaQuality: 90 }).toBuffer();
+  return { pic, crop: [box.left, box.top, box.width].map(n => Math.round(n / k * 10) / 10) };
 }
