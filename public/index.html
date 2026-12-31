@@ -4337,6 +4337,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2026-12-31","Recipes in the right place","Recipes shared by other guildies' Scribes now sit under the right profession. Search for one under Who Can Make It on Professions to see who knows it.","#professions"],
   ["2026-12-29","Everything in its place","Raid Logs moved to the Raids page. Records has links to Professions and Guild History at the top. Character pages lead with gear, talents, professions and raids, with the passport, trophies, story and Spellbook together below.","#raids/logs"],
   ["2026-12-29","A tidier site","Records and character pages are shorter and calmer, the raid calendar fills the page, and the Spellbook is a small closed book until you open it.","#records"],
   ["2026-12-29","Records within reach","Character pages now show the guild records that person is closest to, like 13 dps off third place on Amethrax.","#roster"],
@@ -5686,7 +5687,8 @@ function guildNumbers(){
   const builds=tally(ms.map(m=>{const sp=specOf(m);return sp&&m.cls&&sp!==m.cls?sp+" "+m.cls:""})).slice(0,4);
   // Facts: each is [number, words, item?]. Only the ones that are true and interesting right now are kept.
   const facts=[],add=(b,t,item)=>facts.push([String(b),t,item||null]);
-  const solo=classes.filter(([,k])=>k>=3).map(([c,k])=>[c,k,tally(ms.filter(m=>m.cls===c).map(race))]).filter(x=>x[2].length===1&&x[2][0][1]===x[1]);
+  // Paladins are left out: a Horde Paladin can only be Undead (Clark, 29 Dec 2026).
+  const solo=classes.filter(([c,k])=>k>=3&&c!=="Paladin").map(([c,k])=>[c,k,tally(ms.filter(m=>m.cls===c).map(race))]).filter(x=>x[2].length===1&&x[2][0][1]===x[1]);
   if(solo.length){const[a,b]=solo;add(a[1]+" of "+a[1],many(a[0])+" are "+a[2][0][0]+(b?", and all "+b[1]+" "+many(b[0])+" are "+b[2][0][0]:"")+".")}
   const worn=new Map();for(const m of ms)for(const id of new Set(Object.values(m.gear||{}).filter(g=>g&&g.id&&g.name).map(g=>String(g.id)))){const g=Object.values(m.gear).find(x=>x&&String(x.id)===id);const o=worn.get(id)||worn.set(id,{g,k:0}).get(id);o.k++}
   const w=[...worn.values()].sort((a,b)=>b.k-a.k||(+b.g.q||0)-(+a.g.q||0)||String(a.g.name).localeCompare(b.g.name))[0];if(w&&w.k>1)add(w.k,"people are wearing the same thing: ",w.g);
@@ -7055,8 +7057,26 @@ const R_LABEL={A:"Known",T:"Trainer",R:"Recipe needed"};
 const R_FROM={A:"learned automatically",T:"from the trainer",R:"from a recipe"};
 const crafters=()=>[...S.members,...S.alts].filter(m=>isMine(m)||memberState(m)==="current");
 const skillIn=(m,p)=>+((m.profs||{})[p])||0;
-// Recipes a character is known to have, from the guild scribe (only the uploader's own characters). null when not known.
-const knownSet=(m,p)=>{const r=m&&m.recipes&&m.recipes[p];if(!r||!Array.isArray(r.list))return null;if(!r._set)Object.defineProperty(r,"_set",{value:new Set(r.list.map(x=>String(x).toLowerCase()))});return r._set};
+// Recipes a character is known to have, from guild scribes: read by their own, or passed on by a guildie's.
+// Scribes sometimes save a list under the wrong profession (cooking under Fishing), and a fresh upload brings it back, so
+// each recipe goes where recipes.json says it belongs, whatever it was filed under (Clark, 31 Dec 2026).
+// The game also names a few differently from the list: "Smelt Tin" makes a Tin Bar.
+const RC_ALSO={"mithril headed trout":"mithril head trout","journeyman campfire":"journeyman campfire kit","alarm-o-bot":"gnomish alarm-o-bot","ultrasafe transporter - gadgetzan":"ultrasafe transporter: gadgetzan"};
+const rcName=n=>{n=String(n).toLowerCase();let x=n.match(/^transmute: .* to (air|earth|fire|water|undeath)$/);if(x)return"essence of "+x[1];
+  x=n.match(/^smelt (.+)$/)||n.match(/^transmute: (?:.* to )?(gold|truesilver|arcanite|legionite)$/);return x?x[1]+" bar":RC_ALSO[n]||n};
+let rcHomes=null;
+function recipeBook(m){const r=m.recipes;if(r._book)return r._book;
+  if(!rcHomes){rcHomes=new Map();for(const[p,l]of Object.entries(S.recipes))for(const x of l){const k=x[0].toLowerCase();rcHomes.set(k,[...(rcHomes.get(k)||[]),p])}}
+  const book={};
+  for(const[p,v]of Object.entries(r)){if(!v||!Array.isArray(v.list))continue;
+    const names=v.list.map(rcName),n={};for(const x of names)for(const q of rcHomes.get(x)||[])n[q]=(n[q]||0)+1;
+    // What the list mostly is: settles names two professions share (Gold Bar) and names the list doesn't have.
+    const main=Object.keys(n).sort((a,b)=>n[b]-n[a]||(b===p)-(a===p))[0]||p;
+    for(const x of names){const at=rcHomes.get(x)||[main],q=at.includes(main)?main:at.includes(p)?p:at[0];(book[q]=book[q]||new Set()).add(x)}}
+  Object.defineProperty(r,"_book",{value:book});return book}
+// null when not known, or when they've since swapped that profession for another (the armory shows two others).
+const knownSet=(m,p)=>{if(!m||!m.recipes||!S.recipes)return null;const has=m.profs||{};
+  if(PRIMARY.includes(p)&&!has[p]&&PRIMARY.filter(x=>has[x]).length>1)return null;return recipeBook(m)[p]||null};
 const knowsRecipe=(m,p,name)=>{const k=knownSet(m,p);return k?k.has(String(name).toLowerCase()):null};
 function recipeFinder(){
   loadRecipes();
