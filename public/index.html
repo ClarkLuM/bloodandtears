@@ -10951,7 +10951,7 @@ addEventListener("hashchange",()=>{podiumCard.t=null;if(/^#link\//.test(location
     if(still||!S.loaded){render();if(putPlace())return;if(y)requestAnimationFrame(()=>scrollTo(0,y));else scrollTo(0,0);return}
     const de=document.documentElement;de.classList.add("vt-page");
     let fin=false;const sw=()=>{if(fin)return;fin=true;render();if(!putPlace())scrollTo(0,y||0)};
-    const pt=document.startViewTransition(sw);pt.finished.finally(()=>de.classList.remove("vt-page"));
+    const pt=document.startViewTransition(sw);pt.ready.catch(()=>{});pt.finished.finally(()=>de.classList.remove("vt-page"));
     setTimeout(()=>{if(!fin){try{pt.skipTransition()}catch(e){}sw()}},250);return}
   const tagged=[],tag=(el,n)=>{if(!el)return;if(n==="vt-name")vtTag(el);else el.style.viewTransitionName=n;tagged.push(el)},untag=()=>{for(const el of tagged)el.style.viewTransitionName=""};
   for(const el of document.querySelectorAll("#app [style*='view-transition-name']"))el.style.viewTransitionName="";
@@ -10974,7 +10974,7 @@ addEventListener("hashchange",()=>{podiumCard.t=null;if(/^#link\//.test(location
     if(oldFace)tag(to?card():faceOf(nw),"vt-face")};
   const t=document.startViewTransition(async()=>{began=true;
     if(to&&!done){const pic=vtSrc(m);await Promise.race([Promise.all([partIn("char").catch(()=>{}),box?picWarm(pic):0]),new Promise(r=>setTimeout(r,250))]);swap(picIn.has(pic))}else swap()});
-  let run=null;const fly=S.fly=t.finished.catch(()=>{}).then(()=>{if(S.fly===fly)S.fly=null;untag();if(run)run.cancel();if(land)land.el.style.visibility=""});
+  let run=null;const fly=S.fly=Promise.race([t.finished.catch(()=>{}),new Promise(r=>setTimeout(r,3000))]).then(()=>{if(S.fly===fly)S.fly=null;untag();if(run)run.cancel();if(land)land.el.style.visibility=""});
   t.ready.then(()=>{if(to?home:home&&land)run=vtFly(home,to?box:land.box,!to);
     else if(!to&&home)run=document.documentElement.animate({opacity:[1,0]},{duration:80,fill:"both",pseudoElement:"::view-transition-old(vt-hero)"})}).catch(()=>{});
   setTimeout(()=>{if(!began&&!done){try{t.skipTransition()}catch(e){}swap()}},250)});
