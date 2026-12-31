@@ -3797,7 +3797,7 @@ main:has(>.wm)>.note{margin:1rem}
 .wm-d{position:absolute;translate:-50% -50%;width:clamp(1.125rem,4vw,2rem);aspect-ratio:1;box-sizing:border-box;border-radius:50%;background:var(--a) center/cover;border:1.5px solid #e6bd74;box-shadow:0 0 0 1px #2a1a10,0 2px 4px rgb(0 0 0/.6);filter:brightness(1.35)}
 .whole .wm-z{display:none}.whole .wm-c.sea{display:none}
 .wm-land{position:absolute;z-index:3;top:0;bottom:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:rgb(255 227 166/.18)}.wm-land.kalimdor{left:0;width:49%}.wm-land.ek{right:0;width:49%}
-.wm-land span{position:absolute;bottom:.5rem;right:.5rem;font:600 .8125rem/1 var(--body);color:#ffe3a6;background:rgb(20 10 8/.86);border:1px solid #d9ab5f;border-radius:3px;padding:.375rem .5rem}.wm-land.kalimdor span{right:0}.wm-land:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+.wm-land:focus-visible{outline:3px solid #fff;outline-offset:-4px}
 .wm-nav{position:absolute;z-index:5;left:.75rem;right:.75rem;top:.75rem;display:flex;justify-content:space-between;pointer-events:none}.wm-nav .btn{pointer-events:auto}
 @media (prefers-reduced-motion:no-preference){.wm-w.opening{animation:wm-in var(--dur-5) var(--ease-out)}@keyframes wm-in{from{opacity:.3;transform:scale(.6)}}}
 @media (max-width:760px){.wm{--wm-foot:calc(3.75rem + env(safe-area-inset-bottom,0px))}}
@@ -6839,7 +6839,7 @@ function dungeonMap(){const wide=dgWide.matches,side=dgSide.matches,my=me(),plac
   // Beside the map something is always picked: a dungeon that suits you, or the first one. Below it, only what you tap.
   const good=goodForYou()[0]||DUNGEONS[0][0],home=DG_ENTRANCE(good),zoom=wide?"":S.ui.dgLand||"",whole=!wide&&!zoom,pick=places.get(S.ui.dgPin||(side||whole&&my?home:""));
   // Phones open on the whole map, where the pins are too small to tap, so a tap on a continent zooms in on it.
-  const go=k=>{if(k)openAnim("wm");setUi({dgLand:k,dgPin:null})},land=zoom||"two",M=DG_MAP[land],done=new Set(my?passportOf(my).map(p=>p.name):[]),lv=my?+my.level||1:0;
+  const go=k=>{const was=zoom;if(k)openAnim("wm");setUi({dgLand:k,dgPin:null});const b=document.querySelector(k?".wm-nav .btn":".wm-land."+was);if(b)b.focus({preventScroll:true})},land=zoom||"two",M=DG_MAP[land],done=new Set(my?passportOf(my).map(p=>p.name):[]),lv=my?+my.level||1:0;
   const label=n=>n.replace(/^(Excavation Site): .*/,"$1"),note=n=>{const r=rangeOf((DUNGEONS.find(d=>d[0]===n)||[])[1]),c=beenCount(n);
     return done.has(n)?["\u2713 Stamped",1]:DG_ALLIANCE.includes(n)?["Alliance",0]:my&&r&&lv>=r[0]&&lv<=r[1]?["You need this",1]:[c?c+(c===1?" guildie done":" guildies done"):"Nobody yet",0]};
   const at=([x,y])=>`left:${x}%;top:${y}%`;
@@ -6854,7 +6854,7 @@ function dungeonMap(){const wide=dgWide.matches,side=dgSide.matches,my=me(),plac
     h("div",{class:"wm-w "+land+(whole?" whole":"")+(zoom?anim("wm"):"")},h("img",{src:`art/maps/${zoom||"world"}.webp?v=2`,alt:"",decoding:"sync"}),
       wide||whole?[["Kalimdor",38,7],["Eastern Kingdoms",67.5,7],["The Great Sea",50.5,88]].map(([t,x,y],i)=>h("span",{class:"wm-c"+(i>1?" sea":""),"aria-hidden":"true",style:at([x,y])},t)):null,
       M.z.map(([x,y,t])=>h("span",{class:"wm-z","aria-hidden":"true",style:at([x,y])},t.replace("|","\n"))),whole?[...places.values()].map(p=>h("i",{class:"wm-d","aria-hidden":"true",style:at(M.p[p.e])+`;--a:url("${dgArt(p.l[0],1)}")`})):[...places.values()].map(pin),
-      whole?[["kalimdor","Kalimdor"],["ek","Eastern Kingdoms"]].map(([k,t])=>h("button",{type:"button",class:"wm-land "+k,"aria-label":`Zoom in on ${t}, ${Object.keys(DG_MAP[k].p).length} places`,onclick:()=>go(k)},h("span",{},"Zoom in"))):null,
+      whole?[["kalimdor","Kalimdor"],["ek","Eastern Kingdoms"]].map(([k,t])=>h("button",{type:"button",class:"wm-land "+k,"aria-label":`Zoom in on ${t}, ${Object.keys(DG_MAP[k].p).length} places`,onclick:()=>go(k)})):null,
       zoom?h("div",{class:"wm-nav"},h("button",{type:"button",class:"btn sm",onclick:()=>go("")},"\u2039 Whole map"),h("button",{type:"button",class:"btn sm",onclick:()=>go(zoom==="ek"?"kalimdor":"ek")},zoom==="ek"?"Kalimdor":"Eastern Kingdoms")):null),card)}
 // Good for you now: up to three dungeons that suit your character's level, ones you haven't stamped first, then the
 // ones where the most guildies in range still need the stamp (somewhere you can help), then the
