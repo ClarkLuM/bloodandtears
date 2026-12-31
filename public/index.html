@@ -5885,7 +5885,8 @@ awSave();
 const awSince=()=>AW_TRY?Date.now()-AW_TRY*864e5:AW.at;
 // The rows for this visit. Settled once they're on screen, so news landing later doesn't swap them about.
 function awRows(){if(AW.off||AW.shut)return[];if(AW.news)return AW.news;
-  if(!S.loaded||!S.user||!S.firstsReady||S.wcl===undefined||!AW_TRY&&!((awhile()||AW.back)&&Date.now()-AW.at>=AW_GAP))return[];return awayNews(awSince())}
+  return awDue()&&awReady()?awayNews(awSince()):[]}
+const awDue=()=>!AW.off&&!AW.shut&&(!!AW_TRY||(awhile()||AW.back)&&Date.now()-AW.at>=AW_GAP),awReady=()=>S.loaded&&S.user&&S.firstsReady&&S.wcl!==undefined;
 // A tab left open counts as coming back once it's been out of sight for an hour.
 let awHid=0;document.addEventListener("visibilitychange",()=>{if(document.hidden){awHid=Date.now();return}
   if(awHid&&Date.now()-awHid>=36e5){awShut(true);Object.assign(AW,{news:null,shut:false,back:true,open:false});schedule()}});
@@ -6706,7 +6707,7 @@ function guildFeed(){
 // Everything that's happened since midnight on one page: the feed for today, who's been on, and where.
 const clock=t=>new Date(t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).replace(" ","").toLowerCase();
 // "Since you were here": one tile under the Roster heading when something's happened since your last visit.
-function hubTiles(){if(!S.members.length)return null;if(AW.news||awRows().length)return null;const since=sinceLast();if(!since||!since.items.length)return null;
+function hubTiles(){if(!S.members.length)return null;if(AW.news||awDue()&&!awReady()||awRows().length)return null;const since=sinceLast();if(!since||!since.items.length)return null;
   return h("nav",{class:"hub","aria-label":"Since you were here"},h("a",{class:"hub-t",href:"#history"},h("span",{class:"hub-eb"},"Since you were here"),
     h("b",{},fmtN(since.items[0][0])+" "+since.items[0][1]),h("span",{class:"hub-s"},since.items.slice(1,3).map(([k,l])=>fmtN(k)+" "+l).join(" · ")||ago(new Date(lastHere).toISOString())),h("span",{class:"hub-go","aria-hidden":"true"},"See what's new ›")),AW.off?awLink("Turn pop-ups back on",()=>awTurn(false)):null)}
 /* ---------- History ---------- */
