@@ -3829,6 +3829,41 @@ main:has(>.wm)>.note{margin:1rem}
   .page-head.gh.rt::after,:root[data-theme="light"] .page-head.gh.rt::after{background:linear-gradient(transparent 45%,color-mix(in srgb,var(--base) 88%,transparent) 78%),linear-gradient(90deg,color-mix(in srgb,var(--base) 70%,transparent),transparent 60%),var(--bl-bg,none) 50% 30%/cover}
   .rt-pic b{left:72%;width:26rem;--ft:14.75rem;--fh:22.5rem;background-image:var(--bl-sm),radial-gradient(closest-side,rgb(0 0 0/.7),transparent);background-size:auto var(--fh),11rem 1.5rem}
   .rt-id{max-width:58%}.rt-id h2{font-size:1.625rem;margin-top:.25rem}.gh.rt .gh-nums{order:0;flex:none;width:100%;justify-content:flex-start;margin-top:auto}.gh.rt .gh-nums span{padding:0 .75rem}.gh.rt .gh-nums span:first-child{padding-left:0}}
+/* While you were away (trial): the corner stack and the top picture. Dark in both themes, like the other picture cards. */
+.aw-bar{position:relative;z-index:61;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem .75rem;padding:.5rem 1rem;background:#1a100d;border-bottom:1px solid #8a6534}
+.aw-seg{display:flex}.aw-bar button{min-height:2.25rem;padding:.25rem .75rem;border:1px solid #6b5230;background:#241713;color:#dccdbf;font:600 var(--fs-body-sm)/1.2 var(--body);cursor:pointer}
+.aw-seg button+button{border-left:0}.aw-seg button:first-child{border-radius:4px 0 0 4px}.aw-seg button:last-child{border-radius:0 4px 4px 0}.aw-bar button[aria-pressed="true"]{background:#5a3d22;color:#ffe2ac}.aw-bar .aw-re{border-color:#d4a65c;border-radius:4px;color:#ffe2ac}
+.aw-lk.aw-lk{font-size:var(--fs-caption);min-height:2rem;color:var(--sec)}
+.hub:has(.aw-lk){grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1rem}
+.aws{position:fixed;z-index:39;right:calc(1.75rem + env(safe-area-inset-right,0px));bottom:calc(1.75rem + env(safe-area-inset-bottom,0px));width:25rem;display:grid;gap:.5rem;color:#f4e9dc;transition:opacity .18s,transform .18s var(--ease-out)}
+.aws.out{opacity:0;transform:translateX(1.5rem);pointer-events:none}
+.aws>*{animation:aws-in .45s calc(var(--i,0)*90ms) cubic-bezier(.23,1,.32,1) both}@keyframes aws-in{from{opacity:0;transform:translateX(calc(100% + 2rem))}}
+.aws-h,.aws-m{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.4375rem .5rem .4375rem .875rem;border:1px solid #d4a65c;border-radius:4px;background:#1a100d;box-shadow:0 8px 24px rgb(0 0 0/.6)}
+.aws-h h2{margin:0;font:400 1.125rem/1.25 var(--display);color:#ffe2ac}.aws-h .btn.btn{background:#2a1b15;color:#f4e9dc;border-color:#6b5230}
+.aws-m{border-color:#8a6534}.aws-m a{color:#fff;font-weight:600;font-size:var(--fs-body-sm);line-height:1.3;text-decoration:none;padding:.375rem 0}.aws-m .aw-lk.aw-lk{flex:none;color:#cdbcae}
+.aws-r{position:relative;display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;align-items:center;gap:.75rem;height:4.5rem;padding-right:.875rem;overflow:hidden;color:#fff;text-decoration:none;border:1px solid #8a6534;border-left:4px solid var(--cc);border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--cc) 38%,#1a100d),#1a100d 62%);box-shadow:0 8px 24px rgb(0 0 0/.6)}
+.aws-f{align-self:stretch;overflow:hidden}.aws-f img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.aws-b{display:grid;gap:.125rem}.aws-b b{font:400 1.0625rem/1.2 var(--display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.aws-b span{font-size:var(--fs-caption);line-height:1.3;color:#dccdbf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aw-coin{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%;font:400 1.125rem/1 var(--display);color:#ffe2ac;background:radial-gradient(circle at 35% 25%,#5a3d22,#22140d 70%);border:2px solid #d9a35c;box-shadow:inset 0 0 0 2px #22140d,inset 0 0 0 3px #8a6534}
+.aw-ic{display:block;width:2.5rem;height:2.5rem;border:2px solid #a335ee;border-radius:4px;overflow:hidden}.aw-ic.q5{border-color:#ff8000}.aw-ic img{display:block;width:100%;height:100%}
+@media (hover:hover) and (pointer:fine){.aws-r:hover{border-color:#e6bc77}.awc-p:hover .awc-l{border-color:#ffe2ac}.awc-p:hover img{filter:brightness(1.25) drop-shadow(0 6px 14px rgb(0 0 0/.6))}}
+.page-head.gh.awh h1{position:absolute!important}.page-head.gh.awh h2{white-space:nowrap;font-size:2.625rem}.awh .rt-acts{align-items:center;z-index:3}.awh .rt-id,.awh .gh-nums{z-index:3!important}
+.page-head.gh.awh::after,:root[data-theme="light"] .page-head.gh.awh::after{filter:none;background:linear-gradient(90deg,var(--base) 10%,color-mix(in srgb,var(--base) 60%,transparent) 36%,transparent 58%),radial-gradient(38rem 20rem at 72% 55%,rgb(255 160 70/.22),transparent),var(--bl-bg) 50% 30%/cover}
+.page-head.gh.awh>.awc{position:absolute;z-index:1;margin:0;right:0;bottom:0;top:0;width:39rem;display:flex;justify-content:flex-end;clip-path:inset(-2rem -20rem -2rem -8rem)}
+.awc-p{position:relative;flex:0 1 13rem;min-width:0;color:#fff;text-decoration:none}.awc-p:nth-child(2):not(:last-child){z-index:1}.awc-p:focus-visible{outline:none}.awc-p:focus-visible .awc-l{outline:2px solid #ffc98a;outline-offset:4px}
+.awc-f{position:absolute;inset:0 -6rem 2.5rem;overflow:hidden;pointer-events:none}.awc-f img{position:absolute;left:50%;translate:-50% 0;--fh:35rem;height:var(--fh);width:auto;max-width:none;top:calc(var(--fh)*-.2);filter:brightness(1.1) drop-shadow(0 6px 14px rgb(0 0 0/.6));animation:awc-in .6s calc(var(--awd,0ms) + var(--i)*120ms) cubic-bezier(.23,1,.32,1) both}
+@keyframes awc-in{from{opacity:0;transform:translateY(2.5rem)}}
+.awc-l{position:absolute;left:.5rem;right:.5rem;bottom:0;height:3.75rem;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.125rem .5rem;text-align:center;border:1px solid #d4a65c;border-radius:4px;background:linear-gradient(#33211a,#1a100d);box-shadow:0 0 0 2px #1a100d,0 0 0 3px #8a6534;animation:awc-in .5s calc(var(--awd,0ms) + 150ms + var(--i)*120ms) cubic-bezier(.23,1,.32,1) both}
+.awc-l>*{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.awc-l b{font:400 1.0625rem/1.25 var(--display)}.awc-l span{font-size:var(--fs-caption);font-weight:600;line-height:1.3;color:#ffd9a0}.awc-l .q4{color:#c98bff}.awc-l .q5{color:#ff9d3d}
+/* Near the edge of a narrower window the last one stops there, so the page never gets wider than the screen. */
+@media (max-width:1400px){.awc-p:last-child .awc-f{right:-1rem}.awc-p:last-child .awc-f img{margin-left:2.5rem}}
+@media (min-width:641px) and (max-width:1149px){.page-head.gh.awh>.awc{width:27rem}.awc-f img{--fh:29rem;top:calc(var(--fh)*-.1)}.awc-l b{font-size:.875rem}.page-head.gh.awh h2{font-size:2rem}.awh .rt-acts{max-width:14rem}}
+@media (max-width:640px){
+  .aws{left:calc(.875rem + env(safe-area-inset-left,0px));right:calc(.875rem + env(safe-area-inset-right,0px));width:auto;bottom:calc(4.75rem + env(safe-area-inset-bottom,0px));gap:.375rem}.aws-r{height:4rem;grid-template-columns:4rem minmax(0,1fr) auto}.aws-b b{font-size:1rem}.aws-r:nth-of-type(3){display:none}
+  .page-head.gh.awh{min-height:21rem;justify-content:flex-start;gap:.5rem}.page-head.gh.awh h2{font-size:1.625rem}.awh .rt-id{max-width:none}.awh .rt-id p{display:none}.page-head.gh.awh .gh-nums{display:none}.awh .btn{min-height:2.5rem}
+  .page-head.gh.awh h2,.awh .rt-acts .aw-lk.aw-lk{color:#f6ece4;text-shadow:0 1px 8px #000}
+  .page-head.gh.awh::after,:root[data-theme="light"] .page-head.gh.awh::after{background:linear-gradient(rgb(15 9 8/.72),transparent 45%),linear-gradient(transparent 60%,color-mix(in srgb,var(--base) 88%,transparent) 92%),var(--bl-bg) 50% 30%/cover}
+  .page-head.gh.awh>.awc{width:100%;top:5.75rem;justify-content:center;clip-path:inset(-1.5rem -1rem -1rem)}.awc-p{flex:0 1 10rem}.awc-f img{--fh:21rem;top:calc(var(--fh)*-.17)}.awc-l{left:.1875rem;right:.1875rem;height:3.25rem;padding:.125rem .25rem}.awc-l b{font-size:clamp(.75rem,3.5vw,.875rem)}.awh .rt-acts{flex-wrap:nowrap;gap:.375rem}.awh .rt-acts>*{white-space:nowrap}.awh .btn.btn{padding-inline:clamp(.5rem,2.8vw,.875rem)}.awc-l span{font-size:.75rem;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15}}
 /* 3. Character pages on wide screens: the whole guild down the right-hand side. It stays put while the page scrolls, and scrolls by itself. */
 .gb{display:none}
 @media (min-width:1400px) and (min-height:500px){
@@ -4449,7 +4484,7 @@ const FB_KEY="bt-fb";
 function fbRead(){try{const o=JSON.parse(localStorage.getItem(FB_KEY)||"{}");return o&&typeof o==="object"?o:{}}catch(e){return{}}}
 function fbSave(o){try{localStorage.setItem(FB_KEY,JSON.stringify(o))}catch(e){}}
 let fbTimer=0,fbShown=false;
-function fbCheck(){if(fbShown||fbTimer||!S.user||!S.loaded)return;const o=fbRead();if(o.done)return;
+function fbCheck(){if(AW_TRY()||fbShown||fbTimer||!S.user||!S.loaded)return;const o=fbRead();if(o.done)return;
   const day=perthDay(),days=Array.isArray(o.days)?o.days:[];if(!days.includes(day)){days.push(day);o.days=days.slice(-5);fbSave(o)}
   if(days.length<2&&!IS_PREVIEW&&!/[?&]fb\b/.test(location.search))return;
   fbTimer=setTimeout(fbShow,IS_PREVIEW||/[?&]fb\b/.test(location.search)?1500:30000)}
@@ -4963,7 +4998,7 @@ function viewRoster(){
   const at=(el,n)=>{if(Array.isArray(el))return el.map(x=>at(x,n));if(el&&el.style)el.style.setProperty("--o",n);return el};
   // Below that width everything is one column: a slim Next Raid bar, then the list, then the rest. Clark finds this page
   // cluttered easily, so new cards belong on other pages (Records Leaders and Guild Makeup went on 23 Dec 2026).
-  return[star?rosterStar(star,drop):head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(tools,3),at(results,4)),
+  return[star?rosterStar(star,drop):awayHead()||head,firstsFlex()||birthdayBanner(),hubTiles(),h("div",{class:"roster-layout"},h("div",{class:"rl-col"},at(claimCard,1),at(tools,3),at(results,4)),
     h("div",{class:"rl-col"},at(rosterRaid(),2),at(myRaidNight(),5),at(guildFeed(),6),at(aboutIfAny(),8),at(officerTools(),9),at(discordBox(),10)))]}
 
 // Phone roster rows: the line under the name stays one line. When it doesn't fit, the class word goes (the colours
@@ -5828,20 +5863,81 @@ try{lastHere=Date.parse(localStorage.getItem("lg-last")||"")||null;if(!lastHere)
 const leftNow=()=>{try{localStorage.setItem("lg-last",nowIso())}catch(e){}};
 addEventListener("pagehide",leftNow);document.addEventListener("visibilitychange",()=>{if(document.hidden)leftNow()});
 const awhile=()=>!!lastHere&&Date.now()-lastHere>=36e5;
-function sinceLast(){
-  if(!awhile()||!S.loaded)return null;
+function sinceLast(from){const lastHere_=from||lastHere;
+  if(!from&&!awhile()||!S.loaded)return null;
   let dings=0,blues=0,epics=0;const gained=new Map();
   for(const m of[...S.members,...S.alts])for(const j of Array.isArray(m.journey)?m.journey:[]){
-    if(!(Date.parse(j.at||"")>lastHere))continue;const t=String(j.t||"");
+    if(!(Date.parse(j.at||"")>lastHere_))continue;const t=String(j.t||"");
     if(/^Reached level \d+/.test(t)){const to=lvlOf(t),k=Math.max(1,to-(j.from!=null?+j.from:to-1));dings+=k;gained.set(m,(gained.get(m)||0)+k)}
-    else if(/^Equipped /.test(t)&&j.item&&Date.parse(gotAt(m,j))>lastHere){if(+j.item.q>=4)epics++;else if(+j.item.q===3)blues++}}
+    else if(/^Equipped /.test(t)&&j.item&&Date.parse(gotAt(m,j))>lastHere_){if(+j.item.q>=4)epics++;else if(+j.item.q===3)blues++}}
   const firsts=FIRSTS.filter(([k])=>{const f=(S.firsts||{})[k];return f&&!f.by&&Date.parse(f.at)>lastHere}).length;
-  const ms=Object.values(S.milestones||{}).filter(x=>x&&!x.by&&Date.parse(x.at)>lastHere).length;
-  const joined=S.members.filter(m=>!m.quiet&&Date.parse(m.createdAt||"")>lastHere).length;
+  const ms=Object.values(S.milestones||{}).filter(x=>x&&!x.by&&Date.parse(x.at)>lastHere_).length;
+  const joined=S.members.filter(m=>!m.quiet&&Date.parse(m.createdAt||"")>lastHere_).length;
   const items=[[dings,"ding","dings"],[firsts,"new first","new firsts"],[ms,"guild milestone","guild milestones"],[blues,"blue found","blues found"],[epics,"epic found","epics found"],[joined,"new guildie","new guildies"]]
     .filter(x=>x[0]>0).map(([k,one,many])=>[k,k===1?one:many]);
   const top=[...gained].sort((a,b)=>b[1]-a[1])[0];
   return{items,top:top&&top[1]>=2?top:null}}
+/* ---------- While you were away (a trial, 31 Dec 2026) ---------- */
+// Two looks for the big news since your last visit, for Clark to choose between: "stack", up to three slim rows in the
+// corner, and "top", the people behind the news standing in the Roster's top picture. Both take the place of the
+// "Since you were here" line. Only on preview copies (or with ?away in the address): the live site never shows either.
+// The bar at the top of the preview flips between them, picks how long you've been gone, and plays them again.
+const AW_TRY=()=>IS_PREVIEW||/[?&]away\b/.test(location.search);
+const AW=(()=>{let o={};try{o=JSON.parse(localStorage.getItem("bt-away")||"{}")||{}}catch(e){}
+  return{look:o.look==="stack"?"stack":"top",days:o.days===14?14:3,off:!!o.off,shut:false,t0:0}})();
+const awSince=()=>Date.now()-AW.days*864e5;
+function awSet(p){Object.assign(AW,{shut:false,t0:0},p);try{localStorage.setItem("bt-away",JSON.stringify({look:AW.look,days:AW.days,off:AW.off}))}catch(e){}
+  const el=document.querySelector(".aws");if(el)el.remove();S.ui.rTop=null;render()}
+const awPlay=p=>{awSet({off:false,...p});scrollTo({top:0,behavior:"instant"})};
+function awShut(){AW.shut=true;const el=document.querySelector(".aws");if(el){el.classList.add("out");setTimeout(()=>el.remove(),200)}render()}
+function awOff(){awSet({off:true});toast("Turned off on this device",()=>awPlay())}
+// The biggest news first: level 60s, first boss kills (one entry a raid) and legendaries, then level 50s, then epics. One entry each, three
+// at most, never your own (your dings have their own card), and only people with a picture.
+function awayNews(since){const out=[],has=m=>m&&!isMine(m)&&!!charPic(m,"render"),kills=new Map();
+  for(const e of wclEvents())if(e.k==="first"&&e.t>since){const k=zoneKey(e.r.zone);(kills.get(k)||kills.set(k,{t:e.t,zone:(knownRaid(e.r.zone)||[e.r.zone])[0],r:e.r,bosses:[]}).get(k)).bosses.push(e.boss);kills.get(k).t=e.t}
+  for(const k of kills.values()){let m=null;for(const f of k.r.fights||[]){for(const[n]of[...f.dmg||[],...f.parse||[]]){const x=wclMember(k.r,n);if(has(x)){m=x;break}}if(m)break}
+    const n=k.bosses.length;if(m)out.push({m,t:k.t,rank:0,kill:k.zone,coin:n>1?String(n):"1st",title:n>1?n+" raid bosses down":k.bosses[0]+" is down",sub:(n>1?"First kills in ":"First kill in ")+k.zone,who:k.zone,what:n>1?n+" first kills":"First kill"})}
+  for(const x of feedItems(since)){if(!has(x.m))continue;const q=x.k==="loot"?lootQ(x.bit):0,lv=x.k==="level"?+x.bit:0;
+    if(lv===60||lv===50)out.push({m:x.m,t:x.t,rank:lv===60?0:1,coin:String(lv),title:nameOf(x.m)+" hit level "+lv,sub:awDay(x.t),who:nameOf(x.m),what:"Level "+lv});
+    else if(q>=4){const im=x.bit.querySelector&&x.bit.querySelector("img"),nm=x.bit.textContent.replace(/^\[|\]$/g,"");
+      out.push({m:x.m,t:x.t,rank:q>=5?0:2,q,icon:im?im.src.replace("/small/","/large/"):"",title:nm,sub:(q>=5?"Legendary":"Epic")+", looted by "+nameOf(x.m),who:nameOf(x.m),what:nm})}}
+  // No more than two of a kind while there's something else to show, so three level 50s don't crowd out an epic.
+  const seen=new Set(),kinds=new Map(),kind=x=>x.kill?"k":x.q?"q":x.coin,l=out.sort((a,b)=>a.rank-b.rank||b.t-a.t).filter(x=>!seen.has(x.m.id)&&seen.add(x.m.id));
+  const first=l.filter(x=>{const n=(kinds.get(kind(x))||0)+1;kinds.set(kind(x),n);return n<3});
+  return[...first,...l.filter(x=>!first.includes(x))].slice(0,3)}
+const awDay=t=>new Date(t).toLocaleDateString("en-AU",Date.now()-t<6*864e5?{weekday:"long"}:{weekday:"long",day:"numeric",month:"long"});
+const awHref=x=>x.kill?"#raids":`#char/${x.m.isAlt?"alts":"members"}/${x.m.id}`;
+const awOn=look=>AW_TRY()&&S.loaded&&!AW.off&&!AW.shut&&AW.look===look;
+// "35 dings, 5 epics and 50 blues"
+const awCounts=since=>{const s=sinceLast(since),l=s?s.items.filter(x=>/^(ding|epic|blue)/.test(x[1])).map(([n,w])=>fmtN(n)+" "+w.replace(" found","")):[];return l.length>1?l.slice(0,-1).join(", ")+" and "+l[l.length-1]:l[0]||""};
+// How far into its entrance it is, so a redraw carries on instead of starting over.
+const awAt=()=>{if(!AW.t0)AW.t0=performance.now();return"--awd:-"+Math.round(performance.now()-AW.t0)+"ms"};
+const awLink=(t,fn)=>h("button",{type:"button",class:"linkish aw-lk",onclick:fn},t);
+function awayStack(page){const old=document.querySelector(".aws");
+  if(page!=="roster"||!awOn("stack")){if(old&&!old.classList.contains("out"))old.remove();return}
+  if(old||cheering)return;const since=awSince(),news=awayNews(since);if(!news.length)return;const more=awCounts(since);
+  const el=h("section",{class:"aws","aria-label":"While you were away",onkeydown:e=>{if(e.key==="Escape")awShut()}},
+    h("div",{class:"aws-h"},h("h2",{},"While you were away"),h("button",{class:"btn sm",type:"button",onclick:awShut},"Close all")),
+    news.map((x,i)=>{const pic=rowFig(x.m)||charPic(x.m,"avatar");return h("a",{class:"aws-r",href:awHref(x),style:`--cc:${CLASSES[x.m.cls]||"#bfaea9"};--i:${i+1}`},
+      h("span",{class:"aws-f"},pic?h("img",{src:pic,alt:"",referrerpolicy:"no-referrer"}):null),h("span",{class:"aws-b"},h("b",{},x.title),h("span",{},x.sub)),
+      x.coin?h("span",{class:"aw-coin","aria-hidden":"true"},x.coin):x.icon?h("span",{class:"aw-ic"+(x.q>=5?" q5":""),"aria-hidden":"true"},h("img",{src:x.icon,alt:""})):h("span",{}))}),
+    h("div",{class:"aws-m",style:"--i:"+(news.length+1)},h("a",{href:"#history"},more?more[0].toUpperCase()+more.slice(1):"Everything that happened",h("span",{"aria-hidden":"true"}," \u203a")),awLink("Don\u2019t show these",awOff)));
+  document.body.append(el)}
+// The top picture, in place of the line-up until you go back to everyone. Each figure is their full armory picture, which
+// frames everyone the same way, so all the feet stand on one line.
+function awayHead(){if(!awOn("top"))return null;const since=awSince(),news=awayNews(since);if(!news.length)return null;
+  const first=news[0],bg=first.kill&&dgArt(first.kill)||"art/dungeons/brd.webp",s=sinceLast(since),order=news.length===3?[news[1],news[0],news[2]]:news;
+  const nums=(s?s.items:[]).filter(x=>/^(ding|epic|blue)/.test(x[1])).map(([n,w])=>[fmtN(n),w.replace(" found","")]);
+  return h("div",{class:"page-head gh rt awh n"+news.length,style:`--cc:#e6bc77;--bl-bg:url("${bg}");${awAt()}`},h("h1",{class:"visually-hidden"},"Blood and Tears"),
+    h("div",{class:"rt-id"},h("h2",{},"While you were away"),h("p",{},AW.days>6?"In the last two weeks":"Since "+new Date(since).toLocaleDateString("en-AU",{weekday:"long"}))),
+    nums.length?h("p",{class:"gh-nums"},nums.map(([n,l])=>h("span",{},h("b",{},n)," "+l))):null,
+    h("div",{class:"rt-acts"},h("a",{class:"btn primary",href:"#history"},"See all of it"),h("button",{class:"btn ghost",type:"button",onclick:awShut},"Back to everyone"),awLink("Don\u2019t show this",awOff)),
+    h("div",{class:"awc"},order.map((x,i)=>h("a",{class:"awc-p",href:awHref(x),style:`--i:${i}`},h("span",{class:"awc-f","aria-hidden":"true"},h("img",{src:heroPic(x.m),alt:"",referrerpolicy:"no-referrer"})),
+      h("span",{class:"awc-l"},h("b",{},x.who),h("span",{class:x.q?"q"+x.q:""},x.what))))))}
+// The trial's own bar, on the preview copy only.
+function awayBar(page){if(!AW_TRY()||page!=="roster")return null;const pick=(l,opts,cur,fn)=>h("span",{class:"aw-seg",role:"group","aria-label":l},opts.map(([k,t])=>h("button",{type:"button","aria-pressed":String(k===cur),onclick:()=>fn(k)},t)));
+  return h("div",{class:"aw-bar",role:"region","aria-label":"Try the two looks"},pick("Look",[["stack","Corner stack"],["top","Top picture"]],AW.look,look=>awPlay({look})),
+    pick("Time away",[[3,"3 days"],[14,"2 weeks"]],AW.days,days=>awPlay({days})),h("button",{type:"button",class:"aw-re",onclick:()=>awPlay()},"Play again"))}
 /* ---------- Spotlight ---------- */
 // A different character each day (the same one for everyone), as one line under the feed.
 const hashStr=s=>{let x=2166136261;for(const c of String(s))x=Math.imul(x^c.charCodeAt(0),16777619);return x>>>0};
@@ -6620,9 +6716,9 @@ function guildFeed(){
 // Everything that's happened since midnight on one page: the feed for today, who's been on, and where.
 const clock=t=>new Date(t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"}).replace(" ","").toLowerCase();
 // "Since you were here": one tile under the Roster heading when something's happened since your last visit.
-function hubTiles(){if(!S.members.length)return null;const since=sinceLast();if(!since||!since.items.length)return null;
+function hubTiles(){if(!S.members.length)return null;const tr=AW_TRY();if(tr&&S.loaded&&!AW.off&&!AW.shut&&awayNews(awSince()).length)return null;const since=sinceLast(tr?awSince():0);if(!since||!since.items.length)return null;
   return h("nav",{class:"hub","aria-label":"Since you were here"},h("a",{class:"hub-t",href:"#history"},h("span",{class:"hub-eb"},"Since you were here"),
-    h("b",{},fmtN(since.items[0][0])+" "+since.items[0][1]),h("span",{class:"hub-s"},since.items.slice(1,3).map(([k,l])=>fmtN(k)+" "+l).join(" · ")||ago(new Date(lastHere).toISOString())),h("span",{class:"hub-go","aria-hidden":"true"},"See what's new ›")))}
+    h("b",{},fmtN(since.items[0][0])+" "+since.items[0][1]),h("span",{class:"hub-s"},since.items.slice(1,3).map(([k,l])=>fmtN(k)+" "+l).join(" · ")||ago(new Date(lastHere).toISOString())),h("span",{class:"hub-go","aria-hidden":"true"},"See what's new ›")),tr&&AW.off?awLink("Show the big news again",()=>awPlay()):null)}
 /* ---------- History ---------- */
 // Everything the feed knows, grouped by day. Each character keeps its last 40 moments, so the oldest small ones
 // drop off over time; the Hall of Firsts keeps the big ones for good.
@@ -10661,7 +10757,7 @@ function route(){const p=(location.hash||"#roster").slice(1).split("/");
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
 function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
-  if(!S.loaded||S.error||$("#app").classList.contains("shell")||S.ui.rTop)return;
+  if(!S.loaded||S.error||$("#app").classList.contains("shell")||S.ui.rTop||AW_TRY())return;
   const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],html=$("#app").innerHTML;if(html.length>6e5)return;
   const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now(),b:BUILD};
   const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);for(const x of keys.slice(5))delete all[x];
@@ -10721,7 +10817,7 @@ function render(){
   if(nh)document.title=nh.textContent+" · Raids · Blood and Tears";
   // Quick saves finish in well under a second, so "Syncing" only shows if a save is still waiting after 2 seconds.
   const net=!navigator.onLine?(S.pending?"You're offline. Your changes are saved on this device and will sync when you reconnect.":"You're offline. Showing the last copy saved on this device."):S.slowSync?"Still syncing your changes…":"";
-  app.replaceChildren(...[previewStrip(),updateStrip(),header(r.page==="char"?"":r.page==="activity"?"roster":r.page),
+  app.replaceChildren(...[previewStrip(),awayBar(r.page),updateStrip(),header(r.page==="char"?"":r.page==="activity"?"roster":r.page),
     newsTicker(),net?h("div",{class:"netbar",role:"status"},net):null,winterVeil(),
     (()=>{const cm=r.page==="char"?(r.coll==="alts"?altById(r.id):memberById(r.id)):null,pcc=cm&&CLASSES[cm.cls];
       return h("main",{class:"wrap pg-"+r.page+(pcc?" ch-page":""),style:pcc?`--pcc:${pcc}`:null},
@@ -10735,7 +10831,7 @@ function render(){
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
   else if(fAt>=0&&fHash===location.hash){const l=fSame(fa),el=l[Math.min(fAt,l.length-1)];if(el)el.focus({preventScroll:true})}
   if(moreOpen>=0){const d=app.querySelectorAll("details.more")[moreOpen];if(d)d.open=true}
-  fitNews();hoistNotes(app);
+  fitNews();hoistNotes(app);awayStack(r.page);
   if(S.slim&&!S.loaded)return;
   watchSeals();litTrophies();
   savePage();
