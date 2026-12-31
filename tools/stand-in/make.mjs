@@ -31,5 +31,5 @@ for (const race of ["orc", "troll", "tauren", "undead", "skyborne"]) for (const 
   const full = await sharp(px, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer(), small = await sharp(full).resize(800, 600).png().toBuffer();
   const face = await facePic(full, small, race, g); if (!face) throw new Error("no face for " + race + "-" + g);
   writeFileSync(new URL(`${race}-${g}.webp`, OUT), await sharp(small).webp({ quality: 80, alphaQuality: 90 }).toBuffer());
-  writeFileSync(new URL(`${race}-${g}-face.webp`, OUT), face);
+  writeFileSync(new URL(`${race}-${g}-face.webp`, OUT), face.pic);
 }

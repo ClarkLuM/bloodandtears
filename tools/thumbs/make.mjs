@@ -1,7 +1,7 @@
 // Small copies of every character's armory picture, for phones on mobile data.
 // Blizzard only serves WoW Forever renders at full size (1600x1200 PNG, about 470 KB). This makes an 800-wide WebP of
 // each (about 10 times smaller) into public/thumbs/, plus public/thumbs/index.json saying which armory picture and
-// armory update each copy was made from, and which head-and-shoulders picture (p) goes in their Roster row. The site only uses a copy while it still matches the character's armory;
+// armory update each copy was made from, and which head-and-shoulders picture (p) goes in their Roster row and which part of the small copy that is (c, so their picture can glide to their page). The site only uses a copy while it still matches the character's armory;
 // if they've changed gear since, it shows the full picture until the next deploy.
 // Run by "Deploy the site" and "Preview the site" with the deploy key in GOOGLE_APPLICATION_CREDENTIALS
 // (needs the Cloud Datastore Viewer role to read the character list). If anything fails, the site deploys without it.
@@ -42,10 +42,10 @@ async function one(j) {
     const small = await sharp(buf).resize({ width: 800 }).webp({ quality: 78, alphaQuality: 90 }).toBuffer();
     const f = `${j.coll}-${j.id}.webp`;
     await writeFile(`${OUT}/${f}`, small);
-    let p; // without one, the Roster shows their square portrait
-    try { const face = await facePic(buf, small, j.race, j.gender); if (face) { p = `${j.coll}-${j.id}-face.webp`; await writeFile(`${OUT}/${p}`, face); } }
+    let p, c; // without one, the Roster shows their square portrait
+    try { const face = await facePic(buf, small, j.race, j.gender); if (face) { p = `${j.coll}-${j.id}-face.webp`; await writeFile(`${OUT}/${p}`, face.pic); c = face.crop; } }
     catch (e) { console.warn("no face picture", j.coll, j.id, e.message); }
-    index[`${j.coll}/${j.id}`] = { f, r: j.r, u: j.u, p, b: j.b };
+    index[`${j.coll}/${j.id}`] = { f, r: j.r, u: j.u, p, c, b: j.b };
     if (j.top) sixties.push({ id: j.id, u: String(j.u), small });
     ok++; bytesIn += buf.length; bytesOut += small.length;
   } catch (e) { console.warn("skipped", j.coll, j.id, e.message); }
