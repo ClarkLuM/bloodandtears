@@ -9976,7 +9976,7 @@ function statsBox(m){
 let TAL_TREES=null,talLoading=false;
 function talLayout(cls){
   if(TAL_TREES)return(TAL_TREES.classes||{})[cls]||null;
-  if(!talLoading){talLoading=true;fetch("talent-trees.json").then(r=>r.ok?r.json():null).then(d=>{TAL_TREES=d||{classes:{}};schedule()}).catch(()=>{TAL_TREES={classes:{}};schedule()})}
+  if(!talLoading){talLoading=true;fetch("talent-trees.json").then(r=>r.ok?r.json():null).then(d=>{TAL_TREES=d||{classes:{}};drawSoon()}).catch(()=>{TAL_TREES={classes:{}};drawSoon()})}
   return null}
 const TAL_ICON=n=>/^[\w-]+$/.test(String(n||""))?"https://wow.zamimg.com/images/wow/icons/medium/"+String(n).toLowerCase()+".jpg":"";
 const tipIcon=u=>safePic(u)||(/^https:\/\/wow\.zamimg\.com\/images\/wow\/icons\/\w+\/[\w-]+\.jpg$/.test(String(u||""))?u:"");
@@ -10027,7 +10027,7 @@ function openTalTrees(m,trees,low){const dlg=$("#dlg"),f=$("#dlgForm");if(dlg.op
 let SPELLBOOK=null,sbLoading=false;
 function sbData(cls){
   if(SPELLBOOK)return(SPELLBOOK.classes||{})[cls]||null;
-  if(!sbLoading){sbLoading=true;fetch("spellbook.json").then(r=>r.ok?r.json():null).then(d=>{SPELLBOOK=d||{classes:{}};schedule()}).catch(()=>{SPELLBOOK={classes:{}};schedule()})}
+  if(!sbLoading){sbLoading=true;fetch("spellbook.json").then(r=>r.ok?r.json():null).then(d=>{SPELLBOOK=d||{classes:{}};drawSoon()}).catch(()=>{SPELLBOOK={classes:{}};drawSoon()})}
   return null}
 function spellbookCard(m){
   const d=sbData(m.cls);if(!d||!d.spells.length)return null;
@@ -10767,6 +10767,8 @@ const openAnim=k=>{S.anim=k};
 document.addEventListener("click",e=>{const sm=e.target.closest("summary"),d=sm&&sm.parentElement;
   if(d instanceof HTMLDetailsElement&&!d.open){d.classList.add("opening");setTimeout(()=>d.classList.remove("opening"),300)}},true);
 // While the page is starting, a dozen documents land one after another. They're drawn together, not one full redraw each.
+// Draws straight away, unless someone's picture is gliding.
+const drawSoon=()=>S.fly?schedule():render();
 let rq=0,drawnAt=-1e4;const schedule=()=>{if(rq)return;const go=()=>{
   // Not while someone's picture is gliding to or from their page: a redraw would cut it short.
   if(S.fly){rq=-1;S.fly.then(go);return}
