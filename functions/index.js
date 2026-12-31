@@ -1174,6 +1174,12 @@ async function canScribe(uid) {
   return (off.uids || []).includes(uid) || (off.scribeUids || []).includes(uid);
 }
 // The upload itself, shared by the site's upload button (scribeUpload) and the helper on a scribe's computer (scribeAuto).
+// The scribe's loot notes, oldest first: the newest 200 ordinary drops and the newest 400 rare or better. Good gear is kept
+// longer because the site uses the note to show when it was looted, even if it's only put on weeks later.
+function keepLoot(list) {
+  const good = x => +x.item.q >= 3, keep = new Set([...list.filter(good).slice(-400), ...list.filter(x => !good(x)).slice(-200)]);
+  return list.filter(x => keep.has(x));
+}
 async function scribeUploadAs(uid, text) {
   if (!(await canScribe(uid))) throw new HttpsError("permission-denied", "Only officers and guild scribes can upload the scribe file.");
   if (!text || text.length > 3e6) throw new HttpsError("invalid-argument", "That file is empty or too big.");
@@ -1369,7 +1375,7 @@ async function scribeUploadAs(uid, text) {
     for (const [l, t] of Object.entries(p)) { const lv = Math.floor(+l), v = Math.floor(+t); if (lv >= 1 && lv <= 60 && v >= 0 && v < 1e8) out[lv] = v; }
     if (JSON.stringify(out) !== JSON.stringify(have)) { await db().doc(`${hit.coll}/${hit.id}`).set({ played: out }, { merge: true }); playedChars++; }
   }
-  await ref.set({ clears: clears.slice(-300), stamps, members, days, hours, raids, runs, zones, zonesOld, kills: kills.slice(-300), loot: loot.slice(-300), events: events.slice(-200), at: stale ? cur.at : fileAt || new Date().toISOString(), by: short((sv.by && listed.filter(n => keyOf(n).startsWith(keyOf(sv.by) + " ")).length === 1 ? listed.find(n => keyOf(n).startsWith(keyOf(sv.by) + " ")) : sv.by), 40), up: new Date().toISOString() });
+  await ref.set({ clears: clears.slice(-300), stamps, members, days, hours, raids, runs, zones, zonesOld, kills: kills.slice(-300), loot: keepLoot(loot), events: events.slice(-200), at: stale ? cur.at : fileAt || new Date().toISOString(), by: short((sv.by && listed.filter(n => keyOf(n).startsWith(keyOf(sv.by) + " ")).length === 1 ? listed.find(n => keyOf(n).startsWith(keyOf(sv.by) + " ")) : sv.by), 40), up: new Date().toISOString() });
   await saveStreaks().catch(err => logger.warn("streaks", err.message));
   if (levelled.length || newGood) await updateFirsts().catch(err => logger.warn("firsts", err.message));
   // New levels and recipe lists reach the addon's site data straight away, not at the next hourly rebuild.

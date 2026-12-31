@@ -5565,7 +5565,7 @@ const aboutIfAny=()=>{const gi=S.guild||{};return!isOfficer()&&["officers","loot
 function weekHeadline(){
   const since=Date.now()-7*864e5,inWk=at=>Date.parse(at||"")>=since;let dings=0,epics=0,blues=0;const clears=new Set();
   for(const m of S.members)for(const j of Array.isArray(m.journey)?m.journey:[]){if(!j||!inWk(j.at))continue;const t=String(j.t||"");
-    if(/^Reached level \d+/.test(t))dings++;else if(/^Equipped /.test(t)&&j.item){if(+j.item.q>=4)epics++;else if(+j.item.q===3)blues++}
+    if(/^Reached level \d+/.test(t))dings++;else if(/^Equipped /.test(t)&&j.item){if(!inWk(gotAt(m,j)))continue;if(+j.item.q>=4)epics++;else if(+j.item.q===3)blues++}
     else if(/^Finished /.test(t)&&DUNGEONS.some(d=>d[0]===t.slice(9)))clears.add(t.slice(9))}
   for(const m of S.members)for(const[d,at]of Object.entries(m.cleared||{}))if(inWk(at))clears.add(d);
   const wk=weekMoves(),crowns=wk?wk.list.filter(e=>e.kind==="crown").length:0;
@@ -5834,7 +5834,7 @@ function sinceLast(){
   for(const m of[...S.members,...S.alts])for(const j of Array.isArray(m.journey)?m.journey:[]){
     if(!(Date.parse(j.at||"")>lastHere))continue;const t=String(j.t||"");
     if(/^Reached level \d+/.test(t)){const to=lvlOf(t),k=Math.max(1,to-(j.from!=null?+j.from:to-1));dings+=k;gained.set(m,(gained.get(m)||0)+k)}
-    else if(/^Equipped /.test(t)&&j.item){if(+j.item.q>=4)epics++;else if(+j.item.q===3)blues++}}
+    else if(/^Equipped /.test(t)&&j.item&&Date.parse(gotAt(m,j))>lastHere){if(+j.item.q>=4)epics++;else if(+j.item.q===3)blues++}}
   const firsts=FIRSTS.filter(([k])=>{const f=(S.firsts||{})[k];return f&&!f.by&&Date.parse(f.at)>lastHere}).length;
   const ms=Object.values(S.milestones||{}).filter(x=>x&&!x.by&&Date.parse(x.at)>lastHere).length;
   const joined=S.members.filter(m=>!m.quiet&&Date.parse(m.createdAt||"")>lastHere).length;
@@ -6383,6 +6383,12 @@ function journeyText(j,m){const t=String(j.t||""),eq=/^(Equipped|Got) (.+)$/.exe
   return[eq[1]+" ",itemRef(nm,it)]}
 
 /* ---------- Guild feed ---------- */
+// When a piece of gear in someone's history really turned up. The armory only shows it once they've put it on, which can be
+// hours after the guild scribe saw them loot it, so the loot's own time wins and it doesn't come up as new a second time.
+let gotFrom=null,gotMap=new Map();
+function gotAt(m,j){const loot=S.scribe&&S.scribe.loot;if(!Array.isArray(loot)||!j.item||!j.item.id)return j.at;
+  if(gotFrom!==loot){gotFrom=loot;gotMap=new Map();for(const l of loot)if(l&&l.item&&l.at){const k=l.id+"|"+l.item.id,t=gotMap.get(k);if(!t||l.at<t)gotMap.set(k,l.at)}}
+  const t=gotMap.get(m.id+"|"+j.item.id);return t&&t<j.at?t:j.at}
 // Built from what's already saved: journeys, new characters, the Hall of Firsts and guild milestones. Nothing extra is stored.
 // Lines use game slang ("dinged", "looted"); the saved journey text stays plain because other parts read it.
 const feedWho=m=>nameTag(m,isMine(m)?h("a",{class:"linkish",href:`#char/${m.isAlt?"alts":"members"}/${m.id}`},nameOf(m)+" (you)"):null);
@@ -6421,8 +6427,8 @@ function feedItems(from=0){const old=at=>from&&!(Date.parse(at||"")>=from);
     for(const j of Array.isArray(m.journey)?m.journey:[]){if(old(j.at))continue;const t=String(j.t||"");
       // Items link to Wowhead in their quality colour. Older lines without the item saved are matched to current gear by name.
       const eq=/^Equipped (.+)$/.exec(t);
-      if(eq){const nm=eq[1],it=j.item&&j.item.id?{...j.item,name:nm}:Object.values(m.gear||{}).find(g=>g&&g.name===nm);
-        const r=itemRef(nm,it);push(j.at,[who(m)," looted ",r],"loot",m,r)}
+      if(eq){const at=gotAt(m,j);if(old(at))continue;const nm=eq[1],it=j.item&&j.item.id?{...j.item,name:nm}:Object.values(m.gear||{}).find(g=>g&&g.name===nm);
+        const r=itemRef(nm,it);push(at,[who(m)," looted ",r],"loot",m,r)}
       else if(/^Reached level \d+/.test(t))push(j.at,[who(m)," dinged "+lvlOf(t)+(lvlOf(t)>=60?"!":"")],"level",m,lvlOf(t));
       else if(/^Reached PvP /.test(t)){const pv=/Rank (\d+)(?:: (.+))?$/.exec(t);push(j.at,[who(m),pv&&pv[2]?" ranked up to "+pv[2]+" in PvP":" hit PvP "+t.slice(12)],"pvp",m)}
       else if(/^Finished /.test(t)){const what=t.slice(9);push(j.at,[who(m),(DUNGEONS.some(d=>d[0]===what)?" cleared ":" finished ")+what],"dungeon",m,DUNGEONS.some(d=>d[0]===what)?what:undefined)}
@@ -6674,7 +6680,7 @@ function liveRecap(past){
   const lev=all.map(m=>[m,weekGained(m,since,until)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([m,v])=>[m,"+"+v]);
   const kw=past?[]:all.map(m=>[m,hkWeekOf(m)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([m,v])=>[m,v.toLocaleString("en-AU")]);
   const firsts=FIRSTS.map(([k,l])=>[l,(S.firsts||{})[k]]).filter(([,f])=>f&&!f.by&&inR(Date.parse(f.at))).slice(0,4);
-  const loot=all.flatMap(m=>(Array.isArray(m.journey)?m.journey:[]).filter(j=>/^Equipped /.test(j.t||"")&&j.item&&+j.item.q>=3&&inR(Date.parse(j.at))).map(j=>[m,j.t.slice(9),+j.item.q,Date.parse(j.at),+j.item.id||0]))
+  const loot=all.flatMap(m=>(Array.isArray(m.journey)?m.journey:[]).filter(j=>/^Equipped /.test(j.t||"")&&j.item&&+j.item.q>=3&&inR(Date.parse(gotAt(m,j)))).map(j=>[m,j.t.slice(9),+j.item.q,Date.parse(gotAt(m,j)),+j.item.id||0]))
     .sort((a,b)=>b[2]-a[2]||b[3]-a[3]).slice(0,3);
   return past?{saved:true,label:past.label,from:since,to:until,totals,lev,kw,firsts,loot}:{from:since+864e5,to:Date.now(),totals,lev,kw,firsts,loot}}
 /* ---------- Level race ---------- */
@@ -9645,7 +9651,7 @@ function foldCard(el,k,sum,moved){if(!el)return;const h2=el.querySelector("h2");
 const weekStartMs=()=>Date.parse(weekKey()+"T00:00:00+08:00");
 // This week at a glance, under the headline numbers: only what actually happened, so a quiet week shows nothing.
 function charWeek(m){const ws=weekStartMs(),lv=levelsSince(m,ws),dg=passportOf(m).filter(p=>Date.parse(p.at||"")>=ws).length;
-  const loot=(Array.isArray(m.journey)?m.journey:[]).filter(j=>/^(Equipped|Got) /.test(j.t||"")&&Date.parse(j.at||"")>=ws&&j.item&&+j.item.q>=3),ep=loot.filter(j=>+j.item.q>=4).length,bl=loot.length-ep,hk=hkWeekOf(m);
+  const loot=(Array.isArray(m.journey)?m.journey:[]).filter(j=>/^(Equipped|Got) /.test(j.t||"")&&Date.parse(gotAt(m,j)||"")>=ws&&j.item&&+j.item.q>=3),ep=loot.filter(j=>+j.item.q>=4).length,bl=loot.length-ep,hk=hkWeekOf(m);
   const bits=[lv?["+"+lv,lv===1?"level":"levels"]:null,dg?[String(dg),dg===1?"dungeon":"dungeons"]:null,ep?[String(ep),ep===1?"epic":"epics"]:null,bl?[String(bl),bl===1?"blue":"blues"]:null,hk?["+"+fmtN(hk),hk===1?"kill":"kills"]:null].filter(Boolean);
   return bits.length?h("div",{class:"wk-strip","aria-label":"This week"},h("span",{class:"wk-eb"},"This week"),bits.map(([v,l])=>h("span",{class:"wk-b"},h("b",{},v),l))):null}
 // Records within reach (Clark, 29 Dec 2026): the places in the guild's top three this character is closest to, nearest first.
