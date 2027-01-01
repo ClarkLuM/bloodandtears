@@ -66,7 +66,7 @@ function home(stay){const y=scrollY;S=null;if(run&&run.learn)run=held;const met=
       h("div",{class:"fan"},team.map(i=>h("div",{class:"slot"},cardEl(i,"",()=>look(i)))))),
     lobby(),
     h("div",{class:"bar"},h("div",{},h("h2",{},"Every card"),h("p",{},"Tap one to see it up close or put it in your team.")),h("div",{class:"mode",role:"group","aria-label":"Show"},["All","Tank","Healer","Damage"].map(r=>h("button",{type:"button","aria-pressed":String(filter===r),onclick:()=>{filter=r;home(true)}},r)))),
-    h("div",{class:"grid"},list.map(i=>cardEl(i,team.includes(i)?"on":"",()=>look(i)))),h("div",{class:"footl"},h("button",{type:"button",class:"skip",onclick:help},"How to play"),h("button",{type:"button",class:"skip",onclick:sounds},"Every sound"))));
+    h("div",{class:"grid"},list.map(i=>cardEl(i,team.includes(i)?"on":"",()=>look(i)))),h("div",{class:"footl"},h("button",{type:"button",class:"skip",onclick:help},"How to play"),RN?null:h("button",{type:"button",class:"skip",onclick:sounds},"Every sound"))));
   scrollTo(0,stay?y:0)}
 // Three random guildies: at least one that deals damage, no more than one tank and one healer.
 function draw(not){for(let tries=0;;tries++){const t=C.map((_,i)=>i).filter(i=>!not.includes(i)).sort(()=>Math.random()-.5).slice(0,3),n=r=>t.filter(i=>BT.role(C[i].k)===r).length;if(n("Tank")<2&&n("Healer")<2&&new Set(t.map(i=>C[i].k)).size===3||tries>200)return t}}
