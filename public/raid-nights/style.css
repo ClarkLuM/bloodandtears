@@ -405,5 +405,3 @@ button.to:active{transform:translateY(2px) scale(.98);transition-duration:.05s}@
 .homebar{position:relative;z-index:3;max-width:76rem;margin:0 auto;padding:.6rem 1rem 0}.homebar a{display:inline-flex;align-items:center;gap:.35rem;min-height:2.75rem;color:#ffcf6b;text-decoration:none;font-weight:600;font-size:.95rem}@media(hover:hover) and (pointer:fine){.homebar a:hover{color:#fff1c9}}
 body:has(.fight) .homebar,body:has(.camp) .homebar,body:has(.fight) .legal{display:none}
 .legal{position:relative;z-index:1;max-width:76rem;margin:0 auto;padding:1rem 1rem calc(1.5rem + env(safe-area-inset-bottom,0px));font-size:.8rem;line-height:1.5;color:#b9a9a0}.legal p{margin:.25rem 0}.legal a{color:#e2c48a}
-/* Bosses as emblems */
-.orb.sig .port,.orb.sig.body .port{inset:6% 8% 4%;width:84%;height:90%;object-fit:contain;object-position:50% 100%}.add .orb.sig .port{inset:12% 10% 2%;width:80%;height:86%}

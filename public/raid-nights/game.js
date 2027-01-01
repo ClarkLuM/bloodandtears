@@ -6,8 +6,8 @@ const ROLE={Tank:'<path d="M12 2l8 3v6c0 5-3.500 9-8 11-4.500-2-8-6-8-11V5z"/>',
 const $=s=>document.querySelector(s),still=matchMedia("(prefers-reduced-motion:reduce)").matches,wait=ms=>new Promise(r=>setTimeout(r,still?Math.min(ms,120):quick?ms*.3:ms));let quick=false;
 const h=(t,a,...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a||{})){if(v==null||v===false)continue;if(n==="class")e.className=v;else if(n==="html")e.innerHTML=v;else if(n.startsWith("on"))e.addEventListener(n.slice(2),v);else e.setAttribute(n,v===true?"":v)}for(const x of k.flat(9))if(x!=null&&x!==false)e.append(x);return e};
 // On the guild site (window.RN, set by roster.js) the cards are the live roster, icons come from Blizzard's own picture
-// server, and bosses are drawn as emblems. In the private sample everything is a file beside this one.
-const RN=window.RN||null,BIC="https://render.worldofwarcraft.com/us/icons/56/",pic=i=>RN?C[i].pic:`c/${String(i).padStart(2,"0")}.webp`,hall=k=>RN?`../art/halls/class-${k.toLowerCase()}-sm.webp`:`h/${k.toLowerCase()}.webp`,boss=k=>RN?`b/${k}.svg`:`b/${k}.webp`;
+// server. In the private sample everything is a file beside this one.
+const RN=window.RN||null,BIC="https://render.worldofwarcraft.com/us/icons/56/",pic=i=>RN?C[i].pic:`c/${String(i).padStart(2,"0")}.webp`,hall=k=>RN?`../art/halls/class-${k.toLowerCase()}-sm.webp`:`h/${k.toLowerCase()}.webp`,boss=k=>`b/${k}.webp`;
 // Icons new to WoW Forever aren't on Blizzard's server, so those come from Wowhead, like the item icons on the rest of the site.
 const licUrl=n=>(/c60_|^\d+$/.test(n)?"https://wow.zamimg.com/images/wow/icons/large/":BIC)+n+".jpg";
 const ic=n=>RN?BIC+n+".jpg":window.ICONS&&ICONS[n]?"data:image/webp;base64,"+ICONS[n]:`i/${n}.jpg`,pips=(n,of=n)=>n||of?h("span",{class:"pips",role:"img","aria-label":n+" energy"},[...Array(of)].map((_,i)=>h("i",{class:i<n?"":"off"}))):h("span",{class:"pips free"},"Free");
@@ -224,7 +224,7 @@ const save=()=>{if(!run||!run.learn)keep.set("run",run)},bname=f=>RAID.name(f),s
 function bossArt(k,r){const b=BT.BOSS["Boss/"+k]||RAID.boss(k),[x,y]=spot(b.k),ony=b.k==="onyxia",room=ROOM[b.k];
   return h("div",{class:"art has"+(room?" rm":"")+" p-"+b.k,style:`background-image:url(r/${room?"room-"+room:r}.webp);background-position:${ony?"72% 8%":x+"% "+y+"%"};background-size:${ony?"190%":room?"cover":"260%"}`},ony?null:h("img",{class:"port",src:boss(picOf(b.k)),alt:"",loading:"lazy"}))}
 const RING=`<svg viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a6"/><stop offset=".4" stop-color="#a8702c"/><stop offset=".6" stop-color="#f3c77b"/><stop offset="1" stop-color="#5f3712"/></linearGradient></defs><g fill="url(#rg)" stroke="#1a0d08" stroke-width="2" stroke-linejoin="round">${[0,1,2,3,4,5,6,7].map(k=>`<path transform="rotate(${k*45} 100 100)" d="${k%2?"M91 17L100 3l9 14z":"M86 19Q96 13 100-3q4 16 14 22z"}"/>`).join("")}<path fill-rule="evenodd" d="M100 13a87 87 0 100 174 87 87 0 000-174zm0 13a74 74 0 110 148 74 74 0 010-148z"/></g><circle cx="100" cy="100" r="80.500" fill="none" stroke="#3a1d10" stroke-width="1.500" stroke-dasharray="2 7"/></svg>`;
-function orb(b,ph){const pic=picOf(b.k,ph);return h("div",{class:"orb"+(pic?" body "+(RN?"sig":b.k):""),"data-pic":pic||""},pic?h("img",{class:"port",src:boss(pic),alt:""}):[h("img",{class:"oi",src:ic(b.i),alt:""}),h("span",{class:"og",html:RING})])}
+function orb(b,ph){const pic=picOf(b.k,ph);return h("div",{class:"orb"+(pic?" body "+b.k:""),"data-pic":pic||""},pic?h("img",{class:"port",src:boss(pic),alt:""}):[h("img",{class:"oi",src:ic(b.i),alt:""}),h("span",{class:"og",html:RING})])}
 function foeSeat(i){const b=BT.BOSS[S.t[1][i].k];return h("div",{class:"seat "+(b.main?"boss":"add"),"data-p":1,"data-i":i},h("div",{class:"plan"}),
   h("button",{type:"button",class:"card foe",onclick:()=>tap(1,i)},h("div",{class:"ow"},orb(b,S.t[1][i].ph),h("div",{class:"fx"})),h("span",{class:"fn"+(b.k in FULL?" long":"")},FULL[b.k]||b.n),h("div",{class:"hpb"},h("i",{class:"gh"}),h("s",{}),h("i",{class:"inc"}),h("u",{}),h("b",{}))))}
 const tanking=()=>S.t[0].some(c=>c.hp>0&&BT.role(c.k)==="Tank");
@@ -240,7 +240,7 @@ function foeBook(i){const c=S.t[1][i],b=BT.BOSS[c.k],now=new Set(PL.filter(x=>x.
 // A boss's own face, for the path through a raid and anywhere small.
 // Names with a title, where the rules text uses the short one.
 const FULL={khalith:"Khalith the Dreadspinner",bandalar:"Bandalar, Summit Guardian"};
-const face=k=>h("img",{src:RN?boss(picOf(RAID.boss(k).k)):`m/${k==="minderel"?k:picOf(RAID.boss(k).k)}.webp`,alt:"",loading:"lazy"});
+const face=k=>h("img",{src:`m/${k==="minderel"?k:picOf(RAID.boss(k).k)}.webp`,alt:"",loading:"lazy"});
 // The raids on the front page.
 const J=keep.get("journal",{}),jk=(k,v)=>k.replace("Boss/","")+"|"+v.n,knows=(k,v)=>!!(run&&run.learn)||!!J[jk(k,v)],learnt=(k,v)=>{if(v&&v.n&&!knows(k,v)){J[jk(k,v)]=1;keep.set("journal",J);return 1}};
 const met=k=>!!J[k],hint=v=>v.add?"Calls for help":v.t==="all"?(v.h||v.split||0)>11?"Big hit on everyone":v.h?"Hits everyone":"Affects everyone":v.h>11?"Big hit":v.h?"A hit":v.t!=="self"?"Something nasty":v.ph?"Something changes":v.heal||v.sh||v.emp||v.ward?"Looks after itself":"Getting ready";
