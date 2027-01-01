@@ -81,6 +81,14 @@ for (const theme of ["dark", "light"]) for (const width of [1280, 390]) {
     if (r.empty) problems.push(`${where}: the page is empty`);
     if (r.sideways && width < 500) problems.push(`${where}: scrolls sideways`);
     if (r.newsTall && width > 900) problems.push(`${where}: the news ticker is more than one line`);
+    // Then and now: the button shows for someone with an older look, opens the slider, and the arrow keys move it.
+    if (p === "char/members/uid-clark") {
+      const at = () => page.getAttribute("#tnKnob", "aria-valuenow", { timeout: 3000 }).then(Number);
+      const moved = await page.click("#tnBtn", { timeout: 3000 }).then(async () => {
+        await page.waitForTimeout(1200); const was = await at(); await page.press("#tnKnob", "ArrowRight", { timeout: 3000 }); return was === 50 && await at() === 55; }).catch(() => false);
+      if (!moved) problems.push(`${where}: the Then and now slider doesn't open or move`);
+    }
+    if (p === "char/members/u2" && await page.$("#tnBtn")) problems.push(`${where}: Then and now shows for someone with only one look`);
     for (const s of r.spill) problems.push(`${where}: text spills out of its column (${s})`);
   }
   for (const e of new Set(errors)) problems.push(`Script error (${width}px, ${theme}): ${e.slice(0, 200)}`);
