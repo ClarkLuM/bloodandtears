@@ -18,6 +18,17 @@ async function shrink(buf) {
   const sharp = require("sharp"); sharp.cache(false); sharp.concurrency(1);
   return sharp(buf).resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 80 }).toBuffer();
 }
+// Do two pictures show the same look? Blizzard redraws people who haven't changed, and glows flicker, so a few pixels
+// may differ: under 0.4% of the character. (Real changes in December started at about 0.5%.)
+async function alike(a, b) {
+  const sharp = require("sharp"), raw = x => sharp(x).resize(200, 150, { fit: "fill" }).ensureAlpha().flatten({ background: "#808080" }).raw().toBuffer();
+  const [p, q] = await Promise.all([raw(a), raw(b)]); let seen = 0, off = 0;
+  for (let i = 0; i < p.length; i += 3) {
+    if (p[i] === 128 && p[i + 1] === 128 && q[i] === 128 && q[i + 1] === 128) continue;
+    seen++; if (Math.abs(p[i] - q[i]) + Math.abs(p[i + 1] - q[i + 1]) + Math.abs(p[i + 2] - q[i + 2]) > 90) off++;
+  }
+  return !seen || off / seen < .004;
+}
 async function getPic(url) {
   const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(15000) });
   if (!r.ok || !/^image\//.test(r.headers.get("content-type") || "")) return null;
@@ -49,7 +60,11 @@ async function earlier(id, data, render) {
     const p = await getPic(`https://bloodandtears--${t}.web.app/thumbs/${x.f}`).catch(() => null);
     if (p) add(p.buf, new Date(x.u).toISOString());
   }
-  return out;
+  // Where nothing changed from one to the next, the earlier date stands for both.
+  out.sort((a, b) => a.d < b.d ? -1 : 1);
+  const kept = [];
+  for (const x of out) if (!kept.length || !await alike(kept[kept.length - 1].buf, x.buf)) kept.push(x);
+  return kept;
 }
 
 // Which one to let go when there are too many: the one closest to its neighbours, never the first or the newest.
@@ -70,16 +85,20 @@ async function saveLook(db, id, { render, seen, gear, level, data }) {
   const ref = db.doc(`looks/${id}`), snap = await ref.get(), picRef = d => db.doc(`lookPics/${id}_${d}`);
   let list = snap.exists ? [...(snap.data().list || [])] : [];
   const batch = db.batch(), d = perthDay(at), w = worn(gear);
-  if (!snap.exists) for (const e of await earlier(id, data || {}, render)) {
-    if (e.d >= d) continue;
-    batch.set(picRef(e.d), { img: await shrink(e.buf), at: e.at }); list.push({ d: e.d, lv: e.lv, w: "" });
+  let now = null;
+  if (!snap.exists) {
+    const before = (await earlier(id, data || {}, render)).filter(e => e.d < d);
+    for (const e of before) { batch.set(picRef(e.d), { img: await shrink(e.buf), at: e.at }); list.push({ d: e.d, lv: e.lv, w: "" }); }
+    // Still in the same clothes as in their latest older picture? Then that one already shows today's look.
+    now = await getPic(render); if (!now) return seen;
+    if (before.length && await alike(before[before.length - 1].buf, now.buf)) list[list.length - 1].w = w;
   }
   list.sort((a, b) => a.d < b.d ? -1 : 1);
   const last = list[list.length - 1], ten = l => Math.floor((+l || 0) / 10);
   const fresh = !last || last.w !== w || ten(level) > ten(last.lv);
   // The same outfit: only worth another copy if the last was a day or so ago, when the armory's gear can be ahead of its picture.
   if (fresh || daysBetween(last.d, d) <= 1) {
-    const p = await getPic(render); if (!p) return seen;
+    const p = now || await getPic(render); if (!p) return seen;
     const day = fresh ? d : last.d;
     batch.set(picRef(day), { img: await shrink(p.buf), at });
     list = [...list.filter(x => x.d !== day), { d: day, lv: level, w }].sort((a, b) => a.d < b.d ? -1 : 1);
