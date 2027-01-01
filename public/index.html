@@ -3922,6 +3922,23 @@ body:has(.aws) .to-top{bottom:calc(5.5rem + env(safe-area-inset-bottom,0px))}bod
 @media (max-width:640px){:root[data-theme="light"] .ch-bleed::after{background:linear-gradient(180deg,transparent 24%,color-mix(in srgb,var(--base) 72%,transparent) 46%,var(--base) 60%)}}
 /* (paper wash isn't faded along with the scene, which left a grey band under the name) */
 :root[data-theme="light"] .ch-bleed::after{-webkit-mask-image:none;mask-image:none}
+/* Then and now (Clark, 1 Jan 2027): a button by Show card turns the big picture into a slider, their older look to the left of the
+   gold line and today's to the right. --tn is where the line stands, measured across the picture's box. */
+.ch-bleed.tn-on>b{clip-path:inset(-80px -80px -80px var(--tn,50%))}
+.ch-bleed.tn-on>b.tn-old{clip-path:inset(-80px calc(100% - var(--tn,50%)) -80px -80px)}
+.tn{position:absolute;z-index:1;cursor:ew-resize;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.tn-line{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;transform:translateX(var(--dx,0px));background:linear-gradient(transparent,#e0b45f 14%,#e0b45f 90%,transparent);pointer-events:none}
+.tn-knob{position:absolute;top:56%;left:50%;width:2.75rem;height:2.75rem;margin:-1.375rem 0 0 -1.375rem;padding:0;border:0;background:none;color:#f0cd85;font-size:1rem;line-height:1;cursor:ew-resize;pointer-events:auto;touch-action:pan-y;display:grid;place-items:center}
+.tn-knob::before{content:"";position:absolute;inset:.25rem;transform:rotate(45deg);background:#2a100c;border:2px solid #e0b45f;border-radius:3px;box-shadow:0 2px 10px rgb(0 0 0/.6)}
+.tn-knob span{position:relative;letter-spacing:.15rem;padding-left:.15rem;white-space:nowrap}
+.tn-knob:focus-visible{outline:none}.tn-knob:focus-visible::before{outline:2px solid #fff;outline-offset:3px}
+@media (hover:hover){.tn:hover .tn-knob::before{background:#45190f}}
+.tn-l{position:absolute;bottom:1.25rem;padding:.25rem .625rem .3125rem;border-radius:3px;background:rgb(20 10 8/.66);color:#fff;font-size:.8125rem;line-height:1.125rem;white-space:nowrap;pointer-events:none;transition:opacity .15s}
+.tn-l b{display:block;font-family:var(--display);font-weight:400;font-size:1.1875rem;line-height:1.5rem;color:#f3d492}
+.tn-l.then{right:calc(50% + 4.5rem);text-align:right}.tn-l.now{left:calc(50% + 4.5rem)}
+.tn.at-then .now,.tn.at-now .then{opacity:0}
+@media (min-width:641px) and (max-width:1000px){.tn-l{bottom:6rem}.tn-l.then{right:calc(50% + 3rem)}.tn-l.now{left:auto;right:0;text-align:right}}
+@media (max-width:640px){.tn-l.then{right:auto;left:0;text-align:left}.tn-l.now{left:auto;right:0;text-align:right}.tn-l{bottom:.5rem}}
 :root[data-theme="light"] .ch-lvbar{background:rgb(58 34 12/.16)}
 :root[data-theme="light"] .ch-lvbar i{background:color-mix(in oklab,var(--cc) 62%,#3a2410)}
 @media (max-width:640px){:root[data-theme="light"] .ch-bleed>b{background-image:var(--bl-sm),radial-gradient(closest-side,rgb(58 34 12/.3),transparent)}}
@@ -4458,6 +4475,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2027-01-01","Then and now","Press Then and now at the top of a character page and drag the gold line to see how they looked back in December. The button shows for anyone whose look has changed since, and the site keeps saving new looks from here on.","#roster","barrow"],
   ["2026-12-31","A page for every dungeon","Pick a dungeon on the map or the list to open its own page: its bosses in order with every drop and who has it, the guildies who've run it, and who else is the right level.","#lfg","deadmines"],
   ["2026-12-31","While you were away","Been gone a while? The biggest news you missed waits in the corner of the Roster: new level 60s, first raid kills and epics. On a phone, tap the small button to open it. Press Don\u2019t show these to turn it off.","#roster"],
   ["2026-12-31","Recipes in the right place","Recipes shared by other guildies' Scribes now sit under the right profession. Search for one under Who Can Make It on Professions to see who knows it.","#professions"],
@@ -9623,6 +9641,52 @@ async function copyCharLink(m){const u=charLinkUrl(m);try{await navigator.clipbo
 // An address that leads nowhere: what happened, and the way back.
 const lostPage=(art,title,text,href,label)=>h("section",{class:"lost",style:`--art:url("art/dungeons/${art}.webp")`},h("img",{src:"logo.svg",alt:"",width:"64",height:"64"}),h("h1",{},title),h("p",{},text),h("a",{class:"btn primary",href},label));
 const viewLost=()=>[lostPage("shapers","You took a wrong turn","There's no page at this address. The link may be old, or missing a letter.","#roster","Back to the Roster")];
+// Then and now: the server keeps a dated picture of everyone whenever their look changes (functions/looks.js): looks/<id> lists the
+// dates, lookPics/<id>_<date> holds each picture. Nothing is asked for until someone opens a page, and the picture itself only on a press.
+const tnLists=new Map(),tnPics=new Map(),TN={id:"",at:.5,pic:""};
+function tnList(m){if(m.isAlt||!vtHas(m)||!S.user||!S.loaded)return null;
+  if(!tnLists.has(m.id)){tnLists.set(m.id,null);getDoc(doc(db,"looks",m.id)).then(s=>{const l=s.exists()?s.data().list:0;tnLists.set(m.id,Array.isArray(l)?l:[]);if(l&&l.length>1)schedule()}).catch(()=>tnLists.set(m.id,[]))}
+  const l=tnLists.get(m.id);return l&&l.length>1?l[0]:null}
+const tnPic=(m,d)=>{const k=m.id+"_"+d;let p=tnPics.get(k);if(!p){p=getDoc(doc(db,"lookPics",k)).then(async s=>{const u=URL.createObjectURL(new Blob([s.data().img.toUint8Array()],{type:"image/webp"})),i=new Image();i.src=u;await i.decode();return u});
+  p.catch(()=>tnPics.delete(k));tnPics.set(k,p)}return p};
+const tnFree=()=>{const f=TN.free;TN.free=null;if(f)f()};
+const tnShut=()=>{TN.id="";tnFree();for(const x of document.querySelectorAll(".tn,.tn-old"))x.remove();for(const x of document.querySelectorAll(".tn-on"))x.classList.remove("tn-on")};
+function tnBtn(m){if(TN.id&&TN.id!==m.id)tnShut();const then=tnList(m);if(!then)return null;const on=TN.id===m.id;
+  return h("button",{type:"button",class:"btn",id:"tnBtn","aria-pressed":String(on),title:on?null:"Compare with how they looked on "+dayMonth(then.d+"T04:00:00Z"),onclick:async e=>{
+    if(on){tnShut();render();return}
+    const b=e.currentTarget;b.setAttribute("aria-busy","true");let pic;try{pic=await tnPic(m,then.d)}catch(x){toast("Couldn't get their older picture. Try again in a bit.");b.removeAttribute("aria-busy");return}
+    const r=route();if(r.page!=="char"||r.id!==m.id)return;Object.assign(TN,{id:m.id,pic,at:.5,fresh:true,sweep:true,t0:0});render();
+    if(scrollY>80)scrollTo({top:0,behavior:glide()})}},"Then and now")}
+// The slider itself, laid over the big picture wherever this screen size puts it.
+function tnLayer(m,bleed){const then=TN.id===m.id&&tnList(m);if(!then||!bleed)return null;tnFree();
+  const old=h("b",{class:"tn-old",style:`--bl-sm:url("${TN.pic}");--bl-lg:url("${TN.pic}")`});bleed.append(old);bleed.classList.add("tn-on");
+  const knob=h("button",{type:"button",class:"tn-knob",id:"tnKnob",role:"slider","aria-label":"Then and now","aria-orientation":"horizontal","aria-valuemin":"0","aria-valuemax":"100"},h("span",{"aria-hidden":"true"},"‹ ›")),
+    line=h("i",{class:"tn-line","aria-hidden":"true"}),lab=(k,lv,t)=>h("div",{class:"tn-l "+k},h("b",{},lv?"Level "+lv:k==="then"?"Then":"Now"),t);
+  const el=h("div",{class:"tn"},line,lab("then",then.lv,dayMonth(then.d+"T04:00:00Z")),lab("now",m.level,"Now"),knob);let reach=0,wide=0;
+  // at: 0 is all today's look, 1 is all the older one. At either end the whole picture shows, whatever sticks out of it.
+  const set=at=>{TN.at=at=Math.max(0,Math.min(1,at));const dx=(at-.5)*2*reach;el.style.setProperty("--dx",dx+"px");knob.style.transform=`translateX(${dx}px)`;
+    bleed.style.setProperty("--tn",at<=.02?"-80px":at>=.98?"calc(100% + 80px)":wide/2+dx+"px");el.classList.toggle("at-now",at<.12);el.classList.toggle("at-then",at>.88);
+    knob.setAttribute("aria-valuenow",String(Math.round(at*100)));knob.setAttribute("aria-valuetext",at<=.02?"All now":at>=.98?"All then":Math.round(at*100)+"% then")};
+  const place=()=>{const main=el.parentNode,b=bleed.querySelector("b");if(!main||!b.offsetWidth)return;const r=b.getBoundingClientRect(),o=el.offsetParent.getBoundingClientRect(),s=getComputedStyle(b),rem=parseFloat(getComputedStyle(document.documentElement).fontSize),n=k=>parseFloat(s.getPropertyValue(k))*rem,
+      fh=n("--fh"),foot=r.top-o.top+n("--ft"),small=innerWidth<=640;wide=r.width;const half=small?Math.min(r.width/2-rem,fh*.44):innerWidth>1000?fh*.3:Math.min(fh*.3,o.right-r.left-r.width/2);reach=small?half-rem:half-rem*1.5;
+    const top=Math.max(small?rem*7.25:rem*5.5,foot-fh*.74);
+    Object.assign(el.style,{left:r.left-o.left+r.width/2-half+"px",width:half*2+"px",top:top+"px",height:foot-top+"px"});set(TN.at)};
+  const move=e=>{const r=el.getBoundingClientRect();set(.5+(e.clientX-r.left-r.width/2)/(2*reach))};
+  el.addEventListener("pointerdown",e=>{if(e.button)return;e.preventDefault();knob.focus({preventScroll:true});stop();el.setPointerCapture(e.pointerId);
+    // The page waits with its redraws until they let go, as it does while a picture glides.
+    if(!S.fly){const f=S.fly=new Promise(ok=>{TN.free=()=>{if(S.fly===f)S.fly=null;ok()}})}
+    move(e)});
+  el.addEventListener("pointermove",e=>{if(el.hasPointerCapture(e.pointerId))move(e)});for(const k of["pointerup","pointercancel","lostpointercapture"])el.addEventListener(k,tnFree);
+  knob.addEventListener("keydown",e=>{const k=e.key,to=k==="ArrowRight"||k==="ArrowUp"?TN.at+.05:k==="ArrowLeft"||k==="ArrowDown"?TN.at-.05:k==="Home"?0:k==="End"?1:k==="PageUp"?TN.at+.25:k==="PageDown"?TN.at-.25:null;
+    if(k==="Escape"){tnShut();render();const b=$("#tnBtn");if(b)b.focus({preventScroll:true});return}if(to!==null){e.preventDefault();stop();set(to)}});
+  let run=0;const stop=()=>{cancelAnimationFrame(run);TN.sweep=false};
+  const fresh=TN.fresh;TN.fresh=false;
+  beforePaint(()=>{if(!el.isConnected)return;place();new ResizeObserver(()=>{if(el.isConnected)place()}).observe(bleed);
+    if(fresh)knob.focus({preventScroll:true});
+    // It opens with the line sweeping in from the left, over today's look, so it's clear what moves. A redraw on the way carries it on.
+    if(!TN.sweep)return;if(reducedMotion()){TN.sweep=false;set(.5);return}
+    const go=t=>{if(!el.isConnected)return;TN.t0=TN.t0||t;const p=Math.min(1,(t-TN.t0)/600);set(.5*(1-(1-p)**3));if(p<1)run=requestAnimationFrame(go);else TN.sweep=false};if(!TN.t0)set(0);run=requestAnimationFrame(go)});
+  return el}
 const chBleed=m=>{const rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),ban=bannerOf(m);if(!real&&!ban)return null;const bg=heroBg(m);
   return h("div",{class:"ch-bleed"+(real?" me":""),"data-id":m.id,"aria-hidden":"true",style:`--cc:${CLASSES[m.cls]||"#bfaea9"};--bl-bg:${bg?`url("${bg}")`:"none"};--bl-sm:${real?`url("${heroPic(m)}")`:"none"};--bl-lg:${real?`url("${bigPic(m)}")`:"none"}`},h("b"))};
 // A first visit straight to someone's page: their picture and name, while everything it's compared with is still coming.
@@ -9675,7 +9739,8 @@ function viewChar(coll,id){
   // Only when the armory has a real render; otherwise the little card stays as the hero.
   // A banner they picked (Dress up your page) replaces the class hall, and shows even without an armory render.
   const bleed=chBleed(m);
-  const out=[bleed,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"btn ghost sm cal-back back-link"},"‹ Back to roster"),mineSwitch(m)),
+  const tnb=tnBtn(m),tnl=tnLayer(m,bleed);
+  const out=[bleed,tnl,h("div",{},h("div",{class:"page-head"},h("div",{style:"display:flex;flex-direction:column;gap:.375rem;min-width:0"},h("div",{class:"ch-top"},h("a",{href:"#roster",class:"btn ghost sm cal-back back-link"},"‹ Back to roster"),mineSwitch(m)),
       h("div",{class:"ch-hero"},
         // The hero: their own little card, as on the Podium (armory picture on their race backdrop, in the metal their level earns).
         (()=>{const t=tierOf(+m.level||1),bg=scene(genericBg(m)),rd=m.armory&&m.armory.render,real=safePic(rd)&&!/\/shadow\//.test(rd),src=real?heroPic(m):av?"":standIn(m);
@@ -9693,7 +9758,7 @@ function viewChar(coll,id){
               .filter(Boolean).flatMap(x=>x.matches("a")?[x]:[...x.querySelectorAll("a")]);
             return h("div",{class:"ch-badges"},all[0]||null,all.length>1?h("button",{type:"button",class:"ch-more",title:"See all their titles and trophies",onclick:()=>goTo("troph",true)},"+"+(all.length-1)+" more"):null)})(),
           h("div",{class:"ch-when"},(()=>{const t=seenOf(m),sc=scribeOf(m);return t?h("p",{class:"ch-seen small ter"},onLately(m)?h("i",{class:"on-dot","aria-hidden":"true"}):null,(onLately(m)?"On in the last hour":"Last seen "+ago(t))+(sc&&sc.zone?", in "+sc.zone:"")):null})(),armoryLine(m))))),
-    h("div",{class:"row ch-acts"},h("button",{type:"button",class:"btn",onclick:()=>openCard(m)},"Show card"),can||isOfficer()?[moreMenu([
+    h("div",{class:"row ch-acts"},tnb,h("button",{type:"button",class:"btn",onclick:()=>openCard(m)},"Show card"),can||isOfficer()?[moreMenu([
         ["",null,"This character"],
         ["Copy link for Discord",()=>copyCharLink(m)],
         !m.isAlt&&owns(m)?["Add another of my characters",()=>openAddMine(m)]:null,
@@ -10854,7 +10919,7 @@ function route(){const p=(location.hash||"#roster").slice(1).split("/");
 // can show it straight away (the script just after #app). Five pages at most, and nothing over 600 KB.
 let savePageT=0;
 function savePage(){clearTimeout(savePageT);savePageT=setTimeout(()=>{try{
-  if(!S.loaded||S.error||$("#app").classList.contains("shell")||S.ui.rTop)return;
+  if(!S.loaded||S.error||$("#app").classList.contains("shell")||S.ui.rTop||TN.id)return;
   const k=(location.hash.replace(/^#/,"")||"roster").split("?")[0],html=$("#app").innerHTML;if(html.length>6e5)return;
   const all=JSON.parse(localStorage.getItem("bt-pages")||"{}");all[k]={html,at:Date.now(),b:BUILD};
   const keys=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);for(const x of keys.slice(5))delete all[x];
@@ -11124,7 +11189,7 @@ let vtTap=null,vtUa=false;
   addEventListener("touchstart",e=>soon(link(e)),{passive:true});addEventListener("touchmove",()=>clearTimeout(t),{passive:true});
   // A phone's own swipe back already slides the page, so nothing else moves then.
   addEventListener("popstate",e=>{vtUa=!!e.hasUAVisualTransition})}
-addEventListener("hashchange",()=>{podiumCard.t=null;if(/^#link\//.test(location.hash))return checkLinkHash();clearTimeout(scrollSave);scrollSave=0;
+addEventListener("hashchange",()=>{podiumCard.t=null;if(TN.id)tnShut();if(/^#link\//.test(location.hash))return checkLinkHash();clearTimeout(scrollSave);scrollSave=0;
   const y=history.state&&typeof history.state.y==="number"?history.state.y:0,prev=lastHash,dest=lastHash=location.hash;
   const still=vtUa||!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches,tap=vtTap&&vtTap.hash===dest&&Date.now()-vtTap.at<1500&&vtTap.a.isConnected?vtTap.a:null;vtTap=null;vtUa=false;
   const go=()=>{render();scrollTo(0,y||0)};
