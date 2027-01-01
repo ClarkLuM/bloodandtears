@@ -229,6 +229,14 @@ service cloud.firestore {
       allow read: if signedIn();
     }
 
+    // Then and now: which days each character has a picture for, and the pictures. Written by the server only.
+    match /looks/{id} {
+      allow read: if signedIn();
+    }
+    match /lookPics/{id} {
+      allow read: if signedIn();
+    }
+
     match /guild/{docId} {
       // optout (characters taken off the site) is only for officers to read.
       allow read: if signedIn() && (docId != 'optout' || isOfficer());

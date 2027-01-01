@@ -233,6 +233,7 @@ function withLv(old, entries) {
     if (!o[k] || at < o[k]) { o[k] = at; ch = true; } }
   return ch ? o : null;
 }
+const { saveLook, forgetLooks } = require("./looks");
 // Only Blizzard's own image server is trusted for pictures and icons.
 const pic = u => typeof u === "string" && /^https:\/\/render\.worldofwarcraft\.com\/[\w\/.-]+$/.test(u) ? u : "";
 // Older picture addresses are /character/<n>/<id>, without the realm that newer ones have (/character/6801/<n>/<id>).
@@ -355,6 +356,9 @@ async function syncChar(coll, id, data) {
     const wk = weekKey();
     A.hkWeek = prevA.hkWeek && prevA.hkWeek.wk === wk ? prevA.hkWeek : { wk, base: prevA.hk !== undefined ? Math.min(+prevA.hk, a.hk) : a.hk };
   }
+  // Their picture today, kept for Then and Now if they look different. Never holds up the rest.
+  try { const look = await saveLook(db(), id, { render: a.render, seen: prevA.look, gear: a.gear || data.gear, level: lv, data }); if (look) A.look = look; }
+  catch (e) { logger.warn("look not saved", id, e.message); }
   const patch = { armory: A };
   const journey = [...(Array.isArray(data.journey) ? data.journey : [])]; let changed = false; const what = [];
   const old = +data.level || 1;
@@ -698,6 +702,7 @@ exports.optOut = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 60 },
   list[key] = { at: now, name: name.slice(0, 41) };
   await ref.set({ names: list, at: now });
   await db().doc(`members/${id}`).delete();
+  await forgetLooks(db(), id);
   // Hall of Firsts: the moment stays, the name goes.
   const fref = db().doc("guild/firsts"), f = (await fref.get()).data() || {}, fl = { ...(f.list || {}) };
   for (const [k, v] of Object.entries(fl)) if (v && v.id === id) fl[k] = { at: v.at, name: "A former guildie", cls: "" };
@@ -736,7 +741,7 @@ exports.optOut = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 60 },
 // from removed features (notes, availability, time zone, wishlist, Discord link and so on), records in collections the
 // site no longer reads (old groups, trades, events), and device codes more than a day old. Check first, then run.
 const OLD_FIELDS = ["notes", "tz", "avail", "wishlist", "crafts", "shots", "showoff", "pic", "discordId", "link"];
-const KEEP_COLLECTIONS = ["members", "alts", "links", "guild", "views", "feedback", "raiders", "raidPlans", "raidDiscord", "scribeKeys", "discordPosts", "discordLinks", "discordPending", "discordPrefs", "serverKeys",
+const KEEP_COLLECTIONS = ["members", "alts", "links", "guild", "views", "feedback", "raiders", "looks", "lookPics", "raidPlans", "raidDiscord", "scribeKeys", "discordPosts", "discordLinks", "discordPending", "discordPrefs", "serverKeys",
   "test_raidPlans", "test_raidDiscord", "test_discordPosts", "test_discordLinks", "raidAttendance", "test_raidAttendance"];
 exports.privacyCleanup = onCall({ region: REGION, maxInstances: 1, timeoutSeconds: 300 }, async req => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Open the site first.");
@@ -1423,10 +1428,10 @@ async function syncAll() {
   return { checked: n, changed, roster };
 }
 // Every hour, check everyone.
-exports.armorySyncAll = onSchedule({ schedule: "every 1 hours", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 540 }, syncAll);
+exports.armorySyncAll = onSchedule({ schedule: "every 1 hours", timeZone: "Australia/Perth", region: REGION, timeoutSeconds: 540, memory: "512MiB" }, syncAll);
 // "Sync" buttons: one character ({coll, id}) or everyone ({all: true}). Anyone on the site can use them,
 // with a short cooldown so the button can't hammer Blizzard's site.
-exports.armorySync = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 300 }, async req => {
+exports.armorySync = onCall({ region: REGION, maxInstances: 2, timeoutSeconds: 300, memory: "512MiB" }, async req => {
   if (!req.auth) throw new HttpsError("unauthenticated", "Open the site first.");
   const now = Date.now();
   if (req.data && req.data.all) {
