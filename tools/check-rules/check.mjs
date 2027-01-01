@@ -110,6 +110,13 @@ await cant("save a huge raid answer", () => setDoc(doc(as("guildie"), "raiders",
 await cant("save a huge raid sign-up", () => setDoc(doc(as("guildie"), "raiders", "mine"), { raids: { x: { c: big } }, at: now() }));
 await cant("save huge raid times", () => setDoc(doc(as("guildie"), "raiders", "mine"), { times: [big], at: now() }));
 
+// Then and now: everyone sees the saved pictures, only the server makes or removes them
+for (const c of ["looks", "lookPics"]) {
+  await can(`see ${c}`, () => getDoc(doc(as("guildie"), c, "mine")));
+  await cant(`see ${c} without the site`, () => getDoc(doc(env.unauthenticatedContext().firestore(), c, "mine")));
+  await cant(`write ${c}, even as an officer`, () => setDoc(doc(as("officer"), c, "mine"), { list: [] }));
+}
+
 const bad = results.filter(r => !r[0]);
 for (const [ok, what, why] of results) console.log(ok ? "ok  " : "FAIL", what, why ? `(${why})` : "");
 console.log(bad.length ? `${bad.length} of ${results.length} failed` : `All ${results.length} fine`);
