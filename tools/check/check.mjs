@@ -26,6 +26,8 @@ for (const f of await readdir(join(SITE, "js")).catch(() => [])) {
   const js = await readFile(join(SITE, "js", f), "utf8");
   await writeFile(join(SITE, "js", f), js.replace(/"https:\/\/www\.gstatic\.com\/firebasejs\/[\d.]+\/firebase-[a-z-]+\.js"/g, '"../fake.js"'));
 }
+// The card game (raid-nights/) asks for the guild itself.
+{ const f = join(SITE, "raid-nights", "roster.js"), js = await readFile(f, "utf8"); await writeFile(f, js.replace(/const V = "https:[^"]+"/, 'const V = "../fake.js#"')); }
 await cp(new URL("./fake.js", import.meta.url), join(SITE, "fake.js"));
 // The site's fonts, served locally (the real page gets them from Google Fonts, which the check can't reach).
 const FONTS = [["Figtree", "figtree", [400, 600, 700]], ["Alegreya Sans SC", "alegreya-sans-sc", [500, 700]], ["Marcellus", "marcellus", [400]], ["Marcellus SC", "marcellus-sc", [400]]];
@@ -91,6 +93,11 @@ for (const theme of ["dark", "light"]) for (const width of [1280, 390]) {
     if (p === "char/members/u2" && await page.$("#tnBtn")) problems.push(`${where}: Then and now shows for someone with only one look`);
     for (const s of r.spill) problems.push(`${where}: text spills out of its column (${s})`);
   }
+  // Raid Nights: the guild turns into cards, and a fight starts.
+  await page.goto(base + "raid-nights/");
+  const played = await page.click("text=Start here: fight Hogger", { timeout: 8000 }).then(() => page.waitForSelector(".fight .card.fig", { timeout: 8000 })).then(() => true, () => false);
+  if (!played) problems.push(`raid-nights (${width}px, ${theme}): the card game doesn't start`);
+  if (width < 500 && await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)) problems.push(`raid-nights (${width}px, ${theme}): scrolls sideways`);
   for (const e of new Set(errors)) problems.push(`Script error (${width}px, ${theme}): ${e.slice(0, 200)}`);
   await page.close();
 }

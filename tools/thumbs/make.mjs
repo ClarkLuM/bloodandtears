@@ -33,6 +33,8 @@ for (const coll of ["members", "alts"]) {
   for (const d of snap.docs) { const m = d.data(), a = m.armory || {}, r = pic(a.render); if (r && a.updated) jobs.push({ coll, id: d.id, r, u: a.updated, race: m.race, gender: a.gender || m.gender, b: backdrop(m), top: coll === "members" && +m.level >= 60 && isIn(m) }); }
 }
 const index = {}, sixties = [];
+async function middle(pic) { const { data, info } = await sharp(pic).extractChannel(3).raw().toBuffer({ resolveWithObject: true }); let n = 0, s = 0;
+  for (let i = 0; i < data.length; i++) if (data[i] > 110) { n++; s += i % info.width; } return n ? Math.round(s / n / info.width * 100) : 50; }
 let ok = 0, bytesIn = 0, bytesOut = 0;
 async function one(j) {
   try {
@@ -45,7 +47,12 @@ async function one(j) {
     let p, c; // without one, the Roster shows their square portrait
     try { const face = await facePic(buf, small, j.race, j.gender); if (face) { p = `${j.coll}-${j.id}-face.webp`; await writeFile(`${OUT}/${p}`, face.pic); c = face.crop; } }
     catch (e) { console.warn("no face picture", j.coll, j.id, e.message); }
-    index[`${j.coll}/${j.id}`] = { f, r: j.r, u: j.u, p, c, b: j.b };
+    let g, cx; // their figure cut out close, for their card in Raid Nights, and where their middle is across it (percent)
+    if (j.coll === "members") try {
+      const cut = await sharp(buf).ensureAlpha().trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 40 }).resize({ width: 560, height: 520, fit: "inside" }).webp({ quality: 86 }).toBuffer({ resolveWithObject: true });
+      g = `${j.coll}-${j.id}-card.webp`; cx = await middle(cut.data); await writeFile(`${OUT}/${g}`, cut.data);
+    } catch (e) { g = undefined; console.warn("no card picture", j.coll, j.id, e.message); }
+    index[`${j.coll}/${j.id}`] = { f, r: j.r, u: j.u, p, c, b: j.b, g, cx };
     if (j.top) sixties.push({ id: j.id, u: String(j.u), small });
     ok++; bytesIn += buf.length; bytesOut += small.length;
   } catch (e) { console.warn("skipped", j.coll, j.id, e.message); }

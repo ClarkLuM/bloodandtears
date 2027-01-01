@@ -1336,6 +1336,11 @@ a.r-name{color:color-mix(in srgb,var(--cc) 80%,#fff)}
 .wl-pb{display:inline-block;font-size:var(--fs-caption);font-weight:700;color:var(--gold-hi,#e8c987);border:1px solid color-mix(in srgb,var(--gold-hi,#e8c987) 50%,transparent);border-radius:var(--r-pill);padding:0 .4375rem;line-height:1.125rem;white-space:nowrap}
 :root[data-theme="light"] .wl-pb{color:#8a5a12;border-color:#c79a4a}
 .wl-rival{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem}.wl-rival-k{font-weight:700;color:var(--accent-text);margin-right:.25rem}
+/* The way in to Raid Nights, the card game: a picture across the page. The words sit on the dark side in both themes. */
+.rcg{position:relative;overflow:hidden;border-radius:var(--r,10px);border:1px solid #8b6a3f;background:#120b09 url(art/living/onyxia.webp) 70% 45%/cover;color:#f4e9dd}
+.rcg-t{display:flex;flex-direction:column;align-items:flex-start;gap:.75rem;padding:1.75rem 1.5rem;background:linear-gradient(90deg,#120b09f2 20%,#120b09b8 55%,#120b0900)}
+.rcg h2{margin:0;color:#fff}.rcg p{margin:0;max-width:34rem;color:#f0e2d4}
+@media(max-width:640px){.rcg-t{padding:6.5rem 1rem 1rem;background:linear-gradient(#120b0900,#120b09e6 45%,#120b09)}.rcg{background-size:auto 60%;background-position:60% 0;background-repeat:no-repeat}.rcg .btn{align-self:stretch}}
 /* Your Raid Night: a picture card for each raid, like the ones on character pages, with a wax seal beside every boss. */
 .mrn{gap:.625rem}
 .mrn-r{position:relative;padding:.75rem .875rem .625rem;color:#fff;background:linear-gradient(180deg,rgb(12 8 7/.3),rgb(12 8 7/.8) 4rem,rgb(12 8 7/.88)),var(--art) 50% 35%/cover #1a1211;text-shadow:0 1px 3px rgb(0 0 0/.9)}
@@ -4475,6 +4480,7 @@ function birthdayBanner(){const d=dayKey(Date.now()),b=birthdays().find(x=>dayKe
 // A short dated list of changes to the site, newest first. The header button gets a red dot when there's something
 // newer than the last time this browser looked; "Got it" clears it. Add a line here with each update.
 const WHATS_NEW=[
+  ["2027-01-01","Raid Nights: the card game","Everyone in the guild is now a card. Pick three, take them through Barrow Deeps, Hyjal Summit and Onyxia, and win loot from each boss. It\u2019s at the bottom of Raids.","raid-nights/","onyxia"],
   ["2027-01-01","Then and now","Press Then and now at the top of a character page and drag the gold line to see how they looked back in December. The button shows for anyone whose look has changed since, and the site keeps saving new looks from here on.","#roster","barrow"],
   ["2026-12-31","A page for every dungeon","Pick a dungeon on the map or the list to open its own page: its bosses in order with every drop and who has it, the guildies who've run it, and who else is the right level.","#lfg","deadmines"],
   ["2026-12-31","While you were away","Been gone a while? The biggest news you missed waits in the corner of the Roster: new level 60s, first raid kills and epics. On a phone, tap the small button to open it. Press Don\u2019t show these to turn it off.","#roster"],
@@ -8072,7 +8078,15 @@ function viewRaids(){
       full&&sixty.length?h("p",{class:"small ter",style:"margin:0"},"Onyxia's Lair needs the Drakefire Amulet. Once the armory sees someone wearing it, they're marked attuned for good, even after they take it off. A blank cell just means it hasn't been seen on them yet."):null):null,
     tab==="firsts"?[raidProgress(),wclBoards(),recentRaids()]:null,
     tab==="loot"?lootCard:null,
+    cardGameCard(),
     raidJump()]}
+// Raid Nights, the guild card game (public/raid-nights), has its own page. This is the way in (1 Jan 2027).
+function cardGameCard(){return h("section",{class:"rcg","aria-labelledby":"rcg-h"},h("div",{class:"rcg-t"},h("h2",{id:"rcg-h"},"Raid Nights: the card game"),
+  h("p",{},"Everyone in the guild is a card. Pick three, take them through Barrow Deeps, Hyjal Summit and Onyxia, and win loot from each boss."),
+  h("a",{class:"btn primary",href:"raid-nights/"},"Play")))}
+// The backs of those cards show each person's title and dungeon count. They're worked out here, so they're left for the game on this device.
+function cardGameNotes(){if(cardGameNotes.done||!S.loaded||!dgReady())return;cardGameNotes.done=true;
+  setTimeout(()=>{try{const o={};for(const m of S.members){const t=shownTitle(m);o[m.id]={ps:[dgCount(m),DG_TOTAL],t:t&&!t.past?t.t:null}}localStorage.setItem("gc-extra",JSON.stringify(o))}catch(e){}},2500)}
 // The next planned raid night, first thing on the page: when, who's going, and your answer.
 // The top of the Raids page: a month calendar with each raid night on its day (raid picture, name, time, how
 // many going). Tapping one opens that raid night's own page (#raids/night/<id>).
@@ -10628,7 +10642,7 @@ function openPrivacy(){
       h("p",{},"Site use: a count of how many devices opened each page each day. It's only a number per page; it doesn't record who. Notes sent with Send feedback are kept until an officer reads and removes them."),
       h("p",{},"No real names, email addresses, passwords or payment details. There's no sign-up: each browser gets an anonymous ID, used only to remember which characters it can edit."),
       h("h2",{},"Saved in your browser"),
-      h("p",{},"Your settings (light or dark mode, your last character, pinned items, what you've already seen) are saved in your own browser and never sent anywhere. Clearing your browser data removes them. The site itself has no ads, tracking cookies or analytics. Item pictures and tooltips load from Wowhead and character pictures from Blizzard, so those sites see the visit like any web page."),
+      h("p",{},"Your settings (light or dark mode, your last character, pinned items, what you've already seen) are saved in your own browser and never sent anywhere. How far you are in Raid Nights, the card game, is saved there too. Clearing your browser data removes them. The site itself has no ads, tracking cookies or analytics. Item pictures and tooltips load from Wowhead and character pictures from Blizzard, so those sites see the visit like any web page."),
       h("h2",{},"Who can see it"),
       h("p",{},"Anyone with the link. Treat it like a public notice board. The site asks search engines not to list it, so it won't turn up when someone searches a character's name."),
       h("h2",{},"Opting out"),
@@ -10987,7 +11001,7 @@ function render(){
     S.saveErr?h("div",{class:"note warn spread",role:"alert"},h("span",{},S.saveErr),h("button",{class:"btn sm",onclick:()=>{S.saveErr="";render()}},"OK")):null,
     // Until the guild is in, the page only says it's loading. It used to say "No one's on the roster yet" on slow phones.
     !S.members.length&&(!S.loaded||S.error)?(S.error?null:h("div",{class:"note",role:"status"},"Still loading the guild. This can take a little while on a slow connection.")):body)})(),
-    h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("span",{class:"foot-links"},h("a",{class:"foot-link",href:"#scribe"},"Join with the Scribe"),h("button",{type:"button",class:"foot-link",onclick:()=>openFeedback(false)},"Send feedback"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out")),h("span",{class:"foot-legal"},"Fan site, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and its art are trademarks of Blizzard Entertainment, Inc."))].filter(Boolean));
+    h("footer",{class:"site-foot wrap"},h("span",{},"Blood and Tears · a guild site, made by guildies"),h("span",{class:"foot-links"},h("a",{class:"foot-link",href:"raid-nights/"},"Raid Nights card game"),h("a",{class:"foot-link",href:"#scribe"},"Join with the Scribe"),h("button",{type:"button",class:"foot-link",onclick:()=>openFeedback(false)},"Send feedback"),h("button",{type:"button",class:"foot-link",onclick:openPrivacy},"Privacy and opting out")),h("span",{class:"foot-legal"},"Fan site, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and its art are trademarks of Blizzard Entertainment, Inc."))].filter(Boolean));
   for(const[id,v]of Object.entries(typed)){const el=document.getElementById(id);if(!el||id==="dg-q"||el.closest("dialog"))continue;el.value=v}
   for(const el of app.querySelectorAll("[data-ks]")){const y=scrolls[el.dataset.ks];if(y){el.scrollTop=y;el.classList.toggle("at-end",el.scrollTop+el.clientHeight>=el.scrollHeight-4)}}
   if(keep){const el=document.getElementById(keep);if(el)el.focus()}
@@ -10998,6 +11012,7 @@ function render(){
   watchSeals();litTrophies();
   savePage();
   S.anim=null;
+  cardGameNotes();
   checkDing();checkMilestones();awayStack(r.page);markVisit();recordTitles();fbCheck()}
 // Pictures: the first load fades in; after that the same picture shows straight away on every redraw.
 const seenImg=new Set();
