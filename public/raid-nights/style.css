@@ -493,6 +493,22 @@ body:has(.end) .toast{bottom:auto!important;top:1rem!important}
 .mods{font-style:normal;font-size:.78rem;line-height:1.3;display:flex;flex-wrap:wrap;justify-content:center;gap:0 .45rem}.fight .mods span{color:#d9cabd;font-size:inherit;font-weight:400}.fight .mods b{font:inherit;font-weight:700;color:#9be38a;display:inline}.dnn,.fight .mods b.dnn{color:#ff9d8c}b.dnn{font:inherit;font-weight:700;display:inline}.fight .m .mods{grid-column:1/-1}.md .mods{justify-content:flex-start;font-size:.8rem;line-height:1.22;gap:0 .4rem}
 @media(max-width:760px){.fight .m>.mods{display:none}}
 
+/* Camp, bag and consumables */
+.bgs{width:2.9rem;height:2.9rem;padding:0;border-radius:5px;border:1px solid var(--gilt);background:#120a09;display:block;position:relative;cursor:pointer;transition:transform .16s cubic-bezier(.23,1,.32,1),filter .2s}.bgs img{width:100%;height:100%;border-radius:4px;display:block}.bgs:active{transform:scale(.95)}.bgs.none{border:1px dashed #d4a65c55;cursor:default}.bgs.dim{filter:saturate(.35) brightness(.6)}
+@media(hover:hover) and (pointer:fine){.bgs:not(.none):hover{transform:translateY(-2px);border-color:#ffe2b0}}
+.bagr{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;margin:0 0 1.1rem}.bagr h3{margin:0;font:400 1.1rem Marcellus,serif;color:#ffe2b0}.bagr .note{margin:0;flex:1 1 14rem}.bgl{display:flex;gap:.5rem}.bless b small{font:400 .8rem Figtree,sans-serif;color:#d4a65c;margin-left:.5rem}
+.fight{position:relative}.bagb{position:absolute;z-index:6;top:3.3rem;left:50%;transform:translateX(-50%);display:flex;gap:.5rem}.bagb .bgs{box-shadow:0 2px 10px #000a}
+.kindl{margin:-.3rem 0 0!important;color:#d4a65c;font-size:.9rem}.whos .btn{display:grid;gap:.1rem;justify-items:center}.whos .btn small{font-size:.78rem;color:#cbbbb0}
+.fnd{display:flex;gap:.8rem;align-items:center;text-align:left;justify-content:center}.fnd img{width:2.6rem;border-radius:4px;border:1px solid var(--gilt)}.fnd b{color:#ffe2b0}.num .usei,.usei{width:2.6rem;border-radius:5px;border:1px solid var(--gilt)}
+.pits{display:flex;justify-content:center;gap:1rem;margin:.2rem 0 1.5rem}.pit{width:3.6rem;height:3.6rem;border-radius:50%;border:2px dashed #d4a65c66;background:#0c0605aa;overflow:hidden}.pit.on{border:2px solid #ffb45c;box-shadow:0 0 22px #ff8a2a77}.pit img{width:100%;height:100%;display:block}
+.camps{grid-template-columns:repeat(5,minmax(0,1fr))!important}.camps .fk[aria-pressed=true]{border-color:#ffb45c;box-shadow:0 0 0 1px #ffb45c,0 0 26px #ff8a2a44}.csec{margin-top:2.2rem;text-align:center}.csec h2{font:400 1.5rem Marcellus,serif;color:#ffe2b0;margin:0}.csec .sub{margin:.2rem auto 1rem;text-align:center}.csec .tr3{text-align:left}.csec .btn[aria-pressed=true]{border-color:#ffb45c;box-shadow:0 0 0 1px #ffb45c}
+@media(max-width:1000px){.camps{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:760px){.camps{grid-template-columns:1fr!important;gap:.5rem!important}.camps .fk{display:grid;grid-template-columns:3rem minmax(0,1fr);text-align:left;justify-items:start;gap:.1rem .8rem;padding:.55rem .7rem;min-height:0}.camps .med{width:3rem;height:3rem;grid-row:1/3;margin:0}.camps .fk b{font-size:1.1rem}.pits{margin-bottom:.9rem}.pit{width:3rem;height:3rem}.bagb{left:.6rem;top:3rem;transform:none;flex-direction:column;gap:.35rem}.bagb .bgs{width:2.5rem;height:2.5rem}}
+@media(max-width:760px){.csec .tr3 section{display:block;padding-left:0}.csec .tr3 h2{text-align:left;margin:.6rem 0 .4rem}.stop.full .fk em{grid-column:2}}
+@media(min-width:761px){.stop.full .bufs{grid-template-columns:repeat(4,minmax(0,1fr))}.stop.camps .bufs{align-items:stretch}}
+@media(max-width:760px){.fight:has(.bagb .bgs) .foeside:has(.seat~.seat){padding-left:2.5rem}}
+@media(max-width:760px){.csec .tr3 .mvb{width:100%;margin:0 0 .45rem}}
+
 /* ---- only on the guild site ---- */
 #wait{min-height:60vh;display:grid;place-content:center;justify-items:center;gap:1rem;text-align:center;font:400 1.25rem/1.4 Marcellus,serif;color:#e8dcd2;padding:1rem}
 .homebar{position:relative;z-index:3;max-width:76rem;margin:0 auto;padding:.6rem 1rem 0}.homebar a{display:inline-flex;align-items:center;gap:.35rem;min-height:2.75rem;color:#ffcf6b;text-decoration:none;font-weight:600;font-size:.95rem}@media(hover:hover) and (pointer:fine){.homebar a:hover{color:#fff1c9}}

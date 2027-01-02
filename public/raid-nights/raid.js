@@ -174,6 +174,8 @@ const BUFF={
  curse:{n:"Curse of the Elements",i:"warlock_curse_shadow",d:"Your bleeds, burns, poisons and curses deal 1 more a turn.",dot:1},
  earth:{n:"Strength of Earth Totem",i:"spell_nature_earthbindtotem",d:"Every team combo also deals 5 more.",kin:5},
  anc:{n:"Ancestral Spirit",i:"spell_nature_regenerate",d:"The first of you to fall in each fight gets back up with 10 health.",anc:1}};
+// A raid buff, or something from a camp, a bottle or a plate (bag.js).
+const boon=b=>BUFF[b]||root.BAG?.any(b);
 // Boss twists: every boss gets one each run. hp and pw change its health and its hits; the rest is handled by name.
 const HELP={barrow:["imp","felhunter"],hyjal:["treant","treant"],onyxia:["whelp","whelp"]};
 const TWIST={
@@ -210,7 +212,7 @@ function sum(ids,k,bf){const o={pw:BASEP[k]||100,crit:BASEC[k.split("/")[0]],hp:
   for(const i of ids||[]){const g=gain(k,i);for(const q in g)o[q]+=g[q];add(ITEM[i].fx)}
   for(const[z,n]of worn(ids))for(const[c,f]of z.bonus)if(n>=c)for(const q in f)o[q]=(o[q]||0)+f[q];
   Object.assign(o,shown(o));o.crit=Math.min(75,o.crit);if(!caster(k))o.less=Math.min(4,(o.less||0)+Math.floor(o.ar/900));
-  for(const b of bf||[]){const f=BUFF[b];for(const q of["pw","crit","hp","less","sh","thorn","regen"])if(f[q])o[q]=(o[q]||0)+f[q]}
+  for(const b of bf||[]){const f=boon(b),c=caster(k);if(!f)continue;for(const q of["pw","crit","hp","less","sh","thorn","regen"])if(f[q])o[q]=(o[q]||0)+f[q];o.pw+=(c?f.pwc:f.pwf)||0;if(!c)o.crit+=f.critf||0}
   o.r1=o.pw>=need(k,0)?1:0;o.r2=o.pw>=need(k,1)?1:0;return o}
 // The power a move needs for rank 2: 25 more than the card starts with for the first class move, 50 for the second.
 const need=(k,n)=>(BASEP[k]||100)+BT.RANK[n];
@@ -273,7 +275,7 @@ R.fell=(s,c)=>{const b=BOSS[c.k],t=s.t[1],wake=x=>{x.off=0;x.n=s.turn?-1:0;say(s
   if(b.next){const x=t.find(y=>BOSS[y.k].k===b.next);if(x)wake(x)}if(b.first&&!t.some(y=>up(y)&&BOSS[y.k].first)){const x=t.find(y=>BOSS[y.k].k===b.first);if(x&&x.off)wake(x)}
   if(b.pair&&!b.love){const x=t.find(y=>up(y)&&BOSS[y.k].k===b.pair);if(x){x.emp+=3;say(s,{e:"buff",p:1,i:x.id,t:"Berserk"})}}
   if(b.k==="stormwraith"){const x=t.find(y=>up(y)&&BOSS[y.k].k==="sylvestris");if(x)lose(s,1,x,10,"thorn")}};
-function start(team,f,gear=[],hard=1,seed=Math.random()*1e6|0,bigs=[],o={}){const T=TWIST[o.tw]||{},bf=(o.buffs||[]).map(b=>BUFF[b]),all=q=>bf.reduce((a,b)=>a+(b[q]||0),0);const l=(FIGHT[f]||[f]).map(k=>"Boss/"+k);for(const k of Object.keys(BOSS))power(k,hard*(BOSS[k].main?(T.pw||1)*(o.hex||1):base[l[0]].pw));
+function start(team,f,gear=[],hard=1,seed=Math.random()*1e6|0,bigs=[],o={}){const T=TWIST[o.tw]||{},bf=(o.buffs||[]).map(boon).filter(Boolean),all=q=>bf.reduce((a,b)=>a+(b[q]||0),0);const l=(FIGHT[f]||[f]).map(k=>"Boss/"+k);for(const k of Object.keys(BOSS))power(k,hard*(BOSS[k].main?(T.pw||1)*(o.hex||1):base[l[0]].pw));
   const s=BT.start(team,[]);s.raid=f;s.rage=BOSS[l[0]].rage-(T.rage||0);s.tw=o.tw||null;s.home=o.home||Object.keys(RAIDS).find(r=>JSON.stringify(RAIDS[r]).includes('"'+f+'"'));s.bf={bas:all('bas'),dot:all('dot'),wis:all('wis')};s.kin=all('kin');s.anc=all('anc');s.seed=seed;s.mul=1;
   s.t[1]=l.map((k,i)=>{const c=card(k,i);c.hp=c.max=Math.round(c.max*(1+(hard-1)*.8)*(T.hp||1));if(BOSS[k].k!=="arrax"&&BOSS[k].k!=="darlissa"&&BOSS[k].k!=="sylandris"&&!BOSS[k].pack&&i)c.off=1;return c});
   s.t[0].forEach((c,i)=>{const g=sum(gear[i],c.k,o.buffs);c.sw=o.sw?.[i]||null;c.rkd=o.rk?.[i]||null;BT.gearUp(c,g);c.big=bigs[i]&&BT.BIG[BT.cls(c.k)]?1:0;c.max=Math.max(5,c.max+(g.hp||0)+(o.hp||0));c.hp=c.max;c.sh=Math.min(25,g.sh||0);s.en[0]=Math.min(BT.CAP,s.en[0]+(g.en||0))});s.en[0]=Math.min(BT.CAP,s.en[0]+all('en'));return s}
