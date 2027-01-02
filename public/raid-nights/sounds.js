@@ -292,7 +292,35 @@ onyxia.11 fire rumble:.65 blast:.6@.25 splash:.4@.3 flame:.85@.3*.6
 hogger.0 blood growl:1.35~.4 slash:.9@.13 spit:.85@.18*.5
 hogger.1 shadow growl:1.7~.4 howl:1.35@.15~.9 howl:1.7@.3*.5~.7
 hogger.2 blood growl:1.1~.4 roar:1.35@.16~1.1 drum:1.3@.2*.7 drum:1.3@.35*.7
+# Moves learned from a trainer: Class.a0 to a2, in the order of ALT in engine.js
+Warrior.a0 blood slash:1.3~1.2 spit:.9@.1*.7 spit:.7@.24*.5
+Warrior.a1 storm drum:.5 thunder:1.5@.05*.7~.6 clang:.5@.02*.5
+Warrior.a2 blood whoosh:.45~1.1 slash:.5@.2~.7 drop:.6@.26*.7
+Paladin.a0 holy swell:.8~.8 flame:.9@.25*.5 bell:.65@.3*.6
+Paladin.a1 holy chime:1.5~.5 bell:1.8@.08*.5~.5
+Paladin.a2 holy whoosh:.8~.9 gong:1.2@.2*.7 clang:.8@.21*.6
+Hunter.a0 poison whoosh:1.6~.5 hiss:1@.12 spit:1.1@.16*.5
+Hunter.a1 phys whoosh:.9~.6*.5 arrow:1.4@.05 arrow:1.05@.17 arrow:.75@.3 thud:1.3@.36*.5
+Hunter.a2 phys drop:.9~.7 thud:.5@.15*.6 heart:.7@.35*.4
+Rogue.a0 blood slash:1.6~.7 slash:1.2@.09~.8 heart:1.3@.25*.6
+Rogue.a1 phys whoosh:1.5~.4 whoosh:1.2@.13~.4 whoosh:1.8@.26~.4
+Rogue.a2 phys thud:1.5 clang:.45@.03*.5 ting:.6@.1*.5
+Priest.a0 shadow curse:1.25~.8 whisper:1.1@.1*.7
+Priest.a1 holy choir:.9~1.3 chime:1@.15 chime:1.25@.3
+Priest.a2 shadow shriek:1.15~.9 wail:.8@.1*.5
+Shaman.a0 leaf rocks:1.1~.6 boom:1@.06*.6 zap:.6@.1*.4
+Shaman.a1 water tide:1.3~.8 chime:.8@.14 chime:1.05@.3 chime:1.4@.44*.7
+Shaman.a2 leaf wood:.5 stone:.7@.08 rocks:.6@.15*.6~.8
+Mage.a0 arcane ting:1.5~.5 warp:.9@.05~.5 clang:2@.16*.3~.4
+Mage.a1 fire blast:1.5~.5 crackle:1.3@.08*.5~.5
+Mage.a2 frost wind:1.4~1.3 ice:1.3@.15 ice:1@.32 ice:1.6@.48*.7
+Warlock.a0 shadow gas:.8~.9 dark:1.1@.08*.6 spit:.5@.2*.4
+Warlock.a1 shadow drain:1.1~1.2 heart:.8@.25*.7
+Warlock.a2 shadow curse:.7~.9 fall:.9@.1*.5~.7
+Druid.a0 arcane moon:1.2~.8 flame:1.7@.15*.5~.6
+Druid.a1 leaf leaves:1.3~.7 spark:1.5@.08*.5 chime:1.7@.15*.4
+Druid.a2 leaf pulse:.9~1.1 rise:1.2@.1*.6 leaves:.8@.25*.5
 `;const S={},E={};for(const l of T.split("\n")){if(!l.trim()||l[0]==="#")continue;const[k,e,...r]=l.split(" "),n=k.replace("_"," ");if(S[n])throw Error("twice: "+n);S[n]=r.filter(x=>!x.endsWith("*0")).join(" ");E[n]=e}
 window.SOUNDS=S;window.ELEMENT=E;
 // The sound for a move: who (a class and spec, or Boss/key), which move, and whether a healer's basic is aimed at a friend.
-window.soundKey=(k,m,mend)=>k.startsWith("Boss/")?k.slice(5).replace(/^(felguard|felhunter|imp|treant|horror|stormwraith)p$/,"$1")+"."+m:m===1||m===3||m===5?k.split("/")[0]+"."+m:k+"."+m+(m===0&&mend&&S[k+".0h"]?"h":"")})();
+window.soundKey=(k,m,mend,sw)=>sw?.[m]!=null?k.split("/")[0]+".a"+sw[m]:k.startsWith("Boss/")?k.slice(5).replace(/^(felguard|felhunter|imp|treant|horror|stormwraith)p$/,"$1")+"."+m:m===1||m===3||m===5?k.split("/")[0]+"."+m:k+"."+m+(m===0&&mend&&S[k+".0h"]?"h":"")})();

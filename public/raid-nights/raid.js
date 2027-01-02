@@ -157,6 +157,39 @@ const ORDER="Warrior Paladin Hunter Rogue Priest Shaman Mage Warlock Druid".spli
 const FX={pw:n=>`Moves are ${n}% stronger`,crit:n=>`+${n}% critical strike`,first:n=>`First hit each turn deals ${n} more`,hp:n=>`${n} more health`,less:n=>`Takes ${n} less from every hit`,sh:n=>`Starts each fight with a ${n} shield`,en:n=>`Start each fight with ${n} extra energy`,wis:()=>"1 extra energy every second turn",regen:n=>`Heals ${n} every turn`,cheap:()=>"Biggest spec move costs 1 less energy",fresh:()=>"Biggest spec move needs no rest",tap:()=>"Life Tap gives 1 more energy",save:()=>"Once a fight, a killing blow leaves it on 1 health",
  // Rare items that change a move.
  cleave:()=>"Basic attack also hits every other enemy for half",chill:n=>`Basic attack makes the target's hits ${n} weaker this turn`,rend:n=>`Basic attack makes the target bleed for ${n} a turn for 2 turns`,swift:()=>"Basic attack costs no energy",mute:()=>"Basic attack interrupts: the target can't use a Stoppable move",leech:n=>`First hit each turn heals you for ${n}`,spread:()=>"Basic heal also heals the most hurt teammate for half",again:n=>`Basic attack strikes again for ${n}`,thorn:n=>`Anyone who hits you takes ${n}`,bless:()=>"First class move needs no rest",exec:()=>"Hits deal half again as much to targets below a quarter health",surge:()=>"After your biggest spec move, your next hit always crits",critE:()=>"Your critical strikes give you 1 energy, once a move",quick4:()=>"Second spec move needs no rest",long:n=>`Bleeds, burns, poisons and swarms last ${n} more turns`};
+// ---- What makes one run different from the next ----
+// Raid buffs: pick one of three, and it lasts the whole raid. Real buffs from the class trainers and talents; what they do here is ours.
+// Per card: pw crit hp less sh thorn regen. For the team: en (energy at the start), wis (energy every third turn), bas (basic attacks), dot, kin (combos), anc (first to fall gets up).
+const BUFF={
+ fort:{n:"Power Word: Fortitude",i:"spell_holy_wordfortitude",d:"Everyone has 5 more health.",hp:5},
+ mark:{n:"Mark of the Wild",i:"spell_nature_regeneration",d:"Everyone takes 1 less from every hit.",less:1},
+ true:{n:"Trueshot Aura",i:"ability_trueshot",d:"Everyone's moves are 10% stronger.",pw:10},
+ pack:{n:"Leader of the Pack",i:"spell_nature_unyeildingstamina",d:"Everyone has 10% more crit.",crit:10},
+ devo:{n:"Devotion Aura",i:"spell_holy_devotionaura",d:"Everyone starts each fight with a 7 shield.",sh:7},
+ thorn:{n:"Thorns",i:"spell_nature_thorns",d:"Anyone who hits your team takes 2.",thorn:2},
+ rejuv:{n:"Rejuvenation",i:"spell_nature_rejuvenation",d:"Everyone heals 1 every turn.",regen:1},
+ int:{n:"Arcane Intellect",i:"spell_holy_magicalsentry",d:"Your team starts each fight with 3 extra energy.",en:3},
+ wis:{n:"Blessing of Wisdom",i:"spell_holy_sealofwisdom",d:"Your team gains 1 extra energy every third turn.",wis:1},
+ shout:{n:"Battle Shout",i:"ability_warrior_battleshout",d:"Basic attacks deal 2 more.",bas:2},
+ curse:{n:"Curse of the Elements",i:"warlock_curse_shadow",d:"Your bleeds, burns, poisons and curses deal 1 more a turn.",dot:1},
+ earth:{n:"Strength of Earth Totem",i:"spell_nature_earthbindtotem",d:"Every team combo also deals 5 more.",kin:5},
+ anc:{n:"Ancestral Spirit",i:"spell_nature_regenerate",d:"The first of you to fall in each fight gets back up with 10 health.",anc:1}};
+// Boss twists: every boss gets one each run. hp and pw change its health and its hits; the rest is handled by name.
+const HELP={barrow:["imp","felhunter"],hyjal:["treant","treant"],onyxia:["whelp","whelp"]};
+const TWIST={
+ heavy:{n:"Glass jaw",i:"ability_smash",d:"Hits a fifth harder, but has a fifth less health.",hp:.8,pw:1.2},
+ thick:{n:"Thick hide",i:"inv_misc_monsterscales_14",d:"Has a quarter more health, but its hits are a fifth weaker.",hp:1.25,pw:.8},
+ calls:{n:"Calls for help",i:"ability_warrior_battleshout",d:"A helper joins it in rounds 3 and 6. It has a tenth less health.",hp:.9,solo:1},
+ spikes:{n:"Spiked armor",i:"spell_nature_thorns",d:"Anyone who hits it takes 1. It has a tenth less health.",hp:.9},
+ drain:{n:"Bloodthirsty",i:"spell_shadow_lifedrain02",d:"Heals for a sixth of the damage it deals. It has a tenth less health.",hp:.9},
+ haste:{n:"Short temper",i:"spell_nature_bloodlust",d:"Goes berserk three rounds early. It has a tenth less health.",hp:.9,rage:3},
+ mist:{n:"Shrouded",i:"spell_shadow_twilight",d:"You can't see what it does next. Its hits are a tenth weaker.",pw:.9,solo:1},
+ last:{n:"Cornered",i:"ability_warrior_endlessrage",d:"Hits much harder below a third of its health. It has a tenth less health.",hp:.9},
+ ward:{n:"Warded",i:"spell_holy_powerwordshield",d:"Gains a shield every third round. Its hits are a tenth weaker.",pw:.9},
+ rich:{n:"Hoarder",i:"inv_misc_bag_10",d:"Has a little more health, and drops one more item to choose from.",hp:1.06}};
+// Which twists suit a boss: some need it to fight alone, and a few would only repeat what it already does.
+const twists=f=>{const b=RAID.boss(f),one=!FIGHT[f];return Object.keys(TWIST).filter(t=>!(TWIST[t].solo&&!one)&&!(t==="spikes"&&b.thorn)&&!(t==="mist"&&b.fog)&&!(t==="calls"&&/onyxia|umbrinoth|wildking|sylvestris/.test(f)))};
+
 // ---- Stats ----
 // Every card has four: how hard its moves work, its chance of a critical strike, its health, and armour (fighters) or spirit (casters and healers).
 // They start from the class and grow with the real numbers on the gear. Power is a percentage: 125 means moves are a quarter stronger.
@@ -173,10 +206,12 @@ function gain(k,id){const x=ITEM[id],t=tipOf(id),q=t.S,e=t.e||{},n=a=>q[a]||0,g=
   const f=x.fx;if(f.pw)g.pw+=f.pw;if(f.hp)g.hp+=f.hp;return g}
 const shown=g=>({pw:Math.round(g.pw),crit:Math.round(g.crit),hp:Math.round(g.hp),ar:Math.round(g.ar),spi:Math.round(g.spi)});
 // A card's whole sheet with what it's wearing. Everything the fight needs is in here.
-function sum(ids,k){const o={pw:BASEP[k]||100,crit:BASEC[k.split("/")[0]],hp:0,ar:BASEA[k.split("/")[0]]||0,spi:caster(k)?10:0};const add=f=>{for(const q in f)if(!/^(pw|hp)$/.test(q))o[q]=(o[q]||0)+f[q]};
+function sum(ids,k,bf){const o={pw:BASEP[k]||100,crit:BASEC[k.split("/")[0]],hp:0,ar:BASEA[k.split("/")[0]]||0,spi:caster(k)?10:0};const add=f=>{for(const q in f)if(!/^(pw|hp)$/.test(q))o[q]=(o[q]||0)+f[q]};
   for(const i of ids||[]){const g=gain(k,i);for(const q in g)o[q]+=g[q];add(ITEM[i].fx)}
   for(const[z,n]of worn(ids))for(const[c,f]of z.bonus)if(n>=c)for(const q in f)o[q]=(o[q]||0)+f[q];
-  Object.assign(o,shown(o));o.crit=Math.min(75,o.crit);if(!caster(k))o.less=Math.min(4,(o.less||0)+Math.floor(o.ar/900));o.r1=o.pw>=need(k,0)?1:0;o.r2=o.pw>=need(k,1)?1:0;return o}
+  Object.assign(o,shown(o));o.crit=Math.min(75,o.crit);if(!caster(k))o.less=Math.min(4,(o.less||0)+Math.floor(o.ar/900));
+  for(const b of bf||[]){const f=BUFF[b];for(const q of["pw","crit","hp","less","sh","thorn","regen"])if(f[q])o[q]=(o[q]||0)+f[q]}
+  o.r1=o.pw>=need(k,0)?1:0;o.r2=o.pw>=need(k,1)?1:0;return o}
 // The power a move needs for rank 2: 25 more than the card starts with for the first class move, 50 for the second.
 const need=(k,n)=>(BASEP[k]||100)+BT.RANK[n];
 // Everything on a sheet that isn't one of the four stats.
@@ -222,12 +257,15 @@ R.act=(s,i,m,to)=>{const a=s.t[1][i],b=BOSS[a.k],x=b.m[m],q=s.t[0];say(s,{e:"mov
   for(const k of x.add||[]){let j=s.t[1].findIndex(c=>!up(c)&&!BOSS[c.k].main);if(j<0){if(s.t[1].length>=3)break;j=s.t[1].length}const c=card("Boss/"+k,j);c.n=-1;s.t[1][j]=c;say(s,{e:"add",p:1,i:j})}
   if(x.boom){a.hp=0;say(s,{e:"die",p:1,i})}};
 // The bits of a hit that only count in a raid.
-R.hit=(s,p,a,c,n)=>{if(!p){const g=a.g||{};n+=a.fh?0:g.first||0;if(s.t[1].some(x=>x!==c&&up(x)&&BOSS[x.k].guard))n=Math.ceil(n*.25);if(c.ward)n=Math.ceil(n*.5);if(c.frail)n*=2;return n}
-  const b=BOSS[a.k];n+=a.emp+(s.round>=s.rage?(s.round-s.rage+1)*2:0)+(b.love&&s.t[1].some(x=>x!==a&&up(x)&&BOSS[x.k].k===b.pair)?2:0);n=Math.round(n*(s.mul||1));return n+c.vul-(c.g?.less||0)};
-R.thorns=(s,p,a,c)=>{if(!p&&BOSS[c.k].thorn&&s.cur!==1)lose(s,0,a,BOSS[c.k].thorn,"thorn")};
+R.hit=(s,p,a,c,n)=>{if(!p){const g=a.g||{};n+=(a.fh?0:g.first||0)+(s.cur===0&&s.bf?.bas||0);if(s.t[1].some(x=>x!==c&&up(x)&&BOSS[x.k].guard))n=Math.ceil(n*.25);if(c.ward)n=Math.ceil(n*.5);if(c.frail)n*=2;return n}
+  const b=BOSS[a.k];n+=a.emp+(s.tw==="last"&&b.main&&a.hp*3<a.max?Math.max(3,Math.round(b.pw)):0)+(s.round>=s.rage?(s.round-s.rage+1)*2:0)+(b.love&&s.t[1].some(x=>x!==a&&up(x)&&BOSS[x.k].k===b.pair)?2:0);n=Math.round(n*(s.mul||1));return n+c.vul-(c.g?.less||0)};
+R.thorns=(s,p,a,c)=>{if(p)return;const b=BOSS[c.k],n=b.thorn&&s.cur!==1?b.thorn:b.main&&s.tw==="spikes"?1:0;if(n)lose(s,0,a,n,"thorn")};
 R.lift=(s,c)=>{const b=c.dots.find(d=>d.kind==="bomb")||c.dots.slice().sort((x,y)=>y.n*y.t-x.n*x.t)[0];if(b)c.dots=c.dots.filter(d=>d!==b);else if(c.vul)c.vul=0;else if(c.weak)c.weak=null;else if(c.wound)c.wound=0;else if(c.sil)c.sil=0;else return;say(s,{e:"buff",p:0,i:c.id,t:"Lifted"})};
 R.daze=(s,c,n=1)=>{c.daze=Math.max(c.daze,n);say(s,{e:"buff",p:1,i:c.id,t:"Dazed"})};
-R.turn=s=>{for(const c of s.t[0])if(up(c)&&c.g){if(c.g.wis&&s.round%2===0)s.en[0]=Math.min(BT.CAP,s.en[0]+1);
+R.turn=s=>{if(s.bf?.wis&&s.round%3===0)s.en[0]=Math.min(BT.CAP,s.en[0]+1);
+  if(s.tw==="ward"&&s.round%3===0)for(const c of s.t[1])if(up(c)&&!c.off&&BOSS[c.k].main)shield(s,1,c,Math.round(c.max*.09));
+  if(s.tw==="calls"&&(s.round===3||s.round===6)){const r=s.home,k=HELP[r]?.[s.round===3?0:1];let j=s.t[1].findIndex(c=>!up(c)&&!BOSS[c.k].main);if(j<0&&s.t[1].length<3)j=s.t[1].length;if(k&&j>0){s.t[1][j]=card("Boss/"+k,j);say(s,{e:"add",p:1,i:j})}}
+  for(const c of s.t[0])if(up(c)&&c.g){if(c.g.wis&&s.round%2===0)s.en[0]=Math.min(BT.CAP,s.en[0]+1);
   // Spirit builds up every turn. At 100 it turns into 1 energy.
   if(c.g.spi&&(c.wise+=c.g.spi)>=100){c.wise-=100;s.en[0]=Math.min(BT.CAP,s.en[0]+1);say(s,{e:"buff",p:0,i:c.id,t:"+1 energy"})}if(c.g.regen)heal(s,0,c,c.g.regen)}};
 // A boss has fallen: wake the next one, or send the one left behind berserk.
@@ -235,9 +273,9 @@ R.fell=(s,c)=>{const b=BOSS[c.k],t=s.t[1],wake=x=>{x.off=0;x.n=s.turn?-1:0;say(s
   if(b.next){const x=t.find(y=>BOSS[y.k].k===b.next);if(x)wake(x)}if(b.first&&!t.some(y=>up(y)&&BOSS[y.k].first)){const x=t.find(y=>BOSS[y.k].k===b.first);if(x&&x.off)wake(x)}
   if(b.pair&&!b.love){const x=t.find(y=>up(y)&&BOSS[y.k].k===b.pair);if(x){x.emp+=3;say(s,{e:"buff",p:1,i:x.id,t:"Berserk"})}}
   if(b.k==="stormwraith"){const x=t.find(y=>up(y)&&BOSS[y.k].k==="sylvestris");if(x)lose(s,1,x,10,"thorn")}};
-function start(team,f,gear=[],hard=1,seed=Math.random()*1e6|0,bigs=[]){const l=(FIGHT[f]||[f]).map(k=>"Boss/"+k);for(const k of Object.keys(BOSS))power(k,hard*(BOSS[k].main?1:base[l[0]].pw));
-  const s=BT.start(team,[]);s.raid=f;s.rage=BOSS[l[0]].rage;s.seed=seed;s.mul=1;
-  s.t[1]=l.map((k,i)=>{const c=card(k,i);c.hp=c.max=Math.round(c.max*(1+(hard-1)*.8));if(BOSS[k].k!=="arrax"&&BOSS[k].k!=="darlissa"&&BOSS[k].k!=="sylandris"&&!BOSS[k].pack&&i)c.off=1;return c});
-  s.t[0].forEach((c,i)=>{const g=sum(gear[i],c.k);BT.gearUp(c,g);c.big=bigs[i]&&BT.BIG[BT.cls(c.k)]?1:0;c.max+=g.hp||0;c.hp=c.max;c.sh=Math.min(25,g.sh||0);s.en[0]=Math.min(BT.CAP,s.en[0]+(g.en||0))});return s}
-root.RAID={need,extras,BASEP,gain,shown,PNAME,caster,suits,DROPS,piece,LUCK,SETS,setOf,worn,start,RAIDS,FIGHT,NAME,ITEM,wears,words,sum,spot,replaces,give,worth,offer,base,text,name:f=>NAME[f]||BOSS["Boss/"+f].n,boss:f=>BOSS["Boss/"+(FIGHT[f]||[f])[0]]};
+function start(team,f,gear=[],hard=1,seed=Math.random()*1e6|0,bigs=[],o={}){const T=TWIST[o.tw]||{},bf=(o.buffs||[]).map(b=>BUFF[b]),all=q=>bf.reduce((a,b)=>a+(b[q]||0),0);const l=(FIGHT[f]||[f]).map(k=>"Boss/"+k);for(const k of Object.keys(BOSS))power(k,hard*(BOSS[k].main?(T.pw||1)*(o.hex||1):base[l[0]].pw));
+  const s=BT.start(team,[]);s.raid=f;s.rage=BOSS[l[0]].rage-(T.rage||0);s.tw=o.tw||null;s.home=o.home||Object.keys(RAIDS).find(r=>JSON.stringify(RAIDS[r]).includes('"'+f+'"'));s.bf={bas:all('bas'),dot:all('dot'),wis:all('wis')};s.kin=all('kin');s.anc=all('anc');s.seed=seed;s.mul=1;
+  s.t[1]=l.map((k,i)=>{const c=card(k,i);c.hp=c.max=Math.round(c.max*(1+(hard-1)*.8)*(T.hp||1));if(BOSS[k].k!=="arrax"&&BOSS[k].k!=="darlissa"&&BOSS[k].k!=="sylandris"&&!BOSS[k].pack&&i)c.off=1;return c});
+  s.t[0].forEach((c,i)=>{const g=sum(gear[i],c.k,o.buffs);c.sw=o.sw?.[i]||null;c.rkd=o.rk?.[i]||null;BT.gearUp(c,g);c.big=bigs[i]&&BT.BIG[BT.cls(c.k)]?1:0;c.max=Math.max(5,c.max+(g.hp||0)+(o.hp||0));c.hp=c.max;c.sh=Math.min(25,g.sh||0);s.en[0]=Math.min(BT.CAP,s.en[0]+(g.en||0))});s.en[0]=Math.min(BT.CAP,s.en[0]+all('en'));return s}
+root.RAID={BUFF,TWIST,twists,need,extras,BASEP,gain,shown,PNAME,caster,suits,DROPS,piece,LUCK,SETS,setOf,worn,start,RAIDS,FIGHT,NAME,ITEM,wears,words,sum,spot,replaces,give,worth,offer,base,text,name:f=>NAME[f]||BOSS["Boss/"+f].n,boss:f=>BOSS["Boss/"+(FIGHT[f]||[f])[0]]};
 })(typeof globalThis!=="undefined"?globalThis:window);
