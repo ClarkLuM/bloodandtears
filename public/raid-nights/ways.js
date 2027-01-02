@@ -2,11 +2,11 @@
 (root=>{
 const rnd=l=>l[Math.random()*l.length|0],mix=l=>l.slice().sort(()=>Math.random()-.5),cls=k=>k.split("/")[0];
 const STOP={
- pack:{n:"Tough patrol",i:"ability_warrior_challange",d:"A fight. Win a crystal, a consumable, and pick from four drops."},
- shop:{n:"Vendor",i:"inv_misc_coin_02",d:"Spend crystals on gear, consumables, a flask or a repair."},
- fire:{n:"Camp",i:"spell_fire_fire",d:"Room for three things that help everyone for two bosses. Or rank up a move, or take back a wipe."},
- train:{n:"Trainer",i:"inv_misc_book_11",d:"Trade a move for another one of that class."},
- odd:{n:"Mystery",i:"inv_misc_questionmark",d:"Could be anything."}};
+ pack:{s:"Fight for better loot",n:"Tough patrol",i:"ability_warrior_challange",d:"A fight. Win a crystal, a consumable, and pick from four drops."},
+ shop:{s:"Spend crystals",n:"Vendor",i:"inv_misc_coin_02",d:"Spend crystals on gear, consumables, a flask or a repair."},
+ fire:{s:"Buffs for two bosses",n:"Camp",i:"spell_fire_fire",d:"Room for three things that help everyone for two bosses. Or rank up a move, or take back a wipe."},
+ train:{s:"Learn a new move",n:"Trainer",i:"inv_misc_book_11",d:"Trade a move for another one of that class."},
+ odd:{s:"Take a chance",n:"Mystery",i:"inv_misc_questionmark",d:"Could be anything."}};
 // When the extras come: after how many bosses there's a second raid buff, and when a card can trade a move.
 const EXTRA={barrow:{buff:[4],swap:[1,5]},hyjal:{buff:[4],swap:[1,5]},onyxia:{buff:[],swap:[]}};
 const legs=r=>r==="barrow"?[2,3,4,5,6,7]:r==="hyjal"?[2,3,4,5,6]:r==="onyxia"?[0]:[];

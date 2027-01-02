@@ -1,93 +1,148 @@
 // Every sound here is made on the spot with the browser's own synthesiser. Nothing is recorded, and nothing comes from WoW.
 // Off until you turn it on; the choice is remembered. Each ability's own recipe is in sounds.js.
-(()=>{let A=null,out=null,wet=null,noise=null,bus=null,on=false;try{on=localStorage.getItem("gc-sound")==="true"}catch(e){}
+// 2 Jan 2027: fuller parts, an echo that fits each room, left and right, hits that grow with the damage, room sounds and drums.
+(()=>{"use strict";const get=(k,d)=>{try{const v=localStorage.getItem("gc-"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem("gc-"+k,JSON.stringify(v))}catch(e){}};
+let A=null,out=null,wet=null,vol=null,rev=null,bus=null,N=null,on=get("sound",false)===true,loud=get("vol",.8),beds=get("beds",true),J=1,rand=Math.random;
+const R=(a,b)=>a+rand()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+// Four kinds of noise, two seconds each: white, pink (softer), brown (a rumble), and a slow random wobble that makes fire and wind uneven.
+const noises=X=>{const r=X.sampleRate,n=r*2,mk=f=>{const b=X.createBuffer(1,n,r),d=b.getChannelData(0);f(d);let m=0;for(let i=0;i<n;i++)m=Math.max(m,Math.abs(d[i]));for(let i=0;i<n;i++)d[i]/=m;return b};let s=7;const w=()=>{s=(s*16807)%2147483647;return s/1073741823.5-1};
+  return{white:mk(d=>{for(let i=0;i<n;i++)d[i]=w()}),pink:mk(d=>{let a=0,b=0,c=0;for(let i=0;i<n;i++){const x=w();a=.99765*a+x*.099;b=.963*b+x*.2965;c=.57*c+x*1.0527;d[i]=a+b+c+x*.1848}}),brown:mk(d=>{let z=0;for(let i=0;i<n;i++){z=(z+.02*w())/1.02;d[i]=z}}),
+    slow:mk(d=>{let a=w(),b=w();const q=r/24|0;for(let i=0;i<n;i++){if(i%q===0){a=b;b=i>n-q*2?0:w()}const k=(i%q)/q;d[i]=a+(b-a)*k*k*(3-2*k)}})}};
+// The echo of each room: how long it lasts, how bright it is, how much of it you hear.
+const ROOMS={ice:[2.3,.75,.34],web:[1,.22,.24],crystal:[2.7,.8,.38],village:[.8,.35,.2],grove:[1.1,.4,.24],tower:[1.5,.5,.28],lake:[1.5,.45,.3],barrow:[2,.38,.32],hyjal:[1,.45,.22],lair:[2.3,.3,.34],onyxia:[2.3,.3,.34],hogger:[.7,.4,.18]};let room="grove";const EC={};
+const echo=(X,k)=>{const[len,br]=ROOMS[k]||ROOMS.grove,r=X.sampleRate,n=r*len|0,b=X.createBuffer(2,n,r);for(let c=0;c<2;c++){const x=b.getChannelData(c);let s=c?9176:3331,z=0,e=0;for(let i=0;i<n;i++){s=(s*16807)%2147483647;const t=i/n,w=s/1073741823.5-1,cut=.04+br*Math.pow(1-t,2.5)*.8;z+=(w-z)*cut;const v=z*Math.exp(-t*6.2)*Math.min(1,i/(r*.004));x[i]=v;e+=v*v}
+    for(let q=1;q<7;q++){const i=(.011+.013*q*(c?1.13:1))*r|0;if(i<n)x[i]+=(q%2?-1:1)*.35/q}e=Math.sqrt(e)||1;for(let i=0;i<n;i++)x[i]/=e}return b};
 // Sets up a place to play into: a real speaker, or a silent one the sound check measures.
-const plug=X=>{A=X;out=A.createGain();out.gain.value=.5;const c=A.createDynamicsCompressor();c.threshold.value=-14;out.connect(c);c.connect(A.destination);
-  noise=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=noise.getChannelData(0);let s=7;for(let i=0;i<d.length;i++){s=(s*16807)%2147483647;d[i]=s/1073741823.5-1}
-  // A small stone room, so nothing sounds bare.
-  const r=A.createConvolver(),b=A.createBuffer(2,A.sampleRate*1.1|0,A.sampleRate);for(let k=0;k<2;k++){const x=b.getChannelData(k);let z=0;for(let i=0;i<x.length;i++){const q=d[(i*3+k*977)%d.length];z+=(q-z)*.35;x[i]=z*Math.pow(1-i/x.length,3.2)}}r.buffer=b;wet=A.createGain();wet.gain.value=.3;wet.connect(r);r.connect(out)};
-const wake=()=>{if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return false;plug(new X)}if(A.state==="suspended")A.resume();return true};
+const plug=(X,test)=>{A=X;N=noises(X);out=X.createGain();out.gain.value=.5;vol=X.createGain();vol.gain.value=test?1:loud*1.25;const lo=X.createBiquadFilter(),glue=X.createDynamicsCompressor(),top=X.createDynamicsCompressor();lo.type="highpass";lo.frequency.value=32;glue.threshold.value=-17;glue.ratio.value=3;glue.knee.value=12;glue.attack.value=.012;glue.release.value=.16;top.threshold.value=-4;top.ratio.value=16;top.knee.value=2;top.attack.value=.001;top.release.value=.08;out.connect(lo);lo.connect(glue);glue.connect(vol);vol.connect(top);top.connect(X.destination);
+  rev=X.createConvolver();rev.normalize=false;rev.buffer=echo(X,room);const pre=X.createDelay(.1),hp=X.createBiquadFilter();pre.delayTime.value=.016;hp.type="highpass";hp.frequency.value=190;wet=X.createGain();wet.gain.value=(ROOMS[room]||ROOMS.grove)[2];wet.connect(hp);hp.connect(pre);pre.connect(rev);rev.connect(out)};
+const wake=()=>{if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return false;plug(new X)}if(A.state==="suspended"&&!document.hidden)A.resume();return true};
 const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
 const to=g=>{g.connect(bus)};
-// The basic parts: a note that can slide, a bell-like note, and a puff of filtered noise.
-const note=(f,d,{at=0,to:e=f,v=.3,type="sine",a=.006,wob=0,wd=0,lp=0}={})=>{const t=A.currentTime+at,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,e),t+a+d);if(wob){const l=A.createOscillator(),m=A.createGain();l.frequency.value=wob;m.gain.value=wd||f*.05;l.connect(m);m.connect(o.frequency);l.start(t);l.stop(t+a+d+.05)}
-  env(g,t,a,v,d);if(lp){const b=A.createBiquadFilter();b.type="lowpass";b.frequency.value=lp;o.connect(b);b.connect(g)}else o.connect(g);to(g);o.start(t);o.stop(t+a+d+.05)};
-const bell=(f,d,{at=0,v=.2,r=2.76,m=2}={})=>{const t=A.currentTime+at,o=A.createOscillator(),k=A.createOscillator(),q=A.createGain(),g=A.createGain();o.frequency.value=f;k.frequency.value=f*r;q.gain.setValueAtTime(f*m,t);q.gain.exponentialRampToValueAtTime(f*.02,t+d*.7);k.connect(q);q.connect(o.frequency);env(g,t,.003,v,d);o.connect(g);to(g);o.start(t);k.start(t);o.stop(t+d+.05);k.stop(t+d+.05)};
-const puff=(f,d,{at=0,to:e=f,v=.4,q=1,type="bandpass",a=.004,trem=0}={})=>{const t=A.currentTime+at,s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain();s.buffer=noise;s.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);b.frequency.exponentialRampToValueAtTime(Math.max(40,e),t+a+d);env(g,t,a,v,d);s.connect(b);b.connect(g);if(trem){const l=A.createOscillator(),m=A.createGain(),h=A.createGain();l.frequency.value=trem;m.gain.value=.5;h.gain.value=.5;l.connect(m);m.connect(h.gain);g.connect(h);to(h);l.start(t);l.stop(t+a+d+.05)}else to(g);s.start(t,(f*7+at*91)%1.5);s.stop(t+a+d+.05)};
-const many=(n,f)=>{for(let i=0;i<n;i++)f(i,((i*73+29)%97)/97)};
+let CUR=null;const curve=()=>{if(CUR)return CUR;CUR=new Float32Array(1025);for(let i=0;i<1025;i++){const x=i/512-1;CUR[i]=Math.tanh(x*2.2)/Math.tanh(2.2)}return CUR};
+// The basic parts: a note that can slide (and be doubled, so it sounds wide), a bell with real overtones, struck metal, and a puff of filtered noise.
+const note=(f,d,{at=0,to:e=f,v=.3,type="sine",a=.006,wob=0,wd=0,lp=0,lq=.8,uni=type==="sawtooth"||type==="square"?2:1,det=7,warm=0}={})=>{const t=A.currentTime+at,g=A.createGain(),end=t+a+d+.05;let tail=g;if(lp){const b=A.createBiquadFilter();b.type="lowpass";b.Q.value=lq;b.frequency.setValueAtTime(lp,t);b.frequency.exponentialRampToValueAtTime(Math.max(60,lp*1.5),t+a+d*.15);b.frequency.exponentialRampToValueAtTime(Math.max(50,lp*.45),t+a+d);b.connect(g);tail=b}if(warm){const w=A.createWaveShaper();w.curve=curve();w.connect(tail);tail=w}
+  let m=null;if(wob){const l=A.createOscillator();m=A.createGain();l.frequency.value=wob;m.gain.value=wd||f*.05;l.connect(m);l.start(t);l.stop(end)}
+  for(let i=0;i<uni;i++){const o=A.createOscillator();o.type=type;if(uni>1)o.detune.value=(i/(uni-1)*2-1)*det;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,e),t+a+d);if(m)m.connect(o.frequency);if(uni>1){const q=A.createGain();q.gain.value=.62;o.connect(q);q.connect(tail)}else o.connect(tail);o.start(t);o.stop(end)}
+  env(g,t,a,v,d);to(g)};
+const bell=(f,d,{at=0,v=.2,r=2.76,m=2}={})=>{const t=A.currentTime+at,g=A.createGain(),o=A.createOscillator(),k=A.createOscillator(),q=A.createGain(),o2=A.createOscillator(),g2=A.createGain(),o3=A.createOscillator(),g3=A.createGain();o.frequency.value=f;k.frequency.value=f*r;q.gain.setValueAtTime(f*m,t);q.gain.exponentialRampToValueAtTime(f*.02,t+d*.55);k.connect(q);q.connect(o.frequency);env(g,t,.002,v*.86,d);o.connect(g);
+  o2.frequency.value=f*1.0035;env(g2,t,.004,v*.3,d*1.15);o2.connect(g2);o3.frequency.value=Math.min(15000,f*(r>2.5?5.4:2.756));env(g3,t,.001,v*.22,d*.22);o3.connect(g3);for(const[x,y]of[[o,g],[k,null],[o2,g2],[o3,g3]]){x.start(t);x.stop(t+d*1.2+.05);if(y)to(y)}};
+const METAL=[1,1.483,1.932,2.546,2.63,3.37];
+const metal=(f,d,{at=0,v=.2,n=6}={})=>{const t=A.currentTime+at;for(let i=0;i<n;i++){const o=A.createOscillator(),g=A.createGain();o.frequency.value=f*METAL[i]*(1+R(-.004,.004));env(g,t,.001,v*(1-i*.13),d*(1-i*.12));o.connect(g);to(g);o.start(t);o.stop(t+d+.05)}puff(Math.min(9000,f*7),.018,{at,v:v*1.3,q:.8})};
+const puff=(f,d,{at=0,to:e=f,mid=0,v=.4,q=1,type="bandpass",a=.004,trem=0,col="white",gust=0,rate=1}={})=>{const t=A.currentTime+at,s=A.createBufferSource(),b=A.createBiquadFilter(),g=A.createGain(),end=t+a+d+.05;s.buffer=N[col];s.loop=true;b.type=type;b.Q.value=q;b.frequency.setValueAtTime(f,t);if(mid)b.frequency.exponentialRampToValueAtTime(Math.max(40,mid),t+a+d*.35);b.frequency.exponentialRampToValueAtTime(Math.max(40,e),t+a+d);env(g,t,a,v,d);s.connect(b);b.connect(g);let h=g;
+  if(trem){const l=A.createOscillator(),m=A.createGain();h=A.createGain();l.frequency.value=trem;m.gain.value=.5;h.gain.value=.5;l.connect(m);m.connect(h.gain);g.connect(h);l.start(t);l.stop(end)}if(gust){const l=A.createBufferSource(),m=A.createGain(),k=A.createGain();l.buffer=N.slow;l.loop=true;l.playbackRate.value=rate;m.gain.value=gust;k.gain.value=1-gust*.5;l.connect(m);m.connect(k.gain);h.connect(k);l.start(t,R(0,1.4));l.stop(end);h=k}to(h);s.start(t,R(0,1.5));s.stop(end)};
+const many=(n,f)=>{for(let i=0;i<n;i++)f(i,(((i*73+29)%97)/97*.8+rand()*.2))};
+// A voice: a buzz and a breath pushed through the shapes a mouth makes.
+const voice=(f,d,{at=0,to:e=f,v=.3,a=.06,ah=[650,1100,2600],breath=.3,wob=5,wd=f*.012,uni=3,det=11,rough=0}={})=>{const t=A.currentTime+at,src=A.createGain(),g=A.createGain(),end=t+a+d+.05,l=A.createOscillator(),m=A.createGain();l.frequency.value=wob;m.gain.value=wd;l.connect(m);l.start(t);l.stop(end);for(let i=0;i<uni;i++){const o=A.createOscillator();o.type="sawtooth";o.detune.value=uni>1?(i/(uni-1)*2-1)*det:0;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,e),t+a+d);m.connect(o.frequency);o.connect(src);o.start(t);o.stop(end)}
+  if(breath){const s=A.createBufferSource(),q=A.createGain();s.buffer=N.pink;s.loop=true;q.gain.value=breath*3;s.connect(q);q.connect(src);s.start(t,R(0,1));s.stop(end)}
+  let last=src;if(rough){const k=A.createGain(),s=A.createBufferSource(),q=A.createGain();s.buffer=N.slow;s.loop=true;s.playbackRate.value=rough;q.gain.value=.9;k.gain.value=.5;s.connect(q);q.connect(k.gain);s.start(t,R(0,1));s.stop(end);src.connect(k);last=k}
+  ah.forEach((x,i)=>{const b=A.createBiquadFilter(),q=A.createGain();b.type="bandpass";b.frequency.value=x;b.Q.value=5+i*2;q.gain.value=[1,.6,.28][i];last.connect(b);b.connect(q);q.connect(g)});env(g,t,a,v,d);to(g)};
 // Building blocks. p = pitch, d = length, v = loudness, t = when.
 const P={
- whoosh:(p,d,v,t)=>puff(700*p,.2*d,{at:t,to:2600*p,v:.9*v,q:1.3,a:.06*d}),
- drop:(p,d,v,t)=>puff(2800*p,.3*d,{at:t,to:300*p,v:.9*v,q:1.2,a:.03}),
- slash:(p,d,v,t)=>{puff(3800*p,.13*d,{at:t,to:1300*p,v:1.5*v,q:1.1,a:.012});note(2100*p,.07*d,{at:t,to:900*p,v:.08*v,type:"sawtooth"})},
- thud:(p,d,v,t)=>{note(150*p,.18*d,{at:t,to:48*p,v:.9*v});puff(700*p,.07*d,{at:t,to:250*p,v:.45*v,q:.6})},
- boom:(p,d,v,t)=>{note(95*p,.6*d,{at:t,to:30*p,v:1.1*v});puff(420*p,.45*d,{at:t,to:70,v:.6*v,q:.5,type:"lowpass"})},
- clang:(p,d,v,t)=>{bell(620*p,.45*d,{at:t,v:.24*v,r:1.41,m:3});puff(5200*p,.05,{at:t,v:.25*v})},
- ting:(p,d,v,t)=>bell(1900*p,.4*d,{at:t,v:.16*v,r:3.5,m:1.2}),
- gong:(p,d,v,t)=>{bell(140*p,1.1*d,{at:t,v:.4*v,r:1.48,m:3.2});note(70*p,1*d,{at:t,v:.3*v})},
- bell:(p,d,v,t)=>bell(660*p,.9*d,{at:t,v:.24*v,r:2,m:1.4}),
- chime:(p,d,v,t)=>[1,1.25,1.5,2].forEach((r,i)=>bell(523*p*r,.5*d,{at:t+i*.06*d,v:.14*v,r:4,m:.6})),
- fall:(p,d,v,t)=>[2,1.5,1.19,1].forEach((r,i)=>bell(440*p*r,.45*d,{at:t+i*.07*d,v:.14*v,r:3,m:.9})),
- choir:(p,d,v,t)=>[1,1.5,2,2.52].forEach((r,i)=>note(262*p*r,.7*d,{at:t,v:.11*v,a:.16*d,wob:5+i*.4,wd:3,type:"triangle"})),
- moon:(p,d,v,t)=>[1,1.335,1.78].forEach((r,i)=>note(370*p*r,.8*d,{at:t+i*.1*d,v:.13*v,a:.08,wob:4,wd:4})),
- spark:(p,d,v,t)=>many(7,(i,r)=>note((1600+r*2600)*p,.07,{at:t+i*.035*d,v:.09*v})),
- flame:(p,d,v,t)=>{puff(480*p,.5*d,{at:t,to:1100*p,v:.6*v,q:.6,a:.07,trem:17});note(85*p,.4*d,{at:t,to:60*p,v:.25*v,type:"sawtooth",lp:300})},
- blast:(p,d,v,t)=>{puff(1400*p,.4*d,{at:t,to:130*p,v:.85*v,q:.45});note(130*p,.35*d,{at:t,to:38*p,v:.8*v})},
- crackle:(p,d,v,t)=>many(9,(i,r)=>puff((1800+r*3200)*p,.018,{at:t+(i+r)*.05*d,v:.5*v,q:3})),
- ice:(p,d,v,t)=>many(5,(i,r)=>bell((1500+r*1900)*p,.22*d,{at:t+i*.03*d,v:.11*v,r:2.3,m:2})),
- shatter:(p,d,v,t)=>{puff(5200*p,.2*d,{at:t,to:2400*p,v:.5*v,q:.7});many(8,(i,r)=>bell((2100+r*3000)*p,.14,{at:t+.02+r*.2*d,v:.08*v,r:2.7,m:2}))},
- wind:(p,d,v,t)=>puff(520*p,.7*d,{at:t,to:950*p,v:.6*v,q:3.5,a:.25*d,trem:3}),
- zap:(p,d,v,t)=>{note(1700*p,.2*d,{at:t,to:160*p,v:.17*v,type:"sawtooth",wob:70,wd:500*p});puff(5000*p,.14*d,{at:t,v:.4*v,trem:48})},
- thunder:(p,d,v,t)=>{puff(3200*p,.06,{at:t,v:.7*v,q:.4});puff(260*p,.9*d,{at:t+.04,to:60,v:1*v,q:.5,type:"lowpass",trem:9});note(70*p,.7*d,{at:t+.04,to:32,v:.6*v})},
- water:(p,d,v,t)=>many(6,(i,r)=>note((280+r*420)*p,.08*d,{at:t+i*.06*d,to:(620+r*700)*p,v:.2*v})),
- splash:(p,d,v,t)=>{puff(1100*p,.4*d,{at:t,to:420*p,v:.65*v,q:.6});note(320*p,.1,{at:t+.03,to:760*p,v:.2*v})},
- tide:(p,d,v,t)=>puff(330*p,.55*d,{at:t,to:1300*p,v:.75*v,q:.7,a:.3*d}),
- dark:(p,d,v,t)=>{note(98*p,.6*d,{at:t,to:82*p,v:.3*v,type:"sawtooth",lp:520*p,a:.05});note(104*p,.6*d,{at:t,to:80*p,v:.3*v,type:"sawtooth",lp:420*p,a:.05})},
- curse:(p,d,v,t)=>[1,1.06,1.41].forEach((r,i)=>note(220*p*r,.55*d,{at:t+i*.04,to:150*p*r,v:.15*v,type:"triangle",wob:7,wd:9})),
- whisper:(p,d,v,t)=>many(4,(i,r)=>puff((1900+r*1800)*p,.1*d,{at:t+i*.11*d,v:.36*v,q:5,a:.04})),
- wail:(p,d,v,t)=>{note(520*p,.6*d,{at:t,to:880*p,v:.16*v,a:.15*d,wob:8,wd:28*p});note(530*p,.6*d,{at:t,to:850*p,v:.12*v,a:.15*d,wob:6,wd:20*p,type:"triangle"})},
- shriek:(p,d,v,t)=>{note(1300*p,.5*d,{at:t,to:2100*p,v:.1*v,type:"sawtooth",wob:33,wd:210*p,lp:4200});puff(2600*p,.5*d,{at:t,v:.3*v,q:4})},
- roar:(p,d,v,t)=>{note(105*p,.6*d,{at:t,to:62*p,v:.42*v,type:"sawtooth",a:.06,wob:27,wd:22*p,lp:900*p});puff(520*p,.55*d,{at:t,to:280*p,v:.5*v,q:1.4,a:.06,trem:31})},
- growl:(p,d,v,t)=>{note(74*p,.4*d,{at:t,to:58*p,v:.42*v,type:"sawtooth",wob:21,wd:17*p,lp:600*p});puff(300*p,.35*d,{at:t,v:.3*v,q:2,trem:23})},
- howl:(p,d,v,t)=>note(310*p,.75*d,{at:t,to:470*p,v:.26*v,a:.16*d,type:"triangle",wob:5,wd:9}),
- bite:(p,d,v,t)=>{[0,.075*d].forEach((x,i)=>{puff((1500-i*500)*p,.035,{at:t+x,v:.75*v,q:1.5});note((260-i*80)*p,.06,{at:t+x,to:90*p,v:.45*v})})},
- hiss:(p,d,v,t)=>puff(5200*p,.4*d,{at:t,to:3600*p,v:.4*v,q:1.5,a:.05}),
- spit:(p,d,v,t)=>{puff(1900*p,.09,{at:t,to:700*p,v:.55*v,q:2});note(480*p,.14*d,{at:t+.05,to:130*p,v:.28*v})},
- gas:(p,d,v,t)=>{puff(900*p,.6*d,{at:t,to:520*p,v:.5*v,q:1,a:.14*d});many(3,(i,r)=>note((130+r*120)*p,.07,{at:t+.1+i*.13*d,to:(260+r*150)*p,v:.2*v}))},
- buzz:(p,d,v,t)=>{note(205*p,.55*d,{at:t,to:240*p,v:.13*v,type:"sawtooth",wob:13,wd:34*p,a:.07});note(287*p,.55*d,{at:t,to:255*p,v:.1*v,type:"sawtooth",wob:17,wd:38*p,a:.07})},
- leaves:(p,d,v,t)=>many(6,(i,r)=>puff((2600+r*2600)*p,.06*d,{at:t+i*.055*d,v:.36*v,q:1.3,a:.02})),
- wood:(p,d,v,t)=>{note(330*p,.07*d,{at:t,to:210*p,v:.5*v,type:"triangle"});puff(1000*p,.03,{at:t,v:.5*v,q:4})},
- creak:(p,d,v,t)=>note(165*p,.45*d,{at:t,to:250*p,v:.2*v,type:"sawtooth",wob:15,wd:60*p,lp:1100*p}),
- rumble:(p,d,v,t)=>puff(130*p,.8*d,{at:t,to:85*p,v:1.2*v,q:.8,type:"lowpass",a:.1,trem:13}),
- rocks:(p,d,v,t)=>many(7,(i,r)=>{note((90+r*140)*p,.07,{at:t+i*.06*d,to:50*p,v:.45*v});puff((600+r*900)*p,.03,{at:t+i*.06*d,v:.4*v,q:1.4})}),
- stone:(p,d,v,t)=>{note(210*p,.1*d,{at:t,to:95*p,v:.6*v,type:"triangle"});puff(1700*p,.07*d,{at:t,to:700*p,v:.5*v,q:.9})},
- tick:(p,d,v,t)=>[0,.17,.34].forEach((x,i)=>puff((i%2?2100:2900)*p,.02,{at:t+x*d,v:.7*v,q:9})),
- swell:(p,d,v,t)=>{note(220*p,.05,{at:t,to:440*p,v:.24*v,a:.5*d,type:"triangle"});puff(600*p,.04,{at:t,to:3200*p,v:.3*v,a:.5*d,q:1.5})},
- warp:(p,d,v,t)=>{note(880*p,.4*d,{at:t,to:110*p,v:.2*v,wob:11,wd:90*p});note(440*p,.4*d,{at:t,to:70*p,v:.16*v,wob:9,wd:60*p,type:"triangle"})},
- rise:(p,d,v,t)=>note(190*p,.4*d,{at:t,to:780*p,v:.2*v,type:"triangle",a:.05}),
- pulse:(p,d,v,t)=>[0,.13,.26].forEach((x,i)=>note(330*p*(1+i*.26),.16*d,{at:t+x*d,v:.2*v,type:"square",lp:1500*p})),
- arrow:(p,d,v,t)=>{note(190*p,.12,{at:t,to:150*p,v:.34*v,type:"sawtooth",wob:60,wd:30,lp:1300});puff(2300*p,.2*d,{at:t+.03,to:4300*p,v:.36*v,q:3})},
- drum:(p,d,v,t)=>{note(115*p,.24*d,{at:t,to:72*p,v:.9*v});puff(300*p,.05,{at:t,v:.4*v,q:1})},
- heart:(p,d,v,t)=>[0,.19*d].forEach((x,i)=>note((72-i*9)*p,.15,{at:t+x,to:42*p,v:(1-i*.25)*v})),
- chain:(p,d,v,t)=>many(6,(i,r)=>bell((1100+r*1300)*p,.06,{at:t+i*.05*d,v:.13*v,r:1.7,m:3})),
- wings:(p,d,v,t)=>[0,.2,.4].forEach(x=>puff(260*p,.11,{at:t+x*d,to:700*p,v:.75*v,q:.9,a:.04})),
- baa:(p,d,v,t)=>note(430*p,.45*d,{at:t,to:340*p,v:.17*v,type:"sawtooth",wob:13,wd:60*p,a:.04,lp:1700}),
- hawk:(p,d,v,t)=>note(2500*p,.42*d,{at:t,to:1500*p,v:.11*v,wob:30,wd:130*p,type:"sawtooth",lp:4600,a:.03}),
- kiss:(p,d,v,t)=>{note(900*p,.05,{at:t,to:2100*p,v:.25*v});puff(3600*p,.03,{at:t+.05,v:.4*v,q:5})},
- horn:(p,d,v,t)=>{note(147*p,.6*d,{at:t,to:156*p,v:.28*v,type:"sawtooth",a:.07,lp:900*p});note(220*p,.6*d,{at:t+.02,v:.18*v,type:"sawtooth",a:.09,lp:900*p})},
- drain:(p,d,v,t)=>{note(640*p,.55*d,{at:t,to:130*p,v:.2*v,wob:12,wd:50*p});puff(1500*p,.5*d,{at:t,to:280*p,v:.32*v,q:4})},
- cash:(p,d,v,t)=>note(1040*p,.09*d,{at:t,v:.14*v,type:"triangle"})};
+ whoosh:(p,d,v,t)=>{puff(520*p,.24*d,{at:t,mid:2500*p,to:900*p,v:.95*v,q:1.5,a:.07*d,col:"pink"});puff(3400*p,.16*d,{at:t+.03*d,to:1500*p,v:.28*v,q:.9,a:.05*d})},
+ drop:(p,d,v,t)=>{puff(2800*p,.3*d,{at:t,to:280*p,v:.9*v,q:1.3,a:.03,col:"pink"});note(620*p,.28*d,{at:t,to:120*p,v:.1*v,a:.02})},
+ slash:(p,d,v,t)=>{puff(1700*p,.07*d,{at:t,mid:5200*p,to:3000*p,v:1.05*v,q:1.3,a:.022});puff(3900*p,.11*d,{at:t+.03,to:1100*p,v:1.2*v,q:1,a:.006});metal(1480*p,.2*d,{at:t+.028,v:.05*v,n:5});note(210*p,.06*d,{at:t+.035,to:80*p,v:.3*v})},
+ thud:(p,d,v,t)=>{note(165*p,.2*d,{at:t,to:44*p,v:.9*v,a:.002,warm:1});puff(190*p,.1*d,{at:t,to:110*p,v:1.1*v,q:1.1,col:"brown"});puff(900*p,.05*d,{at:t,to:300*p,v:.5*v,q:.7,col:"pink"});puff(3600,.007,{at:t,v:.35*v,q:.6})},
+ boom:(p,d,v,t)=>{note(105*p,.7*d,{at:t,to:28*p,v:1*v,a:.003,warm:1});puff(500*p,.55*d,{at:t,to:60,v:1.1*v,q:.5,type:"lowpass",col:"brown"});puff(1500*p,.14*d,{at:t,to:300*p,v:.4*v,q:.5,col:"pink"});puff(190*p,.8*d,{at:t+.06,to:70,v:.35*v,q:.6,col:"brown",gust:.7,rate:1.3})},
+ clang:(p,d,v,t)=>{metal(590*p,.5*d,{at:t,v:.13*v});metal(1210*p,.16*d,{at:t+.006,v:.05*v,n:4});note(230*p,.07,{at:t,to:120*p,v:.3*v})},
+ ting:(p,d,v,t)=>{bell(1900*p,.45*d,{at:t,v:.15*v,r:3.5,m:1.1});bell(2850*p,.25*d,{at:t+.012,v:.05*v,r:2.1,m:.8})},
+ gong:(p,d,v,t)=>{metal(140*p,1.3*d,{at:t,v:.17*v});note(70*p,1.1*d,{at:t,v:.34*v,a:.01});note(70.8*p,1.2*d,{at:t,v:.16*v,a:.05});puff(900*p,.7*d,{at:t,mid:2100*p,to:600*p,v:.09*v,q:.7,a:.12*d})},
+ bell:(p,d,v,t)=>{bell(660*p,1*d,{at:t,v:.22*v,r:2,m:1.3});bell(330*p,1.1*d,{at:t,v:.07*v,r:2.4,m:.6})},
+ chime:(p,d,v,t)=>[1,1.25,1.5,2].forEach((r,i)=>{bell(523*p*r,.55*d,{at:t+i*.06*d,v:.125*v,r:4,m:.55});note(1046*p*r,.3*d,{at:t+i*.06*d+.01,v:.022*v})}),
+ fall:(p,d,v,t)=>[2,1.5,1.19,1].forEach((r,i)=>{bell(440*p*r,.5*d,{at:t+i*.07*d,v:.125*v,r:3,m:.85});note(220*p*r,.35*d,{at:t+i*.07*d,v:.05*v,type:"triangle"})}),
+ choir:(p,d,v,t)=>{[1,1.5,2,2.52].forEach((r,i)=>voice(262*p*r,.75*d,{at:t,v:[.2,.15,.12,.08][i]*v,a:.17*d,ah:[620+i*60,1080+i*70,2700],breath:.12,wob:4.6+i*.4,wd:2.6*p*r}));note(131*p,.8*d,{at:t,v:.08*v,a:.2*d})},
+ moon:(p,d,v,t)=>[1,1.335,1.78].forEach((r,i)=>{note(370*p*r,.9*d,{at:t+i*.1*d,v:.11*v,a:.08,wob:4,wd:4,uni:2,det:9});bell(740*p*r,.5*d,{at:t+i*.1*d+.04,v:.03*v,r:3,m:.4})}),
+ spark:(p,d,v,t)=>many(9,(i,r)=>{const f=(1500+r*2900)*p;note(f,.08,{at:t+i*.03*d,to:f*1.12,v:.075*v});if(i%3===0)bell(f*.5,.18*d,{at:t+i*.03*d,v:.03*v,r:3.1,m:.7})}),
+ flame:(p,d,v,t)=>{puff(380*p,.55*d,{at:t,mid:1300*p,to:620*p,v:.85*v,q:.5,a:.06,col:"pink",gust:.85,rate:1.6});puff(130*p,.5*d,{at:t,to:75*p,v:.9*v,q:.7,a:.05,col:"brown",gust:.6});many(6,(i,r)=>puff((2200+r*3000)*p,.012,{at:t+.05+r*.45*d,v:.26*v,q:2.5}))},
+ blast:(p,d,v,t)=>{puff(1700*p,.42*d,{at:t,to:120*p,v:.9*v,q:.45,col:"pink"});note(140*p,.4*d,{at:t,to:34*p,v:.85*v,a:.003,warm:1});puff(240*p,.6*d,{at:t+.03,to:70,v:.75*v,q:.6,col:"brown",gust:.6});puff(4200,.012,{at:t,v:.5*v,q:.5})},
+ crackle:(p,d,v,t)=>many(13,(i,r)=>puff((1500+r*4200)*p,.006+r*.014,{at:t+(i*.55+r*3)*.042*d,v:(.25+r*.45)*v,q:2.6})),
+ ice:(p,d,v,t)=>{many(7,(i,r)=>bell((1500+r*2300)*p,.26*d,{at:t+i*.024*d,v:.085*v,r:2.3,m:1.8}));puff(6800*p,.2*d,{at:t,to:4200*p,v:.14*v,q:1,a:.02})},
+ shatter:(p,d,v,t)=>{puff(5200*p,.2*d,{at:t,to:2200*p,v:.5*v,q:.7});puff(900*p,.05,{at:t,v:.5*v,q:.8,col:"pink"});many(13,(i,r)=>bell((1900+r*3600)*p,.1+r*.12,{at:t+.015+r*.3*d,v:.06*v*(1.2-r*.6),r:2.7,m:2}))},
+ wind:(p,d,v,t)=>{puff(420*p,.75*d,{at:t,mid:1050*p,to:520*p,v:.8*v,q:2.6,a:.22*d,col:"pink",gust:.6,rate:.5});puff(1500*p,.6*d,{at:t+.06,to:2300*p,v:.16*v,q:6,a:.25*d,gust:.8,rate:.6})},
+ zap:(p,d,v,t)=>{note(1700*p,.2*d,{at:t,to:150*p,v:.15*v,type:"sawtooth",wob:70,wd:500*p,uni:3,det:25});puff(5000*p,.15*d,{at:t,to:2600*p,v:.5*v,q:.8,gust:1,rate:5});many(4,(i,r)=>puff((2500+r*4500)*p,.01,{at:t+r*.2*d,v:.5*v,q:1.5}));note(110*p,.12*d,{at:t,to:55*p,v:.35*v})},
+ thunder:(p,d,v,t)=>{many(5,(i,r)=>puff((2200+r*2600)*p,.03+r*.03,{at:t+i*.022*R(.6,1.4),v:(.75-i*.1)*v,q:.4}));puff(320*p,1.05*d,{at:t+.03,to:55,v:1.5*v,q:.5,type:"lowpass",col:"brown",gust:.9,rate:1.1});note(72*p,.8*d,{at:t+.03,to:30,v:.55*v,warm:1})},
+ water:(p,d,v,t)=>{many(8,(i,r)=>note((260+r*460)*p,.07*d,{at:t+i*.045*d+r*.02,to:(640+r*900)*p,v:(.12+r*.08)*v}));puff(900*p,.35*d,{at:t,mid:1600*p,to:700*p,v:.16*v,q:1.2,a:.06*d,col:"pink",gust:.8,rate:2})},
+ splash:(p,d,v,t)=>{puff(1300*p,.42*d,{at:t,to:420*p,v:.75*v,q:.55,col:"pink"});puff(4200*p,.3*d,{at:t+.02,to:2400*p,v:.2*v,q:.8,gust:.9,rate:3});note(170*p,.1,{at:t,to:90*p,v:.4*v});many(4,(i,r)=>note((420+r*500)*p,.05,{at:t+.1+r*.25*d,to:(900+r*900)*p,v:.09*v}))},
+ tide:(p,d,v,t)=>{puff(260*p,.6*d,{at:t,mid:1100*p,to:420*p,v:1*v,q:.7,a:.28*d,col:"pink",gust:.35});puff(120*p,.6*d,{at:t,to:80*p,v:.55*v,q:.7,a:.2*d,col:"brown"})},
+ dark:(p,d,v,t)=>{note(98*p,.7*d,{at:t,to:80*p,v:.28*v,type:"sawtooth",lp:520*p,a:.05,uni:3,det:16});note(49*p,.75*d,{at:t,to:40*p,v:.3*v,a:.06});voice(104*p,.55*d,{at:t+.05,to:78*p,v:.2*v,a:.12*d,ah:[320,820,2200],breath:.5,rough:1.4})},
+ curse:(p,d,v,t)=>{[1,1.06,1.41].forEach((r,i)=>note(220*p*r,.6*d,{at:t+i*.04,to:146*p*r,v:.13*v,type:"triangle",wob:7,wd:9,uni:2,det:14}));puff(1400*p,.5*d,{at:t,to:500*p,v:.14*v,q:3,a:.1,gust:.9,rate:1.5})},
+ whisper:(p,d,v,t)=>many(6,(i,r)=>puff((1700+r*2400)*p,.085*d,{at:t+i*.085*d,to:(1400+r*1500)*p,v:(.2+r*.16)*v,q:4,a:.03+r*.02})),
+ wail:(p,d,v,t)=>{voice(520*p,.65*d,{at:t,to:860*p,v:.34*v,a:.16*d,ah:[780*p,1500*p,3100],breath:.5,wob:7,wd:20*p});note(530*p,.6*d,{at:t,to:850*p,v:.1*v,a:.15*d,wob:6,wd:20*p})},
+ shriek:(p,d,v,t)=>{voice(900*p,.5*d,{at:t,to:1500*p,v:.34*v,a:.04,ah:[1500*p,2700*p,4200],breath:.9,wob:28,wd:120*p,rough:5});note(1300*p,.45*d,{at:t,to:2100*p,v:.05*v,type:"sawtooth",wob:33,wd:210*p,lp:4200})},
+ roar:(p,d,v,t)=>{voice(92*p,.65*d,{at:t,to:58*p,v:.8*v,a:.06,ah:[430*p,900*p,2100],breath:1.5,wob:24,wd:14*p,uni:3,det:28,rough:3});note(50*p,.55*d,{at:t,to:34*p,v:.5*v,a:.05,warm:1});puff(620*p,.55*d,{at:t,to:260*p,v:.45*v,q:1,a:.07,col:"pink",gust:1,rate:4})},
+ growl:(p,d,v,t)=>{voice(66*p,.45*d,{at:t,to:52*p,v:.75*v,a:.05,ah:[290*p,680*p,1700],breath:1,wob:19,wd:9*p,uni:2,det:22,rough:3.5});puff(260*p,.38*d,{at:t,v:.35*v,q:1.5,col:"brown",gust:1,rate:3})},
+ howl:(p,d,v,t)=>{voice(310*p,.85*d,{at:t,to:465*p,v:.42*v,a:.18*d,ah:[420*p,860*p,2300],breath:.3,wob:5,wd:7});note(155*p,.7*d,{at:t,to:232*p,v:.07*v,a:.2*d,type:"triangle"})},
+ bite:(p,d,v,t)=>{[0,.075*d].forEach((x,i)=>{puff((1600-i*500)*p,.03,{at:t+x,v:.8*v,q:1.3});note((270-i*80)*p,.07,{at:t+x,to:80*p,v:.5*v,warm:1});puff(4200*p,.006,{at:t+x,v:.4*v,q:.8})});many(4,(i,r)=>puff((700+r*900)*p,.012,{at:t+.09*d+r*.07,v:.3*v,q:2}))},
+ hiss:(p,d,v,t)=>{puff(5200*p,.45*d,{at:t,mid:6400*p,to:3400*p,v:.42*v,q:1.3,a:.05,gust:.4,rate:3});puff(2400*p,.3*d,{at:t+.03,v:.1*v,q:3,a:.05})},
+ spit:(p,d,v,t)=>{puff(1900*p,.09,{at:t,to:600*p,v:.6*v,q:1.8,col:"pink"});note(480*p,.14*d,{at:t+.04,to:120*p,v:.28*v});many(4,(i,r)=>note((380+r*420)*p,.03,{at:t+.05+r*.12*d,to:180*p,v:.12*v}))},
+ gas:(p,d,v,t)=>{puff(1000*p,.7*d,{at:t,mid:700*p,to:420*p,v:.6*v,q:.8,a:.14*d,col:"pink",gust:.5,rate:.8});puff(5200*p,.5*d,{at:t,to:3600*p,v:.07*v,q:1,a:.1});many(5,(i,r)=>note((120+r*150)*p,.07,{at:t+.08+i*.09*d,to:(280+r*190)*p,v:.17*v}))},
+ buzz:(p,d,v,t)=>{[205,287,246].forEach((f,i)=>note(f*p,.55*d,{at:t,to:f*(1.1-i*.1)*p,v:[.1,.085,.06][i]*v,type:"sawtooth",wob:13+i*4,wd:(34+i*3)*p,a:.07,lp:2600*p}));puff(3300*p,.5*d,{at:t,v:.14*v,q:2,a:.08,trem:31})},
+ leaves:(p,d,v,t)=>many(11,(i,r)=>puff((2400+r*3600)*p,.045*d,{at:t+(i+r)*.03*d,v:(.16+r*.24)*v,q:1.2,a:.012})),
+ wood:(p,d,v,t)=>{note(330*p,.08*d,{at:t,to:215*p,v:.5*v,type:"triangle",a:.002});note(810*p,.035*d,{at:t,to:640*p,v:.16*v,a:.001});puff(1100*p,.022,{at:t,v:.6*v,q:3,col:"pink"})},
+ creak:(p,d,v,t)=>{note(165*p,.5*d,{at:t,to:250*p,v:.17*v,type:"sawtooth",wob:15,wd:60*p,lp:1100*p,uni:2,det:30});many(7,(i,r)=>puff((500+r*700)*p,.012,{at:t+i*.06*d+r*.02,v:.3*v,q:4}))},
+ rumble:(p,d,v,t)=>{puff(130*p,.9*d,{at:t,to:80*p,v:2*v,q:.7,type:"lowpass",a:.1,col:"brown",gust:.7,rate:1.2});note(44*p,.8*d,{at:t,to:36*p,v:.4*v,a:.1,warm:1})},
+ rocks:(p,d,v,t)=>many(9,(i,r)=>{const x=t+(i*.045+r*.03)*d;note((85+r*150)*p,.07,{at:x,to:48*p,v:(.25+r*.25)*v});puff((500+r*1300)*p,.02+r*.02,{at:x,v:(.25+r*.3)*v,q:1.3,col:"pink"})}),
+ stone:(p,d,v,t)=>{note(210*p,.11*d,{at:t,to:90*p,v:.6*v,type:"triangle",a:.002,warm:1});puff(1700*p,.08*d,{at:t,to:600*p,v:.6*v,q:.8,col:"pink"});many(4,(i,r)=>puff((900+r*2200)*p,.012,{at:t+.04+r*.12*d,v:.24*v,q:2}))},
+ tick:(p,d,v,t)=>[0,.17,.34].forEach((x,i)=>{puff((i%2?2100:2900)*p,.016,{at:t+x*d,v:.7*v,q:8});note((i%2?900:1200)*p,.025,{at:t+x*d,v:.14*v})}),
+ swell:(p,d,v,t)=>{note(220*p,.06,{at:t,to:440*p,v:.2*v,a:.5*d,type:"triangle",uni:2,det:12});puff(500*p,.05,{at:t,to:3400*p,v:.34*v,a:.5*d,q:1.2,col:"pink"});note(110*p,.06,{at:t,to:220*p,v:.14*v,a:.5*d})},
+ warp:(p,d,v,t)=>{note(880*p,.45*d,{at:t,to:106*p,v:.17*v,wob:11,wd:90*p,uni:2,det:18});note(440*p,.45*d,{at:t,to:68*p,v:.16*v,wob:9,wd:60*p,type:"triangle"});puff(2600*p,.4*d,{at:t,to:300*p,v:.16*v,q:5})},
+ rise:(p,d,v,t)=>{note(190*p,.4*d,{at:t,to:780*p,v:.17*v,type:"triangle",a:.05,uni:2,det:10});note(380*p,.4*d,{at:t+.03,to:1560*p,v:.05*v,a:.06});puff(900*p,.35*d,{at:t,to:3600*p,v:.1*v,q:1.5,a:.08})},
+ pulse:(p,d,v,t)=>[0,.13,.26].forEach((x,i)=>{note(330*p*(1+i*.26),.17*d,{at:t+x*d,v:.17*v,type:"square",lp:1500*p});note(165*p*(1+i*.26),.15*d,{at:t+x*d,v:.14*v})}),
+ arrow:(p,d,v,t)=>{note(190*p,.14,{at:t,to:150*p,v:.28*v,type:"sawtooth",wob:60,wd:30,lp:1300,uni:2});puff(1200*p,.02,{at:t,v:.4*v,q:2});puff(2000*p,.24*d,{at:t+.03,mid:4600*p,to:2600*p,v:.4*v,q:2.6,a:.02})},
+ drum:(p,d,v,t)=>{note(125*p,.3*d,{at:t,to:62*p,v:.85*v,a:.002,warm:1});note(210*p,.1*d,{at:t,to:130*p,v:.25*v});puff(420*p,.06,{at:t,to:200*p,v:.55*v,q:.8,col:"pink"});puff(2800,.006,{at:t,v:.3*v,q:.7})},
+ heart:(p,d,v,t)=>[0,.19*d].forEach((x,i)=>{note((74-i*9)*p,.17,{at:t+x,to:40*p,v:(1-i*.25)*v,a:.008,warm:1});puff(140*p,.05,{at:t+x,v:.5*v,q:1,col:"brown"})}),
+ chain:(p,d,v,t)=>many(9,(i,r)=>metal((900+r*1300)*p,.05+r*.04,{at:t+(i+r*.7)*.036*d,v:.045*v,n:3})),
+ wings:(p,d,v,t)=>[0,.2,.4].forEach(x=>{puff(220*p,.13,{at:t+x*d,mid:800*p,to:300*p,v:.9*v,q:.8,a:.05,col:"pink"});note(60*p,.1,{at:t+x*d+.03,to:42*p,v:.3*v,a:.03})}),
+ baa:(p,d,v,t)=>voice(400*p,.5*d,{at:t,to:330*p,v:.55*v,a:.04,ah:[700,1700,2500],breath:.2,wob:12,wd:34*p,uni:1}),
+ hawk:(p,d,v,t)=>{note(2500*p,.45*d,{at:t,to:1500*p,v:.09*v,wob:30,wd:130*p,type:"sawtooth",lp:4600,a:.03});puff(3200*p,.4*d,{at:t,to:2000*p,v:.2*v,q:5,a:.03,trem:30})},
+ kiss:(p,d,v,t)=>{note(900*p,.05,{at:t,to:2100*p,v:.25*v});puff(3600*p,.03,{at:t+.05,v:.4*v,q:5});note(1300*p,.06,{at:t+.06,to:900*p,v:.07*v})},
+ horn:(p,d,v,t)=>{[[147,156,.2],[220,220,.14],[73.5,78,.14]].forEach(([f,e,g],i)=>note(f*p,.65*d,{at:t+i*.014,to:e*p,v:g*v,type:"sawtooth",a:.075,lp:1000*p,lq:1.2,uni:3,det:9}));puff(700*p,.1,{at:t,v:.08*v,q:1,a:.03,col:"pink"})},
+ drain:(p,d,v,t)=>{note(640*p,.6*d,{at:t,to:120*p,v:.17*v,wob:12,wd:50*p,uni:2,det:15});puff(1700*p,.55*d,{at:t,to:260*p,v:.36*v,q:3,gust:.8,rate:2,col:"pink"});voice(180*p,.45*d,{at:t+.06,to:90*p,v:.16*v,a:.12*d,ah:[400,900,2100],breath:.8})},
+ cash:(p,d,v,t)=>{note(1040*p,.09*d,{at:t,v:.12*v,type:"triangle",a:.002});note(2080*p,.04*d,{at:t,v:.03*v,a:.001})},
+ // New on 2 Jan: for the things that aren't abilities.
+ coin:(p,d,v,t)=>many(3,(i,r)=>{metal((2100+i*310+r*200)*p,.16*d,{at:t+i*.075*d,v:.05*v,n:4})}),
+ gulp:(p,d,v,t)=>[0,.16,.32].forEach((x,i)=>{note((190+i*25)*p,.07,{at:t+x*d,to:(420+i*40)*p,v:.3*v,a:.012});puff(500*p,.05,{at:t+x*d,to:900*p,v:.2*v,q:3,col:"pink"})}),
+ crunch:(p,d,v,t)=>[0,.17,.36].forEach((x,k)=>many(5,(i,r)=>puff((900+r*2100)*p,.014,{at:t+x*d+r*.06,v:(.5-k*.1)*v,q:1.4,col:"pink"}))),
+ steps:(p,d,v,t)=>[0,.2,.4].forEach((x,i)=>{puff((420+i%2*120)*p,.06,{at:t+x*d,to:240*p,v:.6*v,q:.9,col:"brown"});many(4,(j,r)=>puff((1500+r*2400)*p,.012,{at:t+x*d+r*.05,v:.15*v,q:1.5}))}),
+ page:(p,d,v,t)=>{puff(1900*p,.16*d,{at:t,mid:4200*p,to:2500*p,v:.45*v,q:.8,a:.05*d,gust:.7,rate:4});puff(900*p,.03,{at:t+.17*d,v:.4*v,q:1,col:"pink"})},
+ cork:(p,d,v,t)=>{note(320*p,.05,{at:t,to:900*p,v:.4*v,a:.003});puff(1400*p,.02,{at:t,v:.5*v,q:2})}};
 // A recipe is a line such as "whoosh:1.2 thud:.8@.1*.6~2": part, pitch, when it starts, how loud, how long.
-const cook=(line,gain=1)=>{const g=A.createGain();g.gain.value=gain;g.connect(out);g.connect(wet);bus=g;for(const w of line.trim().split(/\s+/)){const n=/^[a-z]+/.exec(w)?.[0],x=c=>{const r=w.split(c)[1];return r===undefined?null:parseFloat(r)};if(!P[n]||!/^[a-z]+([:@*~][\d.]+)*$/.test(w))throw Error("bad sound: "+w);P[n](x(":")??1,x("~")??1,x("*")??1,x("@")??0)}};
-// Everything that isn't an ability: taps, hits landing, heals landing, wins.
-const U={combo:"chime:1*.7~.6 gong:1.7@.05*.6~.6 chime:1.5@.12*.6",tap:"cash:.5*.6",nope:"wood:.6*.5 wood:.5@.09*.4",hit:"thud*.55",heavy:"boom:1.3*.8 thud@.02*.7",bleed:"spit:.7*.5",burn:"crackle*.5~.5 flame:1.5*.35~.4",poison:"water:.6*.4~.5",curse:"curse:.8*.5~.5",arcane:"spark:.7*.6~.5",tick:"spit:1.2*.4",block:"clang:1.5*.55~.5",heal:"chime:1.2*.4~.6",shield:"ting:.5*.6",stun:"ting*.6 ting:.8@.09*.6",
- fell:"drop*.7~2 thud:.6@.35",rise:"chime:.5~1.5 choir@.2*.7",add:"swell:.6*.7~.6 thud:.7@.3*.5",turn:"bell:.45*.6 bell:.67@.1*.5",foe:"drum:.8*.8 drum:.6@.2*.8",win:"horn:1.3*.7 chime@.35 chime:1.5@.6 gong@.6*.5",wipe:"fall:.5~2.2 boom:.6@.5",loot:"chime:1.5*.7~.9",dust:"shatter*.6 fall:2@.1*.5"};
-const S={token:()=>{puff(400,.9,{to:5200,v:.3,q:2,a:.7});note(98,.8,{at:.85,v:.8});[523,784,1047,1568].forEach((f,i)=>note(f,.9,{at:i*.07,v:.24,type:"triangle"}));[523,659,784,1047].forEach(f=>note(f,1.5,{at:.9,v:.16}))},
- set:()=>{[0,.22,.44].forEach(t=>note(131,.2,{at:t,v:.6,type:"triangle"}));[[.66,[262,330,392,523]],[1.2,[294,370,440,587]],[1.75,[330,415,494,659,988]]].forEach(([t,l])=>l.forEach(f=>note(f,1.1,{at:t,v:.22,type:"triangle"})));note(65,1.8,{at:1.75,v:.9});puff(700,1.6,{at:1.7,to:6000,v:.2,q:1,a:.3})}};
-let last={};const R=()=>window.SOUNDS||{},G=()=>window.SOUND_LEVELS||{};
-const go=(k,force)=>{if(!on&&!force||!wake())return;const n=performance.now();if(U[k]&&n-(last[k]||-1e4)<90)return;last[k]=n;try{if(S[k]){bus=out;S[k]()}else if(R()[k])cook(R()[k],G()[k]||1);else if(U[k])cook(U[k],.55)}catch(e){}};
-window.SFX=k=>go(k);
-SFX.play=k=>go(k,true);SFX.parts=P;SFX.ui=U;
-SFX.measure=(X,k)=>{const keep=[A,out,wet,noise,bus];plug(X);cook(R()[k]||U[k],1);[A,out,wet,noise,bus]=keep};
-SFX.on=()=>on;SFX.set=v=>{on=!!v;try{localStorage.setItem("gc-sound",on)}catch(e){}if(on)go("rise")};SFX.asked=()=>{try{return localStorage.getItem("gc-sound")!==null}catch(e){return true}};
+// o.from and o.to are where it comes from and goes, from -1 (left) to 1 (right). o.p shifts the pitch; o.far is how much of the room's echo it gets.
+const WET={phys:.55,blood:.55,holy:1.5,frost:1.4,arcane:1.4,shadow:1.2,nature:1.1,leaf:.8,poison:.7,storm:1.1,fire:.8,water:1,moon:1.5,stone:.7};
+const cook=(line,gain=1,o={})=>{const g=A.createGain(),w1=A.createGain();g.gain.value=gain;w1.gain.value=o.far??1;let e=g;if(A.createStereoPanner&&(o.from||o.to)){const p=A.createStereoPanner(),t=A.currentTime;p.pan.setValueAtTime(o.from||0,t);if(o.to!=null&&o.to!==o.from){p.pan.setValueAtTime(o.from||0,t+.12);p.pan.linearRampToValueAtTime(o.to,t+.55)}g.connect(p);e=p}e.connect(out);e.connect(w1);w1.connect(wet);bus=g;J=(o.p||1)*(o.same?1:R(.972,1.03));
+  for(const w of line.trim().split(/\s+/)){const n=/^[a-z]+/.exec(w)?.[0],x=c=>{const r=w.split(c)[1];return r===undefined?null:parseFloat(r)};if(!P[n]||!/^[a-z]+([:@*~][\d.]+)*$/.test(w))throw Error("bad sound: "+w);P[n]((x(":")??1)*J,x("~")??1,(x("*")??1)*(o.same?1:R(.9,1.06)),x("@")??0)}
+  setTimeout(()=>{try{g.disconnect();e.disconnect();w1.disconnect()}catch(z){}},5000)};
+// Everything that isn't an ability: taps, heals landing, wins.
+const U={combo:"chime:1*.7~.6 gong:1.7@.05*.6~.6 chime:1.5@.12*.6 drum:.8@.02*.7",tap:"wood:1.7*.22~.6 cash:.5*.4",nope:"wood:.6*.5 wood:.5@.09*.4",bleed:"spit:.7*.5 heart:1.3*.35~.5",burn:"crackle*.5~.5 flame:1.5*.35~.4",poison:"water:.6*.4~.5 hiss:.8*.2~.5",curse:"curse:.8*.5~.5",arcane:"spark:.7*.6~.5",tick:"spit:1.2*.4",block:"clang:1.5*.55~.5 thud:1.2*.4",heal:"chime:1.2*.4~.6 choir:1.5*.16~.6",shield:"ting:.5*.6 stone:1.5*.3 swell:1.4*.25~.5",stun:"ting*.6 ting:.8@.09*.6 warp:1.4*.25~.5",
+ fell:"drop*.7~2 thud:.6@.35 boom:.8@.37*.4",rise:"chime:.5~1.5 choir@.2*.7",add:"swell:.6*.7~.6 thud:.7@.3*.5 growl:1.2@.3*.4",turn:"bell:.45*.6 bell:.67@.1*.5 whoosh:1.2*.25",foe:"drum:.8*.8 drum:.6@.2*.8 rumble:.9@.2*.25",win:"horn:1.3*.7 chime@.35 chime:1.5@.6 gong@.6*.5",wipe:"fall:.5~2.2 boom:.6@.5",loot:"chime:1.5*.7~.9 coin:1@.05*.6",dust:"shatter*.6 fall:2@.1*.5",
+ step:"steps:1*.9",coin:"coin:1 coin:.8@.12*.7",drink:"cork:1 gulp:1@.12 chime:1.3@.55*.4~.6",eat:"crunch:1 chime:1@.55*.35~.6",bomb:"hiss:1.3*.4~.5 blast:.8@.12 rocks:1@.25*.7 rumble:.9@.15*.6",rune:"heart:.8 dark:1.2*.6 rise:.7@.15*.6",page:"page:1 chime:1.5@.2*.3~.5",camp:"wood:.8 wood:.6@.14 flame:.9@.2~1.5 crackle:1@.3*.6 choir:.75@.5*.4",buff:"swell:.8~.7 bell:.75@.34*.7 choir:1@.34*.8 chime:1@.4*.5",mystery:"curse:.7*.5 whisper:1@.1*.6 moon:.8@.2*.6",pick:"wood:1.3*.4~.6 spark:.8*.25~.4",pull:"horn:.9 drum:.6 drum:.6@.28 drum:.5@.56 rumble:.8@.3*.5",enrage:"roar:.7 drum:.5@.1 boom:.6@.3*.7",lowhp:"heart:.9*.8",shard:"ting:.9*.5 spark:1.2*.3~.5"};
+// Longer pieces: a token, a full set, a win, a wipe.
+const chord=(l,at,d,v,type="triangle")=>l.forEach(f=>note(f,d,{at,v,type,uni:2,det:6,a:.02})),brass=(l,at,d,v)=>l.forEach(f=>note(f,d,{at,v,type:"sawtooth",lp:1500,lq:1,uni:3,det:8,a:.05}));
+const S={token:()=>{puff(400,.9,{to:5200,v:.3,q:2,a:.7,col:"pink"});P.boom(1,1,.6,.85);[523,784,1047,1568].forEach((f,i)=>{note(f,.9,{at:i*.07,v:.2,type:"triangle"});bell(f*2,.5,{at:i*.07,v:.04})});chord([523,659,784,1047],.9,1.7,.1);P.choir(1,1.8,.7,.9);P.chime(2,1.2,.6,1)},
+ set:()=>{[0,.22,.44].forEach(t=>P.drum(.8,1,.7,t));[[.66,[262,330,392,523]],[1.2,[294,370,440,587]],[1.75,[330,415,494,659,988]]].forEach(([t,l],i)=>{brass(l.slice(0,4),t,i>1?1.5:.5,.07);chord(l,t,1.1,.1);P.drum(.6,1.2,.8,t)});note(65,1.8,{at:1.75,v:.7,warm:1});P.choir(1.26,2.2,.8,1.75);puff(700,1.6,{at:1.7,to:6000,v:.2,q:1,a:.3})},
+ win:()=>{[0,.16,.32].forEach((t,i)=>P.drum(.9-i*.1,1,.6,t));[[.34,[196,247,294]],[.62,[220,277,330]],[.95,[294,370,440,587]]].forEach(([t,l],i)=>{brass(l,t,i>1?1.5:.24,.085);P.drum(.6,1.2,.7,t)});P.choir(1.12,2,.7,.95);P.chime(1.122,1.3,.8,1.05);P.chime(1.68,1.3,.6,1.3);P.gong(1,1.3,.4,.95)},
+ wipe:()=>{P.boom(.6,1.5,.9,0);[[0,[220,262,330]],[.5,[208,247,311]],[1.05,[147,175,220]]].forEach(([t,l],i)=>brass(l.map(f=>f/2),t,i>1?1.6:.45,.1));P.fall(.5,2.4,.7,.1);P.gong(.55,1.4,.5,1.05);P.wind(.6,2,.4,.6)}};
+// A hit lands. It's heavier the more it takes off, rings for a critical strike, and carries a little of what it's made of.
+const TAIL={fire:"flame:1.3*.4~.5 crackle*.4~.5",frost:"ice:1.1*.55~.6",holy:"bell:1.1*.4~.5",shadow:"dark:1.3*.45~.5",arcane:"spark:.9*.6~.6",storm:"zap:1.2*.4~.5",poison:"spit:.9*.5",blood:"spit:.7*.6",leaf:"leaves:1*.7~.6",nature:"leaves:1.2*.5~.5",water:"splash:1.1*.5~.6",phys:"clang:.9*.22~.4",moon:"moon:1.4*.5~.5",stone:"rocks:1*.6~.5"};
+const hit=(el,n,crit,pan=0)=>{if(!on||!wake())return;const k=cl(n/22,0,1),o={from:pan,p:1.18-k*.42,far:.5+k*.7};try{cook(k>.45||crit?`boom:1.25*${(.35+k*.5).toFixed(2)}~${(.6+k*.5).toFixed(2)} thud*.75`:`thud*${(.5+k*.5).toFixed(2)}`,.55+k*.2,o);if(TAIL[el])cook(TAIL[el],.4+k*.2,{from:pan});if(crit)cook("ting:1.1*.9~.7 slash:1.3*.35 drum:.55*.8",.5,{from:pan})}catch(e){}};
+// ---- what a room sounds like ----
+// Quiet and never the same twice: a bed of air, and small things now and then. Drums join in when a fight is nearly over or the boss has gone berserk.
+const BED={ice:[["wind",300,1.6,.16],["pink",1800,5,.02]],web:[["brown",120,.7,.2]],crystal:[["brown",110,.7,.14],["pink",2400,9,.016]],village:[["brown",160,.7,.16],["pink",700,1,.03]],grove:[["pink",900,.7,.045],["brown",130,.7,.1]],tower:[["wind",420,1.5,.12]],lake:[["pink",500,.8,.07],["brown",140,.7,.12]],barrow:[["brown",95,.8,.24],["pink",260,2,.03]],hyjal:[["wind",520,1.2,.1],["pink",2600,.9,.014]],lair:[["brown",85,.8,.34],["pink",240,1.2,.07]],hogger:[["pink",3000,1,.012],["wind",380,1,.05]],fire:[["pink",420,.6,.1],["brown",120,.8,.16]]},
+ BITS={ice:["ice:.8~1.4","wind:.7~2","ting:.7"],web:["leaves:.5~.8","water:1.4*.5~.4","whisper:.7~.7"],crystal:["bell:1.5*.6","ting:.6~1.6","ice:.6~1.6"],village:["creak:.7*.6","wood:.6*.6","leaves:.8"],grove:["leaves:1~1.5","hawk:.7*.3","creak:.6*.6"],tower:["wind:.9~2.2","stone:.8*.5","rumble:.8*.5"],lake:["water:.7~.8","splash:.9*.5","howl:.6*.35~1.3"],barrow:["rumble:.7*.6","water:1.5*.5~.4","stone:.7*.5","whisper:.6*.6"],hyjal:["leaves:.9~1.5","wind:1~2","howl:.8*.25~1.2"],lair:["rumble:.6","gas:.5*.6","crackle:.7~1.3","growl:.5*.35~1.6"],hogger:["howl:1.1*.25~1.2","leaves:1.2","buzz:1.5*.2~.6"],fire:["crackle:1~1.4","crackle:.7~1","wood:.7*.5"]};
+let bed=null,want=null,heat=0,loop=0,beat=0;
+const quiet=()=>{if(bed){const b=bed;bed=null;clearTimeout(loop);try{b.g.gain.setTargetAtTime(0,A.currentTime,.35)}catch(e){}setTimeout(()=>b.s.forEach(x=>{try{x.stop()}catch(e){}}),1800)}};
+const lay=()=>{quiet();if(!on||!beds||!want||!BED[want]||!wake())return;const g=A.createGain(),s=[];g.gain.value=0;g.connect(out);g.gain.setTargetAtTime(1,A.currentTime+.2,1.2);BED[want].forEach(([c,f,q,v],i)=>{const x=A.createBufferSource(),b=A.createBiquadFilter(),k=A.createGain(),l=A.createBufferSource(),m=A.createGain();x.buffer=N[c==="brown"?"brown":"pink"];x.loop=true;x.playbackRate.value=.93+i*.05;b.type=c==="brown"?"lowpass":"bandpass";b.frequency.value=f;b.Q.value=q;l.buffer=N.slow;l.loop=true;l.playbackRate.value=c==="wind"?.022:.035+i*.01;m.gain.value=v*.5;k.gain.value=v*.75;l.connect(m);m.connect(k.gain);if(c==="wind"){const z=A.createGain();z.gain.value=f*.4;l.connect(z);z.connect(b.frequency)}x.connect(b);b.connect(k);k.connect(g);x.start();l.start();s.push(x,l)});
+  bed={g,s};const me=bed,bits=BITS[want]||[],tick=()=>{if(bed!==me)return;if(!document.hidden&&A.state==="running"){try{cook(bits[rand()*bits.length|0],want==="fire"?.16:.085,{from:R(-.8,.8),far:want==="fire"?.3:2.6})}catch(e){}}loop=setTimeout(tick,want==="fire"?R(500,1700):R(3500,10000))};loop=setTimeout(tick,R(900,2500));drums()};
+const drums=()=>{clearTimeout(beat);if(!bed||!heat)return;const me=bed,bar=()=>{if(bed!==me||!heat)return;if(!document.hidden&&A.state==="running")cook(heat>1?"drum:.62 drum:.62@.5*.5 drum:.8@.75*.45 drum:.62@1 drum:.9@1.5*.55 drum:.8@1.75*.5":"drum:.58 drum:.58@1*.6 drum:.75@1.5*.35",heat>1?.17:.12,{far:1.4});beat=setTimeout(bar,2000)};bar()};
+let last={};const RE=()=>window.SOUNDS||{},G=()=>window.SOUND_LEVELS||{},E=()=>window.ELEMENT||{};
+const go=(k,force,o={})=>{if(!on&&!force||!wake())return;const n=performance.now();if(U[k]&&n-(last[k]||-1e4)<90)return;last[k]=n;try{if(S[k]){const g=A.createGain();g.gain.value=.9;g.connect(out);g.connect(wet);bus=g;S[k]()}else if(RE()[k])cook(RE()[k],G()[k]||1,{far:WET[E()[k]]??1,...o});else if(U[k])cook(U[k],.55,{far:/^(tap|pick|nope|coin|page|step)$/.test(k)?.3:1,...o});if(bed&&!force&&RE()[k]){const t=A.currentTime;bed.g.gain.cancelScheduledValues(t);bed.g.gain.setTargetAtTime(.45,t,.05);bed.g.gain.setTargetAtTime(1,t+.7,.5)}}catch(e){}};
+window.SFX=(k,o)=>go(k,false,o);
+SFX.play=k=>go(k,true);SFX.hit=hit;SFX.parts=P;SFX.ui=U;
+// Which room we're in (its echo and its air), and how tense it is: 0 calm, 1 nearly over, 2 berserk.
+SFX.room=(k,air=k)=>{k=ROOMS[k]?k:"grove";if(k!==room){room=k;if(A){rev.buffer=EC[k]??=echo(A,k);wet.gain.value=ROOMS[k][2]}}if(air!==want||!bed){want=air;heat=0;lay()}};
+SFX.hush=()=>{want=null;quiet()};SFX.heat=n=>{if(n!==heat){heat=n;drums()}};
+SFX.measure=(X,k)=>{const keep=[A,out,wet,vol,rev,bus,N,rand];rand=()=>.5;plug(X,1);cook(RE()[k]||U[k],1,{same:1,far:WET[E()[k]]??1});[A,out,wet,vol,rev,bus,N,rand]=keep};
+SFX.on=()=>on;SFX.set=v=>{on=!!v;put("sound",on);if(on){go("rise");lay()}else quiet()};SFX.asked=()=>{try{return localStorage.getItem("gc-sound")!==null}catch(e){return true}};
+SFX.vol=v=>{if(v==null)return loud;loud=cl(v,0,1);put("vol",loud);if(vol)vol.gain.value=loud*1.25};SFX.beds=v=>{if(v==null)return beds;beds=!!v;put("beds",beds);beds?lay():quiet()};
+addEventListener("pointerdown",()=>{if(on&&A&&A.state==="suspended"&&!document.hidden)A.resume()},{passive:true});
+document.addEventListener("visibilitychange",()=>{if(!A||!A.suspend)return;document.hidden?A.suspend():on&&A.resume()});
 })();

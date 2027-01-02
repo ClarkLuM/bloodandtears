@@ -253,13 +253,18 @@ stillwind.3 frost wind:1.6~.9 ice:1.9@.15*.7~1.3
 stillwind.4 frost arrow:1.2*.8 ice:1.45@.18 stone:1.9@.32*.5
 stillwind.5 frost slash:1.3 ice:.9@.05 shatter:1.9@.12*.4~.6
 stillwind.6 phys arrow:.6 clang:1.05@.17 crackle:.4@.19*.6~.3
-council.0 nature choir:.67~1.7 leaves:1.1@.1*.3~1.6 chime:.5@.3*.6
-council.1 arcane swell:1.5~.3*.5 blast:1.7@.15*.6 moon:2@.16~.5 spark:.6@.18*.5
-council.2 phys growl:.75~.5 thud:.6@.14~1.3 slash:.52@.15*.6
-council.3 leaf wood:.9 creak:.8@.06 creak:1@.2*.8 leaves:1.5@.25*.7
-council.4 poison buzz:.8~1.4 buzz:1.25@.1*.8 buzz:1.8@.25*.5
-council.5 blood slash:.76~1.3 growl:1.15@.05*.5 spit:.75@.15 slash:.7@.2*.6
-council.6 leaf creak:.6~1 wood:.4@.15 stone:.8@.25*.5 leaves:.55@.1*.4
+mave.1 nature choir:.67~1.7 leaves:1.1@.1*.3~1.6 chime:.5@.3*.6
+starsong.0 arcane swell:1.5~.3*.5 blast:1.7@.15*.6 moon:2@.16~.5 spark:.6@.18*.5
+baelin.1 phys growl:.75~.5 thud:.6@.14~1.3 slash:.52@.15*.6
+sendariel.0 leaf wood:.9 creak:.8@.06 creak:1@.2*.8 leaves:1.5@.25*.7
+starsong.2 poison buzz:.8~1.4 buzz:1.25@.1*.8 buzz:1.8@.25*.5
+baelin.0 blood slash:.76~1.3 growl:1.15@.05*.5 spit:.75@.15 slash:.7@.2*.6
+sendariel.2 leaf creak:.6~1 wood:.4@.15 stone:.8@.25*.5 leaves:.55@.1*.4
+mave.0 fire flame:1.3~.6 chime:1.4@.05*.4 pulse:.9@.12*.4
+mave.2 nature leaves:1.3*.4 chime:1.1@.1*.5~1.2 choir:1.2@.1*.3
+baelin.2 phys growl:.55~.4 whoosh:.6@.1*.5 thud:.4@.3*.5
+starsong.1 arcane moon:1.3 spark:1.2@.08*.5
+sendariel.1 storm wind:.9~1.2 wind:1.6@.15*.6 leaves:.8@.1*.6
 nythus.0 poison roar:.55*.6~1 gas:.6@.1~1.3 creak:.4@.1*.6
 nythus.1 storm zap:.6~1.1 thunder:.9@.1 leaves:1.9@.2*.3 zap:.75@.25*.6
 nythus.2 leaf creak:1.4~.6 rocks:1.8@.1*.4 wood:.42@.24 thud:.65@.25 leaves:.4@.2*.5
