@@ -17,13 +17,19 @@ function make(run){if(run.learn)return run;run.buffs??=[];run.sw??={};run.rk??={
   for(const b of run.path)if(!(b in run.tw)){const used=run.path.slice(0,run.path.indexOf(b)).slice(-4).map(x=>run.tw[x]),l=RAID.twists(b);run.tw[b]=rnd(l.filter(t=>!used.includes(t)))||rnd(l)}
   if(run.r!=="hyjal"||run.wing)for(const a of legs(run.r))if(a<run.path.length&&!run.map[a])run.map[a]=leg(run.r,a);return run}
 const twist=(run,b)=>{run.tw??={};if(!(b in run.tw))run.tw[b]=rnd(RAID.twists(b))};
-const fresh=run=>{run.cry=run.r==="onyxia"?3:1;run.todo=["buff"];run.bag=["heal"];return make(run)};
+const fresh=run=>{run.cry=run.r==="onyxia"?3:1;run.todo=run.dk?["buff","tal"]:["buff"];run.bag=["heal"];return make(run)};
 const where=run=>{const m=run.map?.[run.at];if(!m||run.leg?.at===run.at&&run.leg.done||run.fork?.at===run.at&&run.fork.done)return null;if(run.leg?.at!==run.at)run.leg={at:run.at,lane:null,step:0};return{lanes:m,...run.leg,stop:run.leg.lane==null?null:m[run.leg.lane][run.leg.step]}};
 const go=(run,lane)=>{run.leg={at:run.at,lane,step:0}};
 const on=run=>{const l=run.leg,m=run.map[l.at][l.lane];l.step++;run.ev=null;run.shop=null;if(l.step>=m.length)l.done=1};
 // Losing to a patrol: back to where the ways part, and you can take another one.
 const back=run=>{run.leg={at:run.at,lane:null,step:0}};
-function won(run){const e=EXTRA[run.r];if(!e)return;if(e.swap.includes(run.at))run.todo.push("swap");if(e.buff.includes(run.at))run.todo.push("buff")}
+// Draw-a-hand raids: what each guildie has in the deck and which talents they have. Somebody swapped in halfway gets a fresh set.
+const kit=(run,ks)=>{if(!run.dk)return run;run.deck??={};run.tal??={};const f=DECK.fresh(ks);run.team.forEach((i,s)=>{run.deck[i]??=f.filter(x=>x[0]===s).map(x=>x[1]);run.tal[i]??=[]});return run};
+const cards=run=>run.team.flatMap((i,s)=>(run.deck[i]||[]).map(m=>[s,m])),tals=run=>run.team.flatMap((i,s)=>(run.tal[i]||[]).map(t=>[s,t]));
+const offerCards=(run,ks)=>run.cards??=DECK.deal(ks,cards(run),3,run.hard?.04:0),takeCard=(run,x)=>{if(x)run.deck[run.team[x[0]]].push(x[1]);run.cards=null};
+const offerTals=(run,ks)=>run.tals??=DECK.talents(ks,tals(run),3),takeTal=(run,x,out)=>{if(out)run.tal[run.team[out[0]]]=run.tal[run.team[out[0]]].filter(t=>t!==out[1]);if(x)run.tal[run.team[x[0]]].push(x[1]);run.tals=null};
+const forget=(run,s,m)=>{const l=run.deck[run.team[s]],j=l.indexOf(m);if(j>=0)l.splice(j,1)};
+function won(run){const e=EXTRA[run.r];if(run.dk)run.todo.push("card");if(!e)return;if(e.swap.includes(run.at))run.todo.push(run.dk?"tal":"swap");if(e.buff.includes(run.at))run.todo.push("buff")}
 // Raid buffs.
 const offerBuffs=run=>run.pick??=mix(Object.keys(RAID.BUFF).filter(b=>!run.buffs.includes(b))).slice(0,3);
 const takeBuff=(run,b)=>{run.buffs.push(b);run.pick=null;if(run.todo[0]==="buff")run.todo.shift()};
@@ -36,10 +42,11 @@ const as=(run,i,k)=>({k,sw:run?.sw?.[i]||null,rkd:run?.rk?.[i]||null});
 const canRank=(run,i,k,sheet)=>{const c=as(run,i,k);return[0,1,3,4,2].filter(m=>!c.rkd?.includes(m)&&BT.canRank(c,m)&&!(BT.words2(c,m)&&(m===1?sheet.r1:m===3?sheet.r2:0)))};
 const rankUp=(run,i,m)=>{(run.rk[i]??=[]).push(m)};
 // What the next fight needs to know about all this. packs don't get the next boss's tonic.
-const fightOpts=(run,f)=>run.learn?{}:{tw:/^pack/.test(f)?null:run.tw?.[f],home:run.r,buffs:BAG.boons(run),sw:run.team.map(i=>run.sw?.[i]),rk:run.team.map(i=>run.rk?.[i]),hp:(run.pact||0)+(/^pack/.test(f)?0:(run.flask===run.at?5:0)+(run.tonic?.at===run.at?run.tonic.hp:0)),hex:!/^pack/.test(f)&&run.hex===run.at?1.1:1};
+const fightOpts=(run,f)=>run.learn?run.dk?{deck:cards(run),tal:[]}:{}:{...(run.dk&&run.deck?{deck:cards(run),tal:tals(run)}:{}),tw:/^pack/.test(f)?null:run.tw?.[f],home:run.r,buffs:BAG.boons(run),sw:run.team.map(i=>run.sw?.[i]),rk:run.team.map(i=>run.rk?.[i]),hp:(run.pact||0)+(/^pack/.test(f)?0:(run.flask===run.at?5:0)+(run.tonic?.at===run.at?run.tonic.hp:0)),hex:!/^pack/.test(f)&&run.hex===run.at?1.1:1};
 // Buffs, traded moves and ranks make a team stronger as a raid goes on, so its bosses grow to match. From fullruns.mjs.
 const TOUGH={barrow:[1.07,.035],hyjal:[1.06,.035],onyxia:[1.11,0]};
-const tough=run=>{const t=run.todo&&TOUGH[run.r];return t?t[0]+t[1]*run.at:1};
+const TOUGHD={barrow:[1.1,.04],hyjal:[1.12,.04],onyxia:[1.28,0]};
+const tough=run=>{const t=run.todo&&(run.dk?TOUGHD:TOUGH)[run.r];return t?t[0]+t[1]*run.at:1};
 // Loot that isn't from a boss: the raid's own trash drops and world BoEs.
 const table=run=>"pack-"+(run.r==="hyjal"?"hyjal":"barrow"),boe=id=>["barrow","hyjal"].every(p=>root.LOOT.by["pack-"+p].some(x=>x[0]===id));
 function finds(run,ks,gear,n,only){const have=new Set(gear.flat()),best=x=>Math.max(...ks.map(k=>RAID.worth(k,x))),l=mix(root.LOOT.by[table(run)].map(x=>x[0]).filter(x=>!have.has(x)&&(!only&&run.r!=="onyxia"||boe(x)))),out=[];
@@ -93,5 +100,5 @@ function apply(x,f){const{run,ks}=x,say=[],pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
   if(f.camp){const b=rnd(Object.keys(BAG.CAMP).filter(b=>!BAG.CAMP[b].cons&&!run.buffs.includes(BAG.CAMP[b].no)&&!BAG.campOn(run).includes(b)));run.camp={till:run.at+BAG.LASTS,l:[...BAG.campOn(run),b]};say.push(`${BAG.CAMP[b].n}, for the next two bosses. ${BAG.CAMP[b].d}`)}
   if(f.item){run.offer=x.loot(f.item);run.from=table(run);run.how=EVENT[run.ev.k].n;say.push("There's loot inside.")}
   if(f.scout)say.push(x.scout?.()||"You know more about the next boss.");return say}
-root.WAYS={twist,legs,TOUGH,tough,STOP,EVENT,PRICE,EXTRA,make,fresh,where,go,on,back,won,offerBuffs,takeBuff,teach,trade,as,canRank,rankUp,fightOpts,finds,table,shop,event,choose,val};
+root.WAYS={kit,cards,tals,offerCards,takeCard,offerTals,takeTal,forget,TOUGHD,twist,legs,TOUGH,tough,STOP,EVENT,PRICE,EXTRA,make,fresh,where,go,on,back,won,offerBuffs,takeBuff,teach,trade,as,canRank,rankUp,fightOpts,finds,table,shop,event,choose,val};
 })(typeof globalThis!=="undefined"?globalThis:window);

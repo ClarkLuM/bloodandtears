@@ -325,7 +325,166 @@ Warlock.a2 shadow curse:.7~.9 fall:.9@.1*.5~.7
 Druid.a0 arcane moon:1.2~.8 flame:1.7@.15*.5~.6
 Druid.a1 leaf leaves:1.3~.7 spark:1.5@.08*.5 chime:1.7@.15*.4
 Druid.a2 leaf pulse:.9~1.1 rise:1.2@.1*.6 leaves:.8@.25*.5
+# Cards for the draw-a-hand fights, in the order of BT.ALT (deck.js)
+Warrior.a3 phys whoosh:.9~.6 slash:.7@.1 thud:.9@.12*.8
+Warrior.a4 phys chain:1.5~.4*.5 slash:1.35@.06 thud:1.4@.1*.6
+Warrior.a5 phys whoosh:.6~.9 slash:.9@.14 slash:1.05@.24*.8
+Warrior.a6 phys whoosh:1~.6 whoosh:1.15@.16~.6 whoosh:1.3@.32~.6 slash:.8@.2 clang:.9@.36*.5
+Warrior.a7 phys roar:1~1 horn:1.4@.1~.6*.5 drum:.7@.05*.6
+Warrior.a8 blood heart:.8~.8 spit:.5@.1 growl:1.1@.18*.6
+Warrior.a9 phys clang:.6~.6 crunch:.5@.05*.7 chain:1@.1~.5*.5
+Warrior.a10 phys clang:.5~.8 thud:1@.02 drum:1.2@.12*.4
+Warrior.a11 phys stone:.9 clang:.85@.04~1.1*.8
+Warrior.a12 blood whoosh:1.3~.4 slash:1.2@.08 creak:.7@.14~.5*.4
+Warrior.a13 blood growl:.9~.9 heart:1@.1 rise:.8@.3*.5
+Warrior.a14 phys creak:.8~.4*.5 whoosh:.5@.2 boom:1.1@.36*.8 thud:.6@.36
+Warrior.a15 blood whoosh:.45~1.2 arrow:.6@.16*.6 slash:.5@.3~1.2 spit:.5@.36
+Warrior.a16 phys clang:1.1~.5 slash:1@.14 clang:.8@.24*.7 slash:.8@.32
+Warrior.a17 storm shriek:.6~1.1 wind:1@.1*.5
+Warrior.a18 blood slash:.95 slash:.8@.14 slash:1.1@.28 growl:1.2@.1*.5
+Warrior.a19 phys thud:1.1 wood:.7@.02*.7 ting:.5@.06~.6*.5
+Warrior.a20 phys boom:1.3~.5*.7 stone:.5@.02 gong:1.2@.08~.7*.5
+Warrior.a21 phys clang:1.2~.5 slash:.75@.12 thud:.9@.15*.6
+Warrior.a22 phys gong:.7~1.2 stone:.45@.05 stone:.5@.2*.7 drum:.5@.3
+Paladin.a3 holy bell:.7~.8 thunder:1.4@.08*.5 clang:.7@.1*.5
+Paladin.a4 holy slash:.85 bell:1.1@.08~.6 swell:1.3@.1*.4
+Paladin.a5 holy swell:1.2~.3 blast:1.7@.15*.7 chime:1.4@.2~.7
+Paladin.a6 holy choir:1.05~.9 bell:.85@.3 bell:1.07@.42
+Paladin.a7 holy gong:1.2~.8*.7 choir:1.5@.05~1.5 spark:.8@.2*.5
+Paladin.a8 holy horn:1.6~.4*.5 bell:.9@.15 clang:.9@.2~.5*.4
+Paladin.a9 holy moon:.9~.8*.6 chime:1.2@.2~1.2
+Paladin.a10 holy bell:.55~1.1 heart:.9@.1*.7 choir:.8@.2*.6
+Paladin.a11 holy spark:1.4~.8 bell:1.6@.1~.6 whoosh:1.6@.05*.3
+Paladin.a12 holy thunder:.8~1.2 choir:.7@.1 blast:.9@.25*.7
+Paladin.a13 holy choir:.65~1.4 drum:.7@.1*.4 bell:.5@.3*.6
+Paladin.a14 holy rise:1~.8 bell:2@.3~.7 ting:.9@.32
+Paladin.a15 holy page:.8~1*.6 choir:1.1@.2 chime:.9@.4*.7
+Paladin.a16 holy clang:1.3~.6 swell:1@.05*.6 gong:2@.12~.5*.5
+Paladin.a17 holy whoosh:1.4~.4 bell:1.35@.07~.5 thud:1.3@.07*.5
+Paladin.a18 holy fall:.8~1 choir:.55@.15*.7
+Paladin.a19 holy slash:1.15 chain:1.1@.08*.5 bell:.75@.14~.5*.6
+Hunter.a3 arcane arrow:1.2 warp:1.8@.08~.4*.7 spark:1.3@.15*.6
+Hunter.a4 phys creak:1.2~.7*.6 arrow:.6@.36 thud:.8@.52
+Hunter.a5 phys arrow:.8 boom:1.8@.14~.4*.6 drum:.9@.2*.5
+Hunter.a6 phys slash:1.1 bite:1@.1 growl:1.3@.05~.5*.4
+Hunter.a7 fire tick:.9~.5 flame:1@.16 crackle:1.2@.25
+Hunter.a8 fire tick:1.2~.4 blast:1@.14 rocks:1.3@.24*.5
+Hunter.a9 poison arrow:1.3 hiss:.9@.12 tick:1.9@.2*.5
+Hunter.a10 phys arrow:1.1 arrow:1.3@.08 arrow:.95@.16 arrow:1.2@.24 arrow:1@.32 thud:1.1@.4*.5
+Hunter.a11 phys hawk:1.2~1.2 wings:1.2@.1*.7
+Hunter.a12 phys whoosh:1.8~.4 wood:1.2@.1 wood:1.5@.2 leaves:1.1@.1*.6
+Hunter.a13 nature arrow:1 swell:.7@.1~.5*.4 whisper:.8@.15
+Hunter.a14 phys roar:.9~.8 drum:.6@.2 bite:.7@.3*.6
+Hunter.a15 stone boom:.9~.8 rumble:1.2@.05*.7 growl:.7@.1*.5
+Hunter.a16 phys horn:1.2~.7*.7 arrow:.85@.2*.6 choir:.9@.2*.3
+Hunter.a17 poison arrow:1.5 hiss:1.5@.1~.6 drain:1.4@.15*.6
+Hunter.a18 phys clang:1.5~.4 slash:1.3@.1 whoosh:1.2@.05*.4
+Hunter.a19 phys hawk:.9~.4*.5 thud:.85@.12 steps:1.2@.2*.5
+Hunter.a20 phys wood:.6 clang:1@.05~.5*.6 whoosh:.8@.1~1
+Rogue.a3 phys slash:1.3~.8 thud:1.5@.06*.4
+Rogue.a4 blood slash:.7 slash:.85@.08 spit:.8@.14 boom:1.7@.1~.4*.4
+Rogue.a5 blood drop:1.3~.5*.5 slash:.95@.12 spit:1@.16*.6
+Rogue.a6 shadow whisper:.9~.6 slash:.62@.18~1.2 thud:.7@.2 heart:1@.3*.5
+Rogue.a7 blood chain:1.7~.5*.6 creak:1.4@.08~.6*.6 spit:.65@.3
+Rogue.a8 phys thud:1.7~.6 wail:1.5@.06~.4*.4
+Rogue.a9 storm steps:1.6~.6 wind:1.6@.05~.7*.7
+Rogue.a10 phys whoosh:1.3~.5 whoosh:1@.14~.5*.7 wood:1.4@.2*.4
+Rogue.a11 shadow gas:1.5~.5 whoosh:1.1@.05*.6 wail:1.1@.15~.5*.4
+Rogue.a12 poison slash:1.7~.6 hiss:1.7@.06~.4*.7
+Rogue.a13 frost heart:.7~1 ting:1.2@.2~.8 whisper:1@.3*.6
+Rogue.a14 poison chain:.8~.6 gas:1.1@.1~.7 crunch:.7@.05*.5
+Rogue.a15 phys slash:1 slash:1.2@.07 slash:.9@.14 slash:1.3@.21 clang:1.1@.25*.5
+Rogue.a16 blood slash:1.5~.5 slash:1.5@.1~.5 rise:1.2@.15*.6 heart:1.2@.2*.6
+Rogue.a17 shadow drop:.8~.5*.6 thud:.6@.12 gong:1.8@.14~.5*.4
+Rogue.a18 shadow wail:.9~.6*.6 slash:1@.14 whisper:.7@.2*.6
+Rogue.a19 shadow page:1.2~.6 chain:1.3@.1~.5*.5 drop:.6@.3
+Priest.a3 holy swell:1.8~.25 bell:1.45@.1~.5 blast:2.1@.1*.4
+Priest.a4 fire choir:1.25~.5*.5 flame:1.1@.12 bell:.8@.15*.6
+Priest.a5 shadow pulse:.6~.6 blast:1.1@.16*.8 dark:1.1@.18*.7
+Priest.a6 holy choir:.95~1.5 chime:.75@.2~1.2 bell:.6@.4*.6
+Priest.a7 holy spark:1.1~.5 chime:1.45@.08~.7
+Priest.a8 holy heart:.6~.8 choir:1.45@.25 bell:1.25@.35*.7
+Priest.a9 holy flame:1.5~.6*.5 swell:1@.05~.6*.5 bell:.95@.25
+Priest.a10 shadow curse:.55~.7 boom:.7@.2*.8 bell:.35@.2*.8
+Priest.a11 shadow gas:.6~.8 buzz:.7@.1~.9*.6 drain:.7@.3*.6
+Priest.a12 holy whoosh:1.9~.4*.6 chime:2@.06~.6 warp:1.9@.05~.4*.3
+Priest.a13 holy drum:.8*.5 choir:.8@.05~1.1 clang:.7@.15*.3 bell:.7@.35
+Priest.a14 holy moon:1.3~.7 ting:.7@.3*.7
+Priest.a15 holy page:1~.8*.7 bell:1.05@.2 swell:.9@.2*.4
+Priest.a16 water water:1.1~1 choir:1.15@.1*.7 chime:1.05@.4*.5
+Priest.a17 holy whoosh:1~.5 bell:.45@.14~1 thud:1@.14*.6
+Priest.a18 shadow drain:.9~.8 drain:1@.16~.8*.7 whisper:.6@.1*.7
+Priest.a19 shadow shriek:1.8~.25*.6 warp:.5@.08~.7 dark:.6@.1*.5
+Shaman.a3 storm swell:1.5~.2*.5 zap:1.1@.12 thunder:1.7@.14~.5*.6
+Shaman.a4 storm zap:1 zap:1.2@.12 zap:1.45@.24 thunder:.9@.1*.5
+Shaman.a5 frost stone:1.1 ice:1.2@.03 shatter:1.5@.1*.5
+Shaman.a6 water tide:.85~1 chime:.7@.3 water:.9@.1*.6
+Shaman.a7 water water:1.6~.6 bell:1.3@.1~.6
+Shaman.a8 storm crackle:1~1.2 zap:1.7@.1~.5*.5 pulse:.8@.15*.4
+Shaman.a9 fire wood:.65 flame:1.4@.07~.7 crackle:1.5@.12
+Shaman.a10 fire wood:.5 rumble:1@.05*.7 flame:.7@.1 rocks:.8@.2*.5
+Shaman.a11 stone wood:.6 stone:.5@.06 rocks:.5@.1~.9
+Shaman.a12 storm wood:.9 zap:.6@.08~.5 drain:1.7@.1~.5*.5
+Shaman.a13 stone wood:.55 drum:.55@.08 drum:.5@.24 rumble:.9@.1*.5
+Shaman.a14 fire blast:1.2 flame:1@.1 rumble:1.5@.05*.5
+Shaman.a15 storm drum:1 drum:1.2@.1 drum:.8@.2 rise:.7@.15 thunder:1.3@.35*.5
+Shaman.a16 storm wind:1~.7 slash:1.4@.15*.5 zap:1.6@.2*.5
+Shaman.a17 stone stone:.6 rocks:1@.06*.8 clang:.65@.12*.4
+Shaman.a18 leaf wind:1.3~.6*.5 leaves:1@.1 chime:.95@.2
+Shaman.a19 water splash:.9~.7 water:1.3@.1 spark:.9@.25*.4
+Mage.a3 fire flame:.9~.5 whoosh:.7@.05*.6 blast:.9@.22 crackle:1.1@.3*.6
+Mage.a4 frost whoosh:1.5~.5*.6 ice:1@.06 shatter:1.2@.2*.6
+Mage.a5 arcane pulse:1.2~.6 pulse:1.5@.14~.6 pulse:1.8@.28~.6 spark:1@.3*.5
+Mage.a6 frost ice:.8 shatter:.8@.05 wind:1.2@.05*.4
+Mage.a7 arcane blast:1.8~.7 spark:.8@.04 warp:1.3@.05~.5*.5
+Mage.a8 fire rise:.6~.5*.5 flame:.5@.14~1.4 blast:.7@.2*.8
+Mage.a9 arcane swell:1.1~.7 warp:.7@.05*.5 ting:1.1@.2*.6
+Mage.a10 arcane warp:2~.3 whoosh:2@.05~.4 spark:1.6@.18*.6
+Mage.a11 arcane ting:.8 ting:1@.1 ting:1.25@.2 swell:1.6@.1*.4
+Mage.a12 arcane page:.9~.7 rise:1.1@.1 chime:1.55@.25*.6
+Mage.a13 frost flame:1.3~.4 ice:1.4@.06 blast:1.4@.2*.6 shatter:1.7@.24*.5
+Mage.a14 arcane moon:1.7~.5 ting:1.6@.2~.5
+Mage.a15 arcane swell:.5~.8*.6 zap:.5@.3 blast:.8@.32 pulse:.5@.36*.6
+Mage.a16 fire blast:1.05 whoosh:.6@.02~1 flame:.8@.1*.6
+Mage.a17 fire flame:1.8~.4 crackle:1.6@.05~.7
+Mage.a18 frost ice:.5~1.2 stone:.7@.08 shatter:.6@.2*.4
+Mage.a19 frost shatter:2~.6 rise:1.5@.1*.4 ice:1.7@.15
+Warlock.a3 shadow swell:.9~.3*.5 blast:1.3@.16*.7 dark:1.3@.18
+Warlock.a4 fire crackle:.8~.7 flame:1.15@.05 curse:1.5@.1*.3
+Warlock.a5 shadow shriek:1~.7 curse:.9@.08*.6
+Warlock.a6 shadow howl:.6~1.2 wail:.5@.1~1 dark:.7@.1*.5
+Warlock.a7 shadow drain:.6~1.3 wail:1.3@.2*.5 kiss:.5@.5*.6
+Warlock.a8 fire spit:1.4*.6 crackle:1.9@.04~.5 flame:1.6@.06~.5*.7
+Warlock.a9 fire flame:.65 blast:1.6@.1*.4 blast:1.3@.24*.4 blast:1.5@.36*.4
+Warlock.a10 fire roar:.7~.8*.5 flame:.55@.08~1.4 boom:.8@.1*.6
+Warlock.a11 arcane curse:1.1~.7 pulse:.7@.1*.6 zap:1.7@.2*.3
+Warlock.a12 shadow wail:.7~.5 boom:1.4@.1~.5*.6 drain:1@.2*.5
+Warlock.a13 blood heart:1~1 drain:1.3@.1*.6 growl:1.8@.2*.3
+Warlock.a14 shadow swell:.8~.6*.6 dark:.9@.1 warp:.6@.15*.4
+Warlock.a15 shadow curse:.8~.6 whisper:.5@.1~1.3 heart:.7@.3*.6
+Warlock.a16 shadow whisper:1.3~1 baa:.5@.15~.6*.3 curse:1.3@.2*.5
+Warlock.a17 shadow growl:1.3~.4 shatter:.7@.15*.5 drain:.5@.18 swell:1.4@.3*.5
+Warlock.a18 fire whoosh:.4~1 boom:.6@.3 rocks:.7@.34 flame:.6@.36*.7
+Warlock.a19 fire swell:.6~.7*.6 flame:.75@.25 blast:.75@.36 crackle:.7@.4
+Warlock.a20 shadow dark:2~.3 blast:1.9@.06*.6 crackle:1.3@.1*.5
+Druid.a3 nature swell:1.3~.2*.5 leaves:1.6@.05 blast:2@.12*.4 zap:1.4@.12*.3
+Druid.a4 leaf leaves:1.1~.6 chime:1.15@.1~.9 rise:1.6@.05*.3
+Druid.a5 leaf choir:.9~.8*.6 leaves:.7@.1 bell:.7@.35
+Druid.a6 leaf creak:1.3~.6 wood:.9@.1 tick:.7@.15*.5
+Druid.a7 leaf growl:1~.5*.4 drum:.9@.05*.5 chime:.85@.15 leaves:.9@.2
+Druid.a8 leaf creak:.5~.8 rocks:1.2@.1*.5 wood:.45@.3
+Druid.a9 phys growl:.8~.5 thud:.75@.14 slash:.6@.16*.6
+Druid.a10 blood slash:1.25 slash:1.05@.05 spit:.9@.1 growl:1.6@.02~.4*.4
+Druid.a11 phys whoosh:.75~.7 slash:.7@.1 slash:.8@.18 growl:.9@.05*.4
+Druid.a12 leaf leaves:.6~.8 creak:1.1@.1*.6 swell:1.2@.1*.3
+Druid.a13 moon moon:.8~.9 blast:1@.3*.6 spark:.7@.32
+Druid.a14 storm wind:.6~1.5 thunder:.8@.2*.6 leaves:.8@.1*.5
+Druid.a15 blood growl:1.2~.3*.6 bite:.5@.12 bite:.6@.24 spit:.45@.26
+Druid.a16 blood slash:.55~1.1 spit:.6@.1 creak:.6@.1~.6*.4
+Druid.a17 phys growl:.6~.5*.6 thud:.55@.12 drum:.6@.13
+Druid.a18 leaf bell:.95~.6 leaves:1@.1~1.3 water:.8@.2*.4 chime:1@.35*.6
+Druid.a19 leaf rise:1.3~.5 leaves:1.5@.05 bell:1.9@.25~.6
 `;const S={},E={};for(const l of T.split("\n")){if(!l.trim()||l[0]==="#")continue;const[k,e,...r]=l.split(" "),n=k.replace("_"," ");if(S[n])throw Error("twice: "+n);S[n]=r.filter(x=>!x.endsWith("*0")).join(" ");E[n]=e}
 window.SOUNDS=S;window.ELEMENT=E;
 // The sound for a move: who (a class and spec, or Boss/key), which move, and whether a healer's basic is aimed at a friend.
-window.soundKey=(k,m,mend,sw)=>sw?.[m]!=null?k.split("/")[0]+".a"+sw[m]:k.startsWith("Boss/")?k.slice(5).replace(/^(felguard|felhunter|imp|treant|horror|stormwraith)p$/,"$1")+"."+m:m===1||m===3||m===5?k.split("/")[0]+"."+m:k+"."+m+(m===0&&mend&&S[k+".0h"]?"h":"")})();
+window.soundKey=(k,m,mend,sw)=>m>=10?k.split("/")[0]+".a"+(m-10):sw?.[m]!=null?k.split("/")[0]+".a"+sw[m]:k.startsWith("Boss/")?k.slice(5).replace(/^(felguard|felhunter|imp|treant|horror|stormwraith)p$/,"$1")+"."+m:m===1||m===3||m===5?k.split("/")[0]+"."+m:k+"."+m+(m===0&&mend&&S[k+".0h"]?"h":"")})();

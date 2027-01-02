@@ -120,7 +120,7 @@ function combo(s,a,c){if(!s.raid||!c)return null;const by=q=>c.dots.some(d=>d.sr
   return f&&by(/bleed/)?"bleed":!f&&by(BURN)?"burn":(c.stun||c.daze)&&c.zb!=null&&c.zb!==a.id?"stun":by(SICK)?"sick":null}
 // What a move can set up, and whether it can pay one off. For showing which cards go together.
 const SETS={"Warrior.1":"stun","Paladin.3":"stun","Mage.1":"stun","Hunter/Marksmanship.4":"stun","Hunter/Survival.2":"bleed","Rogue/Subtlety.4":"bleed","Druid/Feral Combat.4":"bleed","Shaman/Elemental.4":"burn","Mage/Fire.4":"burn","Warlock/Destruction.2":"burn","Rogue/Assassination.4":"sick","Druid/Balance.4":"sick","Warlock/Affliction.2":"sick","Warlock/Affliction.4":"sick"};
-const sets=(c,m)=>{const x=c.sw?.[m];if(x!=null){const a=ALT[cls(c.k)][x],f=a.f(a.v),k=(f.dot||f.dotAll||[])[2]||"";return f.stop?"stun":k==="bleed"?"bleed":BURN.test(k)?"burn":SICK.test(k)?"sick":null}return SETS[(m===1||m===3?cls(c.k):c.k)+"."+m]||null};
+const sets=(c,m0)=>{const m=bm(m0),x=m>=10?m-10:c.sw?.[m];if(x!=null){const a=ALT[cls(c.k)][x],f=a.f(a.v),k=(f.dot||f.dotAll||[])[2]||"";return f.stop?"stun":k==="bleed"?"bleed":BURN.test(k)?"burn":SICK.test(k)?"sick":null}return SETS[(m===1||m===3?cls(c.k):c.k)+"."+m]||null};
 const pays=(c,m)=>{const v=mv(c,m);return m!==5&&v.c>1&&/foe|any/.test(v.on)?FIGHTER.test(c.k)?"fighter":"caster":null};
 // Raid bosses live in raid.js. It fills BOSS and R; without it, everything here works the same.
 const BOSS={},R={};
@@ -145,46 +145,52 @@ const grown=(k,m,pw)=>{const v=move(k,m).v.slice();for(const i of GROW(k,m))if(v
 // c.sw: slots holding a traded move. c.rkd: slots ranked up at a campfire. A ranked class move gets its rank 2 words, anything else is a quarter stronger.
 const gearUp=(c,g)=>{c.g=g;c.V=[0,1,2,3,4].map(m=>{const x=c.sw?.[m],pw=(g.pw||100)*(c.rkd?.includes(m)&&!words2(c,m)?1.25:1);if(x==null)return grown(c.k,m,pw);const a=ALT[cls(c.k)][x],v=a.v.slice();for(const i of a.g)v[i]=Math.round(v[i]*pw/100);return v});return c};
 const words2=(c,m)=>(m===1||m===3)&&c.sw?.[m]==null,canRank=(c,m)=>words2(c,m)||(c.sw?.[m]!=null?ALT[cls(c.k)][c.sw[m]].g.length>0:GROW(c.k,m).length>0);
-const mv=(c,m)=>c.sw?.[m]!=null?ALT[cls(c.k)][c.sw[m]]:move(c.k,m);
-const val=(c,m)=>c.V?c.V[m]:mv(c,m).v,rank=(c,m)=>words2(c,m)&&(m===1&&c.g?.r1||m===3&&c.g?.r2||c.rkd?.includes(m))?1:0;
-const card=(k,id)=>({k,id,hp:full(k),max:full(k),vul:0,daze:0,off:0,n:0,ph:0,emp:0,ward:0,frail:0,fh:0,sh:0,stun:0,sil:0,sheep:0,zb:null,cb:0,dots:[],hots:[],wound:0,hide:0,bop:0,plus:0,thorn:0,mark:null,weak:null,seal:0,fury:0,rush:0,inf:0,form:0,ap:0,comb:0,pact:0,pet:0,cd:[0,0,0,0],up:null,hm:null,def:null,ve:0,bl:0,mute:0,done:0,reb:0,sure:0,soul:0,rapid:0,wise:50});
+// In draw-a-hand fights (deck.js) a move number also says if the card is rare, epic or a lucky draw. 10 and up is a learned move.
+const bm=m=>m%100,qm=m=>(m/100|0)%10;
+const mv=(c,m0)=>{const m=bm(m0);return m>=10?ALT[cls(c.k)][m-10]:mv0(c,m)};
+const mv0=(c,m)=>c.sw?.[m]!=null?ALT[cls(c.k)][c.sw[m]]:move(c.k,m);
+const scales=(c,m)=>bm(m)>=10?mv(c,m).g.length>0:GROW(c.k,bm(m)).length>0;
+const val=(c,m)=>{if(m<=5&&!c.q&&!c.dbl)return c.V?c.V[m]:mv(c,m).v;const b=bm(m),q=m>=100?qm(m):c.qb===b?c.q:0,x=(q?q===2?1.5:1.25:1)*(c.dbl&&c.qb===b?2:1),was=b<5?c.V?c.V[b]:mv(c,m).v:null,pw=(c.g?.pw||100)/100,v=(was||mv(c,m).v).slice();for(const i of b<5?GROW(c.k,b):mv(c,m).g)if(v[i]!=null)v[i]=Math.round(v[i]*x*(was?1:pw));return v};
+const rank=(c,m0)=>{const m=bm(m0);return rank0(c,m)},rank0=(c,m)=>words2(c,m)&&(m===1&&c.g?.r1||m===3&&c.g?.r2||c.rkd?.includes(m))?1:0;
+const card=(k,id)=>({k,id,hp:full(k),max:full(k),vul:0,daze:0,off:0,n:0,ph:0,emp:0,ward:0,frail:0,fh:0,sh:0,stun:0,sil:0,sheep:0,zb:null,cb:0,dots:[],hots:[],wound:0,hide:0,bop:0,plus:0,thorn:0,mark:null,weak:null,seal:0,fury:0,rush:0,inf:0,form:0,ap:0,comb:0,pact:0,pet:0,cd:[0,0,0,0],up:null,hm:null,def:null,ve:0,bl:0,mute:0,done:0,reb:0,sure:0,soul:0,rapid:0,wise:50,sp:0,st:0,free:0,pl:0,pb:0,q:0,qb:-1,dbl:0,cst:null,lead:0,fm:"",tg:null,cdr:0,vg:0,dk:0});
 const start=(a,b,first=0)=>{const s={t:[a.map((k,i)=>card(k,i)),b.map((k,i)=>card(k,i))],en:[0,0],trap:[0,0],wf:[0,0],mend:[0,0],moon:[0,0],wn:[0,0],mn:[0,0],hn:[0,0],turn:first,round:1,first,ev:null};s.en[1-first]=1;s.en[first]=-1;begin(s);return s};
-const clone=s=>({t:s.t.map(x=>x.map(c=>({...c,dots:c.dots.map(d=>({...d})),hots:c.hots.map(d=>({...d})),mark:c.mark&&{...c.mark},weak:c.weak&&{...c.weak},up:c.up&&{...c.up},hm:c.hm&&{...c.hm},def:c.def&&{...c.def},cd:c.cd.slice()}))),en:s.en.slice(),trap:s.trap.slice(),wf:s.wf.slice(),mend:s.mend.slice(),moon:s.moon.slice(),wn:s.wn.slice(),mn:s.mn.slice(),hn:s.hn.slice(),sim:1,raid:s.raid,rage:s.rage,who:s.who,seed:s.seed,mul:1,cur:s.cur,turn:s.turn,round:s.round,first:s.first,ev:null,tw:s.tw,bf:s.bf,anc:s.anc,kin:s.kin,home:s.home,ut:s.ut});
+const clone=s=>({t:s.t.map(x=>x.map(c=>({...c,dots:c.dots.map(d=>({...d})),hots:c.hots.map(d=>({...d})),mark:c.mark&&{...c.mark},weak:c.weak&&{...c.weak},up:c.up&&{...c.up},hm:c.hm&&{...c.hm},def:c.def&&{...c.def},cd:c.cd.slice()}))),en:s.en.slice(),trap:s.trap.slice(),wf:s.wf.slice(),mend:s.mend.slice(),moon:s.moon.slice(),wn:s.wn.slice(),mn:s.mn.slice(),hn:s.hn.slice(),sim:1,raid:s.raid,rage:s.rage,who:s.who,seed:s.seed,mul:1,cur:s.cur,turn:s.turn,round:s.round,first:s.first,ev:null,tw:s.tw,bf:s.bf,anc:s.anc,kin:s.kin,home:s.home,ut:s.ut,hb:0,dk:s.dk&&{...s.dk,hand:s.dk.hand.slice()}});
 const up=c=>c.hp>0,alive=(s,p)=>s.t[p].some(p&&s.raid?c=>up(c)&&BOSS[c.k].main:up),over=s=>!alive(s,0)||!alive(s,1);
 const say=(s,o)=>{if(s.ev)s.ev.push(o)};
-const seen=(s,p)=>{const l=s.t[p].filter(c=>up(c)&&!c.off),v=l.filter(c=>!c.hide);return v.length?v:l};
+const seen=(s,p)=>{const l=s.t[p].filter(c=>up(c)&&!c.off),v=l.filter(c=>!c.hide&&!c.st);return v.length?v:l};
 function die(s,p,c){c.hp=0;c.sh=0;c.dots=[];c.hots=[];c.stun=c.sil=c.sheep=c.hide=c.bop=c.plus=c.thorn=c.seal=c.fury=c.rush=c.inf=c.form=c.ap=c.comb=c.pact=c.pet=c.wound=c.vul=c.daze=c.ward=c.frail=0;c.ve=c.bl=c.mute=c.sure=c.rapid=0;c.mark=c.weak=c.up=c.hm=c.def=null;say(s,{e:"die",p,i:c.id});if(s.raid&&p)R.fell(s,c)}
 // Raw loss of health, after everything that changes a hit has been worked out.
 function lose(s,p,c,n,kind,crit){if(!up(c)||n<=0)return 0;let left=n;const ab=Math.min(c.sh,left);c.sh-=ab;left-=ab;const took=Math.min(c.hp,left);c.hp-=left;if(c.sheep){c.sheep=0;c.stun=0;say(s,{e:"wake",p,i:c.id})}
   if(c.mark)c.mark.n+=n/2;say(s,{e:"dmg",p,i:c.id,n:left,ab,kind,crit});if(c.hp<=0&&c.g?.save&&!c.saved){c.saved=1;c.hp=1;say(s,{e:"stand",p,i:c.id,hp:1,t:"Last Stand"})}if(c.hp<=0){const up2=c.soul;die(s,p,c);if((up2||s.anc)&&!p){const half=up2;if(up2)c.soul=0;else s.anc=0;c.hp=half?Math.ceil(c.max/2):Math.min(c.max,10);c.done=1;say(s,{e:"rez",p,i:c.id})}}return took}
-function heal(s,p,c,n){if(!up(c))return;n*=s.hc||1;if(c.wound)n=Math.floor(n/2);n=Math.min(n,c.max-c.hp);if(n<=0)return;c.hp+=n;say(s,{e:"heal",p,i:c.id,n,crit:s.hc>1})}
+function heal(s,p,c,n){if(!up(c))return;const by=s.dk&&!p&&s.who&&!s.who[0]?s.t[0][s.who[1]]:null;if(by&&s.acting){if(s.hb){n+=s.hb;s.hb=0}n+=by.g?.healp||0}n*=s.hc||1;if(by?.g?.aegis&&s.acting&&s.hc>1)shield(s,p,c,by.g.aegis);if(c.wound)n=Math.floor(n/2);n=Math.min(n,c.max-c.hp);if(n<=0)return;c.hp+=n;say(s,{e:"heal",p,i:c.id,n,crit:s.hc>1})}
 function shield(s,p,c,n){c.sh=Math.min(25,c.sh+n);say(s,{e:"shield",p,i:c.id,n})}
 // What a hit would do to its target, before shields.
-function worth(s,p,a,c,n,pierce){const q=1-p;n+=(a.cb||0)+a.plus+(s.wf[p]?s.wn[p]:0)+(s.moon[p]?s.mn[p]:0)+(a.inf?a.infn||6:0)+(a.form?val(a,2)[0]:0)+(a.ap?val(a,2)[0]:0)+(a.comb?val(a,2)[1]*(4-a.comb):0)+(a.pact?val(a,2)[1]:0)+(a.k==="Mage/Frost"&&a.sh>0?val(a,2)[1]:0)-(a.weak?a.weak.n:0)+(a.up?a.up.n:0)+(c.hm?c.hm.n:0)+(s.raid?0:s.round>=RAGE?(s.round-RAGE+1)*2:0);if(s.raid)n=R.hit(s,p,a,c,n);
+function worth(s,p,a,c,n,pierce){const q=1-p;n+=(a.cb||0)+(a.pb||0)+(a.vg||0)+(a.g?.vsd&&c.dots.length?a.g.vsd:0)+a.plus+(s.wf[p]?s.wn[p]:0)+(s.moon[p]?s.mn[p]:0)+(a.inf?a.infn||6:0)+(a.form?val(a,2)[0]:0)+(a.ap?val(a,2)[0]:0)+(a.comb?val(a,2)[1]*(4-a.comb):0)+(a.pact?val(a,2)[1]:0)+(a.k==="Mage/Frost"&&a.sh>0?val(a,2)[1]:0)-(a.weak?a.weak.n:0)+(a.up?a.up.n:0)+(c.hm?c.hm.n:0)+(s.raid?0:s.round>=RAGE?(s.round-RAGE+1)*2:0);if(s.raid)n=R.hit(s,p,a,c,n);
   if(c.bop)return 0;if(!pierce&&role(c.k)!=="Tank"&&s.t[q].some(x=>x!==c&&up(x)&&role(x.k)==="Tank"&&!x.stun))n=Math.ceil(n*.67);if(c.form)n-=SPEC["Priest/Shadow"][4][1];if(c.def)n-=c.def.n;if(c.up)n+=c.up.d;if(c.rk)n+=3;if(a.g?.exec&&c.hp*4<=c.max)n=Math.ceil(n*1.5);return Math.max(0,n)}
-function hit(s,p,a,c,n,pierce){if(!up(c)||!up(a))return 0;const q=1-p;n=worth(s,p,a,c,n,pierce);const first=!a.fh;a.plus=0;a.cb=0;a.fh=1;
+function hit(s,p,a,c,n,pierce){if(!up(c)||!up(a))return 0;const q=1-p;n=worth(s,p,a,c,n,pierce);const first=!a.fh;a.plus=0;a.cb=0;a.pb=0;a.fh=1;
   // A critical strike doubles the hit. It's a real chance, so the numbers shown before you commit never count on it.
-  const crit=!p&&a.g&&n>0&&(a.sure>0||a.rk>0||!s.sim&&Math.random()*100<a.g.crit);if(crit){n*=2;if(a.g.critE&&!a.ce){a.ce=1;s.en[p]=Math.min(CAP+2,s.en[p]+1)}}if(a.sure>0)a.sure--;if(a.ap)a.ap--;if(a.comb)a.comb--;if(!n){say(s,{e:"immune",p:q,i:c.id});return 0}
-  const got=lose(s,q,c,n,"hit",crit);if(first&&a.g?.leech)heal(s,p,a,a.g.leech);if(a.ve&&got>0)for(const x of s.t[p])heal(s,p,x,val(a,4)[0]);
+  const crit=!p&&a.g&&n>0&&(a.sure>0||a.g.shat&&(c.stun||c.daze)||a.rk>0||!s.sim&&Math.random()*100<a.g.crit);if(crit){n=Math.round(n*(a.g.critx?2.5:2));if(s.dk){const g=a.g;if(g.veng)a.vg=Math.min(g.veng,a.vg+1);if(g.cdraw&&!a.cdr){a.cdr=1;root.DECK.take(s,g.cdraw)}}if(a.g.critE&&!a.ce){a.ce=1;s.en[p]=Math.min(CAP+2,s.en[p]+1)}}if(a.sure>0)a.sure--;if(a.ap)a.ap--;if(a.comb)a.comb--;if(!n){say(s,{e:"immune",p:q,i:c.id});return 0}
+  const got=lose(s,q,c,n,"hit",crit);if(crit&&a.g.deep)dot(s,q,c,a.g.deep,2,"bleed");if(crit&&a.g.ignite)dot(s,q,c,a.g.ignite,2,"burn");if(p&&s.dk&&up(c)&&cls(c.k)==="Warrior")root.DECK.gain(s,c,1);if(first&&a.g?.leech)heal(s,p,a,a.g.leech);if(a.ve&&got>0)for(const x of s.t[p])heal(s,p,x,val(a,4)[0]);
   if(up(c)&&s.mend[q]>0){s.mend[q]--;heal(s,q,c,s.hn[q])}
   {const th=c.thorn+(c.g?.thorn||0);if(th&&up(a))lose(s,p,a,th,"thorn")};if(s.raid&&up(a))R.thorns(s,p,a,c);if(p&&got>0&&s.tw==="drain"&&up(a)&&BOSS[a.k]?.main)heal(s,1,a,Math.ceil(got/6));return got}
 const healer=k=>role(k)==="Healer";
 const move=(k,m)=>BOSS[k]?BOSS[k].m[m]:m===5?BIG[cls(k)]:m===1?CLS[cls(k)]:m===3?CLS2[cls(k)]:m===4?SPEC2[k]:m===2?{n:SPEC[k][1],i:SPEC[k][2],c:SPEC[k][3],v:SPEC[k][4],on:SPEC[k][5],d:SPEC[k][6]}
   :{n:healer(k)?"Smite or mend":"Attack",i:healer(k)?"spell_holy_flashheal":role(k)==="Tank"?"ability_defend":"inv_sword_04",c:1,v:[BASIC[role(k)]],on:healer(k)?"any":"foe",
     d:v=>healer(k)?`Hit an enemy for ${v[0]}, or heal a teammate for ${v[0]+1}.`:role(k)==="Tank"?`Hit for ${v[0]} and gain a 3 shield.`:`Hit for ${v[0]}.`};
-const cost=(c,m)=>m===3&&rank(c,3)&&cls(c.k)==="Paladin"?0:Math.max(0,mv(c,m).c-(m===2&&c.g?.cheap||m===0&&c.g?.swift||m===3&&rank(c,3)&&cls(c.k)==="Shaman"?1:0));
-function can(s,p,i,m){const c=s.t[p][i];if(!up(c)||c.done||c.stun)return false;const v=mv(c,m);if(s.en[p]<cost(c,m))return false;if(m===5)return !!(c.big&&v)&&!c.sil;if(m&&(c.sil||c.cd[m-1]&&!c.rapid)||m===2&&c.form)return false;
+const cost=(c,m)=>{if(c.cst!=null)return c.cst;if(!c.dk||bm(m)===5)return cost0(c,bm(m));if(c.free)return 0;return Math.max(0,cost0(c,bm(m))-(m>=1000?1:0)-(qm(m)&&!scales(c,m)?1:0)-(c.rapid?1:0)-(c.lead||0))};
+const cost0=(c,m)=>m===3&&rank(c,3)&&cls(c.k)==="Paladin"?0:Math.max(0,mv(c,m).c-(m===2&&c.g?.cheap||m===0&&c.g?.swift||m===3&&rank(c,3)&&cls(c.k)==="Shaman"?1:0));
+function can(s,p,i,m){const c=s.t[p][i],hand=!p&&s.dk;if(!up(c)||c.done&&!hand||c.stun)return false;const v=mv(c,m);if(s.en[p]<cost(c,m))return false;if(hand)m=bm(m);if(m===5)return !!(c.big&&v)&&!c.sil;if(m&&(c.sil||!hand&&c.cd[m-1]&&!c.rapid)||m===2&&c.form)return false;
   if(v.on==="dead")return !c.reb&&s.t[p].some(x=>!up(x));if(m===1&&words2(c,1)&&cls(c.k)==="Warlock")return c.hp>v.v[0]-(rank(c,1)?2:0);return true}
 // Who a move can be aimed at: [side, index] pairs. Moves with no target give one entry, null.
 function aims(s,p,i,m){const on=mv(s.t[p][i],m).on,f=()=>seen(s,1-p).map(c=>[1-p,c.id]),a=()=>s.t[p].filter(up).map(c=>[p,c.id]);
   return on==="foe"?f():on==="ally"?a():on==="any"?[...f(),...a()]:on==="dead"?s.t[p].filter(c=>!up(c)).map(c=>[p,c.id]):[null]}
-function act(s,p,i,m,to){s.cur=m;if(s.raid)s.who=[p,i];if(p&&s.raid)return R.act(s,i,m,to);const a=s.t[p][i];if(m===5)return huge(s,p,a,to);
-  const heals=to?to[0]===p:mv(a,m).on==="team";s.hc=heals&&a.g&&(a.rk>0||!s.sim&&Math.random()*100<a.g.crit)?2:1;if(a.ce)a.ce=0;const big=a.g?.surge&&m===2;play(s,p,i,m,to);if(s.raid&&!p)for(const x of s.t[1])if((x.stun||x.daze)&&x.zb==null)x.zb=i;s.hc=1;if(big)a.sure=1;if(a.rapid&&s.en[p]>0)a.done=0}
+function act(s,p,i,m,to){s.cur=m;if(s.raid)s.who=[p,i];if(p&&s.raid)return R.act(s,i,m,to);const a=s.t[p][i];if(m===5)return huge(s,p,a,to);if(!p&&s.dk&&!s.acting){s.acting=1;root.DECK.play(s,i,m,to,b=>act(s,p,i,b,to));s.acting=0;return}
+  const heals=to?to[0]===p:mv(a,m).on==="team"||s.dk&&mv(a,m).on==="self";s.hc=heals&&a.g&&(a.rk>0||!s.sim&&Math.random()*100<a.g.crit)?2:1;if(a.ce)a.ce=0;const big=a.g?.surge&&m===2;play(s,p,i,m,to);if(s.raid&&!p)for(const x of s.t[1])if((x.stun||x.daze)&&x.zb==null)x.zb=i;s.hc=1;if(big)a.sure=1;if(a.rapid&&s.en[p]>0)a.done=0}
 // The once-a-raid moves. None of them use up the turn.
 function huge(s,p,a,to){const c=to?s.t[to[0]][to[1]]:null,b=BIG[cls(a.k)],tell=(x,t)=>say(s,{e:"buff",p,i:x.id,t});a.big=0;say(s,{e:"move",p,i:a.id,m:5,to,n:b.n,ic:b.i});switch(cls(a.k)){
   case"Warrior":a.rk=3;tell(a,"Reckless");return;
   case"Paladin":heal(s,p,c,99);R.lift&&R.lift(s,c);return;
-  case"Hunter":a.rapid=1;a.done=0;tell(a,"Rapid Fire");return;
+  case"Hunter":a.rapid=1;a.done=0;if(s.dk)root.DECK.take(s,2);tell(a,"Rapid Fire");return;
   case"Warlock":c.soul=1;tell(c,"Soulstone");return;
   case"Druid":for(const x of s.t[p])if(up(x)){heal(s,p,x,10);x.hots.push({n:10,t:2})}return}}
 function play(s,p,i,m,to){const a=s.t[p][i],v=mv(a,m),k=!p&&m!==5&&v.c>1&&to&&to[0]===1&&combo(s,a,s.t[1][to[1]]),c=k&&s.t[1][to[1]],z=COMBO[k||"bleed"],kin=s.kin||0;
@@ -202,13 +208,16 @@ function play1(s,p,i,m,to){const a=s.t[p][i],mv=BT.mv(a,m),v=val(a,m),rk=rank(a,
       // Rare items that change the basic attack.
       if(g.again&&up(c)&&up(a))hit(s,p,a,c,g.again);if(g.cleave&&up(a))for(const x of others())hit(s,p,a,x,Math.ceil(v[0]/2));if(up(c)&&!c.bop){if(g.rend)dot(s,q,c,g.rend,2,"bleed");if(g.chill)c.weak={n:Math.max(g.chill,c.weak?.n||0),t:Math.max(1,c.weak?.t||0)};if(g.mute){c.mute=1;say(s,{e:"buff",p:q,i:c.id,t:"Interrupted"})}}}if(!up(a))return;if(role(a.k)==="Tank")shield(s,p,a,3);if(a.k==="Paladin/Retribution")a.seal=Math.min(3,a.seal+1);return}
   // The second class move, and traded ones.
-  if(a.sw?.[m]!=null){const f=mv.f(v),on=c,foes=()=>s.t[q].filter(x=>up(x)&&!x.off),wk=(x,w)=>{if(up(x)&&!x.bop){x.weak={n:Math.max(w[0],x.weak?.n||0),t:Math.max(w[1],x.weak?.t||0)};say(s,{e:"buff",p:q,i:x.id,t:"Weaker hits"})}},halt=x=>{if(x.bop||!up(x))return;if(BOSS[x.k]?.main)R.daze(s,x);else{x.stun=1;say(s,{e:"stun",p:q,i:x.id})}};
+  if(m>=10||a.sw?.[m]!=null){const f=mv.f(v),on=c,foes=()=>s.t[q].filter(x=>up(x)&&!x.off),wk=(x,w)=>{if(up(x)&&!x.bop){x.weak={n:Math.max(w[0],x.weak?.n||0),t:Math.max(w[1],x.weak?.t||0)};say(s,{e:"buff",p:q,i:x.id,t:"Weaker hits"})}},halt=x=>{if(x.bop||!up(x))return;if(BOSS[x.k]?.main)R.daze(s,x);else{x.stun=1;say(s,{e:"stun",p:q,i:x.id})}};
     if(f.free){a.done=0}
-    if(f.hit)hit(s,p,a,on,f.hit+(f.low&&on.hp*3<on.max?f.low:0));if(f.all)for(const x of foes())if(up(a))hit(s,p,a,x,f.all);if(f.me)heal(s,p,a,f.me);
+    if(f.hit){const kd={bleed:()=>on.dots.some(d=>d.kind==="bleed"),stun:()=>on.stun||on.daze,stealth:()=>a.st};for(let j=0;j<(f.x||1);j++)if(up(a))hit(s,p,a,on,f.hit+(f.low&&on.hp*3<on.max?f.low:0)+(f.vs&&kd[f.vs[1]]()?f.vs[0]:0))}
+    if(f.hurt&&up(a)){a.hp=Math.max(1,a.hp-f.hurt);say(s,{e:"dmg",p,i,n:f.hurt,ab:0,kind:"tap"})}if(f.sh)shield(s,p,a,f.sh);if(f.shTo)shield(s,p,on,f.shTo);if(f.shAll)for(const x of s.t[p])if(up(x))shield(s,p,x,f.shAll);if(f.thorn)a.thorn=Math.max(a.thorn,f.thorn);if(f.thornTo)on.thorn=Math.max(on.thorn,f.thornTo);if(f.trap)s.trap[p]=1;if(f.bop){a.bop=1;say(s,{e:"buff",p,i,t:"Protected"})}
+    const boost=(x,u)=>{if(!up(x))return;x.up={n:Math.max(u[0],x.up?.n||0),t:Math.max(u[1],x.up?.t||0),d:x.up?.d||0,i:mv.i,nm:mv.n};say(s,{e:"buff",p,i:x.id,t:mv.n})};if(f.up)boost(a,f.up);if(f.upTo)boost(on,f.upTo);if(f.upAll)for(const x of s.t[p])boost(x,f.upAll);if(f.plus)a.plus+=f.plus;if(f.sure){a.sure=Math.max(1,a.sure);say(s,{e:"buff",p,i,t:mv.n})}
+    if(f.en)s.en[p]=Math.min(CAP+2,s.en[p]+f.en);if(f.lift&&s.raid)R.lift(s,on);if(f.hotAll)for(const x of s.t[p])if(up(x))x.hots.push({n:f.hotAll[0],t:f.hotAll[1]});if(f.all)for(const x of foes())if(up(a))hit(s,p,a,x,f.all);if(f.me)heal(s,p,a,f.me);
     if(f.dot)dot(s,q,on,...f.dot);if(f.dotAll)for(const x of foes())dot(s,q,x,...f.dotAll);if(f.stop)halt(on);if(f.mute&&up(on)){on.mute=1;say(s,{e:"buff",p:q,i:on.id,t:"Interrupted"})}
     if(f.weak)wk(on,f.weak);if(f.weakAll)for(const x of foes())wk(x,f.weakAll);if(f.fear)for(const x of foes())if(BOSS[x.k]?.main)wk(x,[f.fear,1]);else halt(x);
     if(f.hm&&up(on)){on.hm={n:f.hm[0],t:f.hm[1]};say(s,{e:"buff",p:q,i:on.id,t:mv.n})}
-    if(f.heal)heal(s,p,on,f.heal+inf);if(f.healRest)for(const x of s.t[p])if(x!==on)heal(s,p,x,f.healRest);if(f.healAll)for(const x of s.t[p])heal(s,p,x,f.healAll+(inf?2:0));
+    if(f.heal)heal(s,p,on,f.heal+inf);if(f.hot&&up(on))on.hots.push({n:f.hot[0],t:f.hot[1]});if(f.healRest)for(const x of s.t[p])if(x!==on)heal(s,p,x,f.healRest);if(f.healAll)for(const x of s.t[p])heal(s,p,x,f.healAll+(inf?2:0));
     if(f.def){a.def={n:f.def[0],t:f.def[1],i:mv.i};say(s,{e:"buff",p,i,t:mv.n})}if(f.defAll)for(const x of s.t[p])if(up(x)){x.def={n:Math.max(f.defAll[0],x.def?.n||0),t:Math.max(f.defAll[1],x.def?.t||0),i:mv.i};say(s,{e:"buff",p,i:x.id,t:"Stoneskin"})}
     if(f.hide){a.hide=1;say(s,{e:"buff",p,i,t:"Hidden"})}if(f.rush){a.rush=f.rush;say(s,{e:"buff",p,i,t:mv.n})}return}
   if(m===1)switch(cls(a.k)){
@@ -220,7 +229,7 @@ function play1(s,p,i,m,to){const a=s.t[p][i],mv=BT.mv(a,m),v=val(a,m),rk=rank(a,
     case"Shaman":s.wf[p]=2+rk;s.wn[p]=v[0];return;
     case"Mage":if(rk)a.done=0;if(BOSS[c.k]?.main)R.daze(s,c,2);else if(!trapped()&&!c.bop){c.stun=1;c.sheep=1;say(s,{e:"sheep",p:q,i:c.id})}return;
     case"Warlock":a.hp-=v[0]-rk*2;s.en[p]=Math.min(CAP+2,s.en[p]+v[1]+(a.g?.tap||0));a.done=0;say(s,{e:"dmg",p,i,n:v[0]-rk*2,ab:0,kind:"tap"});return;
-    case"Druid":{a.reb=1;const keep=c.reb;Object.assign(c,card(c.k,c.id),{hp:Math.min(c.max,v[0]),done:rk?0:1,reb:keep,g:c.g,V:c.V,sw:c.sw,rkd:c.rkd,big:c.big,max:c.max,saved:c.saved});say(s,{e:"rez",p,i:c.id});return}}
+    case"Druid":{a.reb=1;const keep=c.reb;Object.assign(c,card(c.k,c.id),{hp:Math.min(c.max,v[0]),done:rk?0:1,reb:keep,g:c.g,V:c.V,sw:c.sw,rkd:c.rkd,big:c.big,max:c.max,saved:c.saved,dk:c.dk});say(s,{e:"rez",p,i:c.id});return}}
   const stop=()=>{if(c.bop||!up(c))return;if(BOSS[c.k]?.main)R.daze(s,c);else{c.stun=1;say(s,{e:"stun",p:q,i:c.id})}},free=t=>{a.done=0;say(s,{e:"buff",p,i,t})};
   if(m===3)switch(cls(a.k)){
     case"Warrior":for(const x of s.t[q])if(up(x)&&!x.off){x.weak={n:Math.max(v[0]+rk,x.weak?.n||0),t:2};say(s,{e:"buff",p:q,i:x.id,t:"Weaker hits"})}return;
@@ -289,15 +298,15 @@ function play1(s,p,i,m,to){const a=s.t[p][i],mv=BT.mv(a,m),v=val(a,m),rk=rank(a,
     case"Druid/Balance":shield(s,p,a,v[0]);s.moon[p]=3;s.mn[p]=v[1];say(s,{e:"buff",p,i,t:"Moonkin"});break;
     case"Druid/Feral Combat":hit(s,p,a,c,v[0]+(c.hp*2<c.max?v[1]:0));break;
     case"Druid/Restoration":for(const x of s.t[p])if(up(x)){heal(s,p,x,v[0]+(inf?2:0));x.hots.push({n:v[1],t:2})}break}}
-function dot(s,q,c,n,t,kind,by){if(!up(c)||c.bop)return;if(q&&s.bf?.dot)n+=s.bf.dot;const src=s.raid&&q&&s.who&&!s.who[0]?s.who[1]:null;const lg=q&&s.who&&!s.who[0]&&s.t[0][s.who[1]]?.g?.long;if(lg&&/bleed|burn|arcane|swarm|poison|pain|rot|holy/.test(kind))t+=lg;c.dots=c.dots.filter(d=>d.kind!==kind);c.dots.push({n,t,kind,by,src});say(s,{e:"buff",p:q,i:c.id,t:{bleed:"Bleeding",burn:"Burning",drain:"Drained",poison:"Poisoned",shadow:"Cursed",arcane:"Arcane burn",bomb:"Marked",siphon:"Siphoned",hawk:"Hawk",swarm:"Swarmed",holy:"Consecrated",pain:"In pain",rot:"Corrupted"}[kind],bad:1})}
+function dot(s,q,c,n,t,kind,by){if(!up(c)||c.bop)return;if(q&&s.bf?.dot)n+=s.bf.dot;if(q&&s.dk&&s.who&&!s.who[0])n+=s.t[0][s.who[1]]?.g?.dotp||0;const src=s.raid&&q&&s.who&&!s.who[0]?s.who[1]:null;const lg=q&&s.who&&!s.who[0]&&s.t[0][s.who[1]]?.g?.long;if(lg&&/bleed|burn|arcane|swarm|poison|pain|rot|holy/.test(kind))t+=lg;c.dots=c.dots.filter(d=>d.kind!==kind);c.dots.push({n,t,kind,by,src});say(s,{e:"buff",p:q,i:c.id,t:{bleed:"Bleeding",burn:"Burning",drain:"Drained",poison:"Poisoned",shadow:"Cursed",arcane:"Arcane burn",bomb:"Marked",siphon:"Siphoned",hawk:"Hawk",swarm:"Swarmed",holy:"Consecrated",pain:"In pain",rot:"Corrupted"}[kind],bad:1})}
 function bite(s,p,a){s.cur=2;const q=1-p,c=seen(s,q).sort((x,y)=>x.hp+x.sh-y.hp-y.sh)[0];a.pet--;if(!c)return;say(s,{e:"pet",p,i:a.id,to:[q,c.id]});if(s.trap[q]){s.trap[q]=0;say(s,{e:"trap",p,i:a.id});return}hit(s,p,a,c,val(a,2)[0])}
 function begin(s){const p=s.turn,q=1-p;s.en[p]=Math.min(CAP,s.en[p]+GAIN);s.trap[p]=0;if(s.raid&&!p)R.turn(s);
   for(const c of s.t[p]){if(!up(c))continue;c.done=0;c.fh=0;c.hide=0;c.bop=0;c.thorn=0;c.ward=0;c.rapid=0;if(c.def&&--c.def.t<=0)c.def=null;c.cd=c.cd.map(x=>Math.max(0,x-1));
     for(const h of c.hots){heal(s,p,c,h.n);h.t--}c.hots=c.hots.filter(h=>h.t>0);
     for(const d of[...c.dots]){if(!up(c))break;d.t--;if(d.kind==="bomb"&&d.t>0)continue;lose(s,p,c,d.n,d.kind);if(d.kind==="drain"||d.kind==="siphon"){const w=s.t[q][d.by];if(w&&up(w))heal(s,q,w,d.kind==="siphon"?d.n:Math.floor(d.n/2))}}c.dots=c.dots.filter(d=>d.t>0);
     if(up(c)&&c.rush>0){c.rush--;s.en[p]=Math.min(CAP,s.en[p]+SPEC["Rogue/Combat"][4][1])}
-    if(up(c)&&c.pet>0&&alive(s,q))bite(s,p,c)}}
-function end(s){if(!s.turn)for(const c of s.t[0])c.cb=0;const p=s.turn,q=1-p;s.wf[p]=Math.max(0,s.wf[p]-1);s.moon[p]=Math.max(0,s.moon[p]-1);
+    if(up(c)&&c.pet>0&&alive(s,q))bite(s,p,c)}if(!p&&s.dk)root.DECK.wake(s)}
+function end(s){if(!s.turn)for(const c of s.t[0])c.cb=0;if(!s.turn&&s.dk)root.DECK.rest(s);const p=s.turn,q=1-p;s.wf[p]=Math.max(0,s.wf[p]-1);s.moon[p]=Math.max(0,s.moon[p]-1);
   for(const c of s.t[p]){c.stun=0;c.sheep=0;c.sil=0;c.fury=Math.max(0,c.fury-1);c.inf=Math.max(0,c.inf-1);c.wound=Math.max(0,c.wound-1);c.daze=0;c.zb=null;c.mute=0;c.ve=Math.max(0,c.ve-1);c.rk=Math.max(0,(c.rk||0)-1);if(c.up&&--c.up.t<=0)c.up=null;if(BOSS[c.k])c.n++;if(c.weak&&--c.weak.t<=0)c.weak=null}
   for(const c of s.t[q]){if(c.hm&&--c.hm.t<=0)c.hm=null;if(c.mark&&--c.mark.t<=0){const n=Math.min(c.mark.top,Math.round(c.mark.n));c.mark=null;if(n>0)lose(s,q,c,n,"mark")}}
   if(!p)for(const c of s.t[1])c.frail=0;if(over(s))return;s.turn=q;if(q===s.first)s.round++;begin(s)}
@@ -308,11 +317,12 @@ function side(s,p){let v=Math.min(6,s.en[p])*1.5+s.trap[p]*5+s.wf[p]*5+s.mend[p]
     for(const d of c.dots)v-=Math.min(c.hp+c.sh,d.n*d.t)*.85+(d.kind==="drain"?d.n*.5:d.kind==="siphon"?d.n*d.t*.6:0);for(const h of c.hots)v+=h.n*h.t*(miss>4?.7:.35);
     if(cls(c.k)==="Druid"&&!c.reb&&c.sw?.[1]==null)v+=s.t[p].some(x=>!up(x))?7:4;if(c.hp<8)v-=3}
   return v}
-const score=(s,p)=>!alive(s,1-p)?1e4:!alive(s,p)?-1e4:side(s,p)-side(s,1-p);
+const score=(s,p)=>!alive(s,1-p)?1e4:!alive(s,p)?-1e4:side(s,p)-side(s,1-p)+(!p&&s.dk?root.DECK.worth(s):0);
 // Tries orders of moves for one turn and keeps the most promising few at each step.
+const NINE=[0,1,2].flatMap(i=>[0,1,2,3,4].map(m=>[i,m]));
 function think(s,p,wide=10,noise=0){let beam=[{s,l:[],v:score(s,p)}],best=beam[0];const top=[beam[0]];
   for(let step=0;step<5;step++){const nx=[];
-    for(const b of beam)for(let i=0;i<3;i++)for(let m=0;m<5;m++)if(can(b.s,p,i,m))for(const to of aims(b.s,p,i,m)){const z=clone(b.s);act(z,p,i,m,to);nx.push({s:z,l:[...b.l,{i,m,to}],v:score(z,p)+(noise?(Math.random()-.5)*noise:0)})}
+    for(const b of beam)for(const[i,m]of!p&&b.s.dk?root.DECK.moves(b.s):NINE)if(can(b.s,p,i,m))for(const to of aims(b.s,p,i,m)){const z=clone(b.s);act(z,p,i,m,to);nx.push({s:z,l:[...b.l,{i,m,to}],v:score(z,p)+(noise?(Math.random()-.5)*noise:0)})}
     if(!nx.length)break;nx.sort((a,b)=>b.v-a.v);beam=nx.slice(0,wide);top.push(...beam.slice(0,4));if(beam[0].v>best.v)best=beam[0]}
   return{l:best.l,top}}
 // The stronger player also looks at the other side's best answer.
@@ -324,5 +334,5 @@ function fix(s,p,a){if(s.raid&&p)return R.fix(s,a);let{i,m,to}=a;const c=s.t[p][
   const l=aims(s,p,i,m);if(!l.length)return null;if(l[0]===null)return{i,m,to:null};if(to&&l.some(x=>x[0]===to[0]&&x[1]===to[1]))return{i,m,to};
   const foe=l.filter(x=>x[0]!==p),want=!to||to[0]!==p;const pool=want&&foe.length?foe:l.filter(x=>x[0]===p);if(!pool.length)return null;
   return{i,m,to:pool.sort((x,y)=>s.t[x[0]][x[1]].hp-s.t[y[0]][y[1]].hp)[0]}}
-root.BT={mv,ALT,COMBO,combo,sets,pays,canRank,words2,FIGHTER,BIG,R1,R2,RANK,grown,gearUp,val,rank,CLS2,SPEC2,BOSS,R,card,lose,heal,shield,dot,hit,seen,say,die,CLS,SPEC,HP,BASIC,GAIN,CAP,RAGE,role,cls,cost,start,clone,up,alive,over,move,can,aims,act,end,think,deep,plan,fix,worth,score};
+root.BT={scales,bm,mv,ALT,COMBO,combo,sets,pays,canRank,words2,FIGHTER,BIG,R1,R2,RANK,grown,gearUp,val,rank,CLS2,SPEC2,BOSS,R,card,lose,heal,shield,dot,hit,seen,say,die,CLS,SPEC,HP,BASIC,GAIN,CAP,RAGE,role,cls,cost,start,clone,up,alive,over,move,can,aims,act,end,think,deep,plan,fix,worth,score};
 })(typeof globalThis!=="undefined"?globalThis:window);
