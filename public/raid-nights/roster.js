@@ -38,6 +38,16 @@ function moved(cards) {
   const go = i => to(i) ?? swap.get(+i), obj = o => Object.fromEntries(Object.entries(o || {}).map(([i, v]) => [go(i), v]).filter(x => x[0] != null));
   run.team = run.team.map(go); run.gear = obj(run.gear); if (run.big) run.big = obj(run.big); keep("gc-run", run);
 }
+// For the officers' Site Use numbers (Visits in Officer Tools, index.html): each device counts once a day for opening the game, and once
+// a day for each step it gets to (practice, raid, boss, cleared). Nothing about who is kept. Previews don't count, and it never holds up the game.
+function counter(F, db) {
+  return step => { try {
+    if (/--[a-z0-9-]+\.web\.app$/.test(location.hostname)) return;
+    const d = new Date(Date.now() + 8 * 36e5).toISOString().slice(0, 10), id = step ? "t-cardgame-" + step : "cardgame"; let seen = kept("gc-count", null);
+    if (!seen || seen.d !== d || !Array.isArray(seen.k)) seen = { d, k: [] }; if (seen.k.includes(id)) return; seen.k.push(id); keep("gc-count", seen);
+    F.setDoc(F.doc(db, "views", d + "_" + id), { n: F.increment(1) }, { merge: true }).catch(() => {});
+  } catch (e) {} };
+}
 const slow = setTimeout(() => say("Still fetching the guild. This can take a little while on a slow connection."), 6000);
 try {
   const [A, U, F, thumbs] = await Promise.all([import(V + "app.js"), import(V + "auth.js"), import(V + "firestore.js"), json("../thumbs/index.json")]);
@@ -48,5 +58,5 @@ try {
   const cards = people.docs.map(d => [d.id, d.data()]).filter(([, m]) => nameOf(m) && m.cls && (!names || names.has(plain(nameOf(m))))).map(([id, m]) => card(id, m, thumbs, extra)).filter(Boolean).sort((a, b) => a.id < b.id ? -1 : 1);
   clearTimeout(slow);
   if (cards.length < 3) say("The guild list isn't here yet. Check your internet, then try again.", true);
-  else { moved(cards); window.CARDS = cards; window.RN = { site: true }; const s = document.createElement("script"); s.src = "game.js"; s.onerror = () => say("Couldn't load the game.", true); document.body.append(s); }
+  else { moved(cards); window.CARDS = cards; const count = counter(F, db); window.RN = { site: true, count }; count(); const s = document.createElement("script"); s.src = "game.js"; s.onerror = () => say("Couldn't load the game.", true); document.body.append(s); }
 } catch (e) { clearTimeout(slow); console.warn("Raid Nights", e); say("Couldn't fetch the guild. Check your internet, then try again.", true); }

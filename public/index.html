@@ -3777,7 +3777,7 @@ a.dg-name,a.dg-name:hover{text-decoration:none;color:inherit}.dgp section>.btn{m
 .vw-bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,#8a6129,var(--gilt))}
 .vw-pg>summary{list-style:none;cursor:pointer}.vw-pg>summary::-webkit-details-marker{display:none}.vw-pg .vw-n::after{content:"";display:inline-block;width:.375rem;height:.375rem;margin:0 0 .125rem .5rem;border:solid var(--gilt);border-width:0 1.5px 1.5px 0;rotate:-45deg}.vw-pg[open] .vw-n::after{rotate:45deg}
 .vw-pg>summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media (hover:hover) and (pointer:fine){.vw-pg>summary:hover{color:var(--tab-on)}}
-.vw-cards{width:100%;margin:.125rem 0 .75rem;border-collapse:collapse;font-size:var(--fs-small)}.vw-cards :is(th,td){padding:.25rem 0;border:0;background:none;text-align:right;font-weight:400;font-variant-numeric:tabular-nums;color:var(--sec)}.vw-cards tr>:first-child{text-align:left;color:var(--text)}.vw-cards tr>:not(:first-child){width:4.25rem}
+.vw-pg>p{margin:0 0 .75rem}.vw-cards{width:100%;margin:.125rem 0 .75rem;border-collapse:collapse;font-size:var(--fs-small)}.vw-cards :is(th,td){padding:.25rem 0;border:0;background:none;text-align:right;font-weight:400;font-variant-numeric:tabular-nums;color:var(--sec)}.vw-cards tr>:first-child{text-align:left;color:var(--text)}.vw-cards tr>:not(:first-child){width:4.25rem}
 .vw-cards thead tr>:nth-child(n){color:var(--ter)}.vw-cards tr.low>:first-child{color:var(--ter)}
 .fb-list{list-style:none;margin:0;padding:0;display:grid}.fb-list li{display:grid;grid-template-columns:2.25rem minmax(0,1fr) auto;gap:.125rem .75rem;align-items:start;padding:.75rem 0}.fb-list li:first-child{padding-top:.25rem}.fb-list li+li{border-top:1px solid var(--ln2)}
 .fb-list .crew-f{width:2.25rem;height:2.25rem;font-size:var(--fs-micro)}.fb-by{display:grid;line-height:1.3}.fb-by b{font:400 1.0625rem/1.25 var(--display)}.fb-list p{grid-column:2/-1;margin:0;font-size:var(--fs-body-sm);white-space:pre-wrap;overflow-wrap:anywhere}
@@ -5575,7 +5575,10 @@ function markVisit(){if(visitMarked||!S.loaded||!S.user)return;visitMarked=true;
 // Page opens: each device counts once per page per day (views/<Perth day>_<page>, n). Nothing about who is kept.
 // Only pages that still exist (Today, Weekly recap and Guild level were taken off the site).
 const VIEW_PAGES={scribe:"Join with the Scribe",roster:"Roster",lfg:"Dungeons",raids:"Raids",professions:"Professions",records:"Records",activity:"Guild History",
-  char:"Character pages"};
+  char:"Character pages",cardgame:"Raid Nights card game"};
+// The card game is its own page (raid-nights/roster.js counts it, from 2 Jan 2027): cardgame for opening it, t-cardgame-<step> for how far they got.
+const GAME_STEPS={practice:"Practised on Hogger",raid:"Fought in a raid",boss:"Beat a raid boss",cleared:"Cleared a raid"};
+const gameCounts=()=>Object.entries(GAME_STEPS).map(([k,l])=>[l,(S.views||[]).reduce((n,v)=>n+(v[1]==="t-cardgame-"+k?v[2]:0),0)]);
 function countView(page){
   if(!S.user||!VIEW_PAGES[page]||IS_PREVIEW)return;const day=perthDay();let seen={};
   try{seen=JSON.parse(localStorage.getItem("lg-vw")||"{}")}catch(e){}
@@ -5627,9 +5630,11 @@ function viewsTable(){
   const rows=Object.keys(VIEW_PAGES).map(k=>[k,by.get(k)||{t:0,w:0}]).sort((a,b)=>b[1].w-a[1].w),top=Math.max(1,...rows.map(r=>r[1].w)),{cards,days}=cardCounts(),open=S.ui.vwOpen||{};
   return[h("div",{class:"vw"},rows.map(([k,o])=>{const l=[...cards.values()].filter(c=>c.p===k).sort((a,b)=>b.s-a.s||b.t-a.t);
       const line=[h("span",{class:"vw-n"},VIEW_PAGES[k]),h("b",{},String(o.w)),h("span",{class:"vw-t"},o.t?"+"+o.t+" today":""),h("span",{class:"vw-bar","aria-hidden":"true"},h("i",{style:"width:"+Math.round(o.w/top*100)+"%"}))];
+      const pg=(...kids)=>h("details",{class:"vw-pg",open:!!open[k],ontoggle:e=>{S.ui.vwOpen={...(S.ui.vwOpen||{}),[k]:e.target.open}}},h("summary",{class:"vw-row"+(o.w?"":" zero")},line),kids);
+      if(k==="cardgame")return pg(h("table",{class:"vw-cards"},h("thead",{},h("tr",{},h("th",{scope:"col"},"How far they got, last 14 days"),h("th",{scope:"col"},"Devices"))),
+        h("tbody",{},gameCounts().map(([t,n])=>h("tr",{class:n?null:"low"},h("th",{scope:"row"},t),h("td",{},String(n)))))),h("p",{class:"small ter"},"Each device counts once a day for each line. Counted from 2 January 2027."));
       if(!l.length)return h("div",{class:"vw-row"+(o.w?"":" zero")},line);
-      return h("details",{class:"vw-pg",open:!!open[k],ontoggle:e=>{S.ui.vwOpen={...(S.ui.vwOpen||{}),[k]:e.target.open}}},h("summary",{class:"vw-row"},line),
-        h("table",{class:"vw-cards"},h("thead",{},h("tr",{},h("th",{scope:"col"},"Card"),h("th",{scope:"col"},"Seen"),h("th",{scope:"col"},"Pressed"))),
+      return pg(h("table",{class:"vw-cards"},h("thead",{},h("tr",{},h("th",{scope:"col"},"Card"),h("th",{scope:"col"},"Seen"),h("th",{scope:"col"},"Pressed"))),
           h("tbody",{},l.map(c=>h("tr",{class:c.s<=1?"low":null},h("th",{scope:"row"},cardLabel(c.c)),h("td",{},String(c.s)),h("td",{},String(c.t)))))))})),
     h("p",{class:"small ter"},"Page opens over the last 7 days, one per device a day. Open a page for its cards over the last "+days.size+(days.size===1?" day":" days")+": seen on screen, and pressed."),
     h("button",{type:"button",class:"btn sm ghost",onclick:()=>copySiteUse(cards,days,cardLabel)},"Copy the numbers")]}
@@ -5653,6 +5658,7 @@ async function copySiteUse(by,days,label){
   L.push("","Cards, last "+days.size+(days.size===1?" day":" days")+" (seen = on screen 1s, pressed = something in it tapped):");
   for(const[p,name]of Object.entries(VIEW_PAGES)){const l=[...by.values()].filter(o=>o.p===p).sort((a,b)=>b.s-a.s||b.t-a.t);if(!l.length)continue;
     L.push("",name+":");for(const o of l)L.push("- "+label(o.c)+": "+o.s+" seen, "+o.t+" pressed")}
+  L.push("","Raid Nights card game, how far they got, last 14 days (counted from 2 January 2027):");for(const[t,n]of gameCounts())L.push("- "+t+": "+n);
   try{await navigator.clipboard.writeText(L.join("\n"));toast("Copied. Paste it into the chat.")}catch(e){toast("Couldn't copy that. Try again.")}}
 // A ready-made Discord message asking the people who haven't claimed their characters yet to do it.
 async function copyClaimNudge(free){
