@@ -594,6 +594,25 @@ button.gc{cursor:pointer}.gc.q1{--qc:#3f9bff}.gc.q2{--qc:#b95cff}
 .glc.pg{-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
 @media(min-width:761px){.hand .gt.lgt{font-size:.7rem;line-height:1.17}}
 
+/* Raid cooldowns and the bag: used like cards, from beside the hand. */
+.hud{position:relative}.toolb{position:absolute;z-index:8;inset:.2rem 0;display:flex;align-items:center;justify-content:center;gap:1rem;background:linear-gradient(90deg,transparent,#150d0b 12% 88%,transparent);animation:tbin .16s var(--e-out)}@keyframes tbin{from{opacity:0;transform:translateY(6px)}}
+.toolb>img{width:3.4rem;border-radius:5px;border:2px solid #ffb84a;box-shadow:0 0 18px #ff9c2a80}.toolb b{font:400 1.3rem/1.1 Marcellus,serif;color:#ffe2b0}.toolb b small{font:600 .84rem Figtree;color:var(--gilt);margin-left:.7rem}.toolb p{margin:.1rem 0 0;max-width:30rem;line-height:1.25}.toolb em{font-style:normal;font-weight:700;color:#ffcf7a}.tba{display:flex;gap:.6rem}
+.onces{display:grid;gap:.5rem}.onces>small,.bagd>small{font-weight:600;font-size:.86rem;color:#e7d6c8;text-align:center;text-shadow:0 1px 3px #000}
+.once1{display:flex;align-items:center;gap:.65rem;width:10.6rem;height:auto;padding:.35rem .5rem .35rem .35rem;border-radius:6px;text-align:left;overflow:visible;color:#fff;border:2px solid #ffb84a;background:linear-gradient(100deg,#5a3210,#1d1210 75%);box-shadow:0 0 0 2px #140b0a,0 0 18px #ff9c2a66;touch-action:none;transition:transform .16s var(--e-out),box-shadow .2s}.once1 .oi{width:2.7rem;height:2.7rem;flex:none;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1px #140b0a}.once1 b{display:block;font:400 1.08rem/1.1 Marcellus,serif}.once1 .on1 small{color:#ffcf7a;font-weight:600;font-size:.8rem}
+.once1:active{transform:scale(.97)}.once1.on,.bgs.on{border-color:#fff3d0!important;box-shadow:0 0 0 2px #140b0a,0 0 26px #ffc85ad0!important}.once1[aria-disabled=true]{filter:saturate(.55) brightness(.75);box-shadow:0 0 0 2px #140b0a}.once1.gone{filter:saturate(0) brightness(.55)}
+.fight .bgs{touch-action:none}.bagd{display:grid;gap:.3rem;justify-items:center}.bagd .bgs{width:2.8rem;height:2.8rem}.bagd .bgl{gap:.4rem}.once1 img,.bgs img,.m.once img{-webkit-user-drag:none}
+@media(hover:hover) and (pointer:fine){.once1:not([aria-disabled=true]):hover{transform:translateY(-2px);border-color:#ffe2b0}}
+@media(min-width:761px){.table{grid-template-columns:10.6rem minmax(0,1fr) 10.6rem}.side.l{grid-template-columns:auto auto;gap:.6rem .7rem;justify-content:center}.side.l .swpb,.side.l .bagd{grid-column:1/-1}}
+@media(min-width:761px) and (max-width:1180px){.once1{width:3.6rem;padding:.25rem;justify-content:center}.once1 .on1{display:none}.table{grid-template-columns:8.2rem minmax(0,1fr) 4.2rem}}
+@media(max-width:760px){.toolb{inset:0;gap:.6rem;background:#150d0bf7;padding:0 .2rem;justify-content:flex-start}.toolb>img{width:2.5rem}.toolb>div:nth-child(2){flex:1;min-width:0}.toolb b{font-size:1.05rem}.toolb b small{font-size:.72rem;margin-left:.4rem}.toolb p{font-size:.82rem;line-height:1.2}.toolb em{font-size:.86rem}.tba{flex-direction:column;gap:.3rem}.tba .btn{min-height:44px;padding:0 .7rem}
+ .onces{display:flex;gap:.35rem}.onces>small{display:none}.once1{width:auto;flex-direction:column;gap:.1rem;padding:.2rem;min-width:3.5rem;background:#2a180d}.once1 .oi{width:1.85rem;height:1.85rem}.once1 b{font:700 .62rem/1 Figtree;white-space:nowrap}.once1 .on1 small{display:none}.table .pile small{display:none}.side.l{gap:.45rem}}
+.fight.tooling .endb,.fight.tooling .enb,.fight.tooling .mid{opacity:0;pointer-events:none;transition:none}.fight.tooling .md{opacity:.35;pointer-events:none}
+@media(min-width:761px){.toolb{background:none}.toolb p{max-width:46rem}.toolb .tba{flex:none}}
+@media(max-width:760px){.once1 b{font-size:.58rem;letter-spacing:-.01em}.once1{min-width:3.9rem}}
+@media(max-width:760px){.once1 .oi{width:1.55rem;height:1.55rem}}
+@media(max-width:760px){.fight:has(.table) .panel{height:16.8rem}}
+@media(max-width:760px){.table{column-gap:.35rem}.table .side.l{gap:.3rem}.table .swpb{padding:0 .5rem}.onces{gap:.25rem}.once1{min-width:3.75rem;padding:.2rem .1rem}}
+
 /* ---- only on the guild site ---- */
 #wait{min-height:60vh;display:grid;place-content:center;justify-items:center;gap:1rem;text-align:center;font:400 1.25rem/1.4 Marcellus,serif;color:#e8dcd2;padding:1rem}
 .homebar{position:relative;z-index:3;max-width:76rem;margin:0 auto;padding:.6rem 1rem 0}.homebar a{display:inline-flex;align-items:center;gap:.35rem;min-height:2.75rem;color:#ffcf6b;text-decoration:none;font-weight:600;font-size:.95rem}@media(hover:hover) and (pointer:fine){.homebar a:hover{color:#fff1c9}}
