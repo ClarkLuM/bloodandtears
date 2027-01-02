@@ -592,6 +592,7 @@ button.gc{cursor:pointer}.gc.q1{--qc:#3f9bff}.gc.q2{--qc:#b95cff}
 .sm2{min-width:0;display:grid;gap:.5rem;align-content:start}.sm1 .pgb{width:auto;justify-self:start;margin:.2rem 0 0}.sqh{align-items:center}.sqh .btn{margin-left:auto}
 @media(max-width:760px){.hand .gk{right:.2rem;top:.22rem;width:.95rem;height:.95rem}.hand .gk svg{width:.6rem;height:.6rem}.per .four{display:grid!important;grid-template-columns:repeat(2,auto);gap:.1rem 1rem}}
 .glc.pg{-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
+@media(min-width:761px){.hand .gt.lgt{font-size:.7rem;line-height:1.17}}
 
 /* ---- only on the guild site ---- */
 #wait{min-height:60vh;display:grid;place-content:center;justify-items:center;gap:1rem;text-align:center;font:400 1.25rem/1.4 Marcellus,serif;color:#e8dcd2;padding:1rem}
